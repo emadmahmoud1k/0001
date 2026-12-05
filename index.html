@@ -856,10 +856,12 @@
   <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:rgba(15,23,42,.98);border-bottom:1px solid rgba(255,255,255,.12)">
     <button onclick="closeViewer()" aria-label="قفل" style="flex:0 0 auto;font-size:18px;line-height:1;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700">✕</button>
     <span id="fvName" style="flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button id="fvAiBtn" onclick="fvAiToggle()" style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(232,194,87,.22);color:#f5e3a3">🤖 المساعد</button>
     <a id="fvOpen" href="#" target="_blank" rel="noopener" style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(16,185,129,.3);color:#a7f3d0;text-decoration:none">فتح ↗</a>
     <a id="fvDl" href="#" download style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(99,102,241,.3);color:#c7d2fe;text-decoration:none">تحميل ⬇</a>
   </div>
-  <div id="fvBody" style="flex:1 1 auto;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f172a">
+  <div id="fvSplit" style="flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:row;overflow:hidden">
+  <div id="fvBody" style="flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f172a">
     <iframe id="fvFrame" title="عرض الملف" style="display:none;width:100%;height:100%;border:0;background:#fff"></iframe>
     <img id="fvImg" alt="" style="display:none;width:100%;height:auto;margin:0 auto">
     <div id="fvPages" style="display:none;padding:6px"></div>
@@ -870,6 +872,27 @@
       <p style="color:#94a3b8;font-size:12px;margin-top:16px">لو الصوت مش شغال، اضغط "تحميل" فوق.</p>
     </div>
     <div id="fvNote" style="display:none;position:sticky;bottom:0;padding:10px 12px;background:rgba(15,23,42,.95);color:#fca5a5;font-size:12px;text-align:center"></div>
+  </div>
+  <div id="fvDivider" onmousedown="fvDragStart(event)" ontouchstart="fvDragStart(event)" style="display:none;flex:0 0 auto;width:11px;cursor:col-resize;background:rgba(255,255,255,.07);position:relative">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:46px;border-radius:99px;background:rgba(255,255,255,.35)"></div>
+  </div>
+  <div id="fvAiPane" style="display:none;flex-direction:column;min-width:0;background:#0f172a;border-left:1px solid rgba(255,255,255,.14)">
+    <div id="fvSheetHandle" onmousedown="fvDragStart(event)" ontouchstart="fvDragStart(event)" style="display:none;height:22px;flex:0 0 auto;align-items:center;justify-content:center;cursor:row-resize">
+      <div style="width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,.25)"></div>
+    </div>
+    <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1)">
+      <span style="font-size:12px;font-weight:700;color:#f5e3a3">🤖 مساعد السلايد</span>
+      <span id="fvAiSlide" style="font-size:11px;color:rgba(255,255,255,.55)">سلايد 1</span>
+      <span style="flex:1 1 auto"></span>
+      <button onclick="fvLangToggle()" id="fvLangBtn" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#e5e7eb">ع</button>
+      <button onclick="fvAiToggle()" style="font-size:13px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff">✕</button>
+    </div>
+    <div style="flex:0 0 auto;display:flex;gap:6px;padding:8px 10px">
+      <button onclick="fvSlideAi('explain')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(232,194,87,.22);color:#f5e3a3">✨ اشرح السلايد</button>
+      <button onclick="fvSlideAi('translate')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(251,191,36,.18);color:#fde68a">🌐 ترجم السلايد</button>
+    </div>
+    <div id="fvAiBody" style="flex:1 1 auto;min-height:0;overflow:auto;padding:0 12px 18px;font-size:13px"></div>
+  </div>
   </div>
 </div>
 
@@ -3747,6 +3770,8 @@ function openFileViewer(url, name, type, isBlob){
   p.wrap.style.display = 'flex';
   document.body.style.overflow = 'hidden';
   const kind = fileKind(name, type);
+  if (kind !== 'pdf') { fvDocUrl = ''; }
+  fvLayout();
   if (kind === 'img') {
     p.img.style.display = 'block';
     p.img.src = url;
@@ -3760,12 +3785,179 @@ function openFileViewer(url, name, type, isBlob){
   }
   if (kind === 'pdf') {
     p.pages.style.display = 'block';
-    renderPdf(url).catch(function(){ pdfFallback(url); });
+    fvDocUrl = url;
+    fvSlide = 1;
+    renderPdf(url).then(function(){ fvTrackHook(); fvTrack(); fvAiRender(); }).catch(function(){ pdfFallback(url); });
     return;
   }
   p.frame.style.display = 'block';
   p.frame.src = url;
 }
+
+// ===== سبليت فيو: بانة المحاضرة + بانة المساعد =====
+let fvSlide = 1, fvLectureId = '', fvDocUrl = '', fvAiOn = false, fvLang = 'ar', fvSheetH = 0.5;
+const fvSlideCache = {};
+function fvIsMobile(){ return window.innerWidth < 820; }
+function fvRatio(){ const v = parseFloat(localStorage.getItem('fvSplitRatio') || ''); return (v >= 0.25 && v <= 0.72) ? v : 0.38; }
+function fvLayout(){
+  const pane = document.getElementById('fvAiPane');
+  const body = document.getElementById('fvBody');
+  const dv = document.getElementById('fvDivider');
+  const hd = document.getElementById('fvSheetHandle');
+  if (!pane || !body || !dv) return;
+  if (!fvAiOn) { pane.style.display = 'none'; dv.style.display = 'none'; if (hd) hd.style.display = 'none'; body.style.flex = '1 1 auto'; return; }
+  pane.style.display = 'flex';
+  if (fvIsMobile()) {
+    dv.style.display = 'none';
+    if (hd) hd.style.display = 'flex';
+    body.style.flex = '1 1 auto';
+    pane.style.position = 'absolute';
+    pane.style.left = '0'; pane.style.right = '0'; pane.style.bottom = '0'; pane.style.top = 'auto';
+    pane.style.width = 'auto';
+    pane.style.height = Math.round(fvSheetH * 100) + '%';
+    pane.style.borderRadius = '18px 18px 0 0';
+    pane.style.borderTop = '1px solid rgba(255,255,255,.14)';
+    pane.style.borderLeft = '0';
+    pane.style.boxShadow = '0 -12px 34px rgba(0,0,0,.5)';
+  } else {
+    dv.style.display = 'block';
+    if (hd) hd.style.display = 'none';
+    body.style.flex = '1 1 auto';
+    pane.style.position = 'static';
+    pane.style.top = 'auto'; pane.style.bottom = 'auto'; pane.style.left = 'auto'; pane.style.right = 'auto';
+    pane.style.width = Math.round(fvRatio() * 100) + '%';
+    pane.style.height = 'auto';
+    pane.style.borderRadius = '0';
+    pane.style.borderTop = '0';
+    pane.style.borderLeft = '1px solid rgba(255,255,255,.14)';
+    pane.style.boxShadow = 'none';
+  }
+}
+function fvAiToggle(){
+  fvAiOn = !fvAiOn;
+  const b = document.getElementById('fvAiBtn');
+  if (b) b.style.background = fvAiOn ? 'rgba(232,194,87,.45)' : 'rgba(232,194,87,.22)';
+  fvLayout();
+  if (fvAiOn) fvAiRender();
+}
+function fvDragStart(e){
+  const split = document.getElementById('fvSplit');
+  if (!split) return;
+  const isMob = fvIsMobile();
+  const move = function(ev){
+    const t = (ev.touches && ev.touches[0]) || ev;
+    const r = split.getBoundingClientRect();
+    if (isMob) {
+      fvSheetH = Math.max(0.3, Math.min(0.85, (r.bottom - t.clientY) / r.height));
+    } else {
+      const ratio = (t.clientX - r.left) / r.width;
+      localStorage.setItem('fvSplitRatio', String(Math.max(0.25, Math.min(0.72, ratio))));
+    }
+    fvLayout();
+    if (ev.cancelable) ev.preventDefault();
+  };
+  const up = function(){
+    document.removeEventListener('mousemove', move);
+    document.removeEventListener('mouseup', up);
+    document.removeEventListener('touchmove', move);
+    document.removeEventListener('touchend', up);
+    document.body.style.userSelect = '';
+  };
+  document.body.style.userSelect = 'none';
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+  document.addEventListener('touchmove', move, { passive: false });
+  document.addEventListener('touchend', up);
+  if (e && e.cancelable) e.preventDefault();
+}
+function fvSlideAt(){
+  const p = fv();
+  if (!p.pages) return 1;
+  const boxes = Array.prototype.slice.call(p.pages.children);
+  if (!boxes.length) return 1;
+  const top = p.body.getBoundingClientRect().top;
+  let idx = 1;
+  boxes.forEach(function(b, i){ const r = b.getBoundingClientRect(); if (r.top - top <= 90) idx = i + 1; });
+  return idx;
+}
+function fvTrack(){
+  const n = fvSlideAt();
+  if (n !== fvSlide) { fvSlide = n; fvAiRender(); }
+  const el = document.getElementById('fvAiSlide');
+  if (el) el.textContent = 'سلايد ' + fvSlide;
+}
+function fvTrackHook(){
+  const p = fv();
+  if (!p.body || p.body.getAttribute('data-track')) return;
+  p.body.setAttribute('data-track', '1');
+  p.body.addEventListener('scroll', function(){ clearTimeout(window.__fvT); window.__fvT = setTimeout(fvTrack, 140); }, { passive: true });
+}
+function fvLangToggle(){
+  fvLang = (fvLang === 'ar') ? 'en' : 'ar';
+  const b = document.getElementById('fvLangBtn');
+  if (b) b.textContent = (fvLang === 'ar') ? 'ع' : 'EN';
+  fvAiRender();
+}
+function fvAiRowsFor(kind){
+  const k = fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide;
+  if (fvSlideCache[k]) return fvSlideCache[k];
+  if (!fvLectureId) return null;
+  const rec = getFullLecture(fvLectureId, kind, fvLang);
+  if (rec) {
+    const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === fvSlide; }).map(function(r){ return r.text; });
+    if (rows.length) { fvSlideCache[k] = rows; return rows; }
+  }
+  return null;
+}
+function fvAiRender(){
+  const pane = document.getElementById('fvAiPane');
+  if (!pane || !fvAiOn) return;
+  const sl = document.getElementById('fvAiSlide');
+  if (sl) sl.textContent = 'سلايد ' + fvSlide;
+  const body = document.getElementById('fvAiBody');
+  if (!body) return;
+  const ex = fvAiRowsFor('explain'), tr = fvAiRowsFor('translate');
+  if (!ex && !tr) {
+    body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" أو "ترجم السلايد" وأنا أشتغل على السلايد اللي قدامك بالظبط.</p>';
+    return;
+  }
+  const block = function(rows, title, color){
+    if (!rows) return '';
+    return '<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:' + color + ';margin-bottom:6px">' + title + '</div><ul style="list-style:disc;padding-inline-start:18px;margin:0">' + rows.map(function(t){ return '<li class="pt" style="margin-bottom:7px;color:rgba(255,255,255,.86);line-height:1.9">' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  };
+  body.innerHTML = block(ex, 'شرح السلايد', '#E8C257') + block(tr, 'ترجمة السلايد', '#fde68a');
+}
+async function fvSlideAi(kind){
+  const body = document.getElementById('fvAiBody');
+  if (!body) return;
+  if (!fvLectureId) { body.innerHTML = '<p style="color:#fca5a5">افتح المحاضرة الأول.</p>'; return; }
+  if (fvAiRowsFor(kind)) { fvAiRender(); return; }
+  body.innerHTML = '<p style="color:#94a3b8">⏳ ' + (kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + fvSlide + '...</p>';
+  try {
+    const doc = pdfDoc;
+    if (!doc) throw new Error('no_pdf');
+    const page = await doc.getPage(fvSlide);
+    const tc = await page.getTextContent();
+    const lines = []; let cur = '';
+    (tc.items || []).forEach(function(it){ cur += (it.str || ''); if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; } });
+    if (cur.trim()) lines.push(cur.trim());
+    const q = (kind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
+    let d = null;
+    for (let t = 0; t < 3; t++) {
+      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q }); break; }
+      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 9000 : 2500); }); }
+    }
+    const got = (d && d.points && d.points.length) ? d.points : ((d && d.answer) ? [d.answer] : []);
+    const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
+    if (!rows.length) throw new Error('empty');
+    fvSlideCache[fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide] = rows;
+    fvAiRender();
+  } catch (e) {
+    body.innerHTML = aiErrHtml(e);
+  }
+}
+window.addEventListener('resize', function(){ fvLayout(); });
+
 function closeViewer(){
   const p = fv();
   p.wrap.style.display = 'none';
@@ -3847,6 +4039,7 @@ function renderPdf(url){
 }
 // ملف من السحابة الأول، ولو مالوش رابط نستخدم النسخة المحفوظة على الجهاز (الملفات القديمة)
 function openLectureFile(lectureId, fid){
+  fvLectureId = lectureId;
   const data = getData();
   const l = data.lectures.find(x => x.id === lectureId);
   const f = l && (l.files || []).find(x => x.id === fid);
