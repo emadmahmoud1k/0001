@@ -16,14 +16,11 @@
     overflow-x: hidden;
   }
   /* Animated background */
+  /* Perf: the two fixed, blur(100px), infinitely animated orbs were repainting the
+     whole page every frame behind every card. Static gradient only, no blur layers. */
   .bg-orbs::before, .bg-orbs::after {
-    content: '';
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.4;
-    z-index: 0;
-    pointer-events: none;
+    content: none;
+    display: none;
   }
   .bg-orbs::before {
     width: 500px; height: 500px;
@@ -45,14 +42,13 @@
     0%,100% { transform: translate(0,0) scale(1); }
     50% { transform: translate(100px,-80px) scale(1.1); }
   }
+  /* Perf: backdrop-filter removed (280 blurred cards made the desktop compositor stall). */
   .glass {
-    background: rgba(255,255,255,0.05);
-    backdrop-filter: blur(20px);
+    background: rgba(23,32,56,0.74);
     border: 1px solid rgba(255,255,255,0.1);
   }
   .glass-strong {
-    background: rgba(15,23,42,0.7);
-    backdrop-filter: blur(25px);
+    background: rgba(13,19,36,0.94);
     border: 1px solid rgba(255,255,255,0.12);
   }
   .gradient-text {
@@ -132,8 +128,7 @@
   .scrollbar::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.4); border-radius: 10px; }
   .scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(167,139,250,0.7); }
   .modal-overlay {
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(8px);
+    background: rgba(0,0,0,0.82);
   }
   .book-icon { animation: bounce 2s infinite; }
   @keyframes bounce {
@@ -1219,13 +1214,12 @@ function showSection(name){
 }
 
 function renderAll(){
+  // Perf: only the visible tab is rendered. Every other tab renders when it is opened
+  // (showSection already calls its own renderer), so we stop rebuilding hidden sections
+  // on every data change.
   updateStats();
   renderExam();
-  renderLectures();
-  renderRecords();
-  renderProgress();
-  renderSchedule();
-  renderLinks();
+  refreshActive();
   renderNotif();
   updateAccountUI();
   if (!document.getElementById('adminPanel').classList.contains('hidden')) refreshAdminData();
