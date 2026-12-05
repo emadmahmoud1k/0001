@@ -2414,8 +2414,16 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
       try { d = await aiFetch({ mode: 'ask', fileUrl: url, text: (p.lines || []).join('\n').slice(0, 12000), question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
       catch (err) {
         const isQ = /429|quota|resource_exhausted/i.test(String(err && err.message || ''));
-        if (isQ) { q429++; if (q429 >= 8 && done === 0) { aborted = true; throw new Error('quota'); } }
-        await new Promise(function(r){ setTimeout(r, isQ ? 6000 : 3000); });
+        if (isQ) {
+          q429++;
+          if (window.__aiConc === undefined) window.__aiConc = 3;
+          window.__aiConc = Math.max(1, window.__aiConc - 1);
+          if (q429 >= 8 && done === 0) { aborted = true; throw new Error('quota'); }
+        } else {
+          if (window.__aiConc === undefined) window.__aiConc = 3;
+          if (window.__aiConc < 4) window.__aiConc++;
+        }
+        await new Promise(function(r){ setTimeout(r, isQ ? 9000 : 3000); });
       }
     }
     if (lang === 'en' && kind !== 'translate' && d) {
@@ -2439,7 +2447,18 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
       await new Promise(function(r){ setTimeout(r, 150); });
     }
   }
-  await Promise.all(pages.map(function(p){ return onePage(p).catch(function(){ return null; }); }));
+  const pool = pages.slice();
+  let conc = Math.max(1, Math.min(6, window.__aiConc || 3));
+  async function poolWorker(){
+    while (pool.length && !aborted) {
+      const p = pool.shift();
+      try { await onePage(p); } catch (e) { if (aborted) pool.length = 0; }
+      await new Promise(function(r){ setTimeout(r, 250); });
+    }
+  }
+  const ws = [];
+  for (let i = 0; i < conc; i++) ws.push(poolWorker());
+  await Promise.all(ws);
   if (aborted) throw new Error('quota');
   if (emptyPages.length) {
     const retry = emptyPages.slice();
