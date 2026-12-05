@@ -3162,14 +3162,16 @@ function renderLinks(){
 function linkRowHtml(l){
   const data = getData();
   const lec = (data.lectures || []).find(function(x){ return x.id === l.lectureId; });
-  const typeIcons = { solution: '📝', exam: '📋', notes: '📄', video: '🎥', other: '🔗' };
-  return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
-    '<div class="text-xl shrink-0">' + (typeIcons[l.type] || '🔗') + '</div>' +
-    '<div class="min-w-0 flex-1">' +
-      '<div class="font-bold text-sm truncate pt">' + esc(l.title) + '</div>' +
-      '<div class="text-xs text-white/45 truncate">' + (lec ? '📚 ' + esc(lec.title) : 'بدون محاضرة') + '</div>' +
+  const lecTitle = lec ? lec.title : 'بدون محاضرة';
+  return '<div class="glass rounded-xl p-3 mb-2">' +
+    '<div class="flex items-start gap-3">' +
+      '<div class="text-lg shrink-0 leading-none pt-0.5">📝</div>' +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="text-sm font-bold leading-snug" style="white-space:normal;overflow-wrap:anywhere">' + esc(lecTitle) + '</div>' +
+        '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : '') + '</div>' +
+      '</div>' +
+      '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">فتح ↗️</a>' +
     '</div>' +
-    '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح ↗️</a>' +
   '</div>';
 }
 
