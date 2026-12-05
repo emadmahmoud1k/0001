@@ -2354,13 +2354,14 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
   let done = 0;
   const total = pages.length;
   if (onProgress) onProgress(0, total);
+  const emptyPages = [];
   async function onePage(p){
     const q = (kind === 'translate') ? translatePromptFor(p.n, p.lines) : explainPromptFor(p.n, p.lines, lang);
     let d = null;
     const qEn = q + '\n\nIMPORTANT: reply only in English letters. Do not use Arabic script anywhere.';
-    for (let t = 0; t < 3; t++) {
+    for (let t = 0; t < 4; t++) {
       try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); break; }
-      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 9000 : 2500); }); }
+      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 20000 : 3000); }); }
     }
     if (lang === 'en' && kind !== 'translate' && d) {
       const probe = JSON.stringify(d.points || d.answer || '');
@@ -2369,7 +2370,9 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
       }
     }
     const got = (d && d.points && d.points.length) ? d.points : ((d && d.answer) ? [d.answer] : []);
-    parseSlideLines(got, p.n).forEach(function(x){ slides.push(x); });
+    const rows = parseSlideLines(got, p.n);
+    if (!rows.length) emptyPages.push(p);
+    rows.forEach(function(x){ slides.push(x); });
     done++;
     if (onProgress) onProgress(done, total);
   }
@@ -2382,7 +2385,20 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     }
   }
   await Promise.all([worker(), worker()]);
+  if (emptyPages.length) {
+    const retry = emptyPages.slice();
+    emptyPages.length = 0;
+    for (let i = 0; i < retry.length; i++) {
+      await new Promise(function(r){ setTimeout(r, 1500); });
+      try { await onePage(retry[i]); } catch (e) {}
+    }
+  }
   slides.sort(function(x, y){ return (x.n || 0) - (y.n || 0); });
+  const gotSlides = {};
+  slides.forEach(function(x){ gotSlides[x.n] = 1; });
+  const missing = [];
+  for (let i = 1; i <= n; i++) { if (!gotSlides[i]) missing.push(i); }
+  if (missing.length) throw new Error('incomplete: ' + missing.length + ' of ' + n + ' slides failed (' + missing.slice(0, 8).join(', ') + ')');
   const rec = { lectureId: lecture.id, lang: lang, kind: kind, v: FULL_V, slides: slides, pages: n, at: Date.now() };
   const cur = JSON.parse(JSON.stringify(getData()));
   cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.kind === kind && (t.lang || 'ar') === lang); });
