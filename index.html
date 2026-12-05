@@ -3971,7 +3971,8 @@ function push(){
     lastPushed = at;
     setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
       .then(() => syncTxt('اتحفظ ✓', 'ok')).catch(e => syncTxt(errText(e), 'err'));
-    if (isOwner && cref) {
+    if (isOwner && cref && !shardsOk) { syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err'); }
+    if (isOwner && cref && shardsOk) {
       const core = JSON.stringify(catCore(cur));
       const qParts = splitArr(cur.quizzes || []);
       const tParts = splitArr(cur.translations || []);
@@ -3995,7 +3996,7 @@ function push(){
 window.__hubChanged = function(){ if (uid && !applying) push(); };
 function hideAccount(){ const m = document.getElementById('accountModal'); if (m) m.classList.add('hidden'); }
 
-let remoteCat = null, remoteMine = null;
+let remoteCat = null, remoteMine = null, shardsOk = true;
 function show(key){
   applying = true;
   const s = merge(remoteCat, remoteMine);
@@ -4034,8 +4035,8 @@ async function onLogin(user){
   const mainMeta = csnap && csnap.exists() ? csnap.data() : null;
   remoteCat = csnap.exists() ? parseDoc(csnap.data()) : null;
   if (remoteCat && mainMeta && mainMeta.schema >= 2) {
-    try { remoteCat = await loadShards(mainMeta, remoteCat); }
-    catch (e) { st('أجزاء المحتوى مش اتحملت، بنستخدم النسخة الأساسية.', 'err'); }
+    try { remoteCat = await loadShards(mainMeta, remoteCat); shardsOk = true; }
+    catch (e) { shardsOk = false; st('أجزاء المحتوى مش اتحملت، بنستخدم النسخة الأساسية.', 'err'); }
   }
   let um = usnap.exists() ? parseDoc(usnap.data()) : null;
   const oldFull = (um && Array.isArray(um.lectures)) ? um : null;
@@ -4076,6 +4077,7 @@ async function onLogin(user){
     if (!r) return;
     if (meta.schema >= 2) {
       loadShards(meta, r).then(function(full){
+        shardsOk = true;
         remoteCat = full;
         lastCatJson = isOwner ? JSON.stringify(catOf(full)) : '';
         const cur = window.__hub.current();
@@ -4083,7 +4085,7 @@ async function onLogin(user){
         remoteMine.__at = cur.updatedAt;
         show(key);
         syncTxt('المحتوى اتحدّث ✓', 'ok');
-      }).catch(function(e){ syncTxt(errText(e), 'err'); });
+      }).catch(function(e){ shardsOk = false; syncTxt(errText(e), 'err'); });
       return;
     }
     const rj = JSON.stringify(r);
