@@ -2411,7 +2411,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     let d = null;
     const qEn = q + '\n\nIMPORTANT: reply only in English letters. Do not use Arabic script anywhere.';
     for (let t = 0; t < 4; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: url, text: (p.lines || []).join('\n').slice(0, 12000), question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
       catch (err) {
         const isQ = /429|quota|resource_exhausted/i.test(String(err && err.message || ''));
         if (isQ) {
@@ -2429,7 +2429,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     if (lang === 'en' && kind !== 'translate' && d) {
       const probe = JSON.stringify(d.points || d.answer || '');
       if (/[\u0600-\u06FF]/.test(probe)) {
-        try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, text: (p.lines || []).join('\n').slice(0, 12000), question: qEn }); if (d2) d = d2; } catch (e) {}
+        try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, question: qEn }); if (d2) d = d2; } catch (e) {}
       }
     }
     const got = aiLines(d);
