@@ -3140,36 +3140,29 @@ function getTimeSlot(timeStr){
 function renderLinks(){
   const data = getData();
   const list = document.getElementById('linksList');
+  if (!list) return;
+  const gname = function(id){ const g = (data.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : ''; };
+  const lname = function(id){ const l = (data.lectures || []).find(function(x){ return x.id === id; }); return l ? l.title : ''; };
+  const empty = document.getElementById('noLinks');
+  if (!data.links.length) { list.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
+  if (empty) empty.classList.add('hidden');
+  const rows = data.links.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0); });
+  list.innerHTML = groupedSections('links', rows, '',
+    function(l){ return gname(l.groupId); },
+    function(l){ return lname(l.lectureId); },
+    linkRowHtml);
+}
+function linkRowHtml(l){
   const typeIcons = { solution: '📝', exam: '📋', notes: '📄', video: '🎥', other: '🔗' };
   const typeLabels = { solution: 'حل', exam: 'امتحان', notes: 'ملزمة', video: 'فيديو', other: 'لنك' };
-
-  if (!data.links.length) {
-    list.innerHTML = '';
-    document.getElementById('noLinks').classList.remove('hidden');
-    return;
-  }
-  document.getElementById('noLinks').classList.add('hidden');
-
-  list.innerHTML = data.links.map(l => {
-    const group = data.groups.find(g => g.id === l.groupId);
-    const lec = data.lectures.find(x => x.id === l.lectureId);
-    return `
-      <div class="glass rounded-2xl p-5 card-hover">
-        <div class="flex items-start justify-between mb-3">
-          <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center text-2xl">${typeIcons[l.type] || '🔗'}</div>
-          <span class="badge">${typeLabels[l.type] || 'لنك'}</span>
-        </div>
-        <h3 class="font-bold mb-2">${esc(l.title)}</h3>
-        <div class="text-xs text-white/50 flex gap-2 flex-wrap">
-          ${group ? '<span style="color:' + esc(group.color) + '">📁 ' + esc(group.name) + '</span>' : ''}
-          ${lec ? '<span>📚 ' + esc(lec.title) + '</span>' : ''}
-        </div>
-        <div class="mt-3 flex items-center justify-between gap-2">
-          <a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-sm text-indigo-400">فتح اللنك ↗️</a>
-          ${lec ? '<button onclick="openLecture(\'' + lec.id + '\')" class="text-xs text-white/50 hover:text-white">المحاضرة</button>' : ''}
-        </div>
-      </div>`;
-  }).join('');
+  return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
+    '<div class="text-xl shrink-0">' + (typeIcons[l.type] || '🔗') + '</div>' +
+    '<div class="min-w-0 flex-1">' +
+      '<div class="font-bold text-sm truncate pt">' + esc(l.title) + '</div>' +
+      '<div class="text-xs text-white/45 truncate">' + (typeLabels[l.type] || 'لنك') + '</div>' +
+    '</div>' +
+    '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح ↗️</a>' +
+  '</div>';
 }
 
 function updateStats(){
