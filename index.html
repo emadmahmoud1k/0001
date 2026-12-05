@@ -887,11 +887,7 @@
       <button onclick="fvLangToggle()" id="fvLangBtn" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#e5e7eb">ع</button>
       <button onclick="fvAiToggle()" style="font-size:13px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff">✕</button>
     </div>
-    <div id="fvPaneTabs" style="flex:0 0 auto;display:flex;gap:6px;padding:8px 10px 0">
-      <button id="fvTabSum" onclick="fvTabSet('summary')" style="flex:1 1 0;font-size:12px;font-weight:700;padding:8px 6px;border-radius:11px 11px 0 0;background:rgba(232,194,87,.22);color:#f5e3a3">📄 ملخصي</button>
-      <button id="fvTabSlide" onclick="fvTabSet('slide')" style="flex:1 1 0;font-size:12px;font-weight:700;padding:8px 6px;border-radius:11px 11px 0 0;background:rgba(255,255,255,.06);color:#cbd5e1">✨ شرح السلايد</button>
-    </div>
-    <div id="fvSlideBtns" style="flex:0 0 auto;display:none;gap:6px;padding:8px 10px 0">
+    <div style="flex:0 0 auto;display:flex;gap:6px;padding:8px 10px">
       <button onclick="fvSlideAi('explain')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(232,194,87,.22);color:#f5e3a3">✨ اشرح السلايد</button>
       <button onclick="fvSlideAi('translate')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(251,191,36,.18);color:#fde68a">🌐 ترجم السلايد</button>
     </div>
@@ -3863,7 +3859,7 @@ function fvAiToggle(){
   const b = document.getElementById('fvAiBtn');
   if (b) b.style.background = fvAiOn ? 'rgba(232,194,87,.45)' : 'rgba(232,194,87,.22)';
   fvLayout();
-  if (fvAiOn) { fvTabSet(fvPaneTab); }
+  if (fvAiOn) fvAiRender();
 }
 function fvDragStart(e){
   const split = document.getElementById('fvSplit');
@@ -3934,38 +3930,9 @@ function fvAiRowsFor(kind){
   }
   return null;
 }
-let fvPaneTab = 'summary';
-function fvSummaryFor(){
-  if (!fvLectureId) return null;
-  const all = (getData().summaries || []).filter(function(s){ return s.lectureId === fvLectureId && String(s.text || '').trim(); });
-  if (!all.length) return null;
-  const ar = all.find(function(s){ return (s.lang || '') === 'ar'; });
-  return ar || all[0];
-}
-function fvTabSet(t){
-  fvPaneTab = (t === 'slide') ? 'slide' : 'summary';
-  const a = document.getElementById('fvTabSum'), b = document.getElementById('fvTabSlide'), btns = document.getElementById('fvSlideBtns');
-  if (a) { a.style.background = (fvPaneTab === 'summary') ? 'rgba(232,194,87,.22)' : 'rgba(255,255,255,.06)'; a.style.color = (fvPaneTab === 'summary') ? '#f5e3a3' : '#cbd5e1'; }
-  if (b) { b.style.background = (fvPaneTab === 'slide') ? 'rgba(232,194,87,.22)' : 'rgba(255,255,255,.06)'; b.style.color = (fvPaneTab === 'slide') ? '#f5e3a3' : '#cbd5e1'; }
-  if (btns) btns.style.display = (fvPaneTab === 'slide') ? 'flex' : 'none';
-  fvAiRender();
-}
-function fvRenderSummary(){
-  const body = document.getElementById('fvAiBody');
-  if (!body) return;
-  const sm = fvSummaryFor();
-  if (!sm) {
-    body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">المحاضرة دي مفيهاش ملخص محفوظ لحد دلوقتي. افتح تاب <b>شرح السلايد</b> وأنا أشرحلك السلايد اللي قدامك.</p>';
-    return;
-  }
-  const dir = ((sm.lang || 'en') === 'ar') ? 'rtl' : 'ltr';
-  body.innerHTML = '<div dir="' + dir + '" class="pt" style="white-space:pre-wrap;font-size:13px;line-height:2;color:rgba(255,255,255,.88);text-align:' + (dir === 'rtl' ? 'right' : 'left') + '">' + esc(sm.text) + '</div>' +
-    '<div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,.35)">ملخصك المحفوظ — بيتعرض من غير أي نداء AI</div>';
-}
 function fvAiRender(){
   const pane = document.getElementById('fvAiPane');
   if (!pane || !fvAiOn) return;
-  if (fvPaneTab === 'summary') { fvRenderSummary(); return; }
   const sl = document.getElementById('fvAiSlide');
   if (sl) sl.textContent = 'سلايد ' + fvSlide;
   const body = document.getElementById('fvAiBody');
