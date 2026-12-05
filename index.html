@@ -2411,7 +2411,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     let d = null;
     const qEn = q + '\n\nIMPORTANT: reply only in English letters. Do not use Arabic script anywhere.';
     for (let t = 0; t < 4; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: url, text: (p.lines || []).join('\n').slice(0, 12000), question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
       catch (err) {
         const isQ = /429|quota|resource_exhausted/i.test(String(err && err.message || ''));
         if (isQ) { q429++; if (q429 >= 8 && done === 0) { aborted = true; throw new Error('quota'); } }
@@ -2421,7 +2421,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     if (lang === 'en' && kind !== 'translate' && d) {
       const probe = JSON.stringify(d.points || d.answer || '');
       if (/[\u0600-\u06FF]/.test(probe)) {
-        try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, question: qEn }); if (d2) d = d2; } catch (e) {}
+        try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, text: (p.lines || []).join('\n').slice(0, 12000), question: qEn }); if (d2) d = d2; } catch (e) {}
       }
     }
     const got = aiLines(d);
@@ -3965,14 +3965,14 @@ async function fvSlideAi(kind){
     const q = (kind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
     let d = null, lastErr = null;
     for (let t = 0; t < 3; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q }); lastErr = null; break; }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q }); lastErr = null; break; }
       catch (err) { lastErr = err; await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 4000 : 2000); }); }
     }
     if (!d) throw (lastErr || new Error('empty_slide'));
     let got = aiLines(d);
     if (!got.length) {
       const q2 = q + '\n\nاكتب ردك كسطور عادية، كل سطر بند واحد، من غير أي مقدمات أو عنوان.';
-      try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q2 }); got = aiLines(d2); }
+      try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q2 }); got = aiLines(d2); }
       catch (e2) { if (/429|quota|resource_exhausted/i.test(String((e2 && e2.message) || ''))) throw e2; }
     }
     const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
