@@ -2097,6 +2097,7 @@ function aiErrMsg(e){
   if (/429|quota|resource_exhausted/i.test(m)) return 'كوتة المساعد خلصت مؤقتًا. جرّب تاني بعد شوية، والشرح اللي اتولّد قبل كده محفوظ زي ما هو.';
   if (/^incomplete/.test(m)) return 'مش كل سلايدات المحاضرة رجعت من الخدمة، فمش هحفظ شرح ناقص. جرّب تاني بعد شوية.';
   if (m === 'empty_batch') return 'الملف مش رجّع أسئلة، جرّب تاني أو قلل العدد.';
+  if (/^empty/.test(m)) return 'الخدمة رجّعت رد فاضي للسلايد دي. جرّب تاني بعد شوية، أو جرّب سلايد تانية.';
   return 'حصلت مشكلة، جرّب تاني.';
 }
 function progHtml(done, total, label){
@@ -2105,8 +2106,19 @@ function progHtml(done, total, label){
     '<div style="height:7px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:#E8C257;border-radius:99px;transition:width .35s ease"></div></div>' +
     '<div class="text-[11px] text-white/40 mt-1">' + pct + '%</div></div>';
 }
+function aiLines(d){
+  const arr = (d && (d.points || d.items || d.lines)) || [];
+  const list = Array.isArray(arr) ? arr.map(function(x){
+    if (x && typeof x === 'object') return String(x.text || x.line || x.point || x.title || '');
+    return String(x || '');
+  }).filter(function(x){ return x && x.trim(); }) : [];
+  if (list.length) return list;
+  const a = d && (d.answer || d.text || d.summary);
+  return a ? String(a).split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
+}
 function aiErrHtml(e){
-  return '<p class="text-red-300">' + esc(aiErrMsg(e)) + ' <span class="text-white/40 text-xs">(' + esc(String((e && e.message) || e)) + ')</span></p>';
+  try { console.warn('[ai]', String((e && e.message) || e)); } catch (x) {}
+  return '<p class="text-red-300">' + esc(aiErrMsg(e)) + '</p>';
 }
 async function aiFetch(payload){
   if (!window.__auth || !window.__auth.token) throw new Error('auth');
@@ -2412,7 +2424,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
         try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, question: qEn }); if (d2) d = d2; } catch (e) {}
       }
     }
-    const got = (d && d.points && d.points.length) ? d.points : ((d && d.answer) ? [d.answer] : []);
+    const got = aiLines(d);
     const rows = parseSlideLines(got, p.n);
     if (!rows.length) emptyPages.push(p);
     rows.forEach(function(x){ slides.push(x); });
@@ -3956,9 +3968,13 @@ async function fvSlideAi(kind){
       try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q }); break; }
       catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 9000 : 2500); }); }
     }
-    const got = (d && d.points && d.points.length) ? d.points : ((d && d.answer) ? [d.answer] : []);
+    let got = aiLines(d);
+    if (!got.length) {
+      const q2 = q + '\n\nاكتب ردك كسطور عادية، كل سطر بند واحد، من غير أي مقدمات أو عنوان.';
+      try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q2 }); got = aiLines(d2); } catch (e2) {}
+    }
     const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
-    if (!rows.length) throw new Error('empty');
+    if (!rows.length) throw new Error('empty_slide');
     fvSlideCache[fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide] = rows;
     fvAiRender();
   } catch (e) {
