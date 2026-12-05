@@ -648,7 +648,7 @@
       </div>
       <input id="sumSearch" oninput="renderSummaries()" placeholder="🔍 ابحث بمحاضرة أو مادة..." class="px-4 py-2 rounded-xl text-sm w-60">
     </div>
-    <div id="sumList" class="grid md:grid-cols-2 gap-4"></div>
+    <div id="sumList" class="space-y-2"></div>
     <div id="noSummaries" class="hidden text-center py-16">
       <div class="text-6xl mb-4">📝</div>
       <p class="text-white/60">لسه مفيش محاضرات تضيف لها ملخص</p>
@@ -2560,31 +2560,38 @@ async function saveSummarySticky(lectureId, lang, d){
 function sumRecordFor(lectureId){
   return (getData().summaries || []).find(function(x){ return x.lectureId === lectureId; });
 }
-function sumCardHtml(l, s, gname){
-  const head = '<div class="flex items-start justify-between gap-2 mb-2">' +
-    '<div class="min-w-0">' +
-      '<div class="font-bold truncate">' + esc(l.title) + '</div>' +
-      '<div class="text-xs text-white/45">' + (gname ? esc(gname) + ' • ' : '') +
-        (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') +
-      '</div>' +
-    '</div>' +
-    (s ? '<span class="text-xs px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 shrink-0">' + (s.lang === 'ar' ? 'AR' : 'EN') + '</span>' : '') +
-    '</div>';
+function sumCardHtml(l, s, gname, gcolor){
+  const gbadge = gname
+    ? '<span class="text-[11px] px-2 py-1 rounded-lg bg-white/10 text-white/65 whitespace-nowrap">' + esc(gname) + '</span>'
+    : '';
   if (!s) {
-    return '<div class="glass rounded-2xl p-4">' + head +
-      '<p class="text-sm text-white/50 mb-3">لسه مفيش ملخص للمحاضرة دي.</p>' +
-      '<button onclick="sumGen(\'' + l.id + '\')" class="w-full py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّص</button>' +
+    return '<div class="glass rounded-2xl p-5 flex flex-col h-full">' +
+      '<div class="flex items-start justify-between gap-3 mb-2">' +
+        '<div class="font-bold text-[15px] leading-7 min-w-0 break-words">' + esc(l.title) + '</div>' +
+        '<div class="flex gap-1.5 shrink-0">' + gbadge + '</div>' +
+      '</div>' +
+      '<p class="text-xs text-white/45 mb-4">لسه مفيش ملخص للمحاضرة دي</p>' +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="mt-auto w-full py-3 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 font-bold text-sm">✨ لخّص المحاضرة</button>' +
       '</div>';
   }
-  const preview = String(s.text || '').split('\n').filter(function(x){ return x.trim(); }).slice(0, 4).join('\n');
-  return '<div class="glass rounded-2xl p-4">' + head +
-    '<pre class="text-sm text-white/75 whitespace-pre-wrap mb-3 max-h-28 overflow-hidden" dir="auto">' + esc(preview) + '</pre>' +
-    '<div class="flex gap-2 flex-wrap">' +
-      '<button onclick="openSummary(\'' + l.id + '\')" class="flex-1 py-2 rounded-xl bg-white/10 text-sm font-bold">افتح</button>' +
-      (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-sm font-bold">📄 الملف</a>' : '') +
-      '<button onclick="sumCopy(\'' + l.id + '\')" class="px-3 py-2 rounded-xl bg-white/5 text-sm">📋 نسخ</button>' +
-      '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
-      '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-red-500/15 text-red-200 text-sm">🗑️</button>' +
+  const lines = String(s.text || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
+  const preview = lines.slice(0, 3).join('\n');
+  const langBadge = s.lang === 'ar'
+    ? '<span class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 whitespace-nowrap">عربي</span>'
+    : '<span class="text-[11px] px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 whitespace-nowrap">إنجليزي</span>';
+  return '<div class="glass rounded-2xl p-5 flex flex-col h-full">' +
+    '<div class="flex items-start justify-between gap-3 mb-1.5">' +
+      '<div class="font-bold text-[15px] leading-7 min-w-0 break-words">' + esc(l.title) + '</div>' +
+      '<div class="flex gap-1.5 shrink-0">' + langBadge + gbadge + '</div>' +
+    '</div>' +
+    '<div class="text-[11px] text-white/35 mb-3">' + sumDate(s.at) + '</div>' +
+    '<div class="text-sm text-white/70 leading-7 mb-4" dir="auto" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap">' + esc(preview) + '</div>' +
+    '<button onclick="openSummary(\'' + l.id + '\')" class="mt-auto w-full py-3 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 text-white font-bold text-sm">افتح الملخص ←</button>' +
+    '<div class="flex gap-2 mt-2">' +
+      '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs">📋 نسخ</button>' +
+      (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="flex-1 py-2 rounded-xl bg-emerald-500/15 text-emerald-100 text-xs font-bold text-center">📄 الملف</a>' : '') +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-100 text-xs">🔄</button>' +
+      '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-red-500/15 text-red-200 text-xs">🗑️</button>' +
     '</div></div>';
 }
 function renderSummaries(){
@@ -2594,15 +2601,37 @@ function renderSummaries(){
   const qEl = document.getElementById('sumSearch');
   const q = ((qEl && qEl.value) || '').trim().toLowerCase();
   const sums = d.summaries || [];
+  const groups = d.groups || [];
   const rows = (d.lectures || []).filter(function(l){
     if (!q) return true;
-    const g = (d.groups || []).find(function(x){ return x.id === l.groupId; });
+    const g = groups.find(function(x){ return x.id === l.groupId; });
     return (String(l.title || '') + ' ' + (g ? g.name : '')).toLowerCase().indexOf(q) >= 0;
   });
-  list.innerHTML = rows.map(function(l){
-    const g = (d.groups || []).find(function(x){ return x.id === l.groupId; });
-    return sumCardHtml(l, sumRecordFor(l.id), g ? g.name : '');
-  }).join('');
+  const byGroup = {};
+  rows.forEach(function(l){ const k = l.groupId || ''; (byGroup[k] = byGroup[k] || []).push(l); });
+  function block(name, color, arr){
+    if (!arr.length) return '';
+    const saved = arr.filter(function(l){ return sumRecordFor(l.id); }).length;
+    return '<div class="mb-9">' +
+      '<div class="flex items-center gap-3 mb-3 pb-2 border-b border-white/10 flex-wrap">' +
+        '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + esc(color || '#818cf8') + '"></span>' +
+        '<h3 class="font-bold text-lg">' + esc(name) + '</h3>' +
+        '<span class="text-[11px] px-2 py-1 rounded-lg bg-white/10 text-white/60">' + saved + ' ملخص من ' + arr.length + ' محاضرة</span>' +
+      '</div>' +
+      '<div class="grid md:grid-cols-2 gap-4">' +
+        arr.map(function(l){ return sumCardHtml(l, sumRecordFor(l.id), name, color); }).join('') +
+      '</div></div>';
+  }
+  let html = '';
+  groups.forEach(function(g){
+    const arr = byGroup[g.id] || [];
+    if (!arr.length) return;
+    html += block(g.name, g.color, arr);
+    delete byGroup[g.id];
+  });
+  const rest = Object.keys(byGroup).reduce(function(a, k){ return a.concat(byGroup[k]); }, []);
+  if (rest.length) html += block('بدون مادة', '#94a3b8', rest);
+  list.innerHTML = html;
   const empty = document.getElementById('noSummaries');
   if (empty) empty.classList.toggle('hidden', rows.length > 0);
   const cnt = document.getElementById('sumCount');
