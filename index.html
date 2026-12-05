@@ -1886,53 +1886,107 @@ function answerHtml(question, d){
     (pts ? '<ul class="list-disc pr-5 text-white/75 mt-2">' + pts + '</ul>' : '');
 }
 function renderSummaryInto(box, d){ if (box) box.innerHTML = summaryHtml(d); }
+function quizScoreState(key){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st) return { correct: 0, answered: 0, total: 0 };
+  let correct = 0;
+  let answered = 0;
+  st.qs.forEach(function(q, i){
+    if (st.locked && st.locked[i]) {
+      answered++;
+      if (st.picked[i] === Number(q.answer)) correct++;
+    }
+  });
+  return { correct: correct, answered: answered, total: st.qs.length };
+}
+function quizScoreText(key){
+  const s = quizScoreState(key);
+  if (!s.total) return '';
+  if (!s.answered) return 'جاوبت 0 من ' + s.total;
+  return 'نتيجتك: ' + s.correct + ' صح من ' + s.answered + ' (من ' + s.total + ')';
+}
 function quizHtml(qs, key){
-  return qs.map(function(q, i){
-    return '<div class="p-3 rounded-xl bg-white/5 mb-2">' +
-      '<div class="font-bold mb-2 pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
-      (q.options || []).map(function(o, k){
-        return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')" class="block w-full text-right px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 mb-1 text-sm">' + esc(o) + '</button>';
-      }).join('') +
-      '<div class="text-xs mt-1 hidden text-white/60" id="why-' + key + '-' + i + '"></div></div>';
-  }).join('') +
-  '<button onclick="quizGrade(\'' + key + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">صحّح الإجابات</button>' +
-  '<div id="score-' + key + '" class="mt-2 font-bold"></div>';
+  const st = (window.__quiz && window.__quiz[key]) || { picked: {}, locked: {} };
+  const locked = st.locked || {};
+  const picked = st.picked || {};
+  return '<div id="score-' + key + '" class="mb-3 text-sm font-bold text-indigo-200">' + quizScoreText(key) + '</div>' +
+    qs.map(function(q, i){
+      const answered = !!locked[i];
+      const correct = Number(q.answer);
+      const mine = picked[i];
+      const opts = (q.options || []).map(function(o, k){
+        let cls = 'bg-white/5 hover:bg-white/10';
+        if (answered) {
+          if (k === correct) cls = 'bg-emerald-500/30 text-emerald-100';
+          else if (k === mine) cls = 'bg-red-500/30 text-red-100';
+          else cls = 'bg-white/5 text-white/40';
+        }
+        return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
+          (answered ? ' disabled' : '') +
+          ' class="block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ' + cls + '">' + esc(o) + '</button>';
+      }).join('');
+      const res = answered
+        ? (mine === correct
+            ? '<div class="text-xs mt-1 text-emerald-300">✓ صح</div>'
+            : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
+        : '';
+      const why = (answered && q.why)
+        ? '<div class="text-xs mt-1 text-white/60">ليه؟ ' + esc(q.why) + '</div>'
+        : '';
+      return '<div class="p-3 rounded-xl bg-white/5 mb-2" id="q-' + key + '-' + i + '">' +
+        '<div class="font-bold mb-2 pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
+        opts + res + why + '</div>';
+    }).join('') +
+    '<button onclick="quizGrade(\'' + key + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">النتيجة النهائية</button>' +
+    '<div id="final-' + key + '" class="mt-2 font-bold"></div>';
 }
 function renderQuizInto(box, qs, key, prog){
   if (!box) return;
   window.__quiz = window.__quiz || {};
   const prev = window.__quiz[key];
-  window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {} };
+  window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {} };
   box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
 }
+// تصحيح فوري: أول ما يختار، السؤال يتقفل ويبان الصح والغلط
 function quizPick(key, qi, oi){
   const st = window.__quiz && window.__quiz[key];
   if (!st) return;
+  st.locked = st.locked || {};
+  st.picked = st.picked || {};
+  if (st.locked[qi]) return;
+  const q = st.qs[qi];
+  if (!q) return;
   st.picked[qi] = oi;
-  (st.qs[qi].options || []).forEach(function(_, k){
+  st.locked[qi] = true;
+  const correct = Number(q.answer);
+  const row = document.getElementById('q-' + key + '-' + qi);
+  (q.options || []).forEach(function(_, k){
     const el = document.getElementById('o-' + key + '-' + qi + '-' + k);
-    if (el) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ' + (k === oi ? 'bg-indigo-500/40 text-white' : 'bg-white/5 hover:bg-white/10');
+    if (!el) return;
+    el.disabled = true;
+    let cls = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ';
+    if (k === correct) cls += 'bg-emerald-500/30 text-emerald-100';
+    else if (k === oi) cls += 'bg-red-500/30 text-red-100';
+    else cls += 'bg-white/5 text-white/40';
+    el.className = cls;
   });
+  if (row) {
+    let extra = (oi === correct)
+      ? '<div class="text-xs mt-1 text-emerald-300">✓ صح</div>'
+      : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>';
+    if (q.why) extra += '<div class="text-xs mt-1 text-white/60">ليه؟ ' + esc(q.why) + '</div>';
+    row.insertAdjacentHTML('beforeend', extra);
+  }
+  const out = document.getElementById('score-' + key);
+  if (out) out.textContent = quizScoreText(key);
 }
 function quizGrade(key){
   const st = window.__quiz && window.__quiz[key];
   if (!st) return;
-  let score = 0;
-  st.qs.forEach(function(q, i){
-    const picked = st.picked[i];
-    const correct = Number(q.answer);
-    if (picked === correct) score++;
-    (q.options || []).forEach(function(_, k){
-      const el = document.getElementById('o-' + key + '-' + i + '-' + k);
-      if (!el) return;
-      if (k === correct) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-emerald-500/30 text-emerald-100';
-      else if (k === picked) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-red-500/30 text-red-100';
-    });
-    const why = document.getElementById('why-' + key + '-' + i);
-    if (why && q.why) { why.textContent = 'ليه؟ ' + q.why; why.classList.remove('hidden'); }
-  });
-  const out = document.getElementById('score-' + key);
-  if (out) out.innerHTML = 'درجتك: ' + score + ' من ' + st.qs.length;
+  const s = quizScoreState(key);
+  const out = document.getElementById('final-' + key);
+  if (out) out.innerHTML = 'درجتك النهائية: ' + s.correct + ' من ' + s.total +
+    (s.answered < s.total ? ' <span class="text-white/50 text-xs">(جاوبت ' + s.answered + ')</span>' : '');
 }
 // بيجيب الأسئلة على دفعات لحد ما يوصل للعدد المطلوب
 async function aiQuizTo(box, lecture, total, key){
