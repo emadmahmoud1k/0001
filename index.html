@@ -257,6 +257,9 @@
     <div class="hidden md:flex items-center gap-6 text-sm">
       <button onclick="showSection('home')" class="nav-item active" data-nav="home">الرئيسية</button>
       <button onclick="showSection('ai')" class="nav-item" data-nav="ai">المساعد</button>
+      <button onclick="showSection('summaries')" class="nav-item" data-nav="summaries">الملخصات</button>
+      <button onclick="showSection('files')" class="nav-item" data-nav="files">الملفات</button>
+      <button onclick="showSection('solutions')" class="nav-item" data-nav="solutions">الحل</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
       <button onclick="showSection('records')" class="nav-item" data-nav="records">التسجيلات</button>
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
@@ -278,6 +281,9 @@
   <div class="md:hidden flex overflow-x-auto gap-2 px-4 pb-3 scrollbar">
     <button onclick="showSection('home')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="home">الرئيسية</button>
     <button onclick="showSection('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="ai">المساعد</button>
+    <button onclick="showSection('summaries')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="summaries">الملخصات</button>
+    <button onclick="showSection('files')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="files">الملفات</button>
+    <button onclick="showSection('solutions')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="solutions">الحل</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
     <button onclick="showSection('records')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="records">التسجيلات</button>
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
@@ -632,6 +638,82 @@
     </div>
   </section>
 
+  <!-- SUMMARIES SECTION -->
+  <section id="section-summaries" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">الملخصات</h2>
+        <p class="text-white/60 text-sm mt-1">ملخص كل محاضرة محفوظ هنا - افتحه، عدله، انسخه، أو حدّثه</p>
+        <p id="sumCount" class="text-xs text-white/40 mt-1"></p>
+      </div>
+      <input id="sumSearch" oninput="renderSummaries()" placeholder="🔍 ابحث بمحاضرة أو مادة..." class="px-4 py-2 rounded-xl text-sm w-60">
+    </div>
+    <div id="sumList" class="grid md:grid-cols-2 gap-4"></div>
+    <div id="noSummaries" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">📝</div>
+      <p class="text-white/60">لسه مفيش محاضرات تضيف لها ملخص</p>
+    </div>
+  </section>
+
+  <!-- FILES SECTION -->
+  <section id="section-files" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">الملفات</h2>
+        <p class="text-white/60 text-sm mt-1">كل الملفات المرفوعة على المحاضرات في مكان واحد</p>
+        <p id="filesCount" class="text-xs text-white/40 mt-1"></p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <input id="filesSearch" oninput="renderFiles()" placeholder="🔍 ابحث باسم الملف أو المحاضرة..." class="px-4 py-2 rounded-xl text-sm w-60">
+        <select id="filesKind" onchange="renderFiles()" class="px-3 py-2 rounded-xl text-sm">
+          <option value="all">الكل</option>
+          <option value="pdf">PDF</option>
+          <option value="image">صور</option>
+          <option value="audio">صوت</option>
+          <option value="video">فيديو</option>
+        </select>
+      </div>
+    </div>
+    <div id="filesList" class="space-y-2"></div>
+    <div id="noFiles" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">📁</div>
+      <p class="text-white/60">مفيش ملفات مرفوعة لسه</p>
+    </div>
+  </section>
+
+  <!-- SOLUTIONS SECTION -->
+  <section id="section-solutions" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">الحل</h2>
+        <p class="text-white/60 text-sm mt-1">ملفات حلول الأسئلة، مرتبة بالمادة والمحاضرة</p>
+        <p id="solCount" class="text-xs text-white/40 mt-1"></p>
+      </div>
+      <input id="solSearch" oninput="renderSolutions()" placeholder="🔍 ابحث..." class="px-4 py-2 rounded-xl text-sm w-56">
+    </div>
+
+    <div class="owner-only glass rounded-2xl p-4 mb-5">
+      <h3 class="font-bold mb-3 flex items-center gap-2"><span>⬆️</span><span>ارفع ملف حل</span></h3>
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <input id="solTitle" type="text" placeholder="عنوان الحل (مثال: حل شيت 1)" class="px-4 py-3 rounded-xl text-sm">
+        <select id="solGroup" class="px-4 py-3 rounded-xl text-sm"></select>
+        <select id="solLecture" class="px-4 py-3 rounded-xl text-sm"></select>
+        <input id="solFile" type="file" multiple accept="application/pdf,image/*" class="px-4 py-3 rounded-xl text-sm">
+      </div>
+      <div id="solUpload" class="up-wrap hidden">
+        <div class="up-bar"><div class="up-fill"></div></div>
+        <div class="up-txt"></div>
+      </div>
+      <button id="btnSolUpload" onclick="solUpload()" class="mt-3 w-full py-3 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">+ ارفع ملف الحل</button>
+    </div>
+
+    <div id="solList" class="space-y-4"></div>
+    <div id="noSolutions" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">✅</div>
+      <p class="text-white/60">مفيش ملفات حل لسه</p>
+    </div>
+  </section>
+
 </main>
 
 <!-- ACCOUNT MODAL -->
@@ -883,6 +965,13 @@
   </div>
 </div>
 
+<!-- Summary modal -->
+<div id="sumModal" class="hidden fixed inset-0 z-[130] modal-overlay flex items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar slide-in p-6">
+    <div id="sumModalContent"></div>
+  </div>
+</div>
+
 <!-- Toast notification -->
 <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] glass-strong px-6 py-3 rounded-2xl font-bold slide-in"></div>
 
@@ -1047,11 +1136,11 @@ let currentEmail = '';
 let isOwner = false;
 let currentGroupFilter = 'all';
 
-function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], updatedAt: 0 }; }
+function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], updatedAt: 0 }; }
 function normalize(s){
   const d = blank();
   if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
-  ['groups','lectures','records','schedule','links','completed'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['groups','lectures','records','schedule','links','completed','summaries','solutions'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   s.lectures.forEach(l => {
     if (!Array.isArray(l.links)) l.links = [];
     if (!Array.isArray(l.files)) l.files = [];
@@ -1123,6 +1212,9 @@ function showSection(name){
   if (name === 'schedule') renderSchedule();
   if (name === 'links') renderLinks();
   if (name === 'ai') renderAiTab();
+  if (name === 'summaries') renderSummaries();
+  if (name === 'files') renderFiles();
+  if (name === 'solutions') renderSolutions();
   if (name === 'home') { updateStats(); renderExam(); }
 }
 
@@ -1149,6 +1241,9 @@ function refreshActive(){
   else if (id === 'schedule') renderSchedule();
   else if (id === 'links') renderLinks();
   else if (id === 'ai') renderAiTab();
+  else if (id === 'summaries') renderSummaries();
+  else if (id === 'files') renderFiles();
+  else if (id === 'solutions') renderSolutions();
 }
 
 // ============ ACCOUNT UI ============
@@ -2040,6 +2135,7 @@ async function aiRun(id, mode){
     if (!url) throw new Error('no_pdf');
     const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: aiSummaryLang() });
     renderSummaryInto(box, d);
+    saveSummary(id, aiSummaryLang(), d);
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
   }
@@ -2135,6 +2231,7 @@ async function aiChatSend(){
       const lang = aiLangFromText(text) || aiSummaryLang();
       const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
       bubble.innerHTML = summaryHtml(d);
+      saveSummary(l.id, lang, d);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
@@ -2150,6 +2247,413 @@ async function aiChatSend(){
   const box = document.getElementById('aiChat');
   try { box.scrollTop = box.scrollHeight; } catch (e) {}
 }
+
+
+
+// ===== تبويب الحل: ملفات الحلول فقط =====
+function solRecords(){
+  const d = getData();
+  const out = [];
+  (d.solutions || []).forEach(function(x){
+    out.push({ id: x.id, kind: 'file', name: x.title || x.name || 'ملف حل', fileName: x.name || '', type: x.type || '', size: x.size || 0, url: x.url || '', path: x.path || '', groupId: x.groupId || '', lectureId: x.lectureId || '', at: x.at || 0 });
+  });
+  (d.links || []).forEach(function(k){
+    out.push({ id: k.id, kind: 'link', name: k.title || 'لينك حل', fileName: '', type: 'link', size: 0, url: k.url || '', path: '', groupId: k.groupId || '', lectureId: k.lectureId || '', at: 0 });
+  });
+  return out;
+}
+function solRefreshSelects(){
+  const d = getData();
+  const gs = document.getElementById('solGroup');
+  if (gs) gs.innerHTML = '<option value="">كل المواد</option>' + (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+  const ls = document.getElementById('solLecture');
+  if (ls) ls.innerHTML = '<option value="">بدون محاضرة معينة</option>' + (d.lectures || []).map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('');
+}
+function renderSolutions(){
+  const list = document.getElementById('solList');
+  if (!list) return;
+  solRefreshSelects();
+  const d = getData();
+  const qEl = document.getElementById('solSearch');
+  const q = ((qEl && qEl.value) || '').trim().toLowerCase();
+  const gname = function(id){ const g = (d.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : 'بدون مادة'; };
+  const lname = function(id){ const l = (d.lectures || []).find(function(x){ return x.id === id; }); return l ? l.title : ''; };
+  let rows = solRecords();
+  if (q) {
+    rows = rows.filter(function(r){ return (r.name + ' ' + r.fileName + ' ' + lname(r.lectureId) + ' ' + gname(r.groupId)).toLowerCase().indexOf(q) >= 0; });
+  }
+  const groups = {};
+  rows.forEach(function(r){
+    const key = gname(r.groupId);
+    groups[key] = groups[key] || {};
+    const lk = lname(r.lectureId) || 'بدون محاضرة';
+    groups[key][lk] = groups[key][lk] || [];
+    groups[key][lk].push(r);
+  });
+  list.innerHTML = Object.keys(groups).map(function(gk){
+    const lects = groups[gk];
+    const inner = Object.keys(lects).map(function(lk){
+      return '<div class="mt-3">' +
+        '<div class="text-xs text-white/45 mb-1">' + esc(lk) + '</div>' +
+        lects[lk].map(function(r){
+          const icon = r.kind === 'link' ? '🔗' : (fileKindOf(r.type, r.fileName) === 'image' ? '🖼️' : '📄');
+          const act = r.url
+            ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
+              '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>'
+            : '<span class="text-xs text-white/35 shrink-0">على الجهاز</span>';
+          return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
+            '<div class="text-xl shrink-0">' + icon + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="font-bold text-sm truncate pt">' + esc(r.name) + '</div>' +
+              '<div class="text-xs text-white/45 truncate">' + (r.fileName && r.fileName !== r.name ? esc(r.fileName) + ' • ' : '') + (r.size ? fmtSize(r.size) : (r.kind === 'link' ? 'لينك' : '')) + '</div>' +
+            '</div>' + act +
+            '<button onclick="solDelete(\'' + r.id + '\',\'' + r.kind + '\')" class="owner-only px-3 py-2 rounded-lg bg-red-500/15 text-red-200 text-xs shrink-0">🗑️</button>' +
+            '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    return '<div class="glass rounded-2xl p-4"><div class="font-bold">' + esc(gk) + '</div>' + inner + '</div>';
+  }).join('');
+  const empty = document.getElementById('noSolutions');
+  if (empty) empty.classList.toggle('hidden', rows.length > 0);
+  const cnt = document.getElementById('solCount');
+  if (cnt) cnt.textContent = 'عدد ملفات الحل: ' + rows.length;
+}
+function solUpload(){
+  if (!requireOwner()) return;
+  if (cloudBusy) return showToast('⏳ استنى الرفع اللي شغال يخلص');
+  const fi = document.getElementById('solFile');
+  const files = Array.from((fi && fi.files) || []);
+  if (!files.length) return showToast('⚠️ اختار ملف الأول');
+  const titleEl = document.getElementById('solTitle');
+  const baseTitle = (titleEl.value || '').trim();
+  const groupId = (document.getElementById('solGroup') || {}).value || '';
+  const lectureId = (document.getElementById('solLecture') || {}).value || '';
+  const btn = document.getElementById('btnSolUpload');
+  const finish = function(meta){
+    const data = getData();
+    data.solutions = data.solutions || [];
+    meta.forEach(function(m, i){
+      data.solutions.push({ id: genId(), title: (baseTitle || m.name || 'ملف حل') + (meta.length > 1 ? ' - ' + (i + 1) : ''), name: m.name, type: m.type, size: m.size, url: m.url || '', path: m.path || '', groupId: groupId, lectureId: lectureId, at: Date.now() });
+    });
+    saveData(data);
+    if (titleEl) titleEl.value = '';
+    if (fi) fi.value = '';
+    renderSolutions();
+    showToast('✅ ملف الحل اترفع');
+  };
+  if (!sb()) return showToast('❌ السحابة مش محملة، جرّب تحدّث الصفحة', true);
+  cloudBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ بيرفع...'; }
+  uploadFilesToCloud(files, 'solUpload')
+    .then(function(meta){ upUI('solUpload', 100, '✓ اترفع', 'ok'); finish(meta); })
+    .catch(function(e){ const msg = aiErrMsg(e); upUI('solUpload', 0, '❌ ' + msg, 'err'); showToast('❌ ' + msg, true); })
+    .then(function(){
+      cloudBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '+ ارفع ملف الحل'; }
+    });
+}
+function solDelete(id, kind){
+  if (!requireOwner()) return;
+  if (!confirm('تحذف ملف الحل ده؟')) return;
+  const data = getData();
+  if (kind === 'link') {
+    data.links = (data.links || []).filter(function(x){ return x.id !== id; });
+  } else {
+    const rec = (data.solutions || []).find(function(x){ return x.id === id; });
+    if (rec && rec.path) { try { sbRemove(rec.path); } catch (e) {} }
+    data.solutions = (data.solutions || []).filter(function(x){ return x.id !== id; });
+  }
+  saveData(data);
+  renderSolutions();
+  showToast('🗑️ اتمسح');
+}
+
+// ===== تبويب الملفات: كل الملفات المرفوعة في مكان واحد =====
+function fmtSize(b){
+  if (!b) return '';
+  const kb = b / 1024;
+  if (kb < 1024) return Math.round(kb) + ' كيلو';
+  return (kb / 1024).toFixed(1) + ' ميجا';
+}
+function fileKindOf(type, name){
+  const t = String(type || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  if (t === 'link') return 'link';
+  if (/pdf/.test(t) || /\.pdf$/.test(n)) return 'pdf';
+  if (/^image\//.test(t) || /\.(png|jpe?g|gif|webp|heic|bmp)$/.test(n)) return 'image';
+  if (/^audio\//.test(t) || /\.(mp3|m4a|wav|ogg|aac|opus)$/.test(n)) return 'audio';
+  if (/^video\//.test(t) || /\.(mp4|mov|webm|mkv)$/.test(n)) return 'video';
+  return 'other';
+}
+function fileIcon(kind){
+  if (kind === 'pdf') return '📄';
+  if (kind === 'image') return '🖼️';
+  if (kind === 'audio') return '🎙️';
+  if (kind === 'video') return '🎬';
+  if (kind === 'link') return '🔗';
+  return '📎';
+}
+function renderFiles(){
+  const list = document.getElementById('filesList');
+  if (!list) return;
+  const d = getData();
+  const qEl = document.getElementById('filesSearch');
+  const kEl = document.getElementById('filesKind');
+  const q = ((qEl && qEl.value) || '').trim().toLowerCase();
+  const kind = (kEl && kEl.value) || 'all';
+  const gname = function(id){ const g = (d.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : ''; };
+  const lname = function(id){ const l = (d.lectures || []).find(function(x){ return x.id === id; }); return l ? l.title : ''; };
+  const rows = [];
+  (d.lectures || []).forEach(function(l){
+    (l.files || []).forEach(function(f){
+      rows.push({ kind: fileKindOf(f.type, f.name), name: f.name || 'ملف', size: f.size || 0, url: f.url || '', lecture: l.title, group: gname(l.groupId), lectureId: l.id });
+    });
+  });
+  (d.records || []).forEach(function(r){
+    rows.push({ kind: fileKindOf(r.fileType || 'audio/mpeg', r.fileName || ''), name: r.fileName || r.title || 'تسجيل', size: r.fileSize || 0, url: r.url || '', lecture: lname(r.lectureId) || r.title || '', group: gname(r.groupId), lectureId: r.lectureId || '' });
+  });
+  const shown = rows.filter(function(r){
+    if (kind !== 'all' && r.kind !== kind) return false;
+    if (!q) return true;
+    return (r.name + ' ' + r.lecture + ' ' + r.group).toLowerCase().indexOf(q) >= 0;
+  });
+  list.innerHTML = shown.map(function(r){
+    const meta = [r.lecture ? esc(r.lecture) : 'بدون محاضرة', r.group ? esc(r.group) : '', r.size ? fmtSize(r.size) : ''].filter(function(x){ return x; }).join(' • ');
+    let action;
+    if (r.url) {
+      action = '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
+               '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>';
+    } else if (r.lectureId) {
+      action = '<button onclick="openLecture(\'' + r.lectureId + '\')" class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">افتح المحاضرة</button>';
+    } else {
+      action = '<span class="text-xs text-white/35 shrink-0">على الجهاز</span>';
+    }
+    return '<div class="glass rounded-xl p-3 flex items-center gap-3">' +
+      '<div class="text-xl shrink-0">' + fileIcon(r.kind) + '</div>' +
+      '<div class="min-w-0 flex-1">' +
+        '<div class="font-bold text-sm truncate pt">' + esc(r.name) + '</div>' +
+        '<div class="text-xs text-white/45 truncate">' + meta + '</div>' +
+      '</div>' + action + '</div>';
+  }).join('');
+  const empty = document.getElementById('noFiles');
+  if (empty) empty.classList.toggle('hidden', shown.length > 0);
+  const cnt = document.getElementById('filesCount');
+  if (cnt) cnt.textContent = 'ظاهر: ' + shown.length + ' ملف من ' + rows.length;
+}
+
+// ===== الملخصات: حفظ وعرض وتعديل =====
+function summaryToText(d){
+  const lines = [];
+  if (d && d.title) lines.push(String(d.title));
+  ((d && d.points) || []).forEach(function(p){ lines.push('• ' + p); });
+  const terms = (d && d.terms) || [];
+  if (terms.length) {
+    lines.push('');
+    lines.push('مصطلحات:');
+    terms.forEach(function(t){ lines.push('• ' + (t.term || '') + ' — ' + (t.meaning || '')); });
+  }
+  const exam = (d && d.exam) || [];
+  if (exam.length) {
+    lines.push('');
+    lines.push('مهم للامتحان:');
+    exam.forEach(function(x){ lines.push('• ' + x); });
+  }
+  return lines.join('\n');
+}
+function sumDate(at){
+  try { return new Date(at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch (e) { return ''; }
+}
+function saveSummary(lectureId, lang, d){
+  if (!lectureId) return;
+  const text = summaryToText(d);
+  if (!text) return;
+  const data = getData();
+  data.summaries = data.summaries || [];
+  const idx = data.summaries.findIndex(function(x){ return x.lectureId === lectureId; });
+  const rec = {
+    id: idx >= 0 ? data.summaries[idx].id : genId(),
+    lectureId: lectureId,
+    lang: lang === 'ar' ? 'ar' : 'en',
+    at: Date.now(),
+    text: text
+  };
+  if (idx >= 0) data.summaries[idx] = rec; else data.summaries.push(rec);
+  saveData(data);
+  renderSummaries();
+  return rec;
+}
+function sumRecordFor(lectureId){
+  return (getData().summaries || []).find(function(x){ return x.lectureId === lectureId; });
+}
+function sumCardHtml(l, s, gname){
+  const head = '<div class="flex items-start justify-between gap-2 mb-2">' +
+    '<div class="min-w-0">' +
+      '<div class="font-bold truncate">' + esc(l.title) + '</div>' +
+      '<div class="text-xs text-white/45">' + (gname ? esc(gname) + ' • ' : '') +
+        (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') +
+      '</div>' +
+    '</div>' +
+    (s ? '<span class="text-xs px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 shrink-0">' + (s.lang === 'ar' ? 'AR' : 'EN') + '</span>' : '') +
+    '</div>';
+  if (!s) {
+    return '<div class="glass rounded-2xl p-4">' + head +
+      '<p class="text-sm text-white/50 mb-3">لسه مفيش ملخص للمحاضرة دي.</p>' +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="w-full py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّص</button>' +
+      '</div>';
+  }
+  const preview = String(s.text || '').split('\n').filter(function(x){ return x.trim(); }).slice(0, 4).join('\n');
+  return '<div class="glass rounded-2xl p-4">' + head +
+    '<pre class="text-sm text-white/75 whitespace-pre-wrap mb-3 max-h-28 overflow-hidden" dir="auto">' + esc(preview) + '</pre>' +
+    '<div class="flex gap-2 flex-wrap">' +
+      '<button onclick="openSummary(\'' + l.id + '\')" class="flex-1 py-2 rounded-xl bg-white/10 text-sm font-bold">افتح</button>' +
+      '<button onclick="sumCopy(\'' + l.id + '\')" class="px-3 py-2 rounded-xl bg-white/5 text-sm">📋 نسخ</button>' +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
+      '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-red-500/15 text-red-200 text-sm">🗑️</button>' +
+    '</div></div>';
+}
+function renderSummaries(){
+  const list = document.getElementById('sumList');
+  if (!list) return;
+  const d = getData();
+  const qEl = document.getElementById('sumSearch');
+  const q = ((qEl && qEl.value) || '').trim().toLowerCase();
+  const sums = d.summaries || [];
+  const rows = (d.lectures || []).filter(function(l){
+    if (!q) return true;
+    const g = (d.groups || []).find(function(x){ return x.id === l.groupId; });
+    return (String(l.title || '') + ' ' + (g ? g.name : '')).toLowerCase().indexOf(q) >= 0;
+  });
+  list.innerHTML = rows.map(function(l){
+    const g = (d.groups || []).find(function(x){ return x.id === l.groupId; });
+    return sumCardHtml(l, sumRecordFor(l.id), g ? g.name : '');
+  }).join('');
+  const empty = document.getElementById('noSummaries');
+  if (empty) empty.classList.toggle('hidden', rows.length > 0);
+  const cnt = document.getElementById('sumCount');
+  if (cnt) {
+    const saved = sums.filter(function(s){ return (d.lectures || []).some(function(l){ return l.id === s.lectureId; }); }).length;
+    cnt.textContent = 'محفوظ: ' + saved + ' ملخص من ' + (d.lectures || []).length + ' محاضرة';
+  }
+}
+let sumOpenId = '';
+let sumEditing = false;
+function sumLectureById(id){ return getData().lectures.find(function(x){ return x.id === id; }); }
+function sumRenderModal(){
+  const box = document.getElementById('sumModalContent');
+  const l = sumLectureById(sumOpenId);
+  if (!box) return;
+  if (!l) { box.innerHTML = '<p class="text-white/60">المحاضرة مش موجودة.</p>'; return; }
+  const s = sumRecordFor(sumOpenId);
+  const head = '<div class="flex items-start justify-between gap-2 mb-4">' +
+    '<div><div class="font-bold text-lg pt">' + esc(l.title) + '</div>' +
+    '<div class="text-xs text-white/45">' + (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') + '</div></div>' +
+    '<button onclick="closeModal(\'sumModal\')" class="text-2xl text-white/60 hover:text-white shrink-0">✕</button>' +
+    '</div>';
+  if (!s) {
+    box.innerHTML = head + '<p class="text-sm text-white/50 mb-4">لسه مفيش ملخص للمحاضرة دي.</p>' +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="w-full py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّص</button>';
+    return;
+  }
+  if (sumEditing) {
+    box.innerHTML = head +
+      '<textarea id="sumEditBox" dir="auto" class="w-full h-72 px-3 py-2 rounded-xl text-sm leading-relaxed">' + esc(s.text) + '</textarea>' +
+      '<div class="flex gap-2 mt-3">' +
+        '<button onclick="sumSaveEdit()" class="flex-1 py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">حفظ</button>' +
+        '<button onclick="sumEditCancel()" class="px-4 py-2.5 rounded-xl bg-white/5 text-sm">إلغاء</button>' +
+      '</div>';
+    return;
+  }
+  box.innerHTML = head +
+    '<pre class="text-sm text-white/85 whitespace-pre-wrap leading-relaxed" dir="auto">' + esc(s.text) + '</pre>' +
+    '<div class="flex gap-2 flex-wrap mt-4">' +
+      '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
+      '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
+      '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
+      '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-red-500/15 text-red-200 text-sm">🗑️ حذف</button>' +
+    '</div>';
+}
+function openSummary(lectureId){
+  sumOpenId = lectureId;
+  sumEditing = false;
+  sumRenderModal();
+  document.getElementById('sumModal').classList.remove('hidden');
+}
+function sumEditStart(){
+  if (!requireOwner()) return;
+  sumEditing = true;
+  sumRenderModal();
+}
+function sumEditCancel(){ sumEditing = false; sumRenderModal(); }
+function sumSaveEdit(){
+  if (!requireOwner()) return;
+  const box = document.getElementById('sumEditBox');
+  if (!box) return;
+  const text = box.value.trim();
+  if (!text) return showToast('⚠️ الملخص فاضي');
+  const data = getData();
+  const rec = sumRecordFor(sumOpenId);
+  if (!rec) return;
+  rec.text = text;
+  rec.at = Date.now();
+  saveData(data);
+  sumEditing = false;
+  sumRenderModal();
+  renderSummaries();
+  showToast('✅ اتعدل واتحفظ');
+}
+function sumCopyText(text){
+  const done = function(){ showToast('✅ اتنسخ'); };
+  const fallback = function(){
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) { showToast('❌ مش قادر أنسخ'); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+}
+function sumCopy(lectureId){
+  const s = sumRecordFor(lectureId);
+  if (s && s.text) sumCopyText(s.text);
+}
+function sumDelete(lectureId){
+  if (!requireOwner()) return;
+  if (!confirm('تحذف الملخص المحفوظ ده؟')) return;
+  const data = getData();
+  data.summaries = (data.summaries || []).filter(function(x){ return x.lectureId !== lectureId; });
+  saveData(data);
+  if (sumOpenId === lectureId) { sumEditing = false; closeModal('sumModal'); }
+  renderSummaries();
+  showToast('🗑️ اتمسح');
+}
+async function sumGen(lectureId){
+  if (!requireOwner()) return;
+  const l = sumLectureById(lectureId);
+  if (!l) return;
+  const url = aiPdf(l);
+  if (!url) return showToast('⚠️ المحاضرة دي ملهاش PDF على السحابة');
+  const lang = aiSummaryLang();
+  showToast('⏳ بلخص المحاضرة... ممكن ياخد من 10 لـ40 ثانية', true);
+  try {
+    const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
+    saveSummary(lectureId, lang, d);
+    if (sumOpenId === lectureId) { sumEditing = false; sumRenderModal(); }
+    renderSummaries();
+    showToast('✅ الملخص اتحفظ');
+  } catch (e) {
+    showToast('❌ ' + aiErrMsg(e), true);
+  }
+}
+
 function openLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
@@ -3075,7 +3579,7 @@ window.__admins = {
 };
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
-const CAT_KEYS = ['groups','lectures','records','schedule','links'];
+const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions'];
 function catOf(s){
   const c = {};
   CAT_KEYS.forEach(k => { c[k] = (s[k] || []).map(x => { if (k === 'lectures') { const y = Object.assign({}, x); delete y.done; return y; } return x; }); });
@@ -3085,7 +3589,7 @@ function mineOf(s){
   return { doneIds: (s.lectures || []).filter(l => l.done).map(l => l.id), completed: s.completed || [] };
 }
 function merge(cat, mine){
-  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], updatedAt: 0 };
+  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], updatedAt: 0 };
   if (cat) CAT_KEYS.forEach(k => { if (Array.isArray(cat[k])) s[k] = JSON.parse(JSON.stringify(cat[k])); });
   const ids = new Set((mine && mine.doneIds) || []);
   s.lectures.forEach(l => { l.done = ids.has(l.id); });
