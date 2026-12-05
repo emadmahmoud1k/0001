@@ -3802,7 +3802,7 @@ window.__admins = {
 };
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
-const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions'];
+const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes'];
 function catOf(s){
   const c = {};
   CAT_KEYS.forEach(k => { c[k] = (s[k] || []).map(x => { if (k === 'lectures') { const y = Object.assign({}, x); delete y.done; return y; } return x; }); });
