@@ -422,7 +422,8 @@
         <h2 class="text-3xl font-bold gradient-text">المحاضرات</h2>
         <p class="text-white/60 text-sm mt-1">تصفح المحاضرات حسب المجموعات</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex gap-2 items-center">
+        <button onclick="openQuickAdd()" class="owner-only btn-primary px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><span>➕</span><span>إضافة محاضرة</span></button>
         <input type="text" id="searchLecture" oninput="renderLectures()" placeholder="🔍 ابحث..." class="px-4 py-2 rounded-xl text-sm w-48">
       </div>
     </div>
@@ -434,7 +435,8 @@
     <div id="lecturesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     <div id="noLectures" class="hidden text-center py-20">
       <div class="text-6xl mb-4">📭</div>
-      <p class="text-white/60">مفيش محاضرات لسه - الأدمن هيضيفها</p>
+      <p class="text-white/60">مفيش محاضرات لسه</p>
+      <button onclick="openQuickAdd()" class="owner-only btn-primary px-5 py-3 rounded-xl text-sm font-bold mt-5">➕ إضافة محاضرة</button>
     </div>
   </section>
 
@@ -692,11 +694,16 @@
         <div class="grid gap-3 mb-4">
           <input type="text" id="lecTitle" placeholder="عنوان المحاضرة" class="px-4 py-3 rounded-xl">
           <select id="lecGroup" class="w-full px-4 py-3 rounded-xl">
-            <option value="">اختر المجموعة</option>
+            <option value="">بدون مادة</option>
           </select>
+          <input type="file" id="lecFile" multiple accept="application/pdf,image/*,audio/*,video/*" class="px-4 py-3 rounded-xl text-sm">
+          <div id="lecUpload" class="up-wrap hidden">
+            <div class="up-bar"><div class="up-fill"></div></div>
+            <div class="up-txt"></div>
+          </div>
         </div>
-        <button id="btnAddLecture" onclick="addLecture()" class="btn-primary px-6 py-3 rounded-xl font-bold w-full">+ إضافة المحاضرة</button>
-        <p class="text-xs text-white/50 mt-2">بعد ما تضيفها، افتح المحاضرة عشان تزود الملفات والوصف والمدة ورابط الفيديو.</p>
+        <button id="btnAddLecture" onclick="addLecture()" class="btn-primary px-6 py-3 rounded-xl font-bold w-full">+ إضافة المحاضرة ورفع الملف</button>
+        <p class="text-xs text-white/50 mt-2">تقدر تختار ملف PDF أو صور أو تسجيل صوتي، وهيترفع على السحابة مع المحاضرة. وبعد كده تقدر تفتح المحاضرة وتزود الوصف والمدة ورابط الفيديو.</p>
         <div class="mt-6">
           <h4 class="font-bold mb-3">المحاضرات المضافة:</h4>
           <div id="adminLecturesList" class="space-y-2"></div>
@@ -807,6 +814,30 @@
 <div id="lectureModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
   <div class="glass-strong rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto scrollbar slide-in">
     <div id="lectureModalContent"></div>
+  </div>
+</div>
+
+<!-- Quick add lecture -->
+<div id="quickAddModal" class="hidden fixed inset-0 z-[120] modal-overlay flex items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto scrollbar slide-in p-6">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="text-xl font-bold gradient-text">إضافة محاضرة</h3>
+      <button onclick="closeModal('quickAddModal')" class="px-3 py-1 rounded-lg bg-white/5 text-white/60">✕</button>
+    </div>
+    <div class="space-y-3">
+      <input id="qaTitle" type="text" placeholder="عنوان المحاضرة (مثال: محاضرة 1 - الضغط)" class="w-full px-4 py-3 rounded-xl text-sm">
+      <select id="qaGroup" class="w-full px-4 py-3 rounded-xl text-sm"></select>
+      <input id="qaFiles" type="file" multiple accept="application/pdf,image/*,audio/*,video/*" class="w-full px-4 py-3 rounded-xl text-sm">
+      <p class="text-xs text-white/40">الملفات اختيارية - تقدر ترفعها بعدين من جوه المحاضرة</p>
+      <div id="qaUpload" class="up-wrap hidden">
+        <div class="up-bar"><div class="up-fill"></div></div>
+        <div class="up-txt"></div>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button id="qaSave" onclick="quickAddLecture()" class="flex-1 btn-primary py-3 rounded-xl text-sm font-bold">+ إضافة المحاضرة</button>
+      <button onclick="closeModal('quickAddModal')" class="px-4 py-3 rounded-xl bg-white/5 text-sm">إلغاء</button>
+    </div>
   </div>
 </div>
 
@@ -1161,6 +1192,8 @@ function refreshAdminData(){
     const el = document.getElementById(id);
     if (el) el.innerHTML = groupOpts;
   });
+  const lg = document.getElementById('lecGroup');
+  if (lg && lg.options.length) lg.options[0].textContent = 'بدون مادة (اختياري)';
   const lectureOpts = '<option value="">بدون محاضرة معينة</option>' + data.lectures.map(l => {
     const g = data.groups.find(x => x.id === l.groupId);
     return '<option value="' + l.id + '">' + esc((g ? g.name + ' — ' : '') + l.title) + '</option>';
@@ -1278,18 +1311,82 @@ function renderAdminGroups(){
 }
 
 // ============ LECTURES ============
+// إنشاء محاضرة + رفع ملفاتها في خطوة واحدة (بيستخدمه فورم لوحة التحكم وفورم صفحة المحاضرات)
+function createLectureNow(title, groupId, files, boxId, btn, onDone){
+  const lec = { id: genId(), title: title, groupId: groupId || '', teacher: '', duration: '', videoUrl: '', desc: '', files: [], links: [], done: false, createdAt: Date.now() };
+  const data = getData();
+  data.lectures.push(lec);
+  saveData(data);
+  const finish = function(){
+    refreshAdminData();
+    if (typeof refreshActive === 'function') refreshActive();
+    showToast(files && files.length ? '✅ المحاضرة اترفعت' : '✅ المحاضرة اتضافت، افتحها عشان تزود ملفاتها');
+    if (onDone) onDone(lec.id); else openLecture(lec.id);
+  };
+  if (!files || !files.length) return finish();
+  cloudBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ بيرفع...'; }
+  uploadFilesToCloud(files, boxId)
+    .then(function(meta){
+      const d2 = getData();
+      const l2 = d2.lectures.find(function(x){ return x.id === lec.id; });
+      if (l2) { l2.files = (l2.files || []).concat(meta); saveData(d2); }
+      upUI(boxId, 100, '✓ اترفع', 'ok');
+      cloudBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '+ إضافة المحاضرة'; }
+      finish();
+    })
+    .catch(function(e){
+      cloudBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '+ إضافة المحاضرة'; }
+      const msg = (typeof sbErrText === 'function') ? sbErrText(e) : 'مشكلة في الرفع';
+      upUI(boxId, 0, '❌ ' + msg, 'err');
+      showToast('❌ ' + msg + ' - المحاضرة اتضافت، جرب ترفع الملف من جواها', true);
+      setTimeout(finish, 1800);
+    });
+}
+// فورم لوحة التحكم
 function addLecture(){
   if (!requireOwner()) return;
+  if (cloudBusy) return showToast('⏳ استنى الرفع اللي شغال يخلص');
   const title = document.getElementById('lecTitle').value.trim();
-  const groupId = document.getElementById('lecGroup').value;
+  const groupId = document.getElementById('lecGroup').value || '';
+  const fi = document.getElementById('lecFile');
+  const files = Array.from((fi && fi.files) || []);
   if (!title) return showToast('⚠️ ادخل عنوان المحاضرة');
-  const lecture = { id: genId(), title, groupId, teacher: '', duration: '', videoUrl: '', desc: '', files: [], links: [], done: false, createdAt: Date.now() };
-  const data = getData();
-  data.lectures.push(lecture);
-  saveData(data);
   document.getElementById('lecTitle').value = '';
-  refreshAdminData();
-  showToast('✅ تم إضافة المحاضرة، افتحها عشان تزود ملفاتها');
+  if (fi) fi.value = '';
+  document.getElementById('lecUpload').classList.add('hidden');
+  createLectureNow(title, groupId, files, 'lecUpload', document.getElementById('btnAddLecture'), null);
+}
+// إضافة سريعة من صفحة المحاضرات (مش محتاجة مجموعة)
+function openQuickAdd(){
+  if (!requireOwner()) return;
+  const d = getData();
+  const sel = document.getElementById('qaGroup');
+  sel.innerHTML = '<option value="">بدون مادة</option>' +
+    (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+  document.getElementById('qaTitle').value = '';
+  const fi = document.getElementById('qaFiles');
+  fi.value = '';
+  document.getElementById('qaUpload').classList.add('hidden');
+  const btn = document.getElementById('qaSave');
+  btn.disabled = false;
+  btn.textContent = '+ إضافة المحاضرة';
+  document.getElementById('quickAddModal').classList.remove('hidden');
+  setTimeout(function(){ document.getElementById('qaTitle').focus(); }, 100);
+}
+function quickAddLecture(){
+  if (!requireOwner()) return;
+  if (cloudBusy) return showToast('⏳ استنى الرفع اللي شغال يخلص');
+  const title = document.getElementById('qaTitle').value.trim();
+  if (!title) return showToast('⚠️ اكتب عنوان المحاضرة');
+  const groupId = document.getElementById('qaGroup').value || '';
+  const files = Array.from(document.getElementById('qaFiles').files || []);
+  createLectureNow(title, groupId, files, 'qaUpload', document.getElementById('qaSave'), function(id){
+    closeModal('quickAddModal');
+    openLecture(id);
+  });
 }
 // مسح محاضرة بملفاتها ولينكاتها (الوظيفة الأساسية)
 function removeLecture(id){
