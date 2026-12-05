@@ -2145,7 +2145,7 @@ function quizHtml(qs, key){
         }
         return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
           (answered ? ' disabled' : '') +
-          ' class="block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ' + cls + '">' + esc(o) + '</button>';
+          ' class="block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm pt ' + cls + '">' + esc(o) + '</button>';
       }).join('');
       const res = answered
         ? (mine === correct
@@ -2203,7 +2203,7 @@ function quizPick(key, qi, oi){
   if (row) {
     let extra = (oi === correct)
       ? '<div class="text-xs mt-1 text-emerald-300">✓ صح</div>'
-      : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>';
+      : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: <span class="pt">' + esc((q.options || [])[correct] || '') + '</span></div>';
     if (q.why) extra += '<div class="text-xs mt-1 text-white/60">ليه؟ ' + esc(q.why) + '</div>';
     row.insertAdjacentHTML('beforeend', extra);
   }
