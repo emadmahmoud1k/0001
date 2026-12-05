@@ -346,6 +346,7 @@
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
       <button onclick="showSection('schedule')" class="nav-item" data-nav="schedule">الجدول</button>
       <button onclick="showSection('links')" class="nav-item" data-nav="links">لنكات الحل</button>
+      <button onclick="showSection('mistakes')" class="nav-item" data-nav="mistakes">الغلطات</button>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="openAccountModal()" id="accBtn" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white/10 hover:bg-white/20 transition">
@@ -368,6 +369,7 @@
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
     <button onclick="showSection('schedule')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="schedule">الجدول</button>
     <button onclick="showSection('links')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="links">لنكات الحل</button>
+    <button onclick="showSection('mistakes')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="mistakes">الغلطات</button>
   </div>
 </nav>
 
@@ -506,6 +508,7 @@
         <p class="text-white/60 text-sm mt-1">تصفح المحاضرات حسب المجموعات</p>
       </div>
       <div class="flex gap-2 items-center">
+        <button onclick="showSection('mistakes')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:rgba(212,167,44,.15);border:1px solid rgba(212,167,44,.35);color:#E8C257"><span>🧠</span><span>الغلطات</span><span id="mistPill" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0</span></button>
         <button onclick="openQuickAdd()" class="owner-only btn-primary px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><span>➕</span><span>إضافة محاضرة</span></button>
         <input type="text" id="searchLecture" oninput="renderLectures()" placeholder="🔍 ابحث..." class="px-4 py-2 rounded-xl text-sm w-48">
       </div>
@@ -705,6 +708,24 @@
         <button onclick="aiChatSend()" class="px-5 py-3 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 text-sm font-bold">ابعت</button>
       </div>
     </div>
+  </section>
+
+  <!-- MISTAKES SECTION -->
+  <section id="section-mistakes" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">الغلطات</h2>
+        <p class="text-white/60 text-sm mt-1">كل سؤال غلطت فيه محفوظ هنا - ذاكره قبل الامتحان</p>
+      </div>
+      <button onclick="startMistakePractice()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">🎯 تدريب على الغلطات</button>
+    </div>
+    <div id="mistStats" class="glass rounded-2xl px-4 py-3 mb-5 text-sm text-white/70"></div>
+    <div id="mistList"></div>
+    <div id="noMistakes" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">🎉</div>
+      <p class="text-white/60">مفيش غلطات محفوظة دلوقتي. حل أي كويز من المحاضرات، وأي سؤال تغلط فيه هيتحفظ هنا.</p>
+    </div>
+    <div id="mistFixedWrap" class="mt-8"></div>
   </section>
 
   <!-- SUMMARIES SECTION -->
@@ -1313,6 +1334,7 @@ function showSection(name){
   if (name === 'summaries') renderSummaries();
   if (name === 'files') renderFiles();
   if (name === 'solutions') renderSolutions();
+  if (name === 'mistakes') renderMistakes();
   if (name === 'home') { updateStats(); renderExam(); }
 }
 
@@ -1321,6 +1343,7 @@ function renderAll(){
   // (showSection already calls its own renderer), so we stop rebuilding hidden sections
   // on every data change.
   updateStats();
+  updateMistCount();
   renderExam();
   refreshActive();
   renderNotif();
@@ -2158,6 +2181,14 @@ function quizPick(key, qi, oi){
   st.picked[qi] = oi;
   st.locked[qi] = true;
   const correct = Number(q.answer);
+  if (String(key).indexOf('stored-') === 0) {
+    if (oi !== correct) {
+      const qz = (getData().quizzes || []).find(function(x){ return x.id === String(key).slice(7); });
+      if (qz) mistAdd(qz, q, oi);
+    }
+  } else if (key === 'practice-mistakes' && oi === correct && q.k) {
+    mistFix(q.k);
+  }
   const row = document.getElementById('q-' + key + '-' + qi);
   (q.options || []).forEach(function(_, k){
     const el = document.getElementById('o-' + key + '-' + qi + '-' + k);
@@ -2500,12 +2531,12 @@ function groupedSections(tab, rows, q, keyOfGroup, keyOfLecture, rowHtml){
 function quizQuestions(q){
   if (!q) return [];
   if (Array.isArray(q.qs) && q.qs.length) return q.qs;
-  if (Array.isArray(q.a)) return q.a.map(function(x){ return { q: x[0], options: x[1] || [], answer: x[2] }; });
+  if (Array.isArray(q.a)) return q.a.map(function(x){ return { q: x[0], options: x[1] || [], answer: x[2], why: x[3] || '' }; });
   return [];
 }
 function packQuiz(q){
   const qs = quizQuestions(q);
-  return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: qs.length, a: qs.map(function(x){ return [x.q, x.options || [], Number(x.answer)]; }) };
+  return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: qs.length, a: qs.map(function(x){ return [x.q, x.options || [], Number(x.answer), x.why || '']; }) };
 }
 function quizReady(qid){
   return !!(getData().quizzes || []).find(function(q){ return q.id === qid && quizQuestions(q).length; });
@@ -2708,6 +2739,153 @@ function renderFiles(){
   if (empty) empty.classList.toggle('hidden', shown.length > 0);
   const cnt = document.getElementById('filesCount');
   if (cnt) cnt.textContent = 'ظاهر: ' + shown.length + ' ملف من ' + rows.length;
+}
+
+// ===== الغلطات: بنك الأسئلة اللي غلطت فيها =====
+const MIST_KEY = 'studyHubMistakes';
+function mistAll(){
+  try {
+    const o = JSON.parse(localStorage.getItem(MIST_KEY) || '{}') || {};
+    return { open: Array.isArray(o.open) ? o.open : [], fixed: Array.isArray(o.fixed) ? o.fixed : [] };
+  } catch (e) { return { open: [], fixed: [] }; }
+}
+function mistSave(m){
+  const out = { open: (m.open || []).slice(-600), fixed: (m.fixed || []).slice(-400) };
+  try { localStorage.setItem(MIST_KEY, JSON.stringify(out)); } catch (e) {}
+  updateMistCount();
+  try { setTimeout(function(){ if (window.__hubChanged) window.__hubChanged(); }, 900); } catch (e) {}
+}
+function mistKeyOf(q){ return String((q && q.q) || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 160); }
+function mistAdd(quiz, q, picked){
+  const k = mistKeyOf(q);
+  if (!k) return;
+  const m = mistAll();
+  const i = m.open.findIndex(function(x){ return x.k === k && x.quizId === quiz.id; });
+  if (i >= 0) {
+    m.open[i].picked = picked; m.open[i].at = Date.now(); m.open[i].wrong = (m.open[i].wrong || 1) + 1;
+  } else {
+    m.open.push({ k: k, quizId: quiz.id, lectureId: quiz.lectureId || '', groupId: quiz.groupId || '', q: q.q, options: q.options || [], answer: Number(q.answer), why: q.why || '', picked: picked, at: Date.now(), wrong: 1 });
+  }
+  m.fixed = m.fixed.filter(function(x){ return !(x.k === k && x.quizId === quiz.id); });
+  mistSave(m);
+}
+function mistFix(k){
+  const m = mistAll();
+  const i = m.open.findIndex(function(x){ return x.k === k; });
+  if (i < 0) return;
+  const row = m.open.splice(i, 1)[0];
+  row.fixedAt = Date.now();
+  m.fixed.push(row);
+  mistSave(m);
+}
+function mistMergeRemote(mr){
+  if (!mr || (!Array.isArray(mr.open) && !Array.isArray(mr.fixed))) return false;
+  const key = function(x){ return x.k + '|' + x.quizId; };
+  const local = mistAll();
+  const open = {}, fixed = {};
+  local.open.forEach(function(x){ open[key(x)] = x; });
+  local.fixed.forEach(function(x){ fixed[key(x)] = x; });
+  let changed = false;
+  (mr.fixed || []).forEach(function(x){ const kk = key(x); if (!fixed[kk]) { fixed[kk] = x; changed = true; } });
+  (mr.open || []).forEach(function(x){
+    const kk = key(x);
+    if (fixed[kk]) return;
+    const cur = open[kk];
+    if (!cur) { open[kk] = x; changed = true; }
+    else if ((x.at || 0) > (cur.at || 0)) { open[kk] = x; changed = true; }
+  });
+  Object.keys(open).forEach(function(kk){ if (fixed[kk]) { delete open[kk]; changed = true; } });
+  if (!changed) return false;
+  try {
+    localStorage.setItem(MIST_KEY, JSON.stringify({ open: Object.keys(open).map(function(k){ return open[k]; }), fixed: Object.keys(fixed).map(function(k){ return fixed[k]; }) }));
+  } catch (e) { return false; }
+  updateMistCount();
+  return true;
+}
+function updateMistCount(){
+  const m = mistAll();
+  const pill = document.getElementById('mistPill');
+  if (pill) pill.textContent = String((m.open || []).length);
+}
+function mistRowHtml(x, isFixed){
+  const your = (x.options || [])[x.picked];
+  const right = (x.options || [])[x.answer];
+  return '<div class="glass rounded-xl p-3 mb-2">' +
+    '<div class="text-sm font-bold leading-relaxed mb-2">' + esc(x.q || '') + '</div>' +
+    '<div class="text-xs text-red-300 mb-1">إجابتك: ' + esc(your === undefined ? '—' : your) + '</div>' +
+    '<div class="text-xs text-emerald-300">الصح: ' + esc(right === undefined ? '—' : right) + '</div>' +
+    (x.why ? '<div class="text-xs text-white/60 mt-1">ليه؟ ' + esc(x.why) + '</div>' : '') +
+    '<div class="text-[11px] text-white/35 mt-2">' + (isFixed ? ('اتظبطت ✓ ' + sumDate(x.fixedAt)) : ('غلطتها ' + (x.wrong || 1) + ' مرة')) + '</div>' +
+    '</div>';
+}
+function renderMistakes(){
+  const list = document.getElementById('mistList');
+  if (!list) return;
+  const m = mistAll();
+  const d = getData();
+  const gname = function(id){ const g = (d.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : 'بدون مادة'; };
+  const lname = function(id){ const l = (d.lectures || []).find(function(x){ return x.id === id; }); return l ? l.title : 'بدون محاضرة'; };
+  const tree = {};
+  (m.open || []).forEach(function(x){
+    const g = x.groupId || '', l = x.lectureId || '';
+    tree[g] = tree[g] || {};
+    (tree[g][l] = tree[g][l] || []).push(x);
+  });
+  let html = '';
+  Object.keys(tree).forEach(function(g){
+    const lecs = tree[g];
+    const total = Object.keys(lecs).reduce(function(a, k){ return a + lecs[k].length; }, 0);
+    html += '<div class="mb-7"><div class="flex items-center justify-between mb-3 flex-wrap gap-2">' +
+      '<h3 class="font-bold text-lg" style="color:#E8C257">' + esc(gname(g)) + '</h3>' +
+      '<span class="text-xs px-2 py-1 rounded-lg bg-white/10 text-white/60">' + total + ' سؤال</span></div>';
+    Object.keys(lecs).forEach(function(l){
+      html += '<div class="mb-4"><div class="text-sm font-bold text-white/80 mb-2">' + esc(lname(l)) +
+        ' <span class="text-white/40 text-xs">(' + lecs[l].length + ')</span></div>' +
+        lecs[l].map(function(x){ return mistRowHtml(x, false); }).join('') + '</div>';
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+  const no = document.getElementById('noMistakes');
+  if (no) no.classList.toggle('hidden', (m.open || []).length > 0);
+  const fw = document.getElementById('mistFixedWrap');
+  if (fw) {
+    const fx = (m.fixed || []).slice().reverse();
+    fw.innerHTML = fx.length
+      ? ('<div class="flex items-center justify-between mb-3 flex-wrap gap-2"><h3 class="font-bold text-lg text-emerald-300">اتظبطت (' + fx.length + ')</h3>' +
+         '<button onclick="clearMistFixed()" class="px-3 py-1.5 rounded-lg bg-white/10 text-white/60 text-xs">امسح السجل</button></div>' +
+         fx.slice(0, 80).map(function(x){ return mistRowHtml(x, true); }).join(''))
+      : '';
+  }
+  const stats = document.getElementById('mistStats');
+  if (stats) {
+    const subs = Object.keys(tree).length;
+    stats.innerHTML = (m.open || []).length
+      ? ('عندك <b style="color:#E8C257">' + m.open.length + '</b> سؤال غلط في ' + subs + ' مادة — و <b class="text-emerald-300">' + (m.fixed || []).length + '</b> سؤال اتظبط قبل كده')
+      : ('مفيش غلطات محفوظة دلوقتي — <b class="text-emerald-300">' + (m.fixed || []).length + '</b> سؤال اتظبط قبل كده');
+  }
+  updateMistCount();
+}
+function clearMistFixed(){
+  if (!confirm('تمسح سجل الأسئلة اللي اتظبطت؟')) return;
+  const m = mistAll();
+  m.fixed = [];
+  mistSave(m);
+  renderMistakes();
+}
+function startMistakePractice(){
+  const m = mistAll();
+  const open = (m.open || []).slice();
+  if (!open.length) { showToast('مفيش غلطات تتدرب عليها 🎉'); return; }
+  const qs = open.map(function(x){ return { q: x.q, options: x.options || [], answer: Number(x.answer), why: x.why || '', k: x.k }; });
+  for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+  window.__quiz = window.__quiz || {};
+  delete window.__quiz['practice-mistakes'];
+  const ttl = document.getElementById('quizModalTitle');
+  if (ttl) ttl.textContent = '🎯 تدريب على الغلطات (' + qs.length + ' سؤال)';
+  const box = document.getElementById('quizModalBody');
+  renderQuizInto(box, qs, 'practice-mistakes', '');
+  document.getElementById('quizModal').classList.remove('hidden');
 }
 
 // ===== الملخصات: حفظ وعرض وتعديل =====
@@ -3983,6 +4161,8 @@ function push(){
     pushTimer = null;
     const cur = window.__hub.current();
     const mine = mineOf(cur);
+    const mm = mistAll();
+    if ((mm.open || []).length || (mm.fixed || []).length) mine.mistakes = mm;
     const at = cur.updatedAt || Date.now();
     lastPushed = at;
     setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
@@ -4060,6 +4240,7 @@ async function onLogin(user){
   const uat = usnap.exists() ? (usnap.data().updatedAt || 0) : 0;
   remoteMine = um;
   if (remoteMine) remoteMine.__at = uat;
+  if (um && um.mistakes) { try { mistMergeRemote(um.mistakes); } catch (e) {} }
   // Owner migration: old per-account data (full site) becomes the shared catalog on first login
   if (isOwner && !remoteCat && oldFull) {
     remoteCat = catOf(oldFull);
@@ -4122,6 +4303,7 @@ async function onLogin(user){
     if ((d.updatedAt || 0) > (cur.updatedAt || 0) && d.updatedAt !== lastPushed) {
       const r = parseDoc(d);
       if (!r || !Array.isArray(r.doneIds)) return;
+      if (r.mistakes) { try { if (mistMergeRemote(r.mistakes)) renderMistakes(); } catch (e) {} }
       remoteMine = r; remoteMine.__at = d.updatedAt;
       remoteCat = catOf(cur);
       show(key);
