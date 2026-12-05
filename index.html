@@ -689,6 +689,8 @@
           <option value="100">100 سؤال</option>
         </select>
         <button onclick="aiChatQuizShortcut()" class="flex-1 py-3 px-5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
+        <button onclick="aiChatQuick('اشرحلي المحاضرة كلها')" class="flex-1 py-3 px-5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">📖 اشرحلي المحاضرة</button>
+        <button onclick="aiChatQuick('ترجم المحاضرة للعربي')" class="flex-1 py-3 px-5 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">🌐 ترجمة</button>
       </div>
 
       <div id="aiChat" class="space-y-3 mb-4 max-h-[60vh] overflow-y-auto scrollbar"></div>
@@ -1209,11 +1211,11 @@ let currentEmail = '';
 let isOwner = false;
 let currentGroupFilter = 'all';
 
-function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], updatedAt: 0 }; }
+function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], updatedAt: 0 }; }
 function normalize(s){
   const d = blank();
   if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
-  ['groups','lectures','records','schedule','links','completed','summaries','solutions','quizzes'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['groups','lectures','records','schedule','links','completed','summaries','solutions','quizzes','translations'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   s.lectures.forEach(l => {
     if (!Array.isArray(l.links)) l.links = [];
     if (!Array.isArray(l.files)) l.files = [];
@@ -2197,10 +2199,58 @@ async function aiQuizTo(box, lecture, total, key){
   renderQuizInto(box, qs, key, '');
   return qs;
 }
+function getTranslation(lid){
+  return (getData().translations || []).find(function(t){ return t.lectureId === lid && t.lang === 'ar'; });
+}
+function renderTranslationHtml(t){
+  const pts = (t.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  const terms = (t.terms || []).map(function(x){ return '<div class="mb-1"><span class="text-indigo-300 font-bold">' + esc(x.term || '') + '</span> <span class="text-white/70">' + esc(x.meaning || '') + '</span></div>'; }).join('');
+  const exam = (t.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  return '<div class="text-xs text-white/45 mb-2">نسخة عربية مختصرة من المحاضرة، من ملف المحاضرة نفسه.</div>' +
+    (t.title ? '<div class="font-bold text-base mb-2">' + esc(t.title) + '</div>' : '') +
+    (pts ? '<div class="font-bold text-indigo-200 mb-1">المحتوى بالعربي</div><ul class="list-disc pr-5 text-white/80 mb-3">' + pts + '</ul>' : '') +
+    (terms ? '<div class="font-bold text-indigo-200 mb-1">مصطلحات</div><div class="mb-3">' + terms + '</div>' : '') +
+    (exam ? '<div class="font-bold text-amber-200 mb-1">مهم للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
+}
+function renderExplainHtml(t){
+  const pts = (t.points || []).map(function(x, i){ return '<div class="mb-2"><span class="text-indigo-300 font-bold">' + (i + 1) + '.</span> <span class="text-white/85">' + esc(x) + '</span></div>'; }).join('');
+  const terms = (t.terms || []).map(function(x){ return '<span class="inline-block ml-2 mb-1 px-2 py-1 rounded-lg bg-white/5 text-xs"><span class="text-indigo-300 font-bold">' + esc(x.term || '') + '</span> ' + esc(x.meaning || '') + '</span>'; }).join('');
+  const exam = (t.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  return '<div class="font-bold text-base mb-2">' + (t.title ? esc(t.title) : 'شرح المحاضرة') + '</div>' + pts +
+    (terms ? '<div class="font-bold text-indigo-200 mt-3 mb-1">مصطلحات</div><div>' + terms + '</div>' : '') +
+    (exam ? '<div class="font-bold text-amber-200 mt-3 mb-1">أهم حاجات للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
+}
+async function aiTranslation(lecture){
+  const cached = getTranslation(lecture.id);
+  if (cached && (cached.points || []).length) return cached;
+  const url = aiPdf(lecture);
+  if (!url) throw new Error('no_pdf');
+  const d = await aiFetch({ mode: 'translate', fileUrl: url, lang: 'ar' });
+  const rec = { lectureId: lecture.id, lang: 'ar', title: d.title || '', points: d.points || [], terms: d.terms || [], exam: d.exam || [], at: Date.now() };
+  const cur = JSON.parse(JSON.stringify(getData()));
+  cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.lang === 'ar'); });
+  cur.translations.push(rec);
+  saveData(cur);
+  return rec;
+}
+async function aiTranslate(id){
+  const l = getData().lectures.find(function(x){ return x.id === id; });
+  const box = aiBox(id);
+  if (!l || !box) return;
+  try {
+    box.innerHTML = '<p class="text-white/60">⏳ بجهّز نسخة عربية من المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
+    const t = await aiTranslation(l);
+    box.innerHTML = renderTranslationHtml(t);
+  } catch (e) {
+    box.innerHTML = aiErrHtml(e);
+  }
+}
+
 async function aiRun(id, mode){
   const l = getData().lectures.find(function(x){ return x.id === id; });
   const box = aiBox(id);
   if (!l || !box) return;
+  if (mode === 'translate') { await aiTranslate(id); return; }
   if (mode === 'quiz') {
     const total = quizCount('aiCount-' + id);
     try {
@@ -2304,6 +2354,8 @@ function aiParseIntent(text){
   const quizWord = /(سؤال|أسئلة|اسئلة|كويز|كويزات|امتحن|اختبر|اختبار)/.test(t);
   const n = aiArabicNum(t);
   if (quizWord) return { kind: 'quiz', count: n || 10 };
+  if (/(ترجم|ترجمة|translate)/i.test(t)) return { kind: 'translate' };
+  if (/(اشرح|اشرحلي|شرح|فسر|explain)/i.test(t)) return { kind: 'explain' };
   if (/(لخص|لخّص|ملخص|summary)/i.test(t)) return { kind: 'summary' };
   return { kind: 'ask' };
 }
@@ -2335,6 +2387,10 @@ async function aiChatSend(){
       const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
       bubble.innerHTML = summaryHtml(d);
       await saveSummarySticky(l.id, lang, d);
+    } else if (intent.kind === 'translate' || intent.kind === 'explain') {
+      bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز نسخة عربية من المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
+      const tr = await aiTranslation(l);
+      bubble.innerHTML = intent.kind === 'translate' ? renderTranslationHtml(tr) : renderExplainHtml(tr);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
@@ -2400,6 +2456,9 @@ function groupedSections(tab, rows, q, keyOfGroup, keyOfLecture, rowHtml){
   }).join('');
 }
 
+function quizReady(qid){
+  return !!(getData().quizzes || []).find(function(q){ return q.id === qid && (q.qs || []).length; });
+}
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
@@ -2420,6 +2479,7 @@ function solRecords(){
     out.push({ id: x.id, kind: 'file', name: x.title || x.name || 'ملف حل', fileName: x.name || '', type: x.type || '', size: x.size || 0, url: x.url || '', path: x.path || '', groupId: x.groupId || '', lectureId: x.lectureId || '', at: x.at || 0 });
   });
   (d.links || []).forEach(function(k){
+    if (k.quizId && !quizReady(k.quizId)) return;
     out.push({ id: k.id, kind: 'link', name: k.title || 'لينك حل', fileName: '', type: 'link', size: 0, url: k.url || '', quizId: k.quizId || '', path: '', groupId: k.groupId || '', lectureId: k.lectureId || '', at: 0 });
   });
   return out;
@@ -2897,6 +2957,7 @@ function openLecture(id){
             <option value="100">100 سؤال</option>
           </select>
           <button onclick="aiRun('${l.id}','quiz')" class="flex-1 py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
+          <button onclick="aiRun('${l.id}','translate')" class="flex-1 py-2.5 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">🌐 ترجمة</button>
         </div>
         <div id="aiBox-${l.id}" class="mt-3 text-sm"></div>
       </div>
@@ -3182,6 +3243,7 @@ function renderLinks(){
   if (empty) empty.classList.add('hidden');
   const byGroup = {};
   data.links.forEach(function(l){
+    if (l.quizId && !quizReady(l.quizId)) return;
     const g = (data.groups || []).find(function(x){ return x.id === l.groupId; });
     const gk = g ? g.name : 'بدون مادة';
     (byGroup[gk] = byGroup[gk] || []).push(l);
@@ -3802,7 +3864,7 @@ window.__admins = {
 };
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
-const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes'];
+const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations'];
 function catOf(s){
   const c = {};
   CAT_KEYS.forEach(k => { c[k] = (s[k] || []).map(x => { if (k === 'lectures') { const y = Object.assign({}, x); delete y.done; return y; } return x; }); });
@@ -3812,7 +3874,7 @@ function mineOf(s){
   return { doneIds: (s.lectures || []).filter(l => l.done).map(l => l.id), completed: s.completed || [] };
 }
 function merge(cat, mine){
-  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], updatedAt: 0 };
+  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], updatedAt: 0 };
   if (cat) CAT_KEYS.forEach(k => { if (Array.isArray(cat[k])) s[k] = JSON.parse(JSON.stringify(cat[k])); });
   const ids = new Set((mine && mine.doneIds) || []);
   s.lectures.forEach(l => { l.done = ids.has(l.id); });
