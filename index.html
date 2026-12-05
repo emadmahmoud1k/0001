@@ -1220,7 +1220,10 @@ function normalize(s){
     l.done = !!l.done;
   });
   s.records.forEach(r => { if (!r.lectureId) r.lectureId = ''; if (!r.groupId) r.groupId = ''; });
-  s.links.forEach(l => { if (!l.lectureId) l.lectureId = ''; });
+  s.links.forEach(l => {
+    if (!l.lectureId) l.lectureId = '';
+    if (!l.quizId && typeof l.url === 'string' && l.url.indexOf('inapp:') === 0) { l.quizId = l.url.slice(6); l.url = ''; }
+  });
   if (!s.updatedAt) s.updatedAt = 0;
   return s;
 }
@@ -1388,6 +1391,13 @@ function openAdminPanel(){
   refreshAdminData();
 }
 function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+document.addEventListener('click', function(e){
+  const a = e.target && e.target.closest ? e.target.closest('a[href^="inapp:"]') : null;
+  if (!a) return;
+  e.preventDefault();
+  const qid = String(a.getAttribute('href') || '').slice(6);
+  if (qid && typeof openStoredQuiz === 'function') openStoredQuiz(qid);
+}, true);
 
 function showAdminTab(tab){
   document.querySelectorAll('.admin-tab-content').forEach(t => t.classList.add('hidden'));
@@ -2410,7 +2420,7 @@ function solRecords(){
     out.push({ id: x.id, kind: 'file', name: x.title || x.name || 'ملف حل', fileName: x.name || '', type: x.type || '', size: x.size || 0, url: x.url || '', path: x.path || '', groupId: x.groupId || '', lectureId: x.lectureId || '', at: x.at || 0 });
   });
   (d.links || []).forEach(function(k){
-    out.push({ id: k.id, kind: 'link', name: k.title || 'لينك حل', fileName: '', type: 'link', size: 0, url: k.url || '', path: '', groupId: k.groupId || '', lectureId: k.lectureId || '', at: 0 });
+    out.push({ id: k.id, kind: 'link', name: k.title || 'لينك حل', fileName: '', type: 'link', size: 0, url: k.url || '', quizId: k.quizId || '', path: '', groupId: k.groupId || '', lectureId: k.lectureId || '', at: 0 });
   });
   return out;
 }
@@ -2423,9 +2433,9 @@ function solRefreshSelects(){
 }
 function solRowHtml(r){
   const icon = r.kind === 'link' ? '🔗' : (fileKindOf(r.type, r.fileName) === 'image' ? '🖼️' : '📄');
-  const inapp = r.url && r.url.indexOf('inapp:') === 0;
-  const act = inapp
-    ? '<button onclick="openStoredQuiz(\'' + esc(r.url.slice(6)) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">افتح الكويز</button>'
+  const qid = r.quizId || ((r.url && r.url.indexOf('inapp:') === 0) ? r.url.slice(6) : '');
+  const act = qid
+    ? '<button onclick="openStoredQuiz(\'' + esc(qid) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">افتح الكويز</button>'
     : (r.url
       ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
         '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>'
@@ -3210,8 +3220,8 @@ function linkRowHtml(l, suffix){
         '<div class="text-sm font-bold leading-snug" style="white-space:normal;overflow-wrap:anywhere">' + esc(lecTitle) + '</div>' +
         '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : (l.type === 'quiz' ? ' - كويز الموقع' : '')) + (suffix || '') + '</div>' +
       '</div>' +
-      (l.url && l.url.indexOf('inapp:') === 0
-        ? '<button onclick="openStoredQuiz(\'' + esc(l.url.slice(6)) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">افتح</button>'
+      ((l.quizId || (l.url && l.url.indexOf('inapp:') === 0))
+        ? '<button onclick="openStoredQuiz(\'' + esc(l.quizId || l.url.slice(6)) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">افتح</button>'
         : '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">فتح ↗️</a>') +
     '</div>' +
   '</div>';
