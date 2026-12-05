@@ -2135,7 +2135,7 @@ async function aiRun(id, mode){
     if (!url) throw new Error('no_pdf');
     const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: aiSummaryLang() });
     renderSummaryInto(box, d);
-    saveSummary(id, aiSummaryLang(), d);
+    await saveSummarySticky(id, aiSummaryLang(), d);
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
   }
@@ -2151,9 +2151,29 @@ function renderAiTab(){
   const q = ((qEl && qEl.value) || '').trim().toLowerCase();
   const list = (getData().lectures || []).filter(function(l){ return !q || String(l.title || '').toLowerCase().indexOf(q) >= 0; });
   const prev = aiTabId || sel.value;
-  sel.innerHTML = list.length
-    ? list.map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('')
-    : '<option value="">مفيش محاضرات</option>';
+  if (list.length) {
+    const groups = getData().groups || [];
+    const byGroup = {};
+    list.forEach(function(l){ const k = l.groupId || ''; (byGroup[k] = byGroup[k] || []).push(l); });
+    let html = '';
+    groups.forEach(function(g){
+      const arr = byGroup[g.id] || [];
+      if (!arr.length) return;
+      html += '<optgroup label="' + esc(g.name) + '">';
+      html += arr.map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('');
+      html += '</optgroup>';
+      delete byGroup[g.id];
+    });
+    const rest = Object.keys(byGroup).reduce(function(a, k){ return a.concat(byGroup[k]); }, []);
+    if (rest.length) {
+      html += '<optgroup label="بدون مادة">';
+      html += rest.map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('');
+      html += '</optgroup>';
+    }
+    sel.innerHTML = html;
+  } else {
+    sel.innerHTML = '<option value="">مفيش محاضرات</option>';
+  }
   if (prev && list.some(function(l){ return l.id === prev; })) sel.value = prev;
   aiTabId = sel.value || '';
   const st = document.getElementById('aiTabState');
@@ -2161,7 +2181,8 @@ function renderAiTab(){
   const l = aiTabLecture();
   if (!l) { st.textContent = 'لسه مفيش محاضرات - ضيف محاضرة الأول من صفحة المحاضرات.'; return; }
   const f = (l.files || []).filter(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); })[0];
-  st.textContent = f ? ('الملف: ' + f.name) : 'المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.';
+  const gsel = (getData().groups || []).find(function(g){ return g.id === l.groupId; });
+  st.textContent = (gsel ? ('المادة: ' + gsel.name + ' • ') : '') + (f ? ('الملف: ' + f.name) : 'المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.');
   const ls = document.getElementById('aiLang');
   if (ls) ls.value = aiSummaryLang();
 }
@@ -2231,7 +2252,7 @@ async function aiChatSend(){
       const lang = aiLangFromText(text) || aiSummaryLang();
       const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
       bubble.innerHTML = summaryHtml(d);
-      saveSummary(l.id, lang, d);
+      await saveSummarySticky(l.id, lang, d);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
@@ -2522,6 +2543,20 @@ function saveSummary(lectureId, lang, d){
   renderSummaries();
   return rec;
 }
+async function saveSummarySticky(lectureId, lang, d){
+  const present = function(){
+    return !!(getData().summaries || []).find(function(x){ return x.lectureId === lectureId && x.text; });
+  };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    saveSummary(lectureId, lang, d);
+    await new Promise(function(r){ setTimeout(r, 2800); });
+    if (present()) {
+      await new Promise(function(r){ setTimeout(r, 2500); });
+      if (present()) return true;
+    }
+  }
+  return present();
+}
 function sumRecordFor(lectureId){
   return (getData().summaries || []).find(function(x){ return x.lectureId === lectureId; });
 }
@@ -2686,7 +2721,8 @@ async function sumGen(lectureId){
   showToast('⏳ بلخص المحاضرة... ممكن ياخد من 10 لـ40 ثانية', true);
   try {
     const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
-    saveSummary(lectureId, lang, d);
+    const stuck = await saveSummarySticky(lectureId, lang, d);
+    if (!stuck) showToast('الملخص اتحفظ بس لسه ما اتزامنش مع السحابة، حدّث الصفحة وشوف', true);
     if (sumOpenId === lectureId) { sumEditing = false; sumRenderModal(); }
     renderSummaries();
     showToast('✅ الملخص اتحفظ');
