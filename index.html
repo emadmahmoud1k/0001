@@ -2282,16 +2282,18 @@ function explainPromptFor(n, lines, lang){
   const txt = (lines || []).join(' | ').slice(0, 1600);
   const min = Math.max(4, Math.min(14, (lines || []).length + 2));
   if (lang === 'en') {
+    const itemRule = txt ? ('The slide has this text, item by item: ' + txt + '\nYou must cover EVERY item above, one line each.\n') : 'This slide has little extractable text: it is mostly a figure, table or photo. Describe exactly what is on the page (title, figure, table, labels) and explain it.\n';
     return 'You are a pathology tutor teaching a second-year student who knows nothing about the topic.\n' +
-      'This is the text of slide ' + n + ' from the lecture:\n + txt + \n\n' +
+      'This is slide ' + n + ' of the lecture.\n' + itemRule + '\n' +
       'Explain EVERYTHING on the slide in full detail, item by item, one line per item, each line starting with "Slide ' + n + ': ".\n' +
       'For each item: quote the item, then explain it: what it means, the mechanism or cause behind it, and why it matters.\n' +
       'Unpack every scientific term (English term in brackets plus its meaning). If there is a table, explain every row. If there is a figure, say what it shows and what to notice.\n' +
       'Add clinical or nursing relevance where it fits. End with what gets asked in exams from this slide.\n' +
-      'Never summarise, never give a general idea, no filler, never invent details. Write in natural English at student level. Write at least ' + min + ' lines.';
+      'Never summarise, never give a general idea, no filler, never invent details. Write in natural English at student level. Write at least ' + min + ' lines.\n' +
+      'Write only in English letters. Do not use Arabic script anywhere.';
   }
   return '\u0623\u0646\u062a \u0645\u062f\u0631\u0633 \u0628\u0627\u062b\u0648\u0644\u0648\u062c\u064a \u0628\u062a\u0634\u0631\u062d \u0644\u0637\u0627\u0644\u0628 \u0633\u0646\u0629 \u062a\u0627\u0646\u064a\u0629 \u0645\u0634 \u0641\u0627\u0647\u0645 \u062d\u0627\u062c\u0629 \u0639\u0646 \u0627\u0644\u0645\u0648\u0636\u0648\u0639.\n' +
-    '\u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 ' + n + ' \u0645\u0646 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629:\n + txt + \n\n' +
+    (txt ? ('\u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 ' + n + ' \u0628\u0646\u062f \u0628\u0646\u062f:\n' + txt + '\n\u0644\u0627\u0632\u0645 \u062a\u0634\u0631\u062d \u0643\u0644 \u0628\u0646\u062f \u0645\u0646 \u062f\u0648\u0644\u060c \u0633\u0637\u0631 \u0644\u0643\u0644 \u0628\u0646\u062f.\n\n') : ('\u0627\u0644\u0633\u0644\u0627\u064a\u062f \u062f\u064a \u0645\u0641\u064a\u0647\u0627\u0634 \u0646\u0635 \u0643\u062a\u064a\u0631\u060c \u0645\u0639\u0638\u0645\u0647\u0627 \u0631\u0633\u0645\u0629 \u0623\u0648 \u062c\u062f\u0648\u0644 \u0623\u0648 \u0635\u0648\u0631\u0629. \u0627\u0648\u0635\u0641 \u0628\u0627\u0644\u0638\u0628\u0637 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u0627\u0634\u0631\u062d\u0647.\n\n')) +
     '\u0627\u0644\u0645\u0637\u0644\u0648\u0628: \u0627\u0634\u0631\u062d \u0643\u0644 \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0628\u0627\u0644\u062a\u0641\u0635\u064a\u0644\u060c \u0628\u0646\u062f \u0628\u0646\u062f\u060c \u0648\u0643\u0644 \u0628\u0646\u062f \u0641\u064a \u0633\u0637\u0631 \u0644\u0648\u062d\u062f\u0647 \u064a\u0628\u062f\u0623 \u0628\u0640 "\u0633\u0644\u0627\u064a\u062f ' + n + ': ".\n' +
     '\u0644\u0643\u0644 \u0628\u0646\u062f: \u0627\u0643\u062a\u0628 \u0646\u0635 \u0627\u0644\u0628\u0646\u062f \u0632\u064a \u0645\u0627 \u0647\u0648\u060c \u0648\u0628\u0639\u062f\u0647 \u0634\u0631\u062d\u0647 \u0628\u0627\u0644\u0639\u0631\u0628\u064a: \u0645\u0639\u0646\u0627\u0647\u060c \u0648\u0627\u0644\u0645\u064a\u0643\u0627\u0646\u064a\u0632\u0645 \u0623\u0648 \u0627\u0644\u0633\u0628\u0628 \u0648\u0631\u0627\u0647\u060c \u0648\u0644\u064a\u0647 \u0645\u0647\u0645.\n' +
     '\u0627\u0634\u0631\u062d \u0623\u064a \u0645\u0635\u0637\u0644\u062d \u0639\u0644\u0645\u064a (\u0627\u0644\u0645\u0635\u0637\u0644\u062d \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646 + \u0645\u0639\u0646\u0627\u0647 \u0628\u0627\u0644\u0639\u0631\u0628\u064a). \u0644\u0648 \u0641\u064a\u0647 \u062c\u062f\u0648\u0644 \u0627\u0634\u0631\u062d \u0643\u0644 \u0635\u0641. \u0644\u0648 \u0641\u064a\u0647 \u0631\u0633\u0645\u0629 \u0623\u0648 \u0635\u0648\u0631\u0629 \u0642\u0648\u0644 \u0628\u062a\u0648\u0636\u062d \u0625\u064a\u0647 \u0648\u0627\u0644\u0644\u064a \u0627\u0644\u0645\u0641\u0631\u0648\u0636 \u062a\u0644\u0627\u062d\u0637\u0647 \u0641\u064a\u0647\u0627.\n' +
@@ -2302,7 +2304,7 @@ function explainPromptFor(n, lines, lang){
 function translatePromptFor(n, lines){
   const txt = (lines || []).join(' | ').slice(0, 1600);
   const cnt = (lines || []).length || 4;
-  return '\u0623\u0646\u062a \u0645\u062a\u0631\u062c\u0645 \u0639\u0644\u0645\u064a \u062f\u0642\u064a\u0642. \u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 ' + n + ' \u0645\u0646 \u0645\u062d\u0627\u0636\u0631\u0629 \u0628\u0627\u062b\u0648\u0644\u0648\u062c\u064a:\n + txt + \n\n' +
+  return '\u0623\u0646\u062a \u0645\u062a\u0631\u062c\u0645 \u0639\u0644\u0645\u064a \u062f\u0642\u064a\u0642. \u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 ' + n + ' \u0628\u0646\u062f \u0628\u0646\u062f (' + cnt + ' \u0639\u0646\u0635\u0631):\n' + txt + '\n\n' +
     '\u0627\u0644\u0645\u0637\u0644\u0648\u0628: \u062a\u0631\u062c\u0645\u0629 \u0639\u0631\u0628\u064a\u0629 \u0643\u0627\u0645\u0644\u0629 \u0623\u0645\u064a\u0646\u0629 \u0644\u0643\u0644 \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f: \u0643\u0644 \u0639\u0646\u0648\u0627\u0646\u060c \u0648\u0643\u0644 \u0628\u0646\u062f\u060c \u0648\u0643\u0644 \u0635\u0641 \u0641\u064a \u0623\u064a \u062c\u062f\u0648\u0644\u060c \u0648\u0643\u0644 \u062a\u0639\u0644\u064a\u0642 \u062a\u062d\u062a \u0623\u064a \u0635\u0648\u0631\u0629 \u0623\u0648 \u0631\u0633\u0645\u0629\u060c \u0648\u0623\u064a \u0645\u0644\u0627\u062d\u0638\u0629.\n' +
     '\u0642\u0648\u0627\u0639\u0643:\n1. \u0633\u0637\u0631 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0628\u0646\u0641\u0633 \u062a\u0631\u062a\u064a\u0628\u0647\u060c \u0648\u0643\u0644 \u0633\u0637\u0631 \u064a\u0628\u062f\u0623 \u0628\u0640 "\u0633\u0644\u0627\u064a\u062f ' + n + ': ". \u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0645\u0637\u0644\u0648\u0628: ' + cnt + '.\n' +
     '2. \u0645\u062a\u062e\u062a\u0635\u0631\u0634 \u0648\u0645\u062a\u062d\u0630\u0641\u0634 \u062d\u0627\u062c\u0629\u060c \u0648\u0645\u062a\u0642\u0648\u0644\u0634 \u0641\u0643\u0631\u0629 \u0639\u0627\u0645\u0629 \u0628\u062f\u0644 \u0627\u0644\u0646\u0635. \u0643\u0644 \u0639\u0646\u0635\u0631 \u064a\u062a\u0631\u062c\u0645 \u0643\u0627\u0645\u0644.\n' +
@@ -2355,9 +2357,16 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
   async function onePage(p){
     const q = (kind === 'translate') ? translatePromptFor(p.n, p.lines) : explainPromptFor(p.n, p.lines, lang);
     let d = null;
+    const qEn = q + '\n\nIMPORTANT: reply only in English letters. Do not use Arabic script anywhere.';
     for (let t = 0; t < 3; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: q }); break; }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); break; }
       catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 9000 : 2500); }); }
+    }
+    if (lang === 'en' && kind !== 'translate' && d) {
+      const probe = JSON.stringify(d.points || d.answer || '');
+      if (/[\u0600-\u06FF]/.test(probe)) {
+        try { const d2 = await aiFetch({ mode: 'ask', fileUrl: url, question: qEn }); if (d2) d = d2; } catch (e) {}
+      }
     }
     const got = (d && d.points && d.points.length) ? d.points : ((d && d.answer) ? [d.answer] : []);
     parseSlideLines(got, p.n).forEach(function(x){ slides.push(x); });
