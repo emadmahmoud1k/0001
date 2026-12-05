@@ -1226,6 +1226,7 @@ function normalize(s){
     if (!l.lectureId) l.lectureId = '';
     if (!l.quizId && typeof l.url === 'string' && l.url.indexOf('inapp:') === 0) { l.quizId = l.url.slice(6); l.url = ''; }
   });
+  if (Array.isArray(s.quizzes) && s.quizzes.length) s.quizzes = s.quizzes.map(packQuiz);
   if (!s.updatedAt) s.updatedAt = 0;
   return s;
 }
@@ -2468,18 +2469,29 @@ function groupedSections(tab, rows, q, keyOfGroup, keyOfLecture, rowHtml){
   }).join('');
 }
 
+function quizQuestions(q){
+  if (!q) return [];
+  if (Array.isArray(q.qs) && q.qs.length) return q.qs;
+  if (Array.isArray(q.a)) return q.a.map(function(x){ return { q: x[0], options: x[1] || [], answer: x[2] }; });
+  return [];
+}
+function packQuiz(q){
+  const qs = quizQuestions(q);
+  return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: qs.length, a: qs.map(function(x){ return [x.q, x.options || [], Number(x.answer)]; }) };
+}
 function quizReady(qid){
-  return !!(getData().quizzes || []).find(function(q){ return q.id === qid && (q.qs || []).length; });
+  return !!(getData().quizzes || []).find(function(q){ return q.id === qid && quizQuestions(q).length; });
 }
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
+  const qs = quizQuestions(q);
   const t = document.getElementById('quizModalTitle');
-  if (t) t.textContent = (lec ? lec.title : 'كويز') + ' — كويز الموقع (' + (q.qs || []).length + ' سؤال)';
+  if (t) t.textContent = (lec ? lec.title : 'كويز') + ' — كويز الموقع (' + qs.length + ' سؤال)';
   const box = document.getElementById('quizModalBody');
-  if (box) renderQuizInto(box, q.qs || [], 'stored-' + qid, '');
+  if (box) renderQuizInto(box, qs, 'stored-' + qid, '');
   document.getElementById('quizModal').classList.remove('hidden');
 }
 
