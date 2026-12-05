@@ -2811,9 +2811,9 @@ function mistRowHtml(x, isFixed){
   const your = (x.options || [])[x.picked];
   const right = (x.options || [])[x.answer];
   return '<div class="glass rounded-xl p-3 mb-2">' +
-    '<div class="text-sm font-bold leading-relaxed mb-2">' + esc(x.q || '') + '</div>' +
-    '<div class="text-xs text-red-300 mb-1">إجابتك: ' + esc(your === undefined ? '—' : your) + '</div>' +
-    '<div class="text-xs text-emerald-300">الصح: ' + esc(right === undefined ? '—' : right) + '</div>' +
+    '<div class="text-sm font-bold leading-relaxed mb-2 pt">' + esc(x.q || '') + '</div>' +
+    '<div class="text-xs text-red-300 mb-1">إجابتك: <span class="pt">' + esc(your === undefined ? '—' : your) + '</span></div>' +
+    '<div class="text-xs text-emerald-300">الصح: <span class="pt">' + esc(right === undefined ? '—' : right) + '</span></div>' +
     (x.why ? '<div class="text-xs text-white/60 mt-1">ليه؟ ' + esc(x.why) + '</div>' : '') +
     '<div class="text-[11px] text-white/35 mt-2">' + (isFixed ? ('اتظبطت ✓ ' + sumDate(x.fixedAt)) : ('غلطتها ' + (x.wrong || 1) + ' مرة')) + '</div>' +
     '</div>';
