@@ -3814,6 +3814,7 @@ function fvLayout(){
     pane.style.position = 'absolute';
     pane.style.left = '0'; pane.style.right = '0'; pane.style.bottom = '0'; pane.style.top = 'auto';
     pane.style.width = 'auto';
+    pane.style.flex = '0 0 auto';
     pane.style.height = Math.round(fvSheetH * 100) + '%';
     pane.style.borderRadius = '18px 18px 0 0';
     pane.style.borderTop = '1px solid rgba(255,255,255,.14)';
@@ -3825,7 +3826,8 @@ function fvLayout(){
     body.style.flex = '1 1 auto';
     pane.style.position = 'static';
     pane.style.top = 'auto'; pane.style.bottom = 'auto'; pane.style.left = 'auto'; pane.style.right = 'auto';
-    pane.style.width = Math.round(fvRatio() * 100) + '%';
+    pane.style.width = 'auto';
+    pane.style.flex = '0 0 ' + Math.round(fvRatio() * 100) + '%';
     pane.style.height = 'auto';
     pane.style.borderRadius = '0';
     pane.style.borderTop = '0';
@@ -4015,8 +4017,9 @@ function renderPdf(url){
         const canvas = document.createElement('canvas');
         canvas.width = Math.floor(vp.width);
         canvas.height = Math.floor(vp.height);
-        canvas.style.cssText = 'width:100%;height:100%;display:block;border-radius:10px;background:#fff';
+        canvas.style.cssText = 'width:100%;height:auto;display:block;border-radius:10px;background:#fff';
         item.box.innerHTML = '';
+        item.box.style.height = 'auto';
         item.box.appendChild(canvas);
         try { return item.page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise; }
         catch (e) { return Promise.resolve(); }
