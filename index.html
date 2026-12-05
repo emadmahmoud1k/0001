@@ -234,6 +234,9 @@
   .up-err{color:#fca5a5}
   .up-ok{color:#6ee7b7}
   button:disabled{opacity:.6;cursor:not-allowed}
+  /* ---- اتجاه النصوص في الحقول: كل قيمة تاخد اتجاهها بنفسها ---- */
+  input, textarea, select { unicode-bidi: plaintext; }
+  .pt { unicode-bidi: plaintext; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -598,6 +601,10 @@
       <p class="text-sm text-white/60 mb-4">سجل دخول عشان علاماتك ومحاضراتك ولينكاتك تظهر على أي جهاز. من غير حساب الموقع شغال عادي وبيحفظ على الجهاز ده بس.</p>
       <input type="email" id="accEmail" placeholder="الإيميل" autocomplete="email" class="w-full px-4 py-3 rounded-xl mb-2" dir="ltr" style="text-align:left">
       <input type="password" id="accPass" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl mb-3" dir="ltr" style="text-align:left">
+      <label for="accRemember" class="flex items-center gap-2 mb-3 text-sm text-white/70 cursor-pointer select-none">
+        <input type="checkbox" id="accRemember" class="checkbox-custom" checked style="width:20px;height:20px;flex:0 0 auto">
+        <span>تذكر تسجيل الدخول</span>
+      </label>
       <div class="flex gap-2">
         <button onclick="accSignIn()" class="btn-primary flex-1 py-3 rounded-xl font-bold">دخول</button>
         <button onclick="accSignUp()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">حساب جديد</button>
@@ -619,6 +626,7 @@
   <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:rgba(15,23,42,.98);border-bottom:1px solid rgba(255,255,255,.12)">
     <button onclick="closeViewer()" aria-label="قفل" style="flex:0 0 auto;font-size:18px;line-height:1;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700">✕</button>
     <span id="fvName" style="flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <a id="fvOpen" href="#" target="_blank" rel="noopener" style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(16,185,129,.3);color:#a7f3d0;text-decoration:none">فتح ↗</a>
     <a id="fvDl" href="#" download style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(99,102,241,.3);color:#c7d2fe;text-decoration:none">تحميل ⬇</a>
   </div>
   <div id="fvBody" style="flex:1 1 auto;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f172a">
@@ -662,6 +670,7 @@
       <button onclick="showAdminTab('schedule')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="schedule">📅 الجدول</button>
       <button onclick="showAdminTab('links')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="links">🔗 اللنكات</button>
       <button onclick="showAdminTab('completed')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="completed">✅ المتراكم</button>
+      <button onclick="showAdminTab('admins')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="admins">👥 المشرفين</button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-6 scrollbar">
@@ -752,7 +761,7 @@
         <h3 class="text-lg font-bold mb-4">إضافة لنك حل</h3>
         <div class="grid md:grid-cols-2 gap-3 mb-4">
           <input type="text" id="linkTitle" placeholder="عنوان اللنك (مثال: امتحان الوحدة الأولى)" class="px-4 py-3 rounded-xl md:col-span-2">
-          <input type="text" id="linkUrl" placeholder="الرابط..." class="px-4 py-3 rounded-xl">
+          <input type="text" id="linkUrl" placeholder="الرابط..." class="px-4 py-3 rounded-xl" dir="rtl">
           <select id="linkGroup" class="w-full px-4 py-3 rounded-xl">
             <option value="">اختر المجموعة</option>
           </select>
@@ -779,6 +788,16 @@
         <h3 class="text-lg font-bold mb-4">إدارة المتراكم</h3>
         <p class="text-sm text-white/60 mb-4">هنا تقدر تشوف وتحذف الإنجازات اللي سجلها الطالب</p>
         <div id="adminCompletedList" class="space-y-2"></div>
+      </div>
+      <div id="adminTab-admins" class="admin-tab-content hidden">
+        <h3 class="text-lg font-bold mb-2">المشرفين</h3>
+        <p class="text-sm text-white/60 mb-4">أي إيميل هنا يقدر يضيف ويعدل ويمسح زي المالك، بعد ما يعمل حساب على الموقع بنفس الإيميل. الصلاحية محفوظة على السيرفر (Firestore rules) مش في الواجهة بس.</p>
+        <div id="adminAdminsList" class="space-y-2"></div>
+        <div id="adminAdminsAdd" class="mt-4 p-3 rounded-xl bg-white/5 border border-white/10">
+          <label class="text-xs text-white/60 mb-1 block">إضافة مشرف</label>
+          <input type="email" id="newAdminEmail" placeholder="example@gmail.com" class="w-full px-4 py-2.5 rounded-xl text-sm mb-2" dir="ltr">
+          <button onclick="addAdminEmail()" class="w-full py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">+ ضيف مشرف</button>
+        </div>
       </div>
     </div>
   </div>
@@ -985,7 +1004,7 @@ function saveData(d){
 }
 function requireOwner(){
   if (isOwner) return true;
-  showToast('الإضافة والتعديل لعماد بس.');
+  showToast('الإضافة والتعديل للمشرفين بس.');
   return false;
 }
 function genId(){ return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
@@ -1073,7 +1092,7 @@ function updateAccountUI(){
   const rb = document.getElementById('roleBanner');
   if (rb) {
     if (!signed) { rb.textContent = 'سجّل دخول عشان تشوف المحاضرات واللينكات والتسجيلات.'; rb.classList.remove('hidden'); }
-    else if (!isOwner) { rb.textContent = 'المحتوى ده بتاع عماد. تقدر تشوفه وتعلّم على اللي خلصته لنفسك بس.'; rb.classList.remove('hidden'); }
+    else if (!isOwner) { rb.textContent = 'المحتوى ده بيتعدل من المشرفين. تقدر تشوفه وتعلّم على اللي خلصته لنفسك بس.'; rb.classList.remove('hidden'); }
     else { rb.textContent = 'إنت صاحب المحتوى: بس إنت اللي بتضيف وتعدّل. الملفات والتسجيلات بتترفع على السحابة وبتشتغل على أي جهاز.'; rb.classList.remove('hidden'); }
   }
   const who = document.getElementById('adminWho');
@@ -1084,19 +1103,23 @@ function openAccountModal(msg){
   if (msg) accStatus(msg);
   else accStatus('');
 }
+function accRemember(){
+  const el = document.getElementById('accRemember');
+  return el ? !!el.checked : true;
+}
 function accSignIn(){
   const email = document.getElementById('accEmail').value.trim();
   const pass = document.getElementById('accPass').value;
   if (!email || !pass) return accStatus('اكتب الإيميل وكلمة السر.', 'err');
   accStatus('لحظة...');
-  if (window.__auth) window.__auth.signIn(email, pass); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
+  if (window.__auth) window.__auth.signIn(email, pass, accRemember()); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
 }
 function accSignUp(){
   const email = document.getElementById('accEmail').value.trim();
   const pass = document.getElementById('accPass').value;
   if (!email || !pass) return accStatus('اكتب الإيميل وكلمة السر.', 'err');
   accStatus('لحظة...');
-  if (window.__auth) window.__auth.signUp(email, pass); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
+  if (window.__auth) window.__auth.signUp(email, pass, accRemember()); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
 }
 function accReset(){
   const email = document.getElementById('accEmail').value.trim();
@@ -1114,11 +1137,11 @@ function openAdminLogin(){
     openAccountModal('سجل دخول الأول.');
     return;
   }
-  if (!isOwner) return showToast('لوحة التحكم لعماد بس.');
+  if (!isOwner) return showToast('لوحة التحكم للمشرفين بس.');
   openAdminPanel();
 }
 function openAdminPanel(){
-  if (!isOwner) return showToast('لوحة التحكم لعماد بس.');
+  if (!isOwner) return showToast('لوحة التحكم للمشرفين بس.');
   document.getElementById('adminPanel').classList.remove('hidden');
   refreshAdminData();
 }
@@ -1153,6 +1176,46 @@ function refreshAdminData(){
   renderAdminSchedule();
   renderAdminLinks();
   renderAdminCompleted();
+  renderAdminAdmins();
+}
+
+function renderAdminAdmins(){
+  const box = document.getElementById('adminAdminsList');
+  if (!box) return;
+  const list = (window.__admins && window.__admins.list) ? window.__admins.list() : [];
+  const owner = (window.__admins && window.__admins.isRealOwner) ? window.__admins.isRealOwner() : false;
+  const rows = ['<div class="flex items-center gap-2 p-3 rounded-xl bg-indigo-500/10 mb-2"><span class="flex-1 text-sm pt" dir="ltr">emadmahmoud1k@gmail.com</span><span class="text-xs px-2 py-1 rounded-lg bg-indigo-500/30 text-indigo-100 shrink-0">المالك</span></div>'];
+  list.forEach(function(e){
+    rows.push('<div class="flex items-center gap-2 p-3 rounded-xl bg-white/5 mb-2"><span class="flex-1 text-sm pt" dir="ltr">' + esc(e) + '</span>' +
+      (owner ? '<button onclick="removeAdminEmail(\'' + esc(e) + '\')" class="shrink-0 text-red-300 bg-red-500/15 rounded-lg px-3 py-1 text-sm">🗑️ إزالة</button>' : '') +
+      '</div>');
+  });
+  box.innerHTML = rows.join('');
+  const addWrap = document.getElementById('adminAdminsAdd');
+  if (addWrap) addWrap.style.display = owner ? 'block' : 'none';
+}
+async function addAdminEmail(){
+  const inp = document.getElementById('newAdminEmail');
+  const email = ((inp && inp.value) || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showToast('اكتب إيميل صح.');
+  if (!window.__admins || !window.__admins.save) return showToast('الحسابات مش جاهزة، جرّب تاني.');
+  try {
+    const list = (window.__admins.list() || []).concat([email]);
+    await window.__admins.save(list);
+    inp.value = '';
+    renderAdminAdmins();
+    showToast('✅ اتضاف مشرف. لازم يعمل حساب على الموقع بنفس الإيميل.');
+  } catch (e) { showToast('مقدرتش أحفظ. اتأكد إن قواعد Firestore اتحدثت.'); }
+}
+async function removeAdminEmail(email){
+  if (!confirm('تشيل صلاحية "' + email + '"؟')) return;
+  if (!window.__admins || !window.__admins.save) return;
+  try {
+    const list = (window.__admins.list() || []).filter(function(x){ return x !== email; });
+    await window.__admins.save(list);
+    renderAdminAdmins();
+    showToast('تم شيل الصلاحية.');
+  } catch (e) { showToast('مقدرتش أحفظ التغيير.'); }
 }
 
 function esc(s){
@@ -1174,12 +1237,30 @@ function addGroup(){
 }
 function deleteGroup(id){
   if (!requireOwner()) return;
-  if (!confirm('حذف المجموعة؟ المحاضرات مش هتتمسح')) return;
   const data = getData();
-  data.groups = data.groups.filter(g => g.id !== id);
-  saveData(data);
+  const g = data.groups.find(x => x.id === id);
+  if (!g) return;
+  const lecs = data.lectures.filter(l => l.groupId === id);
+  if (!confirm('حذف مجموعة "' + g.name + '"؟')) return;
+  let withLectures = false;
+  if (lecs.length) {
+    withLectures = confirm('المجموعة دي فيها ' + lecs.length + ' محاضرة.\n\nOK = امسح المحاضرات وملفاتها كمان.\nCancel = امسح المجموعة بس وسيب المحاضرات من غير مجموعة.');
+  }
+  if (withLectures) {
+    lecs.forEach(l => removeLecture(l.id));
+    const d = getData();
+    d.groups = d.groups.filter(x => x.id !== id);
+    d.records.forEach(r => { if (r.groupId === id) r.groupId = ''; });
+    saveData(d);
+  } else {
+    const d = getData();
+    d.lectures.forEach(l => { if (l.groupId === id) l.groupId = ''; });
+    d.records.forEach(r => { if (r.groupId === id) r.groupId = ''; });
+    d.groups = d.groups.filter(x => x.id !== id);
+    saveData(d);
+  }
   refreshAdminData();
-  showToast('🗑️ تم الحذف');
+  showToast('🗑️ تم حذف المجموعة');
 }
 function renderAdminGroups(){
   const data = getData();
@@ -1210,17 +1291,30 @@ function addLecture(){
   refreshAdminData();
   showToast('✅ تم إضافة المحاضرة، افتحها عشان تزود ملفاتها');
 }
-function deleteLecture(id){
-  if (!requireOwner()) return;
-  if (!confirm('حذف المحاضرة؟')) return;
+// مسح محاضرة بملفاتها ولينكاتها (الوظيفة الأساسية)
+function removeLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
-  if (l) l.files.forEach(f => { dbDel('f:' + f.id); if (f.path) sbRemove(f.path); });
+  if (l) (l.files || []).forEach(f => { dbDel('f:' + f.id); if (f.path) sbRemove(f.path); });
   data.lectures = data.lectures.filter(x => x.id !== id);
   data.links = data.links.map(k => (k.lectureId === id ? Object.assign({}, k, { lectureId: '' }) : k));
+  data.records = data.records.map(r => (r.lectureId === id ? Object.assign({}, r, { lectureId: '' }) : r));
   saveData(data);
   refreshAdminData();
-  showToast('🗑️ تم الحذف');
+  return l;
+}
+function deleteLecture(id){
+  if (!requireOwner()) return;
+  if (!confirm('حذف المحاضرة بملفاتها؟')) return;
+  removeLecture(id);
+  showToast('🗑️ تم حذف المحاضرة');
+}
+function deleteLectureFromModal(id){
+  if (!requireOwner()) return;
+  if (!confirm('حذف المحاضرة دي بملفاتها؟')) return;
+  closeModal('lectureModal');
+  removeLecture(id);
+  showToast('🗑️ تم حذف المحاضرة');
 }
 function renderAdminLectures(){
   const data = getData();
@@ -1231,7 +1325,7 @@ function renderAdminLectures(){
     return `
       <div class="flex items-center justify-between p-3 rounded-xl bg-white/5">
         <div class="flex-1">
-          <div class="font-bold">${esc(l.title)} ${l.done ? '<span class="mini-chip text-emerald-300">✓ خلصت</span>' : ''}</div>
+          <div class="font-bold pt">${esc(l.title)} ${l.done ? '<span class="mini-chip text-emerald-300">✓ خلصت</span>' : ''}</div>
           <div class="text-xs text-white/50 flex gap-2 flex-wrap mt-1">
             ${group ? '<span style="color:' + esc(group.color) + '">📁 ' + esc(group.name) + '</span>' : ''}
             ${l.teacher ? '<span>👨‍🏫 ' + esc(l.teacher) + '</span>' : ''}
@@ -1240,7 +1334,7 @@ function renderAdminLectures(){
             ${l.links.length ? '<span>🔗 ' + l.links.length + ' لينك</span>' : ''}
           </div>
         </div>
-        <button onclick="deleteLecture('${l.id}')" class="text-red-400 hover:text-red-300 text-sm px-3 py-1">🗑️</button>
+        <button onclick="deleteLecture('${l.id}')" class="text-red-300 bg-red-500/15 hover:bg-red-500/25 rounded-lg text-sm px-3 py-1.5 shrink-0">🗑️ حذف</button>
       </div>`;
   }).join('');
 }
@@ -1556,9 +1650,12 @@ function renderLectures(){
           <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background:${group ? esc(group.color) + '33' : 'rgba(255,255,255,0.1)'}">
             ${l.done ? '✅' : '📚'}
           </div>
-          ${group ? '<span class="text-xs px-2 py-1 rounded-lg" style="background:' + esc(group.color) + '33;color:' + esc(group.color) + '">' + esc(group.name) + '</span>' : ''}
+          <div class="flex items-center gap-2">
+            ${group ? '<span class="text-xs px-2 py-1 rounded-lg" style="background:' + esc(group.color) + '33;color:' + esc(group.color) + '">' + esc(group.name) + '</span>' : ''}
+            <button onclick="event.stopPropagation(); deleteLecture('${l.id}')" title="حذف المحاضرة" class="owner-only text-red-300 bg-red-500/15 hover:bg-red-500/25 rounded-lg px-2 py-1 text-sm">🗑️</button>
+          </div>
         </div>
-        <h3 class="font-bold text-lg mb-2">${esc(l.title)}</h3>
+        <h3 class="font-bold text-lg mb-2 pt">${esc(l.title)}</h3>
         <div class="text-xs text-white/60 space-y-1">
           ${l.teacher ? '<div>👨‍🏫 ' + esc(l.teacher) + '</div>' : ''}
           ${l.duration ? '<div>⏱️ ' + esc(l.duration) + ' دقيقة</div>' : ''}
@@ -1575,6 +1672,100 @@ function renderLectures(){
 }
 function setGroupFilter(id){ currentGroupFilter = id; renderLectures(); }
 
+const AI_URL = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/ai';
+function aiPdf(l){
+  const f = (l.files || []).find(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
+  return f ? f.url : null;
+}
+function aiBox(id){ return document.getElementById('aiBox-' + id); }
+async function aiRun(id, mode){
+  const l = getData().lectures.find(function(x){ return x.id === id; });
+  const box = aiBox(id);
+  if (!l || !box) return;
+  const url = aiPdf(l);
+  if (!url) { box.innerHTML = '<p class="text-amber-300">محتاج ملف PDF مرفوع على السحابة الأول عشان أقدر أشتغل عليه.</p>'; return; }
+  if (!window.__auth || !window.__auth.token) { box.innerHTML = '<p class="text-amber-300">سجّل دخول الأول.</p>'; return; }
+  let token = null;
+  try { token = await window.__auth.token(); } catch (e) { token = null; }
+  if (!token) { box.innerHTML = '<p class="text-amber-300">سجّل دخول الأول.</p>'; return; }
+  box.innerHTML = '<p class="text-white/60">⏳ بشتغل على الملف... ممكن ياخد من 10 لـ40 ثانية.</p>';
+  try {
+    const r = await fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ mode: mode, fileUrl: url })
+    });
+    const j = await r.json().catch(function(){ return { error: 'bad_response' }; });
+    if (!r.ok || !j.ok) throw new Error(j.error || ('http_' + r.status));
+    if (mode === 'quiz') renderQuiz(id, j.data); else renderSummary(id, j.data);
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    let msg = 'حصلت مشكلة، جرّب تاني.';
+    if (m === 'auth') msg = 'سجّل دخول تاني.';
+    else if (m === 'file_too_big') msg = 'الملف كبير أوي (أكتر من 18 ميجا).';
+    else if (m === 'bad_file_url' || m === 'file_fetch') msg = 'مش قادر أوصل للملف على السحابة.';
+    else if (/429|quota|resource_exhausted/i.test(m)) msg = 'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
+    box.innerHTML = '<p class="text-red-300">' + esc(msg) + ' <span class="text-white/40 text-xs">(' + esc(m) + ')</span></p>';
+  }
+}
+function renderSummary(id, d){
+  const box = aiBox(id);
+  if (!box) return;
+  const pts = (d.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  const terms = (d.terms || []).map(function(t){ return '<div class="mb-1"><span class="text-indigo-300 font-bold">' + esc(t.term) + '</span> <span class="text-white/70">' + esc(t.meaning) + '</span></div>'; }).join('');
+  const exam = (d.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  box.innerHTML =
+    (d.title ? '<div class="font-bold text-base mb-2 pt">' + esc(d.title) + '</div>' : '') +
+    (pts ? '<div class="font-bold text-indigo-200 mb-1">الخلاصة</div><ul class="list-disc pr-5 text-white/80 mb-3">' + pts + '</ul>' : '') +
+    (terms ? '<div class="font-bold text-indigo-200 mb-1">مصطلحات</div><div class="mb-3">' + terms + '</div>' : '') +
+    (exam ? '<div class="font-bold text-amber-200 mb-1">مهم للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
+}
+function renderQuiz(id, d){
+  const qs = d.questions || [];
+  window.__quiz = window.__quiz || {};
+  window.__quiz[id] = { qs: qs, picked: {} };
+  const box = aiBox(id);
+  if (!box) return;
+  box.innerHTML = qs.map(function(q, i){
+    return '<div class="p-3 rounded-xl bg-white/5 mb-2">' +
+      '<div class="font-bold mb-2 pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
+      (q.options || []).map(function(o, k){
+        return '<button id="o-' + id + '-' + i + '-' + k + '" onclick="quizPick(\'' + id + '\',' + i + ',' + k + ')" class="block w-full text-right px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 mb-1 text-sm">' + esc(o) + '</button>';
+      }).join('') +
+      '<div class="text-xs mt-1 hidden text-white/60" id="why-' + id + '-' + i + '"></div></div>';
+  }).join('') +
+  '<button onclick="quizGrade(\'' + id + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">صحّح الإجابات</button>' +
+  '<div id="score-' + id + '" class="mt-2 font-bold"></div>';
+}
+function quizPick(id, qi, oi){
+  const st = window.__quiz && window.__quiz[id];
+  if (!st) return;
+  st.picked[qi] = oi;
+  (st.qs[qi].options || []).forEach(function(_, k){
+    const el = document.getElementById('o-' + id + '-' + qi + '-' + k);
+    if (el) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ' + (k === oi ? 'bg-indigo-500/40 text-white' : 'bg-white/5 hover:bg-white/10');
+  });
+}
+function quizGrade(id){
+  const st = window.__quiz && window.__quiz[id];
+  if (!st) return;
+  let score = 0;
+  st.qs.forEach(function(q, i){
+    const picked = st.picked[i];
+    const correct = Number(q.answer);
+    if (picked === correct) score++;
+    (q.options || []).forEach(function(_, k){
+      const el = document.getElementById('o-' + id + '-' + i + '-' + k);
+      if (!el) return;
+      if (k === correct) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-emerald-500/30 text-emerald-100';
+      else if (k === picked) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-red-500/30 text-red-100';
+    });
+    const why = document.getElementById('why-' + id + '-' + i);
+    if (why && q.why) { why.textContent = 'ليه؟ ' + q.why; why.classList.remove('hidden'); }
+  });
+  const out = document.getElementById('score-' + id);
+  if (out) out.innerHTML = 'درجتك: ' + score + ' من ' + st.qs.length;
+}
 function openLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
@@ -1586,7 +1777,7 @@ function openLecture(id){
     <div class="p-6">
       <div class="flex items-start justify-between mb-4 gap-3">
         <div>
-          <h3 class="text-2xl font-bold mb-2">${esc(l.title)}</h3>
+          <h3 class="text-2xl font-bold mb-2 pt">${esc(l.title)}</h3>
           <div class="flex gap-2 flex-wrap text-xs">
             ${group ? '<span class="px-2 py-1 rounded-lg" style="background:' + esc(group.color) + '33;color:' + esc(group.color) + '">📁 ' + esc(group.name) + '</span>' : ''}
             ${l.teacher ? '<span class="px-2 py-1 rounded-lg bg-white/10">👨‍🏫 ' + esc(l.teacher) + '</span>' : ''}
@@ -1596,19 +1787,27 @@ function openLecture(id){
         </div>
         <button onclick="closeModal('lectureModal')" class="text-2xl text-white/60 hover:text-white">✕</button>
       </div>
-      ${l.desc ? '<p class="text-white/70 mb-4">' + esc(l.desc) + '</p>' : ''}
+      ${l.desc ? '<p class="text-white/70 mb-4 pt">' + esc(l.desc) + '</p>' : ''}
       ${l.videoUrl ? `
         <div class="mb-4">
           <h4 class="font-bold mb-2">🎥 الفيديو</h4>
           <a href="${esc(l.videoUrl)}" target="_blank" rel="noopener" class="block p-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 transition text-center">فتح الفيديو ↗️</a>
         </div>` : ''}
+      <div class="mb-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/20">
+        <h4 class="font-bold mb-2">🤖 مساعد المذاكرة</h4>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="aiRun('${l.id}','summary')" class="flex-1 py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّصلي</button>
+          <button onclick="aiRun('${l.id}','quiz')" class="flex-1 py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
+        </div>
+        <div id="aiBox-${l.id}" class="mt-3 text-sm"></div>
+      </div>
       ${isOwner ? `
       <div class="mb-4 p-3 rounded-xl bg-white/5 border border-white/10">
         <h4 class="font-bold mb-2">✏️ تعديل المحاضرة</h4>
         <div class="grid md:grid-cols-2 gap-2">
           <input type="text" id="edTeacher-${l.id}" value="${esc(l.teacher || '')}" placeholder="اسم المدرس (اختياري)" class="px-4 py-2.5 rounded-xl text-sm">
           <input type="number" id="edDuration-${l.id}" value="${esc(l.duration || '')}" placeholder="المدة بالدقائق" class="px-4 py-2.5 rounded-xl text-sm">
-          <input type="text" id="edVideo-${l.id}" value="${esc(l.videoUrl || '')}" placeholder="رابط فيديو (يوتيوب / Drive)" class="px-4 py-2.5 rounded-xl text-sm md:col-span-2" dir="ltr" style="text-align:left">
+          <input type="text" id="edVideo-${l.id}" value="${esc(l.videoUrl || '')}" placeholder="رابط الفيديو (يوتيوب أو Drive)" class="px-4 py-2.5 rounded-xl text-sm md:col-span-2" dir="rtl">
           <textarea id="edDesc-${l.id}" placeholder="وصف المحاضرة..." rows="2" class="px-4 py-2.5 rounded-xl text-sm md:col-span-2">${esc(l.desc || '')}</textarea>
         </div>
         <button onclick="saveLectureDetails('${l.id}')" class="mt-2 w-full py-2.5 rounded-xl bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 text-sm font-bold">💾 حفظ البيانات</button>
@@ -1627,7 +1826,7 @@ function openLecture(id){
             ${l.files.map(f => `
               <div class="flex items-center gap-1">
                 <button onclick="openLectureFile('${l.id}','${f.id}')" class="flex-1 flex items-center justify-between p-3 rounded-xl bg-white/5 hover:bg-white/10 transition text-right">
-                  <span class="flex items-center gap-2"><span class="text-xl">${(f.type || '').includes('pdf') ? '📄' : '🖼️'}</span><span class="text-sm">${esc(f.name)}</span></span>
+                  <span class="flex items-center gap-2"><span class="text-xl">${(f.type || '').includes('pdf') ? '📄' : '🖼️'}</span><span class="text-sm pt">${esc(f.name)}</span></span>
                   <span class="text-xs text-indigo-400">${f.url ? '☁️' : '💾'} فتح ↗</span>
                 </button>
                 <button onclick="deleteLectureFile('${l.id}','${f.id}')" class="owner-only px-3 py-3 rounded-xl bg-white/5 text-white/40 hover:text-red-400 text-sm" title="امسح الملف">✕</button>
@@ -1645,7 +1844,7 @@ function openLecture(id){
         </div>
         <div class="owner-only grid md:grid-cols-2 gap-2">
           <input type="text" id="lkTitle-${l.id}" placeholder="اسم اللينك (اختياري)" class="px-4 py-2.5 rounded-xl text-sm">
-          <input type="url" id="lkUrl-${l.id}" placeholder="الصق لينك الحل" class="px-4 py-2.5 rounded-xl text-sm" dir="ltr" style="text-align:left">
+          <input type="text" id="lkUrl-${l.id}" placeholder="الصق لينك الحل" class="px-4 py-2.5 rounded-xl text-sm" dir="rtl">
         </div>
         <button onclick="addLectureLink('${l.id}')" class="owner-only mt-2 w-full py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-sm font-bold">+ ضيف لينك للمحاضرة</button>
       </div>
@@ -1664,6 +1863,7 @@ function openLecture(id){
         <button onclick="toggleLectureDone('${l.id}')" class="${l.done ? 'bg-white/10' : 'btn-success'} w-full py-3 rounded-xl font-bold">
           ${l.done ? '↩️ شيل علامة الإنجاز' : '✅ سجلت إني خلصت المحاضرة دي'}
         </button>
+        <button onclick="deleteLectureFromModal('${l.id}')" class="owner-only mt-3 w-full py-3 rounded-xl bg-red-500/15 text-red-300 hover:bg-red-500/25 font-bold">🗑️ حذف المحاضرة</button>
       </div>
     </div>`;
   document.getElementById('lectureModal').classList.remove('hidden');
@@ -1951,6 +2151,7 @@ function renderExam(){
 let viewerUrl = null;
 let viewerIO = null;
 let pdfLib = null;
+let pdfDoc = null;
 function fv(){ 
   return {
     wrap: document.getElementById('fileViewer'),
@@ -1973,6 +2174,7 @@ function fvNote(msg){
 function fvClear(){
   const p = fv();
   if (viewerIO) { try { viewerIO.disconnect(); } catch (e) {} viewerIO = null; }
+  if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
   if (viewerUrl) { try { URL.revokeObjectURL(viewerUrl); } catch (e) {} viewerUrl = null; }
   p.frame.style.display = 'none';
   p.frame.src = 'about:blank';
@@ -1999,6 +2201,8 @@ function openFileViewer(url, name, type, isBlob){
   fvClear();
   if (isBlob) viewerUrl = url;
   p.name.textContent = name || 'ملف';
+  const op = document.getElementById('fvOpen');
+  if (op) { op.href = url; op.style.display = 'inline-block'; }
   const dl = document.getElementById('fvDl');
   dl.href = url;
   dl.setAttribute('target', '_blank');
@@ -2055,8 +2259,9 @@ function renderPdf(url){
   const p = fv();
   p.pages.innerHTML = '<div style="padding:34px 10px;text-align:center;color:#94a3b8;font-size:14px">بيحمّل الملف...</div>';
   return loadPdfJs().then(function(lib){
-    return lib.getDocument({ url: url }).promise;
+    return lib.getDocument({ url: url, disableFontFace: true, standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/' }).promise;
   }).then(function(doc){
+    pdfDoc = doc;
     const width = Math.max(240, Math.min(p.body.clientWidth || window.innerWidth || 360, 1200) - 28);
     p.pages.innerHTML = '';
     const items = [];
@@ -2388,6 +2593,11 @@ document.addEventListener('DOMContentLoaded', function(){});
   });
   const pass = document.getElementById('accPass');
   if (pass) pass.addEventListener('keypress', e => { if (e.key === 'Enter') accSignIn(); });
+  const remEl = document.getElementById('accRemember');
+  if (remEl) {
+    try { if (localStorage.getItem('studyHubRemember') === '0') remEl.checked = false; } catch (e) {}
+    remEl.addEventListener('change', function(){ try { localStorage.setItem('studyHubRemember', remEl.checked ? '1' : '0'); } catch (e) {} });
+  }
 
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
@@ -2398,7 +2608,7 @@ document.addEventListener('DOMContentLoaded', function(){});
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2440,15 +2650,36 @@ try {
   db = getFirestore(app);
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
 
-let uid = null, isOwner = false, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
+let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
 
+// "تذكر تسجيل الدخول": مفعّل = الجلسة بتفضل بعد ما المتصفح يتقفل، مقفول = الجلسة بتخلص مع التاب
+function persistFor(remember){
+  if (!auth) return Promise.resolve();
+  const p = (remember === false) ? browserSessionPersistence : browserLocalPersistence;
+  return setPersistence(auth, p).catch(function(){});
+}
 window.__auth = {
-  signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass).catch(e => st(errText(e), 'err')),
-  signUp: (email, pass) => createUserWithEmailAndPassword(auth, email, pass).catch(e => st(errText(e), 'err')),
+  signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
+  signUp: (email, pass, remember) => persistFor(remember).then(() => createUserWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('بعتنا لينك تغيير كلمة السر على الإيميل (شوف الـSpam كمان).', 'ok'))
     .catch(e => st(errText(e), 'err')),
-  signOut: () => signOut(auth)
+  signOut: () => signOut(auth),
+  token: () => (auth && auth.currentUser) ? auth.currentUser.getIdToken() : Promise.resolve(null),
+  email: () => (auth && auth.currentUser) ? (auth.currentUser.email || '') : ''
+};
+
+window.__admins = {
+  list: function(){ return adminEmails.slice(); },
+  isRealOwner: function(){ return !!isRealOwner; },
+  save: async function(emails){
+    if (!isRealOwner || !adminsRef) throw new Error('owner_only');
+    const clean = Array.from(new Set((emails || []).map(function(e){ return String(e).trim().toLowerCase(); })
+      .filter(function(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e !== OWNER_EMAIL; })));
+    await setDoc(adminsRef, { emails: clean, updatedAt: Date.now(), owner: uid });
+    adminEmails = clean;
+    return clean;
+  }
 };
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
@@ -2507,10 +2738,21 @@ function show(key){
 
 async function onLogin(user){
   uid = user.uid;
-  isOwner = (user.email || '').toLowerCase() === OWNER_EMAIL;
+  const myEmail = (user.email || '').toLowerCase();
+  isRealOwner = myEmail === OWNER_EMAIL;
   uref = doc(db, 'users', uid);
   cref = doc(db, 'catalog', 'main');
+  adminsRef = doc(db, 'config', 'admins');
+  adminEmails = [];
+  try {
+    const asnap = await getDoc(adminsRef);
+    if (asnap.exists() && Array.isArray(asnap.data().emails)) {
+      adminEmails = asnap.data().emails.map(function(e){ return String(e).toLowerCase(); });
+    }
+  } catch (e) { adminsRef = null; }
+  isOwner = isRealOwner || adminEmails.indexOf(myEmail) !== -1;
   window.__hub.setUser(user, isOwner);
+  if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
   st('بحمّل البيانات...');
   const key = KEY + ':' + uid;
   let csnap = null, usnap = null, failed = false;
