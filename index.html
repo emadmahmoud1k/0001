@@ -689,6 +689,10 @@
           <option value="100">100 سؤال</option>
         </select>
         <button onclick="aiChatQuizShortcut()" class="flex-1 py-3 px-5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
+        <select id="aiExplainLang" class="px-3 py-3 rounded-xl text-sm">
+          <option value="ar">شرح عربي</option>
+          <option value="en">English</option>
+        </select>
         <button onclick="aiChatQuick('اشرحلي المحاضرة كلها')" class="flex-1 py-3 px-5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">📖 اشرحلي المحاضرة</button>
         <button onclick="aiChatQuick('ترجم المحاضرة للعربي')" class="flex-1 py-3 px-5 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">🌐 ترجمة</button>
       </div>
@@ -2200,17 +2204,23 @@ async function aiQuizTo(box, lecture, total, key){
   renderQuizInto(box, qs, key, '');
   return qs;
 }
-function getFullLecture(lectureId, kind){
-  return (getData().translations || []).find(function(t){ return t.lectureId === lectureId && t.kind === kind && (t.slides || []).length; });
+function aiExplainLang(){
+  const el = document.getElementById('aiExplainLang');
+  return (el && el.value === 'en') ? 'en' : 'ar';
+}
+function getFullLecture(lectureId, kind, lang){
+  return (getData().translations || []).find(function(t){ return t.lectureId === lectureId && t.kind === kind && (t.lang || 'ar') === (lang || 'ar') && (t.slides || []).length; });
 }
 function renderFullHtml(rec, kind){
+  const langTag = (rec.lang === 'en') ? 'EN' : 'عربي';
   const rows = (rec.slides || []).map(function(sl){
     return '<div class="mb-2"><span class="text-indigo-300 font-bold">' + (sl.n ? ('سلايد ' + sl.n) : '•') + '</span> <span class="text-white/85">' + esc(sl.text) + '</span></div>';
   }).join('');
-  return '<div class="text-xs text-white/45 mb-2">' + (kind === 'translate' ? 'ترجمة عربية لكل سلايد' : 'شرح كامل لكل سلايد') + ' — ' + (rec.pages || '?') + ' سلايد</div>' + rows;
+  return '<div class="text-xs text-white/45 mb-2">' + (kind === 'translate' ? 'ترجمة عربية لكل سلايد' : ('شرح كامل لكل سلايد — ' + langTag)) + ' — ' + (rec.pages || '?') + ' سلايد</div>' + rows;
 }
-async function aiFullLecture(lecture, kind, onProgress){
-  const cached = getFullLecture(lecture.id, kind);
+async function aiFullLecture(lecture, kind, onProgress, lang){
+  lang = (lang === 'en') ? 'en' : 'ar';
+  const cached = getFullLecture(lecture.id, kind, lang);
   if (cached) return cached;
   const url = aiPdf(lecture);
   if (!url) throw new Error('no_pdf');
@@ -2224,7 +2234,9 @@ async function aiFullLecture(lecture, kind, onProgress){
     if (onProgress) onProgress(a, b, n);
     const q = kind === 'translate'
       ? 'ترجم محتوى السلايدات من ' + a + ' إلى ' + b + ' للعربية، سلايد سلايد، ترجمة كاملة من غير تعليق.'
-      : 'اشرح بالتفصيل محتوى السلايدات من ' + a + ' إلى ' + b + '، سلايد سلايد، بالعربي.';
+      : (lang === 'en'
+        ? 'Explain in detail the content of slides ' + a + ' to ' + b + ', slide by slide, in English.'
+        : 'اشرح بالتفصيل محتوى السلايدات من ' + a + ' إلى ' + b + '، سلايد سلايد، بالعربي.');
     let d = null;
     for (let t = 0; t < 3; t++) {
       try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: q }); break; }
@@ -2239,9 +2251,9 @@ async function aiFullLecture(lecture, kind, onProgress){
     });
   }
   slides.sort(function(x, y){ if (x.n && y.n) return x.n - y.n; return 0; });
-  const rec = { lectureId: lecture.id, lang: 'ar', kind: kind, slides: slides, pages: n, at: Date.now() };
+  const rec = { lectureId: lecture.id, lang: lang, kind: kind, slides: slides, pages: n, at: Date.now() };
   const cur = JSON.parse(JSON.stringify(getData()));
-  cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.kind === kind); });
+  cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.kind === kind && (t.lang || 'ar') === lang); });
   cur.translations.push(rec);
   saveData(cur);
   return rec;
@@ -2402,7 +2414,8 @@ async function aiChatSend(){
       await saveSummarySticky(l.id, lang, d);
     } else if (intent.kind === 'translate' || intent.kind === 'explain') {
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + (intent.kind === 'translate' ? 'ترجمة' : 'شرح') + ' سلايد سلايد... ممكن تاخد دقيقة.</p>';
-      const rec = await aiFullLecture(l, intent.kind, function(a, b, n){ bubble.innerHTML = '<p class="text-white/60">⏳ ' + (intent.kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + a + '-' + b + ' من ' + n + '...</p>'; });
+      const exLang = intent.kind === 'explain' ? aiExplainLang() : 'ar';
+      const rec = await aiFullLecture(l, intent.kind, function(a, b, n){ bubble.innerHTML = '<p class="text-white/60">⏳ ' + (intent.kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + a + '-' + b + ' من ' + n + '...</p>'; }, exLang);
       bubble.innerHTML = renderFullHtml(rec, intent.kind);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
