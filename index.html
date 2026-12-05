@@ -3909,6 +3909,38 @@ window.__admins = {
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
 const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations'];
+const SHARD_KEYS = ['quizzes','translations'];
+const SHARD_BYTES = 320000;
+function splitArr(arr){
+  const parts = []; let cur = []; let size = 0;
+  (arr || []).forEach(function(it){
+    const sz = JSON.stringify(it).length;
+    if (cur.length && size + sz > SHARD_BYTES) { parts.push(cur); cur = []; size = 0; }
+    cur.push(it); size += sz;
+  });
+  parts.push(cur);
+  return parts;
+}
+function catCore(s){
+  const c = catOf(s);
+  SHARD_KEYS.forEach(function(k){ delete c[k]; });
+  return c;
+}
+async function loadShards(meta, base){
+  const cat = Object.assign({}, base || {});
+  const out = { quizzes: [], translations: [] };
+  for (let i = 0; i < (meta.qN || 0); i++) {
+    const sn = await getDoc(doc(db, 'catalog', 'q' + i));
+    if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.quizzes)) out.quizzes.push.apply(out.quizzes, o.quizzes); }
+  }
+  for (let i = 0; i < (meta.tN || 0); i++) {
+    const sn = await getDoc(doc(db, 'catalog', 't' + i));
+    if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.translations)) out.translations.push.apply(out.translations, o.translations); }
+  }
+  cat.quizzes = out.quizzes;
+  cat.translations = out.translations;
+  return cat;
+}
 function catOf(s){
   const c = {};
   CAT_KEYS.forEach(k => { c[k] = (s[k] || []).map(x => { if (k === 'lectures') { const y = Object.assign({}, x); delete y.done; return y; } return x; }); });
@@ -3940,11 +3972,22 @@ function push(){
     setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
       .then(() => syncTxt('اتحفظ ✓', 'ok')).catch(e => syncTxt(errText(e), 'err'));
     if (isOwner && cref) {
-      const cj = JSON.stringify(catOf(cur));
-      if (cj !== lastCatJson) {
-        lastCatJson = cj;
-        setDoc(cref, { data: cj, updatedAt: Date.now(), owner: uid })
-          .then(() => syncTxt('اتحفظ ✓', 'ok')).catch(e => syncTxt(errText(e), 'err'));
+      const core = JSON.stringify(catCore(cur));
+      const qParts = splitArr(cur.quizzes || []);
+      const tParts = splitArr(cur.translations || []);
+      const sig = core.length + '|' + qParts.length + '|' + tParts.length + '|' + JSON.stringify(cur.quizzes || []).length + '|' + JSON.stringify(cur.translations || []).length + '|' + (cur.updatedAt || 0);
+      if (sig !== lastCatJson) {
+        lastCatJson = sig;
+        const at = Date.now();
+        const jobs = [];
+        qParts.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at, owner: uid })); });
+        tParts.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at, owner: uid })); });
+        Promise.all(jobs)
+          .then(function(){
+            return setDoc(cref, { data: core, schema: 2, qN: qParts.length, tN: tParts.length, updatedAt: at, owner: uid });
+          })
+          .then(() => syncTxt('اتحفظ ✓', 'ok'))
+          .catch(e => syncTxt(errText(e), 'err'));
       }
     }
   }, 800);
@@ -3988,7 +4031,12 @@ async function onLogin(user){
     if (cache) { applying = true; window.__hub.use(key, cache); applying = false; }
     return;
   }
+  const mainMeta = csnap && csnap.exists() ? csnap.data() : null;
   remoteCat = csnap.exists() ? parseDoc(csnap.data()) : null;
+  if (remoteCat && mainMeta && mainMeta.schema >= 2) {
+    try { remoteCat = await loadShards(mainMeta, remoteCat); }
+    catch (e) { st('أجزاء المحتوى مش اتحملت، بنستخدم النسخة الأساسية.', 'err'); }
+  }
   let um = usnap.exists() ? parseDoc(usnap.data()) : null;
   const oldFull = (um && Array.isArray(um.lectures)) ? um : null;
   if (oldFull) um = mineOf(oldFull);
@@ -4009,6 +4057,11 @@ async function onLogin(user){
   if (isOwner && remoteCat) {
     lastCatJson = JSON.stringify(remoteCat);
     if (!csnap.exists()) { lastCatJson = ''; push(); }
+    else if (!(mainMeta && mainMeta.schema >= 2)) {
+      try { await setDoc(doc(db, 'catalog', 'backup_pre_split'), { data: JSON.stringify(catOf(remoteCat)), updatedAt: Date.now(), owner: uid }); } catch (e) {}
+      lastCatJson = '';
+      push();
+    }
   } else if (isOwner) { lastCatJson = ''; push(); }
   else if (!usnap.exists()) push();
   syncTxt(isOwner ? 'تم الدخول (حساب عماد) ✓' : 'تم الدخول ✓', 'ok');
@@ -4018,8 +4071,21 @@ async function onLogin(user){
   unsubC = onSnapshot(cref, function(sn){
     if (!sn.exists() || sn.metadata.hasPendingWrites) return;
     if (isOwner && pushTimer) return;
-    const r = parseDoc(sn.data());
+    const meta = sn.data();
+    const r = parseDoc(meta);
     if (!r) return;
+    if (meta.schema >= 2) {
+      loadShards(meta, r).then(function(full){
+        remoteCat = full;
+        lastCatJson = isOwner ? JSON.stringify(catOf(full)) : '';
+        const cur = window.__hub.current();
+        remoteMine = mineOf(cur);
+        remoteMine.__at = cur.updatedAt;
+        show(key);
+        syncTxt('المحتوى اتحدّث ✓', 'ok');
+      }).catch(function(e){ syncTxt(errText(e), 'err'); });
+      return;
+    }
     const rj = JSON.stringify(r);
     if (rj === JSON.stringify(catOf(window.__hub.current()))) { lastCatJson = rj; return; }
     remoteCat = r;
