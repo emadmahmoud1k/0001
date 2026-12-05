@@ -2076,6 +2076,12 @@ function aiErrMsg(e){
   if (m === 'empty_batch') return 'الملف مش رجّع أسئلة، جرّب تاني أو قلل العدد.';
   return 'حصلت مشكلة، جرّب تاني.';
 }
+function progHtml(done, total, label){
+  const pct = total ? Math.min(100, Math.round(done * 100 / total)) : 0;
+  return '<div class="mb-2" dir="rtl"><div class="text-white/75 text-sm mb-1">' + esc(label) + ' سلايد ' + done + ' من ' + total + '</div>' +
+    '<div style="height:7px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:#E8C257;border-radius:99px;transition:width .35s ease"></div></div>' +
+    '<div class="text-[11px] text-white/40 mt-1">' + pct + '%</div></div>';
+}
 function aiErrHtml(e){
   return '<p class="text-red-300">' + esc(aiErrMsg(e)) + ' <span class="text-white/40 text-xs">(' + esc(String((e && e.message) || e)) + ')</span></p>';
 }
@@ -2388,10 +2394,10 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
     while (queue.length) {
       const p = queue.shift();
       try { await onePage(p); } catch (e) { if (aborted) queue.length = 0; }
-      await new Promise(function(r){ setTimeout(r, 350); });
+      await new Promise(function(r){ setTimeout(r, 150); });
     }
   }
-  await Promise.all([worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
   if (aborted) throw new Error('quota');
   if (emptyPages.length) {
     const retry = emptyPages.slice();
@@ -2419,8 +2425,8 @@ async function aiTranslate(id){
   const box = aiBox(id);
   if (!l || !box) return;
   try {
-    box.innerHTML = '<p class="text-white/60">⏳ بجهّز الترجمة سلايد سلايد... ممكن تاخد دقيقة.</p>';
-    const rec = await aiFullLecture(l, 'translate', function(done, total){ box.innerHTML = '<p class="text-white/60">⏳ بترجم سلايد ' + done + ' من ' + total + '...</p>'; });
+    box.innerHTML = progHtml(0, 0, 'بجهّز الترجمة...');
+    const rec = await aiFullLecture(l, 'translate', function(done, total){ box.innerHTML = progHtml(done, total, 'بترجم'); });
     box.innerHTML = renderFullHtml(rec, 'translate');
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
@@ -2571,7 +2577,7 @@ async function aiChatSend(){
     } else if (intent.kind === 'translate' || intent.kind === 'explain') {
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + (intent.kind === 'translate' ? 'ترجمة' : 'شرح') + ' سلايد سلايد... ممكن تاخد دقيقة.</p>';
       const exLang = intent.kind === 'explain' ? aiExplainLang() : 'ar';
-      const rec = await aiFullLecture(l, intent.kind, function(done, total){ bubble.innerHTML = '<p class="text-white/60">⏳ ' + (intent.kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + done + ' من ' + total + '...</p>'; }, exLang);
+      const rec = await aiFullLecture(l, intent.kind, function(done, total){ bubble.innerHTML = progHtml(done, total, (intent.kind === 'translate' ? 'بترجم' : 'بشرح')); }, exLang);
       bubble.innerHTML = renderFullHtml(rec, intent.kind);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
