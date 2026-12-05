@@ -2507,6 +2507,7 @@ function sumCardHtml(l, s, gname){
     '<pre class="text-sm text-white/75 whitespace-pre-wrap mb-3 max-h-28 overflow-hidden" dir="auto">' + esc(preview) + '</pre>' +
     '<div class="flex gap-2 flex-wrap">' +
       '<button onclick="openSummary(\'' + l.id + '\')" class="flex-1 py-2 rounded-xl bg-white/10 text-sm font-bold">افتح</button>' +
+      (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-sm font-bold">📄 الملف</a>' : '') +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="px-3 py-2 rounded-xl bg-white/5 text-sm">📋 نسخ</button>' +
       '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
       '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-red-500/15 text-red-200 text-sm">🗑️</button>' +
@@ -2565,6 +2566,7 @@ function sumRenderModal(){
     return;
   }
   box.innerHTML = head +
+    (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
     '<pre class="text-sm text-white/85 whitespace-pre-wrap leading-relaxed" dir="auto">' + esc(s.text) + '</pre>' +
     '<div class="flex gap-2 flex-wrap mt-4">' +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
