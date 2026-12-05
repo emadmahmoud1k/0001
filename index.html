@@ -3963,15 +3963,17 @@ async function fvSlideAi(kind){
     (tc.items || []).forEach(function(it){ cur += (it.str || ''); if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; } });
     if (cur.trim()) lines.push(cur.trim());
     const q = (kind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
-    let d = null;
+    let d = null, lastErr = null;
     for (let t = 0; t < 3; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q }); break; }
-      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 9000 : 2500); }); }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q }); lastErr = null; break; }
+      catch (err) { lastErr = err; await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 4000 : 2000); }); }
     }
+    if (!d) throw (lastErr || new Error('empty_slide'));
     let got = aiLines(d);
     if (!got.length) {
       const q2 = q + '\n\nاكتب ردك كسطور عادية، كل سطر بند واحد، من غير أي مقدمات أو عنوان.';
-      try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q2 }); got = aiLines(d2); } catch (e2) {}
+      try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, question: q2 }); got = aiLines(d2); }
+      catch (e2) { if (/429|quota|resource_exhausted/i.test(String((e2 && e2.message) || ''))) throw e2; }
     }
     const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
     if (!rows.length) throw new Error('empty_slide');
