@@ -341,7 +341,6 @@
       <button onclick="showSection('home')" class="nav-item active" data-nav="home">الرئيسية</button>
       <button onclick="showSection('ai')" class="nav-item" data-nav="ai">المساعد</button>
       <button onclick="showSection('summaries')" class="nav-item" data-nav="summaries">الملخصات</button>
-      <button onclick="showSection('files')" class="nav-item" data-nav="files">الملفات</button>
       <button onclick="showSection('solutions')" class="nav-item" data-nav="solutions">الحل</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
@@ -364,7 +363,6 @@
     <button onclick="showSection('home')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="home">الرئيسية</button>
     <button onclick="showSection('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="ai">المساعد</button>
     <button onclick="showSection('summaries')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="summaries">الملخصات</button>
-    <button onclick="showSection('files')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="files">الملفات</button>
     <button onclick="showSection('solutions')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="solutions">الحل</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
@@ -3048,6 +3046,7 @@ function openLecture(id){
                   <span class="flex items-center gap-2"><span class="text-xl">${(f.type || '').includes('pdf') ? '📄' : '🖼️'}</span><span class="text-sm pt">${esc(f.name)}</span></span>
                   <span class="text-xs text-indigo-400">${f.url ? '☁️' : '💾'} فتح ↗</span>
                 </button>
+                ${f.url ? `<a href="${esc(f.url)}" download target="_blank" rel="noopener" class="px-3 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 text-sm shrink-0" title="تحميل الملف">⬇️</a>` : ''}
                 <button onclick="deleteLectureFile('${l.id}','${f.id}')" class="owner-only px-3 py-3 rounded-xl bg-white/5 text-white/40 hover:text-red-400 text-sm" title="امسح الملف">✕</button>
               </div>`).join('')}
           </div>
