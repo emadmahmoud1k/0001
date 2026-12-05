@@ -256,6 +256,7 @@
     </div>
     <div class="hidden md:flex items-center gap-6 text-sm">
       <button onclick="showSection('home')" class="nav-item active" data-nav="home">الرئيسية</button>
+      <button onclick="showSection('ai')" class="nav-item" data-nav="ai">المساعد</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
       <button onclick="showSection('records')" class="nav-item" data-nav="records">التسجيلات</button>
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
@@ -276,6 +277,7 @@
   <!-- Mobile nav -->
   <div class="md:hidden flex overflow-x-auto gap-2 px-4 pb-3 scrollbar">
     <button onclick="showSection('home')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="home">الرئيسية</button>
+    <button onclick="showSection('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="ai">المساعد</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
     <button onclick="showSection('records')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="records">التسجيلات</button>
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
@@ -587,6 +589,46 @@
     <div id="noLinks" class="hidden text-center py-20">
       <div class="text-6xl mb-4">🔗</div>
       <p class="text-white/60">مفيش لنكات لسه</p>
+    </div>
+  </section>
+
+  <!-- AI ASSISTANT SECTION -->
+  <section id="section-ai" class="hidden fade-in">
+    <div class="mb-8">
+      <h2 class="text-3xl font-bold gradient-text">المساعد</h2>
+      <p class="text-white/60 text-sm mt-1">اختار محاضرة، وبعد كده اكتب اللي انت عايزه: لخص، اعمل أسئلة، أو اسأل أي حاجة</p>
+    </div>
+
+    <div class="glass rounded-3xl p-5 md:p-6">
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <input id="aiSearch" type="text" oninput="renderAiTab()" placeholder="🔍 ابحث عن محاضرة..." class="px-4 py-3 rounded-xl text-sm">
+        <select id="aiLecture" onchange="aiTabPick(this.value)" class="px-4 py-3 rounded-xl text-sm"></select>
+      </div>
+      <p id="aiTabState" class="text-xs text-white/45 mb-4"></p>
+
+      <div class="flex gap-2 flex-wrap items-center mb-2">
+        <button onclick="aiChatQuick('لخّصلي')" class="flex-1 min-w-[120px] py-3 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّصلي</button>
+        <select id="aiLang" onchange="aiSetSummaryLang(this.value)" class="px-3 py-3 rounded-xl text-sm">
+          <option value="en">ملخص إنجليزي</option>
+          <option value="ar">ملخص عربي</option>
+        </select>
+      </div>
+      <div class="flex gap-2 flex-wrap items-center mb-4">
+        <select id="aiTabCount" class="px-3 py-3 rounded-xl text-sm">
+          <option value="10">10 أسئلة</option>
+          <option value="25">25 سؤال</option>
+          <option value="50">50 سؤال</option>
+          <option value="100">100 سؤال</option>
+        </select>
+        <button onclick="aiChatQuizShortcut()" class="flex-1 py-3 px-5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
+      </div>
+
+      <div id="aiChat" class="space-y-3 mb-4 max-h-[60vh] overflow-y-auto scrollbar"></div>
+
+      <div class="flex gap-2">
+        <input id="aiChatInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();aiChatSend();}" placeholder="اكتب طلبك... مثال: لخص، اعمل 50 سؤال، اشرحلي النقطة دي" class="flex-1 px-4 py-3 rounded-xl text-sm">
+        <button onclick="aiChatSend()" class="px-5 py-3 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 text-sm font-bold">ابعت</button>
+      </div>
     </div>
   </section>
 
@@ -1080,6 +1122,7 @@ function showSection(name){
   if (name === 'progress') renderProgress();
   if (name === 'schedule') renderSchedule();
   if (name === 'links') renderLinks();
+  if (name === 'ai') renderAiTab();
   if (name === 'home') { updateStats(); renderExam(); }
 }
 
@@ -1105,6 +1148,7 @@ function refreshActive(){
   else if (id === 'progress') renderProgress();
   else if (id === 'schedule') renderSchedule();
   else if (id === 'links') renderLinks();
+  else if (id === 'ai') renderAiTab();
 }
 
 // ============ ACCOUNT UI ============
@@ -1770,81 +1814,108 @@ function renderLectures(){
 function setGroupFilter(id){ currentGroupFilter = id; renderLectures(); }
 
 const AI_URL = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/ai';
+const AI_BATCH = 25;
+const AI_COUNTS = [10, 25, 50, 100];
 function aiPdf(l){
   const f = (l.files || []).find(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
   return f ? f.url : null;
 }
 function aiBox(id){ return document.getElementById('aiBox-' + id); }
-async function aiRun(id, mode){
-  const l = getData().lectures.find(function(x){ return x.id === id; });
-  const box = aiBox(id);
-  if (!l || !box) return;
-  const url = aiPdf(l);
-  if (!url) { box.innerHTML = '<p class="text-amber-300">محتاج ملف PDF مرفوع على السحابة الأول عشان أقدر أشتغل عليه.</p>'; return; }
-  if (!window.__auth || !window.__auth.token) { box.innerHTML = '<p class="text-amber-300">سجّل دخول الأول.</p>'; return; }
+function quizCount(selId){
+  const el = document.getElementById(selId);
+  const n = el ? parseInt(el.value, 10) : 10;
+  return AI_COUNTS.indexOf(n) >= 0 ? n : 10;
+}
+const AI_LANG_KEY = 'studyhub.aiSummaryLang';
+function aiSummaryLang(){
+  try { return localStorage.getItem(AI_LANG_KEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; }
+}
+function aiSetSummaryLang(v){
+  const lang = v === 'ar' ? 'ar' : 'en';
+  try { localStorage.setItem(AI_LANG_KEY, lang); } catch (e) {}
+  const sel = document.getElementById('aiLang');
+  if (sel) sel.value = lang;
+  showToast(lang === 'en' ? '✅ الملخص هيبقى بالإنجليزي' : '✅ الملخص هيبقى بالعربي');
+}
+function aiLangFromText(text){
+  const t = String(text || '');
+  if (/(بالانجليزي|بالإنجليزي|انجليزي|إنجليزي|english)/i.test(t)) return 'en';
+  if (/(بالعربي|بالعربية|عربي|arabic)/i.test(t)) return 'ar';
+  return null;
+}
+function aiErrMsg(e){
+  const m = String((e && e.message) || e);
+  if (m === 'no_pdf') return 'محتاج ملف PDF مرفوع على السحابة الأول عشان أقدر أشتغل عليه.';
+  if (m === 'auth') return 'سجّل دخول الأول.';
+  if (m === 'file_too_big') return 'الملف كبير أوي (أكتر من 18 ميجا).';
+  if (m === 'bad_file_url' || m === 'file_fetch') return 'مش قادر أوصل للملف على السحابة.';
+  if (/429|quota|resource_exhausted/i.test(m)) return 'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
+  if (m === 'empty_batch') return 'الملف مش رجّع أسئلة، جرّب تاني أو قلل العدد.';
+  return 'حصلت مشكلة، جرّب تاني.';
+}
+function aiErrHtml(e){
+  return '<p class="text-red-300">' + esc(aiErrMsg(e)) + ' <span class="text-white/40 text-xs">(' + esc(String((e && e.message) || e)) + ')</span></p>';
+}
+async function aiFetch(payload){
+  if (!window.__auth || !window.__auth.token) throw new Error('auth');
   let token = null;
   try { token = await window.__auth.token(); } catch (e) { token = null; }
-  if (!token) { box.innerHTML = '<p class="text-amber-300">سجّل دخول الأول.</p>'; return; }
-  box.innerHTML = '<p class="text-white/60">⏳ بشتغل على الملف... ممكن ياخد من 10 لـ40 ثانية.</p>';
-  try {
-    const r = await fetch(AI_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({ mode: mode, fileUrl: url })
-    });
-    const j = await r.json().catch(function(){ return { error: 'bad_response' }; });
-    if (!r.ok || !j.ok) throw new Error(j.error || ('http_' + r.status));
-    if (mode === 'quiz') renderQuiz(id, j.data); else renderSummary(id, j.data);
-  } catch (e) {
-    const m = String((e && e.message) || e);
-    let msg = 'حصلت مشكلة، جرّب تاني.';
-    if (m === 'auth') msg = 'سجّل دخول تاني.';
-    else if (m === 'file_too_big') msg = 'الملف كبير أوي (أكتر من 18 ميجا).';
-    else if (m === 'bad_file_url' || m === 'file_fetch') msg = 'مش قادر أوصل للملف على السحابة.';
-    else if (/429|quota|resource_exhausted/i.test(m)) msg = 'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
-    box.innerHTML = '<p class="text-red-300">' + esc(msg) + ' <span class="text-white/40 text-xs">(' + esc(m) + ')</span></p>';
-  }
+  if (!token) throw new Error('auth');
+  const r = await fetch(AI_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(payload)
+  });
+  const j = await r.json().catch(function(){ return { error: 'bad_response' }; });
+  if (!r.ok || !j.ok) throw new Error(j.error || ('http_' + r.status));
+  return j.data || {};
 }
-function renderSummary(id, d){
-  const box = aiBox(id);
-  if (!box) return;
+function summaryHtml(d){
   const pts = (d.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
   const terms = (d.terms || []).map(function(t){ return '<div class="mb-1"><span class="text-indigo-300 font-bold">' + esc(t.term) + '</span> <span class="text-white/70">' + esc(t.meaning) + '</span></div>'; }).join('');
   const exam = (d.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
-  box.innerHTML =
-    (d.title ? '<div class="font-bold text-base mb-2 pt">' + esc(d.title) + '</div>' : '') +
+  return (d.title ? '<div class="font-bold text-base mb-2 pt">' + esc(d.title) + '</div>' : '') +
     (pts ? '<div class="font-bold text-indigo-200 mb-1">الخلاصة</div><ul class="list-disc pr-5 text-white/80 mb-3">' + pts + '</ul>' : '') +
     (terms ? '<div class="font-bold text-indigo-200 mb-1">مصطلحات</div><div class="mb-3">' + terms + '</div>' : '') +
     (exam ? '<div class="font-bold text-amber-200 mb-1">مهم للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
 }
-function renderQuiz(id, d){
-  const qs = d.questions || [];
-  window.__quiz = window.__quiz || {};
-  window.__quiz[id] = { qs: qs, picked: {} };
-  const box = aiBox(id);
-  if (!box) return;
-  box.innerHTML = qs.map(function(q, i){
+function answerHtml(question, d){
+  const pts = (d.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  return '<div class="text-xs text-white/45 mb-1 pt">' + esc(question) + '</div>' +
+    '<div class="text-white/85 leading-relaxed pt">' + esc(d.answer || 'مفيش إجابة.') + '</div>' +
+    (pts ? '<ul class="list-disc pr-5 text-white/75 mt-2">' + pts + '</ul>' : '');
+}
+function renderSummaryInto(box, d){ if (box) box.innerHTML = summaryHtml(d); }
+function quizHtml(qs, key){
+  return qs.map(function(q, i){
     return '<div class="p-3 rounded-xl bg-white/5 mb-2">' +
       '<div class="font-bold mb-2 pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
       (q.options || []).map(function(o, k){
-        return '<button id="o-' + id + '-' + i + '-' + k + '" onclick="quizPick(\'' + id + '\',' + i + ',' + k + ')" class="block w-full text-right px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 mb-1 text-sm">' + esc(o) + '</button>';
+        return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')" class="block w-full text-right px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 mb-1 text-sm">' + esc(o) + '</button>';
       }).join('') +
-      '<div class="text-xs mt-1 hidden text-white/60" id="why-' + id + '-' + i + '"></div></div>';
+      '<div class="text-xs mt-1 hidden text-white/60" id="why-' + key + '-' + i + '"></div></div>';
   }).join('') +
-  '<button onclick="quizGrade(\'' + id + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">صحّح الإجابات</button>' +
-  '<div id="score-' + id + '" class="mt-2 font-bold"></div>';
+  '<button onclick="quizGrade(\'' + key + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">صحّح الإجابات</button>' +
+  '<div id="score-' + key + '" class="mt-2 font-bold"></div>';
 }
-function quizPick(id, qi, oi){
-  const st = window.__quiz && window.__quiz[id];
+function renderQuizInto(box, qs, key, prog){
+  if (!box) return;
+  window.__quiz = window.__quiz || {};
+  const prev = window.__quiz[key];
+  window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {} };
+  box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
+}
+function quizPick(key, qi, oi){
+  const st = window.__quiz && window.__quiz[key];
   if (!st) return;
   st.picked[qi] = oi;
   (st.qs[qi].options || []).forEach(function(_, k){
-    const el = document.getElementById('o-' + id + '-' + qi + '-' + k);
+    const el = document.getElementById('o-' + key + '-' + qi + '-' + k);
     if (el) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ' + (k === oi ? 'bg-indigo-500/40 text-white' : 'bg-white/5 hover:bg-white/10');
   });
 }
-function quizGrade(id){
-  const st = window.__quiz && window.__quiz[id];
+function quizGrade(key){
+  const st = window.__quiz && window.__quiz[key];
   if (!st) return;
   let score = 0;
   st.qs.forEach(function(q, i){
@@ -1852,16 +1923,178 @@ function quizGrade(id){
     const correct = Number(q.answer);
     if (picked === correct) score++;
     (q.options || []).forEach(function(_, k){
-      const el = document.getElementById('o-' + id + '-' + i + '-' + k);
+      const el = document.getElementById('o-' + key + '-' + i + '-' + k);
       if (!el) return;
       if (k === correct) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-emerald-500/30 text-emerald-100';
       else if (k === picked) el.className = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm bg-red-500/30 text-red-100';
     });
-    const why = document.getElementById('why-' + id + '-' + i);
+    const why = document.getElementById('why-' + key + '-' + i);
     if (why && q.why) { why.textContent = 'ليه؟ ' + q.why; why.classList.remove('hidden'); }
   });
-  const out = document.getElementById('score-' + id);
+  const out = document.getElementById('score-' + key);
   if (out) out.innerHTML = 'درجتك: ' + score + ' من ' + st.qs.length;
+}
+// بيجيب الأسئلة على دفعات لحد ما يوصل للعدد المطلوب
+async function aiQuizTo(box, lecture, total, key){
+  const url = aiPdf(lecture);
+  if (!url) throw new Error('no_pdf');
+  const qs = [];
+  const seen = {};
+  const avoid = [];
+  while (qs.length < total) {
+    const want = Math.min(AI_BATCH, total - qs.length);
+    renderQuizInto(box, qs, key, '⏳ بجهّز الأسئلة... (' + qs.length + ' من ' + total + ')');
+    const d = await aiFetch({ mode: 'quiz', fileUrl: url, count: want, avoid: avoid.slice(-60) });
+    const got = (d.questions || []).filter(function(q){
+      return q && q.q && q.options && q.options.length >= 2 && q.answer !== undefined && q.answer !== null && Number(q.answer) >= 0;
+    });
+    let added = 0;
+    got.forEach(function(q){
+      const k = String(q.q).replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 120);
+      if (seen[k]) return;
+      seen[k] = 1;
+      qs.push(q);
+      avoid.push(String(q.q).slice(0, 140));
+      added++;
+    });
+    if (!added) {
+      if (!qs.length) throw new Error('empty_batch');
+      break;
+    }
+    renderQuizInto(box, qs, key, qs.length < total ? '⏳ بجهّز الأسئلة... (' + qs.length + ' من ' + total + ')' : '');
+  }
+  renderQuizInto(box, qs, key, '');
+  return qs;
+}
+async function aiRun(id, mode){
+  const l = getData().lectures.find(function(x){ return x.id === id; });
+  const box = aiBox(id);
+  if (!l || !box) return;
+  if (mode === 'quiz') {
+    const total = quizCount('aiCount-' + id);
+    try {
+      box.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + total + ' سؤال... ممكن ياخد وقت.</p>';
+      await aiQuizTo(box, l, total, id);
+    } catch (e) {
+      box.innerHTML = aiErrHtml(e);
+    }
+    return;
+  }
+  try {
+    box.innerHTML = '<p class="text-white/60">⏳ بشتغل على الملف... ممكن ياخد من 10 لـ40 ثانية.</p>';
+    const url = aiPdf(l);
+    if (!url) throw new Error('no_pdf');
+    const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: aiSummaryLang() });
+    renderSummaryInto(box, d);
+  } catch (e) {
+    box.innerHTML = aiErrHtml(e);
+  }
+}
+// ===== تبويب المساعد (شات) =====
+let aiTabId = '';
+let aiMsgSeq = 0;
+function aiTabLecture(){ return getData().lectures.find(function(x){ return x.id === aiTabId; }); }
+function renderAiTab(){
+  const sel = document.getElementById('aiLecture');
+  if (!sel) return;
+  const qEl = document.getElementById('aiSearch');
+  const q = ((qEl && qEl.value) || '').trim().toLowerCase();
+  const list = (getData().lectures || []).filter(function(l){ return !q || String(l.title || '').toLowerCase().indexOf(q) >= 0; });
+  const prev = aiTabId || sel.value;
+  sel.innerHTML = list.length
+    ? list.map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('')
+    : '<option value="">مفيش محاضرات</option>';
+  if (prev && list.some(function(l){ return l.id === prev; })) sel.value = prev;
+  aiTabId = sel.value || '';
+  const st = document.getElementById('aiTabState');
+  if (!st) return;
+  const l = aiTabLecture();
+  if (!l) { st.textContent = 'لسه مفيش محاضرات - ضيف محاضرة الأول من صفحة المحاضرات.'; return; }
+  const f = (l.files || []).filter(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); })[0];
+  st.textContent = f ? ('الملف: ' + f.name) : 'المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.';
+  const ls = document.getElementById('aiLang');
+  if (ls) ls.value = aiSummaryLang();
+}
+function aiTabPick(v){
+  aiTabId = v;
+  const c = document.getElementById('aiChat');
+  if (c) c.innerHTML = '';
+  renderAiTab();
+}
+function aiChatAppend(role, content){
+  const box = document.getElementById('aiChat');
+  if (!box) return null;
+  const wrap = document.createElement('div');
+  wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+  const bubble = document.createElement('div');
+  if (role === 'user') {
+    bubble.className = 'max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm bg-indigo-500/30 text-white/90 text-sm';
+    bubble.textContent = content;
+  } else {
+    bubble.className = 'max-w-full w-full px-3 py-2 rounded-2xl rounded-bl-sm bg-white/5 text-sm';
+    bubble.innerHTML = content || '';
+  }
+  wrap.appendChild(bubble);
+  box.appendChild(wrap);
+  try { box.scrollTop = box.scrollHeight; } catch (e) {}
+  return bubble;
+}
+function aiArabicNum(t){
+  const map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+  const s = String(t).replace(/[٠-٩]/g, function(c){ return map[c]; });
+  const m = s.match(/\d{1,3}/);
+  if (!m) return 0;
+  return Math.max(1, Math.min(100, parseInt(m[0], 10)));
+}
+function aiParseIntent(text){
+  const t = String(text || '');
+  const quizWord = /(سؤال|أسئلة|اسئلة|كويز|كويزات|امتحن|اختبر|اختبار)/.test(t);
+  const n = aiArabicNum(t);
+  if (quizWord) return { kind: 'quiz', count: n || 10 };
+  if (/(لخص|لخّص|ملخص|summary)/i.test(t)) return { kind: 'summary' };
+  return { kind: 'ask' };
+}
+function aiChatQuick(text){
+  const el = document.getElementById('aiChatInput');
+  if (el) el.value = text;
+  aiChatSend();
+}
+function aiChatQuizShortcut(){
+  aiChatQuick('اعمل ' + quizCount('aiTabCount') + ' سؤال');
+}
+async function aiChatSend(){
+  const el = document.getElementById('aiChatInput');
+  const text = ((el && el.value) || '').trim();
+  if (!text) return;
+  const l = aiTabLecture();
+  if (!l) return showToast('⚠️ اختار محاضرة الأول');
+  const url = aiPdf(l);
+  if (!url) { aiChatAppend('bot', '<p class="text-amber-300">المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.</p>'); return; }
+  if (el) el.value = '';
+  aiChatAppend('user', text);
+  const bubble = aiChatAppend('bot', '<p class="text-white/60">⏳ ثانية بشوف المحاضرة...</p>');
+  if (!bubble) return;
+  const intent = aiParseIntent(text);
+  try {
+    if (intent.kind === 'summary') {
+      bubble.innerHTML = '<p class="text-white/60">⏳ بلخص الملف... ممكن ياخد من 10 لـ40 ثانية.</p>';
+      const lang = aiLangFromText(text) || aiSummaryLang();
+      const d = await aiFetch({ mode: 'summary', fileUrl: url, lang: lang });
+      bubble.innerHTML = summaryHtml(d);
+    } else if (intent.kind === 'quiz') {
+      const key = 'c' + (++aiMsgSeq);
+      bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
+      await aiQuizTo(bubble, l, intent.count, key);
+    } else {
+      bubble.innerHTML = '<p class="text-white/60">⏳ بدور على الإجابة في المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
+      const d = await aiFetch({ mode: 'ask', fileUrl: url, question: text });
+      bubble.innerHTML = answerHtml(text, d);
+    }
+  } catch (e) {
+    bubble.innerHTML = aiErrHtml(e);
+  }
+  const box = document.getElementById('aiChat');
+  try { box.scrollTop = box.scrollHeight; } catch (e) {}
 }
 function openLecture(id){
   const data = getData();
@@ -1894,6 +2127,14 @@ function openLecture(id){
         <h4 class="font-bold mb-2">🤖 مساعد المذاكرة</h4>
         <div class="flex gap-2 flex-wrap">
           <button onclick="aiRun('${l.id}','summary')" class="flex-1 py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّصلي</button>
+        </div>
+        <div class="flex gap-2 mt-2">
+          <select id="aiCount-${l.id}" class="px-3 py-2.5 rounded-xl text-sm bg-white/5">
+            <option value="10">10 أسئلة</option>
+            <option value="25">25 سؤال</option>
+            <option value="50">50 سؤال</option>
+            <option value="100">100 سؤال</option>
+          </select>
           <button onclick="aiRun('${l.id}','quiz')" class="flex-1 py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
         </div>
         <div id="aiBox-${l.id}" class="mt-3 text-sm"></div>
