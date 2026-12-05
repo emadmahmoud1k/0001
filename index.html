@@ -308,6 +308,10 @@
   .scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(232,194,87,.75) !important; }
   .scrollbar::-webkit-scrollbar-track { background: transparent !important; }
   .scrollbar::-webkit-scrollbar { height: 4px !important; width: 4px !important; }
+  /* phones: nothing may push the page wider than the viewport (native file inputs are wide) */
+  input[type="file"] { max-width: 100% !important; min-width: 0 !important; font-size: 12px; }
+  select { max-width: 100% !important; }
+  main, section, .glass { min-width: 0; }
   .brand-name { font-weight: 800; letter-spacing: .01em; color: #E8C257; }
   .sh-logo { flex: none; }
 </style>
