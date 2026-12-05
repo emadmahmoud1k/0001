@@ -312,6 +312,13 @@
   input[type="file"] { max-width: 100% !important; min-width: 0 !important; font-size: 12px; }
   select { max-width: 100% !important; }
   main, section, .glass { min-width: 0; }
+  /* phones: keep every tab inside the viewport (native file inputs and min-width rows were widening the page) */
+  html, body { overflow-x: hidden !important; max-width: 100%; }
+  input[type="file"] { width: 100% !important; max-width: 100% !important; min-width: 0 !important; font-size: 12px; }
+  select { max-width: 100% !important; min-width: 0 !important; }
+  main, section, .glass { min-width: 0; }
+  [class*="min-w-["] { min-width: 0 !important; }
+  #section-solutions, #section-ai, #section-files { overflow-x: hidden; }
   .brand-name { font-weight: 800; letter-spacing: .01em; color: #E8C257; }
   .sh-logo { flex: none; }
 </style>
