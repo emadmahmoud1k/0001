@@ -2071,7 +2071,8 @@ function aiErrMsg(e){
   if (m === 'auth') return 'سجّل دخول الأول.';
   if (m === 'file_too_big') return 'الملف كبير أوي (أكتر من 18 ميجا).';
   if (m === 'bad_file_url' || m === 'file_fetch') return 'مش قادر أوصل للملف على السحابة.';
-  if (/429|quota|resource_exhausted/i.test(m)) return 'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
+  if (/429|quota|resource_exhausted/i.test(m)) return 'كوتة المساعد خلصت مؤقتًا. جرّب تاني بعد شوية، والشرح اللي اتولّد قبل كده محفوظ زي ما هو.';
+  if (/^incomplete/.test(m)) return 'مش كل سلايدات المحاضرة رجعت من الخدمة، فمش هحفظ شرح ناقص. جرّب تاني بعد شوية.';
   if (m === 'empty_batch') return 'الملف مش رجّع أسئلة، جرّب تاني أو قلل العدد.';
   return 'حصلت مشكلة، جرّب تاني.';
 }
@@ -2355,13 +2356,19 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
   const total = pages.length;
   if (onProgress) onProgress(0, total);
   const emptyPages = [];
+  let q429 = 0, aborted = false;
   async function onePage(p){
+    if (aborted) return;
     const q = (kind === 'translate') ? translatePromptFor(p.n, p.lines) : explainPromptFor(p.n, p.lines, lang);
     let d = null;
     const qEn = q + '\n\nIMPORTANT: reply only in English letters. Do not use Arabic script anywhere.';
     for (let t = 0; t < 4; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); break; }
-      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 20000 : 3000); }); }
+      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
+      catch (err) {
+        const isQ = /429|quota|resource_exhausted/i.test(String(err && err.message || ''));
+        if (isQ) { q429++; if (q429 >= 4) { aborted = true; throw new Error('quota'); } }
+        await new Promise(function(r){ setTimeout(r, isQ ? 6000 : 3000); });
+      }
     }
     if (lang === 'en' && kind !== 'translate' && d) {
       const probe = JSON.stringify(d.points || d.answer || '');
@@ -2380,11 +2387,12 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
   async function worker(){
     while (queue.length) {
       const p = queue.shift();
-      try { await onePage(p); } catch (e) {}
+      try { await onePage(p); } catch (e) { if (aborted) queue.length = 0; }
       await new Promise(function(r){ setTimeout(r, 350); });
     }
   }
   await Promise.all([worker(), worker()]);
+  if (aborted) throw new Error('quota');
   if (emptyPages.length) {
     const retry = emptyPages.slice();
     emptyPages.length = 0;
