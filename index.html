@@ -2947,6 +2947,11 @@ function openLecture(id){
   if (!l) return;
   const group = data.groups.find(g => g.id === l.groupId);
   const recs = data.records.filter(r => r.lectureId === l.id);
+  const ownLinks = (l.links || []).slice();
+  const extraLinks = (data.links || []).filter(function(k){
+    return k.lectureId === l.id && !ownLinks.some(function(x){ return x.id === k.id || (x.url && x.url === k.url); });
+  });
+  const lecLinks = ownLinks.concat(extraLinks).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
   const content = document.getElementById('lectureModalContent');
   content.innerHTML = `
     <div class="p-6">
@@ -3018,12 +3023,14 @@ function openLecture(id){
           </div>
         </div>` : ''}
       <div class="mb-4">
-        <h4 class="font-bold mb-2">🔗 لينكات الحل (${l.links.length})</h4>
+        <h4 class="font-bold mb-2">🔗 لينكات الحل (${lecLinks.length})</h4>
         <div class="space-y-2 mb-3">
-          ${l.links.length ? l.links.map(k => `
+          ${lecLinks.length ? lecLinks.map(k => `
             <div class="flex items-center gap-2 p-3 rounded-xl bg-white/5">
-              <a href="${esc(k.url)}" target="_blank" rel="noopener" class="flex-1 text-sm text-emerald-300 truncate">${esc(k.title || 'حل')} ↗</a>
-              <button onclick="deleteLectureLink('${l.id}','${k.id}')" class="owner-only text-white/40 hover:text-red-400 text-sm px-2">✕</button>
+              ${k.quizId
+                ? `<button onclick="openStoredQuiz('${esc(k.quizId)}')" class="flex-1 text-right text-sm text-emerald-300 truncate">${esc(k.title || 'كويز')} — افتح</button>`
+                : `<a href="${esc(k.url)}" target="_blank" rel="noopener" class="flex-1 text-sm text-emerald-300 truncate">${esc(k.title || 'حل')} ↗</a>`}
+              <button onclick="deleteLink('${k.id}')" class="owner-only text-white/40 hover:text-red-400 text-sm px-2">✕</button>
             </div>`).join('') : '<p class="text-xs text-white/40">مفيش لينكات لسه.</p>'}
         </div>
         <div class="owner-only grid md:grid-cols-2 gap-2">
