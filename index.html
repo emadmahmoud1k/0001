@@ -2290,7 +2290,14 @@ function aiExplainLang(){
 }
 const FULL_V = 2;
 function getFullLecture(lectureId, kind, lang){
-  return (getData().translations || []).find(function(t){ return t.lectureId === lectureId && t.kind === kind && (t.lang || 'ar') === (lang || 'ar') && t.v === FULL_V && (t.slides || []).length; });
+  const rec = (getData().translations || []).find(function(t){ return t.lectureId === lectureId && t.kind === kind && (t.lang || 'ar') === (lang || 'ar') && t.v === FULL_V && (t.slides || []).length; });
+  if (!rec) return null;
+  const pages = rec.pages || 0;
+  const seen = {};
+  (rec.slides || []).forEach(function(sl){ if (sl && sl.n) seen[sl.n] = 1; });
+  const covered = Object.keys(seen).length;
+  if (pages && covered < Math.ceil(pages * 0.8)) return null;
+  return rec;
 }
 function parseSlideLines(lines, fallbackN){
   const out = [];
