@@ -3141,25 +3141,33 @@ function renderLinks(){
   const data = getData();
   const list = document.getElementById('linksList');
   if (!list) return;
-  const gname = function(id){ const g = (data.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : ''; };
-  const lname = function(id){ const l = (data.lectures || []).find(function(x){ return x.id === id; }); return l ? l.title : ''; };
   const empty = document.getElementById('noLinks');
   if (!data.links.length) { list.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
   if (empty) empty.classList.add('hidden');
-  const rows = data.links.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0); });
-  list.innerHTML = groupedSections('links', rows, '',
-    function(l){ return gname(l.groupId); },
-    function(l){ return lname(l.lectureId); },
-    linkRowHtml);
+  const byGroup = {};
+  data.links.forEach(function(l){
+    const g = (data.groups || []).find(function(x){ return x.id === l.groupId; });
+    const gk = g ? g.name : 'بدون مادة';
+    (byGroup[gk] = byGroup[gk] || []).push(l);
+  });
+  list.innerHTML = Object.keys(byGroup).map(function(gk){
+    const rows = byGroup[gk].slice().sort(function(a,b){ return (a.at||0)-(b.at||0); });
+    return '<div class="glass rounded-2xl p-4 mb-4">' +
+      '<div class="flex items-center justify-between mb-3 gap-2">' +
+        '<h3 class="font-bold gradient-text text-lg">' + esc(gk) + '</h3>' +
+        '<span class="text-xs text-white/50">' + rows.length + ' لينك</span>' +
+      '</div>' + rows.map(linkRowHtml).join('') + '</div>';
+  }).join('');
 }
 function linkRowHtml(l){
+  const data = getData();
+  const lec = (data.lectures || []).find(function(x){ return x.id === l.lectureId; });
   const typeIcons = { solution: '📝', exam: '📋', notes: '📄', video: '🎥', other: '🔗' };
-  const typeLabels = { solution: 'حل', exam: 'امتحان', notes: 'ملزمة', video: 'فيديو', other: 'لنك' };
   return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
     '<div class="text-xl shrink-0">' + (typeIcons[l.type] || '🔗') + '</div>' +
     '<div class="min-w-0 flex-1">' +
       '<div class="font-bold text-sm truncate pt">' + esc(l.title) + '</div>' +
-      '<div class="text-xs text-white/45 truncate">' + (typeLabels[l.type] || 'لنك') + '</div>' +
+      '<div class="text-xs text-white/45 truncate">' + (lec ? '📚 ' + esc(lec.title) : 'بدون محاضرة') + '</div>' +
     '</div>' +
     '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح ↗️</a>' +
   '</div>';
