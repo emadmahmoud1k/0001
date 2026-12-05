@@ -2181,13 +2181,16 @@ function quizPick(key, qi, oi){
   st.picked[qi] = oi;
   st.locked[qi] = true;
   const correct = Number(q.answer);
-  if (String(key).indexOf('stored-') === 0) {
-    if (oi !== correct) {
-      const qz = (getData().quizzes || []).find(function(x){ return x.id === String(key).slice(7); });
-      if (qz) mistAdd(qz, q, oi);
+  if (key === 'practice-mistakes') {
+    if (oi === correct && q.k) mistFix(q.k);
+  } else if (oi !== correct) {
+    const qid = String(key).indexOf('stored-') === 0 ? String(key).slice(7) : '';
+    const qz = qid ? (getData().quizzes || []).find(function(x){ return x.id === qid; }) : null;
+    if (qz) mistAdd(qz, q, oi);
+    else {
+      const meta = (window.__quizLec || {})[key];
+      if (meta && meta.lectureId) mistAdd({ id: 'ai:' + meta.lectureId, lectureId: meta.lectureId, groupId: meta.groupId || '' }, q, oi);
     }
-  } else if (key === 'practice-mistakes' && oi === correct && q.k) {
-    mistFix(q.k);
   }
   const row = document.getElementById('q-' + key + '-' + qi);
   (q.options || []).forEach(function(_, k){
@@ -2220,6 +2223,7 @@ function quizGrade(key){
 }
 // بيجيب الأسئلة على دفعات لحد ما يوصل للعدد المطلوب
 async function aiQuizTo(box, lecture, total, key){
+  (window.__quizLec = window.__quizLec || {})[key] = { lectureId: lecture.id, groupId: lecture.groupId || '' };
   const url = aiPdf(lecture);
   if (!url) throw new Error('no_pdf');
   const qs = [];
