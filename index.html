@@ -3150,16 +3150,30 @@ function renderLinks(){
     const gk = g ? g.name : 'بدون مادة';
     (byGroup[gk] = byGroup[gk] || []).push(l);
   });
+  const lecNo = function(l){
+    const lec = (data.lectures || []).find(function(x){ return x.id === l.lectureId; });
+    const m = lec ? /^\s*(\d+)/.exec(lec.title) : null;
+    return m ? parseInt(m[1], 10) : 999;
+  };
   list.innerHTML = Object.keys(byGroup).map(function(gk){
-    const rows = byGroup[gk].slice().sort(function(a,b){ return (a.at||0)-(b.at||0); });
+    const rows = byGroup[gk].slice().sort(function(a,b){ return (lecNo(a)-lecNo(b)) || ((a.at||0)-(b.at||0)); });
+    const seen = {};
+    rows.forEach(function(l){ const kk = l.lectureId || 'none'; seen[kk] = (seen[kk] || 0) + 1; });
+    const cnt = {};
+    const rowsHtml = rows.map(function(l){
+      const kk = l.lectureId || 'none';
+      let suffix = '';
+      if (seen[kk] > 1) { cnt[kk] = (cnt[kk] || 0) + 1; suffix = ' · نسخة ' + cnt[kk]; }
+      return linkRowHtml(l, suffix);
+    }).join('');
     return '<div class="glass rounded-2xl p-4 mb-4">' +
       '<div class="flex items-center justify-between mb-3 gap-2">' +
         '<h3 class="font-bold gradient-text text-lg">' + esc(gk) + '</h3>' +
         '<span class="text-xs text-white/50">' + rows.length + ' لينك</span>' +
-      '</div>' + rows.map(linkRowHtml).join('') + '</div>';
+      '</div>' + rowsHtml + '</div>';
   }).join('');
 }
-function linkRowHtml(l){
+function linkRowHtml(l, suffix){
   const data = getData();
   const lec = (data.lectures || []).find(function(x){ return x.id === l.lectureId; });
   const lecTitle = lec ? lec.title : 'بدون محاضرة';
@@ -3168,7 +3182,7 @@ function linkRowHtml(l){
       '<div class="text-lg shrink-0 leading-none pt-0.5">📝</div>' +
       '<div class="flex-1 min-w-0">' +
         '<div class="text-sm font-bold leading-snug" style="white-space:normal;overflow-wrap:anywhere">' + esc(lecTitle) + '</div>' +
-        '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : '') + '</div>' +
+        '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : '') + (suffix || '') + '</div>' +
       '</div>' +
       '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">فتح ↗️</a>' +
     '</div>' +
