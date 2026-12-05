@@ -1034,6 +1034,17 @@
   </div>
 </div>
 
+<!-- In-site quiz modal -->
+<div id="quizModal" class="hidden fixed inset-0 z-[130] modal-overlay flex items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar slide-in p-5">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <h3 id="quizModalTitle" class="font-bold gradient-text text-lg leading-snug"></h3>
+      <button onclick="closeModal('quizModal')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white/70 text-sm shrink-0">✕</button>
+    </div>
+    <div id="quizModalBody"></div>
+  </div>
+</div>
+
 <!-- Toast notification -->
 <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] glass-strong px-6 py-3 rounded-2xl font-bold slide-in"></div>
 
@@ -1198,11 +1209,11 @@ let currentEmail = '';
 let isOwner = false;
 let currentGroupFilter = 'all';
 
-function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], updatedAt: 0 }; }
+function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], updatedAt: 0 }; }
 function normalize(s){
   const d = blank();
   if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
-  ['groups','lectures','records','schedule','links','completed','summaries','solutions'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['groups','lectures','records','schedule','links','completed','summaries','solutions','quizzes'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   s.lectures.forEach(l => {
     if (!Array.isArray(l.links)) l.links = [];
     if (!Array.isArray(l.files)) l.files = [];
@@ -2379,6 +2390,18 @@ function groupedSections(tab, rows, q, keyOfGroup, keyOfLecture, rowHtml){
   }).join('');
 }
 
+function openStoredQuiz(qid){
+  const d = getData();
+  const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
+  if (!q) { showToast('الكويز ده مش موجود.'); return; }
+  const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
+  const t = document.getElementById('quizModalTitle');
+  if (t) t.textContent = (lec ? lec.title : 'كويز') + ' — كويز الموقع (' + (q.qs || []).length + ' سؤال)';
+  const box = document.getElementById('quizModalBody');
+  if (box) renderQuizInto(box, q.qs || [], 'stored-' + qid, '');
+  document.getElementById('quizModal').classList.remove('hidden');
+}
+
 // ===== تبويب الحل: ملفات الحلول فقط =====
 function solRecords(){
   const d = getData();
@@ -2400,10 +2423,13 @@ function solRefreshSelects(){
 }
 function solRowHtml(r){
   const icon = r.kind === 'link' ? '🔗' : (fileKindOf(r.type, r.fileName) === 'image' ? '🖼️' : '📄');
-  const act = r.url
-    ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
-      '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>'
-    : '<span class="text-xs text-white/35 shrink-0">على الجهاز</span>';
+  const inapp = r.url && r.url.indexOf('inapp:') === 0;
+  const act = inapp
+    ? '<button onclick="openStoredQuiz(\'' + esc(r.url.slice(6)) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">افتح الكويز</button>'
+    : (r.url
+      ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
+        '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>'
+      : '<span class="text-xs text-white/35 shrink-0">على الجهاز</span>');
   return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
     '<div class="text-xl shrink-0">' + icon + '</div>' +
     '<div class="min-w-0 flex-1">' +
@@ -3182,9 +3208,11 @@ function linkRowHtml(l, suffix){
       '<div class="text-lg shrink-0 leading-none pt-0.5">📝</div>' +
       '<div class="flex-1 min-w-0">' +
         '<div class="text-sm font-bold leading-snug" style="white-space:normal;overflow-wrap:anywhere">' + esc(lecTitle) + '</div>' +
-        '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : '') + (suffix || '') + '</div>' +
+        '<div class="text-xs text-white/45 mt-1">لينك حل' + (l.type === 'solution' ? ' - كويز' : (l.type === 'quiz' ? ' - كويز الموقع' : '')) + (suffix || '') + '</div>' +
       '</div>' +
-      '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">فتح ↗️</a>' +
+      (l.url && l.url.indexOf('inapp:') === 0
+        ? '<button onclick="openStoredQuiz(\'' + esc(l.url.slice(6)) + '\')" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">افتح</button>'
+        : '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0 whitespace-nowrap">فتح ↗️</a>') +
     '</div>' +
   '</div>';
 }
@@ -3774,7 +3802,7 @@ function mineOf(s){
   return { doneIds: (s.lectures || []).filter(l => l.done).map(l => l.id), completed: s.completed || [] };
 }
 function merge(cat, mine){
-  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], updatedAt: 0 };
+  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], updatedAt: 0 };
   if (cat) CAT_KEYS.forEach(k => { if (Array.isArray(cat[k])) s[k] = JSON.parse(JSON.stringify(cat[k])); });
   const ids = new Set((mine && mine.doneIds) || []);
   s.lectures.forEach(l => { l.done = ids.has(l.id); });
