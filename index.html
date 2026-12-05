@@ -2372,7 +2372,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
       try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: (lang === 'en' && kind !== 'translate' && t > 0) ? qEn : q }); q429 = 0; break; }
       catch (err) {
         const isQ = /429|quota|resource_exhausted/i.test(String(err && err.message || ''));
-        if (isQ) { q429++; if (q429 >= 4) { aborted = true; throw new Error('quota'); } }
+        if (isQ) { q429++; if (q429 >= 8 && done === 0) { aborted = true; throw new Error('quota'); } }
         await new Promise(function(r){ setTimeout(r, isQ ? 6000 : 3000); });
       }
     }
@@ -2397,7 +2397,7 @@ async function aiFullLecture(lecture, kind, onProgress, lang){
       await new Promise(function(r){ setTimeout(r, 150); });
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all(pages.map(function(p){ return onePage(p).catch(function(){ return null; }); }));
   if (aborted) throw new Error('quota');
   if (emptyPages.length) {
     const retry = emptyPages.slice();
