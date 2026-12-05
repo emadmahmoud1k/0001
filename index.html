@@ -2199,36 +2199,48 @@ async function aiQuizTo(box, lecture, total, key){
   renderQuizInto(box, qs, key, '');
   return qs;
 }
-function getTranslation(lid){
-  return (getData().translations || []).find(function(t){ return t.lectureId === lid && t.lang === 'ar'; });
+function getFullLecture(lectureId, kind){
+  return (getData().translations || []).find(function(t){ return t.lectureId === lectureId && t.kind === kind && (t.slides || []).length; });
 }
-function renderTranslationHtml(t){
-  const pts = (t.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
-  const terms = (t.terms || []).map(function(x){ return '<div class="mb-1"><span class="text-indigo-300 font-bold">' + esc(x.term || '') + '</span> <span class="text-white/70">' + esc(x.meaning || '') + '</span></div>'; }).join('');
-  const exam = (t.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
-  return '<div class="text-xs text-white/45 mb-2">نسخة عربية مختصرة من المحاضرة، من ملف المحاضرة نفسه.</div>' +
-    (t.title ? '<div class="font-bold text-base mb-2">' + esc(t.title) + '</div>' : '') +
-    (pts ? '<div class="font-bold text-indigo-200 mb-1">المحتوى بالعربي</div><ul class="list-disc pr-5 text-white/80 mb-3">' + pts + '</ul>' : '') +
-    (terms ? '<div class="font-bold text-indigo-200 mb-1">مصطلحات</div><div class="mb-3">' + terms + '</div>' : '') +
-    (exam ? '<div class="font-bold text-amber-200 mb-1">مهم للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
+function renderFullHtml(rec, kind){
+  const rows = (rec.slides || []).map(function(sl){
+    return '<div class="mb-2"><span class="text-indigo-300 font-bold">' + (sl.n ? ('سلايد ' + sl.n) : '•') + '</span> <span class="text-white/85">' + esc(sl.text) + '</span></div>';
+  }).join('');
+  return '<div class="text-xs text-white/45 mb-2">' + (kind === 'translate' ? 'ترجمة عربية لكل سلايد' : 'شرح كامل لكل سلايد') + ' — ' + (rec.pages || '?') + ' سلايد</div>' + rows;
 }
-function renderExplainHtml(t){
-  const pts = (t.points || []).map(function(x, i){ return '<div class="mb-2"><span class="text-indigo-300 font-bold">' + (i + 1) + '.</span> <span class="text-white/85">' + esc(x) + '</span></div>'; }).join('');
-  const terms = (t.terms || []).map(function(x){ return '<span class="inline-block ml-2 mb-1 px-2 py-1 rounded-lg bg-white/5 text-xs"><span class="text-indigo-300 font-bold">' + esc(x.term || '') + '</span> ' + esc(x.meaning || '') + '</span>'; }).join('');
-  const exam = (t.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
-  return '<div class="font-bold text-base mb-2">' + (t.title ? esc(t.title) : 'شرح المحاضرة') + '</div>' + pts +
-    (terms ? '<div class="font-bold text-indigo-200 mt-3 mb-1">مصطلحات</div><div>' + terms + '</div>' : '') +
-    (exam ? '<div class="font-bold text-amber-200 mt-3 mb-1">أهم حاجات للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
-}
-async function aiTranslation(lecture){
-  const cached = getTranslation(lecture.id);
-  if (cached && (cached.points || []).length) return cached;
+async function aiFullLecture(lecture, kind, onProgress){
+  const cached = getFullLecture(lecture.id, kind);
+  if (cached) return cached;
   const url = aiPdf(lecture);
   if (!url) throw new Error('no_pdf');
-  const d = await aiFetch({ mode: 'translate', fileUrl: url, lang: 'ar' });
-  const rec = { lectureId: lecture.id, lang: 'ar', title: d.title || '', points: d.points || [], terms: d.terms || [], exam: d.exam || [], at: Date.now() };
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ url: url, disableFontFace: true }).promise;
+  const n = doc.numPages;
+  const CH = 5;
+  const slides = [];
+  for (let a = 1; a <= n; a += CH) {
+    const b = Math.min(n, a + CH - 1);
+    if (onProgress) onProgress(a, b, n);
+    const q = kind === 'translate'
+      ? 'ترجم محتوى السلايدات من ' + a + ' إلى ' + b + ' للعربية، سلايد سلايد، ترجمة كاملة من غير تعليق.'
+      : 'اشرح بالتفصيل محتوى السلايدات من ' + a + ' إلى ' + b + '، سلايد سلايد، بالعربي.';
+    let d = null;
+    for (let t = 0; t < 3; t++) {
+      try { d = await aiFetch({ mode: 'ask', fileUrl: url, question: q }); break; }
+      catch (err) { await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 8000 : 2500); }); }
+    }
+    if (!d) continue;
+    const lines = (d.points && d.points.length) ? d.points : (d.answer ? [d.answer] : []);
+    lines.forEach(function(line){
+      const m = String(line).match(/^\s*(?:ال)?سلايد\s*(\d+)/);
+      const txt = String(line).replace(/^\s*(?:ال)?سلايد\s*\d+\s*[:\-–]\s*/, '').trim();
+      if (txt) slides.push({ n: m ? parseInt(m[1], 10) : null, text: txt });
+    });
+  }
+  slides.sort(function(x, y){ if (x.n && y.n) return x.n - y.n; return 0; });
+  const rec = { lectureId: lecture.id, lang: 'ar', kind: kind, slides: slides, pages: n, at: Date.now() };
   const cur = JSON.parse(JSON.stringify(getData()));
-  cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.lang === 'ar'); });
+  cur.translations = (cur.translations || []).filter(function(t){ return !(t.lectureId === lecture.id && t.kind === kind); });
   cur.translations.push(rec);
   saveData(cur);
   return rec;
@@ -2238,9 +2250,9 @@ async function aiTranslate(id){
   const box = aiBox(id);
   if (!l || !box) return;
   try {
-    box.innerHTML = '<p class="text-white/60">⏳ بجهّز نسخة عربية من المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
-    const t = await aiTranslation(l);
-    box.innerHTML = renderTranslationHtml(t);
+    box.innerHTML = '<p class="text-white/60">⏳ بجهّز الترجمة سلايد سلايد... ممكن تاخد دقيقة.</p>';
+    const rec = await aiFullLecture(l, 'translate', function(a, b, n){ box.innerHTML = '<p class="text-white/60">⏳ بترجم سلايد ' + a + '-' + b + ' من ' + n + '...</p>'; });
+    box.innerHTML = renderFullHtml(rec, 'translate');
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
   }
@@ -2388,9 +2400,9 @@ async function aiChatSend(){
       bubble.innerHTML = summaryHtml(d);
       await saveSummarySticky(l.id, lang, d);
     } else if (intent.kind === 'translate' || intent.kind === 'explain') {
-      bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز نسخة عربية من المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
-      const tr = await aiTranslation(l);
-      bubble.innerHTML = intent.kind === 'translate' ? renderTranslationHtml(tr) : renderExplainHtml(tr);
+      bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + (intent.kind === 'translate' ? 'ترجمة' : 'شرح') + ' سلايد سلايد... ممكن تاخد دقيقة.</p>';
+      const rec = await aiFullLecture(l, intent.kind, function(a, b, n){ bubble.innerHTML = '<p class="text-white/60">⏳ ' + (intent.kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + a + '-' + b + ' من ' + n + '...</p>'; });
+      bubble.innerHTML = renderFullHtml(rec, intent.kind);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
