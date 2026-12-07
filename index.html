@@ -864,7 +864,7 @@
       <div style="font-weight:700">فيه مساعد جوه المحاضرة، دوس "🤖 المساعد" فوق</div>
       <div style="color:#e6d9b0;margin-top:2px">"✨ اشرح السلايد" يشرحلك السلايد اللي انت عليه، و"🌐 ترجم السلايد" يترجمه.</div>
     </div>
-    <button onclick="fvHintClose()" aria-label="قفل التنبيه" style="flex:0 0 auto;min-width:38px;min-height:38px;font-size:14px;line-height:1.2;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff">✕</button>
+    <button onclick="fvHintHide()" aria-label="قفل التنبيه" style="flex:0 0 auto;min-width:38px;min-height:38px;font-size:14px;line-height:1.2;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff">✕</button>
   </div>
   <div id="fvSplit" style="flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:row;overflow:hidden">
   <div id="fvBody" style="flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f172a">
@@ -3821,24 +3821,15 @@ function fileKind(name, type){
   if (/^audio\//i.test(t) || /\.(mp3|wav|m4a|aac|ogg|opus|oga|weba)$/i.test(n)) return 'audio';
   return 'other';
 }
-// تنبيه المساعد: بيظهر مرة واحدة في المتصفح أول ما تفتح محاضرة PDF
-function fvHintSeen(){
-  try { return localStorage.getItem('fvHintSeen') === '1'; } catch (e) { return false; }
-}
+// تنبيه المساعد: بيظهر كل مرة تفتح محاضرة PDF، وبيتقفل بزر ✕ للعرض ده بس
 function fvHintShow(){
   const h = document.getElementById('fvHint');
   if (!h) return;
-  if (fvHintSeen()) { h.style.display = 'none'; return; }
   h.style.display = 'flex';
-  try { localStorage.setItem('fvHintSeen', '1'); } catch (e) {}
 }
 function fvHintHide(){
   const h = document.getElementById('fvHint');
   if (h) h.style.display = 'none';
-}
-function fvHintClose(){
-  fvHintHide();
-  try { localStorage.setItem('fvHintSeen', '1'); } catch (e) {}
 }
 function openFileViewer(url, name, type, isBlob){
   const p = fv();
@@ -4737,4 +4728,5 @@ if (auth) {
 
 </body>
 </html>
+
 
