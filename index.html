@@ -5371,6 +5371,11 @@ if (auth) {
       return;
     }
 
+    if (Notification.permission === 'default') {
+      st.textContent = 'دوس في أي حاجة في الصفحة وهنطلب منك السماح بالإشعارات';
+      return;
+    }
+
     sw.classList.remove('hidden');
     var on = !!S.enabled && Notification.permission === 'granted';
     sw.classList.toggle('on', on);
@@ -5404,18 +5409,7 @@ if (auth) {
     Promise.resolve(ask).then(function(p){
       if (p !== 'granted') { msg('من غير موافقة الإشعارات مش هتوصلك.'); render(); return; }
       msg('بنجهّز الإشعارات...');
-      return firebaseToken().then(function(tk){
-        if (!tk) throw new Error('no_token');
-        return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).then(function(res){
-          if (res && res.ok) {
-            S.token = tk; S.enabled = true; persist();
-            msg('الإشعارات اتفعّلت ✓');
-            render();
-          } else {
-            msg('مش عارفين نسجّل الجهاز دلوقتي. جرّب تاني.');
-          }
-        });
-      });
+      return registerToken();
     }).catch(function(e){
       msg('حصلت مشكلة: ' + ((e && e.message) || e));
     });
@@ -5466,9 +5460,72 @@ if (auth) {
     }
   } catch (e) {}
 
+  var armed = false;
+  function armAuto(){
+    if (armed) return;
+    if (!('Notification' in window)) return;
+    if (Notification.permission !== 'default') return;
+    if (!VAPID || VAPID.indexOf('PASTE') === 0) return;
+    armed = true;
+    var fire = function(){
+      if (Notification.permission !== 'default') { document.removeEventListener('click', fire, true); document.removeEventListener('touchstart', fire, true); return; }
+      if (!window.__auth || !window.__auth.token) return;
+      document.removeEventListener('click', fire, true);
+      document.removeEventListener('touchstart', fire, true);
+      armed = false;
+      Notification.requestPermission().then(function(p){
+        if (p === 'granted') return registerToken();
+        render();
+      }).catch(function(){ render(); });
+    };
+    document.addEventListener('click', fire, true);
+    document.addEventListener('touchstart', fire, true);
+  }
+
+  function registerToken(){
+    return firebaseToken().then(function(tk){
+      if (!tk) throw new Error('no_token');
+      return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).then(function(res){
+        if (res && res.ok) { S.token = tk; S.enabled = true; persist(); msg('الإشعارات اتفعّلت ✓'); render(); }
+        else msg('مش عارفين نسجّل الجهاز دلوقتي. جرّب تاني.');
+      });
+    }).catch(function(e){ msg('حصلت مشكلة: ' + ((e && e.message) || e)); });
+  }
+
+  function startForeground(){
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js').then(function(appMod){
+      return import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js').then(function(msgMod){
+        var cfg = {
+          apiKey: "AIzaSyDov439xu-xFvGgySNjUjrjGnXpwkZ1EI8",
+          authDomain: "emadmahmoud-s.firebaseapp.com",
+          projectId: "emadmahmoud-s",
+          storageBucket: "emadmahmoud-s.firebasestorage.app",
+          messagingSenderId: "94916768758",
+          appId: "1:94916768758:web:6764a25569f1ba83288dd7"
+        };
+        var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+        var m = msgMod.getMessaging(app);
+        msgMod.onMessage(m, function(payload){
+          var n = (payload && payload.notification) || {};
+          var title = n.title || 'Study Hub';
+          var body = n.body || '';
+          msg('🔔 ' + title + ' — ' + body);
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(function(reg){
+              reg.showNotification(title, { body: body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'studyhub', data: { url: '/0001/' } });
+            }).catch(function(){});
+          }
+        });
+      });
+    }).catch(function(){});
+  }
+
   function boot(){
     bind();
     render();
+    armAuto();
+    startForeground();
     if (S.enabled && S.token && 'Notification' in window && Notification.permission === 'granted' && !isIOS || (S.enabled && S.token && standalone() && Notification.permission === 'granted')) {
       post('register', { token: S.token, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).catch(function(){});
     }
