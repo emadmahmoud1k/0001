@@ -1287,6 +1287,7 @@
 
 <!-- Toast notification -->
 <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] glass-strong px-6 py-3 rounded-2xl font-bold slide-in"></div>
+<div id="toastLow" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] glass-strong px-6 py-3 rounded-2xl font-bold slide-in"></div>
 
 <script>
 // ============ IndexedDB: ملفات PDF والتسجيلات الصوتية ============
@@ -4765,12 +4766,19 @@ function openRecord(id){
 
 // ============ TOAST ============
 let toastTimer = null;
-function showToast(msg, long){
-  const t = document.getElementById('toast');
+let toastTimerLow = null;
+function showToast(msg, long, low){
+  const t = document.getElementById(low ? 'toastLow' : 'toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('hidden'), long ? 12000 : 2500);
+  if (low) {
+    clearTimeout(toastTimerLow);
+    toastTimerLow = setTimeout(() => t.classList.add('hidden'), long ? 12000 : 2500);
+  } else {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), long ? 12000 : 2500);
+  }
 }
 
 // ============ NOTIFICATIONS + TIMER ============
@@ -4807,7 +4815,7 @@ function mmss(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return pad2(Math
 
 function canNotify(){ return 'Notification' in window && Notification.permission === 'granted'; }
 function notify(title, body){
-  showToast('🔔 ' + title + ' — ' + body, true);
+  showToast('🔔 ' + title + ' — ' + body, true, true);
   if (!canNotify()) return;
   try {
     const n = new Notification(title, { body: body, tag: 'studyhub', icon: ICON_URI, badge: ICON_URI });
