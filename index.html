@@ -3402,7 +3402,8 @@ function saveSummary(lectureId, lang, d){
   if (!text) return;
   const data = getData();
   data.summaries = data.summaries || [];
-  const idx = data.summaries.findIndex(function(x){ return x.lectureId === lectureId; });
+  const wantLang = lang === 'ar' ? 'ar' : 'en';
+  const idx = data.summaries.findIndex(function(x){ return x.lectureId === lectureId && (x.lang || 'en') === wantLang; });
   const rec = {
     id: idx >= 0 ? data.summaries[idx].id : genId(),
     lectureId: lectureId,
@@ -3416,8 +3417,9 @@ function saveSummary(lectureId, lang, d){
   return rec;
 }
 async function saveSummarySticky(lectureId, lang, d){
+  const wantLang = lang === 'ar' ? 'ar' : 'en';
   const present = function(){
-    return !!(getData().summaries || []).find(function(x){ return x.lectureId === lectureId && x.text; });
+    return !!(getData().summaries || []).find(function(x){ return x.lectureId === lectureId && (x.lang || 'en') === wantLang && x.text; });
   };
   for (let attempt = 0; attempt < 3; attempt++) {
     saveSummary(lectureId, lang, d);
@@ -3429,8 +3431,29 @@ async function saveSummarySticky(lectureId, lang, d){
   }
   return present();
 }
-function sumRecordFor(lectureId){
-  return (getData().summaries || []).find(function(x){ return x.lectureId === lectureId; });
+let sumLangPref = (function(){ try { return sessionStorage.getItem('sumLang') || ''; } catch (e) { return ''; } })();
+function sumSetLangPref(lang){
+  sumLangPref = (lang === 'en') ? 'en' : 'ar';
+  try { sessionStorage.setItem('sumLang', sumLangPref); } catch (e) {}
+}
+function sumRecordsOf(lectureId){
+  return (getData().summaries || []).filter(function(x){ return x.lectureId === lectureId && x.text; });
+}
+function sumHasLang(lectureId, lang){
+  const want = lang === 'ar' ? 'ar' : 'en';
+  return sumRecordsOf(lectureId).some(function(x){ return (x.lang || 'en') === want; });
+}
+function sumLangFor(lectureId){
+  if (sumLangPref && sumHasLang(lectureId, sumLangPref)) return sumLangPref;
+  if (sumHasLang(lectureId, 'ar')) return 'ar';
+  if (sumHasLang(lectureId, 'en')) return 'en';
+  return sumLangPref || 'ar';
+}
+function sumRecordFor(lectureId, lang){
+  const arr = sumRecordsOf(lectureId);
+  if (!arr.length) return undefined;
+  const want = lang || sumLangFor(lectureId);
+  return arr.find(function(x){ return (x.lang || 'en') === want; }) || arr[0];
 }
 function sumCardHtml(l, s, gname, gcolor){
   const gbadge = gname
@@ -3514,13 +3537,33 @@ function renderSummaries(){
 }
 let sumOpenId = '';
 let sumEditing = false;
+function sumLangToggleHtml(lectureId, cur){
+  const btn = function(lang, label){
+    const on = cur === lang;
+    const has = sumHasLang(lectureId, lang);
+    const cls = on ? 'bg-indigo-500/40 text-white font-bold' : (has ? 'bg-white/5 text-white/70' : 'bg-white/5 text-white/30');
+    return '<button onclick="sumSetLang(\'' + lectureId + '\',\'' + lang + '\')" class="px-3 py-2.5 text-sm rounded-xl ' + cls + '">' + label + '</button>';
+  };
+  return '<div class="flex gap-1 rounded-xl border border-white/10 p-0.5">' + btn('ar', 'عربي') + btn('en', 'EN') + '</div>';
+}
+function sumSetLang(lectureId, lang){
+  if (!sumHasLang(lectureId, lang)) {
+    showToast(lang === 'ar' ? '⚠️ مفيش ملخص عربي للمحاضرة دي' : '⚠️ مفيش ملخص إنجليزي للمحاضرة دي');
+    return;
+  }
+  sumSetLangPref(lang);
+  sumEditing = false;
+  sumRenderModal();
+  renderSummaries();
+}
 function sumLectureById(id){ return getData().lectures.find(function(x){ return x.id === id; }); }
 function sumRenderModal(){
   const box = document.getElementById('sumModalContent');
   const l = sumLectureById(sumOpenId);
   if (!box) return;
   if (!l) { box.innerHTML = '<p class="text-white/60">المحاضرة مش موجودة.</p>'; return; }
-  const s = sumRecordFor(sumOpenId);
+  const sumLang = sumLangFor(sumOpenId);
+  const s = sumRecordFor(sumOpenId, sumLang);
   const head = '<div class="flex items-start justify-between gap-2 mb-4">' +
     '<div><div class="font-bold text-lg pt">' + esc(l.title) + '</div>' +
     '<div class="text-xs text-white/45">' + (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') + '</div></div>' +
@@ -3544,6 +3587,7 @@ function sumRenderModal(){
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
     '<pre class="text-sm text-white/85 whitespace-pre-wrap leading-relaxed" dir="auto">' + esc(s.text) + '</pre>' +
     '<div class="flex gap-2 flex-wrap mt-4">' +
+      sumLangToggleHtml(l.id, sumLang) +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
       '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
@@ -3569,7 +3613,7 @@ function sumSaveEdit(){
   const text = box.value.trim();
   if (!text) return showToast('⚠️ الملخص فاضي');
   const data = getData();
-  const rec = sumRecordFor(sumOpenId);
+  const rec = sumRecordFor(sumOpenId, sumLangFor(sumOpenId));
   if (!rec) return;
   rec.text = text;
   rec.at = Date.now();
@@ -3604,11 +3648,13 @@ function sumCopy(lectureId){
 }
 function sumDelete(lectureId){
   if (!requireOwner()) return;
-  if (!confirm('تحذف الملخص المحفوظ ده؟')) return;
+  const lang = sumLangFor(lectureId);
+  const label = lang === 'ar' ? 'العربي' : 'الإنجليزي';
+  if (!confirm('تحذف الملخص ' + label + ' المحفوظ ده؟')) return;
   const data = getData();
-  data.summaries = (data.summaries || []).filter(function(x){ return x.lectureId !== lectureId; });
+  data.summaries = (data.summaries || []).filter(function(x){ return !(x.lectureId === lectureId && (x.lang || 'en') === lang); });
   saveData(data);
-  if (sumOpenId === lectureId) { sumEditing = false; closeModal('sumModal'); }
+  if (sumOpenId === lectureId) { sumEditing = false; sumRenderModal(); }
   renderSummaries();
   showToast('🗑️ اتمسح');
 }
@@ -4796,7 +4842,8 @@ window.__admins = {
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
 const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations'];
-const SHARD_KEYS = ['quizzes','translations'];
+const SHARD_KEYS = ['quizzes','translations','summaries'];
+const SUM_SHARD_CHARS = 160000;
 const SHARD_BYTES = 320000;
 function splitArr(arr){
   const parts = []; let cur = []; let size = 0;
@@ -4808,6 +4855,33 @@ function splitArr(arr){
   parts.push(cur);
   return parts;
 }
+function splitByLecture(arr, budget){
+  const limit = budget || SUM_SHARD_CHARS;
+  const order = [];
+  const groups = new Map();
+  (arr || []).forEach(function(it){
+    const k = it.lectureId || '';
+    if (!groups.has(k)) { groups.set(k, []); order.push(k); }
+    groups.get(k).push(it);
+  });
+  const parts = []; let cur = []; let size = 0;
+  order.forEach(function(k){
+    const recs = groups.get(k);
+    const sz = JSON.stringify(recs).length;
+    if (cur.length && size + sz > limit) { parts.push(cur); cur = []; size = 0; }
+    cur = cur.concat(recs); size += sz;
+  });
+  if (cur.length) parts.push(cur);
+  return parts;
+}
+function mergeSummariesById(local, remote){
+  const key = function(x){ return (x.lectureId || '') + '|' + (x.lang || 'en'); };
+  const out = (local || []).slice();
+  const seen = {};
+  out.forEach(function(x){ seen[key(x)] = 1; });
+  (remote || []).forEach(function(x){ if (!seen[key(x)]) { out.push(x); seen[key(x)] = 1; } });
+  return out;
+}
 function catCore(s){
   const c = catOf(s);
   SHARD_KEYS.forEach(function(k){ delete c[k]; });
@@ -4815,7 +4889,7 @@ function catCore(s){
 }
 async function loadShards(meta, base){
   const cat = Object.assign({}, base || {});
-  const out = { quizzes: [], translations: [] };
+  const out = { quizzes: [], translations: [], summaries: null };
   for (let i = 0; i < (meta.qN || 0); i++) {
     const sn = await getDoc(doc(db, 'catalog', 'q' + i));
     if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.quizzes)) out.quizzes.push.apply(out.quizzes, o.quizzes); }
@@ -4824,8 +4898,21 @@ async function loadShards(meta, base){
     const sn = await getDoc(doc(db, 'catalog', 't' + i));
     if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.translations)) out.translations.push.apply(out.translations, o.translations); }
   }
+  if (meta.sN) {
+    const acc = [];
+    for (let i = 0; i < meta.sN; i++) {
+      const sn = await getDoc(doc(db, 'catalog', 's' + i));
+      if (!sn.exists()) throw new Error('summary_shard_' + i + '_missing');
+      const o = parseDoc(sn.data());
+      if (!o || !Array.isArray(o.summaries)) throw new Error('summary_shard_' + i + '_bad');
+      acc.push.apply(acc, o.summaries);
+    }
+    out.summaries = acc;
+  }
   cat.quizzes = out.quizzes;
   cat.translations = out.translations;
+  if (out.summaries) cat.summaries = out.summaries;
+  else if (!Array.isArray(cat.summaries)) cat.summaries = [];
   return cat;
 }
 function catOf(s){
@@ -4875,27 +4962,31 @@ function push(){
       const core = JSON.stringify(catCore(cur));
       const qParts = splitArr(cur.quizzes || []);
       const tParts = splitArr(cur.translations || []);
-      const sig = core.length + '|' + qParts.length + '|' + tParts.length + '|' + JSON.stringify(cur.quizzes || []).length + '|' + JSON.stringify(cur.translations || []).length + '|' + (cur.updatedAt || 0);
+      const sParts = splitByLecture(cur.summaries || []);
+      const sig = core.length + '|' + qParts.length + '|' + tParts.length + '|' + sParts.length + '|' + JSON.stringify(cur.quizzes || []).length + '|' + JSON.stringify(cur.translations || []).length + '|' + (cur.summaries || []).length + '|' + (cur.updatedAt || 0);
       if (sig !== lastCatJson) {
         lastCatJson = sig;
         const at = Date.now();
         pushCat = getDoc(cref).then(function(sn){
           const meta = sn.exists() ? sn.data() : null;
           const r = meta ? parseDoc(meta) : null;
-          if (!(meta && meta.schema >= 2 && r)) return { quizzes: [], translations: [] };
-          return loadShards(meta, r).then(function(full){ return { quizzes: full.quizzes || [], translations: full.translations || [] }; });
+          if (!(meta && meta.schema >= 2 && r)) return { quizzes: [], translations: [], summaries: null };
+          return loadShards(meta, r).then(function(full){ return { quizzes: full.quizzes || [], translations: full.translations || [], summaries: Array.isArray(full.summaries) ? full.summaries : null }; });
         }).then(function(remote){
           const mq = mergeBanksById(cur.quizzes || [], remote.quizzes, true);
           const mt = mergeBanksById(cur.translations || [], remote.translations, false);
-          const merged = Object.assign({}, cur, { quizzes: mq, translations: mt });
+          const ms = mergeSummariesById(cur.summaries || [], remote.summaries || []);
+          const merged = Object.assign({}, cur, { quizzes: mq, translations: mt, summaries: ms });
           const qp = splitArr(mq);
           const tp = splitArr(mt);
+          const sp = splitByLecture(ms);
           const jobs = [];
           qp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at, owner: uid })); });
           tp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at, owner: uid })); });
+          sp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 's' + i), { data: JSON.stringify({ summaries: part }), updatedAt: at, owner: uid })); });
           return Promise.all(jobs)
             .then(function(){
-              return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 2, qN: qp.length, tN: tp.length, updatedAt: at, owner: uid });
+              return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 3, qN: qp.length, tN: tp.length, sN: sp.length, updatedAt: at, owner: uid });
             });
         })
           .then(() => syncTxt('اتحفظ ✓', 'ok'))
