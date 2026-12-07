@@ -17,8 +17,25 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
 <style>
   * { font-family: 'Cairo', sans-serif; }
+
+  /* SUMMARY PANEL RENDER */
+  .sum-body{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:18px 18px 10px;font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-size:1rem;line-height:1.95;color:rgba(255,255,255,.92)}
+  .sum-body .sum-title{margin:0 0 14px;font-weight:700;font-size:1.06rem;line-height:1.7;color:#fff;max-width:62ch}
+  .sum-body p{margin:0 0 14px;max-width:62ch}
+  .sum-body h4{margin:20px 0 10px;font-weight:700;font-size:.98rem;line-height:1.7;color:#fff;padding-inline-start:10px;border-inline-start:3px solid rgba(129,140,248,.8);max-width:62ch}
+  .sum-body ul,.sum-body ol{margin:0 0 14px;padding:0;list-style:none}
+  .sum-body li{position:relative;padding-inline-start:20px;margin:0 0 9px;max-width:62ch}
+  .sum-body ul>li:before{content:'\2022';position:absolute;inset-inline-start:3px;top:0;color:#a5b4fc;font-weight:700}
+  .sum-body ol{counter-reset:soli}
+  .sum-body ol>li{counter-increment:soli}
+  .sum-body ol>li:before{content:counter(soli) '.';position:absolute;inset-inline-start:0;top:0;color:#a5b4fc;font-weight:700}
+  .sum-body hr.sum-div{border:0;border-top:1px solid rgba(255,255,255,.16);margin:22px 0 16px}
+  .sum-body .sum-exam{background:rgba(129,140,248,.10);border:1px solid rgba(129,140,248,.22);border-radius:14px;padding:14px 16px 4px;margin-top:4px}
+  .sum-body .sum-exam h4{border-inline-start-color:#fbbf24;margin-top:6px}
+
   body {
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
     min-height: 100vh;
@@ -3668,6 +3685,54 @@ function sumSetLang(lectureId, lang){
   renderSummaries();
 }
 function sumLectureById(id){ return getData().lectures.find(function(x){ return x.id === id; }); }
+function sumRenderText(text){
+  var raw = String(text || '').replace(/\r/g, '');
+  var lines = raw.split('\n');
+  var blocks = [], titleDone = false;
+  function isArNum(s){ return /^[\u0660-\u0669]+[.)]\s*/.test(s); }
+  function isAsciiNum(s){ return /^[0-9]+[.)]\s+/.test(s); }
+  function isHeading(s){
+    if (/^[\u25A0\u25C6\u25B6\u25B8\u25AA\u2022]\s*/.test(s) && !/^[\u2022]\s+/.test(s)) return true;
+    if (isAsciiNum(s)) return s.length <= 95 && !/[.\u061F!]\s*$/.test(s);
+    if (isArNum(s)) return false;
+    if (/^[\u2022\-*]\s+/.test(s)) return false;
+    return s.length <= 62 && !/[.\u061F!:\u060C,]\s*$/.test(s);
+  }
+  for (var i = 0; i < lines.length; i++){
+    var s = lines[i].trim();
+    if (!s) continue;
+    if (!titleDone){ blocks.push({t:'title', v:s}); titleDone = true; continue; }
+    if (/^[\u2022\-*]\s+/.test(s)){ blocks.push({t:'li', v:s.replace(/^[\u2022\-*]\s+/, '')}); continue; }
+    if (isArNum(s)){ blocks.push({t:'oli', v:s.replace(/^[\u0660-\u0669]+[.)]\s*/, '')}); continue; }
+    if (isAsciiNum(s) && !isHeading(s)){ blocks.push({t:'oli', v:s.replace(/^[0-9]+[.)]\s+/, '')}); continue; }
+    if (isHeading(s)){ blocks.push({t:'h', v:s.replace(/^[\u25A0\u25C6\u25B6\u25B8\u25AA]\s*/, '')}); continue; }
+    blocks.push({t:'p', v:s});
+  }
+  var EXAM = /\u0627\u0645\u062A\u062D\u0627\u0646|\u0623\u0633\u0626\u0644\u0629|exam|question/i;
+  var html = '', listOpen = null, examOpen = false;
+  function closeList(){ if (listOpen){ html += '</' + listOpen + '>'; listOpen = null; } }
+  function closeExam(){ if (examOpen){ html += '</div>'; examOpen = false; } }
+  for (var j = 0; j < blocks.length; j++){
+    var b = blocks[j];
+    if (b.t === 'title'){ html += '<div class="sum-title">' + esc(b.v) + '</div>'; }
+    else if (b.t === 'h'){
+      closeList();
+      var isExam = EXAM.test(b.v);
+      if (isExam && !examOpen){ html += '<hr class="sum-div"><div class="sum-exam">'; examOpen = true; }
+      else if (!isExam && examOpen){ closeExam(); }
+      html += '<h4>' + esc(b.v) + '</h4>';
+    }
+    else if (b.t === 'li' || b.t === 'oli'){
+      var want = b.t === 'li' ? 'ul' : 'ol';
+      if (listOpen && listOpen !== want) closeList();
+      if (!listOpen){ html += '<' + want + '>'; listOpen = want; }
+      html += '<li>' + esc(b.v) + '</li>';
+    }
+    else { closeList(); html += '<p>' + esc(b.v) + '</p>'; }
+  }
+  closeList(); closeExam();
+  return html;
+}
 function sumRenderModal(){
   const box = document.getElementById('sumModalContent');
   const l = sumLectureById(sumOpenId);
@@ -3696,7 +3761,7 @@ function sumRenderModal(){
   }
   box.innerHTML = head +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
-    '<pre class="text-sm text-white/85 whitespace-pre-wrap leading-relaxed" dir="auto">' + esc(s.text) + '</pre>' +
+    '<div class="sum-body" dir="auto">' + sumRenderText(s.text) + '</div>' +
     '<div class="flex gap-2 flex-wrap mt-4">' +
       sumLangToggleHtml(l.id, sumLang) +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
@@ -5536,6 +5601,5 @@ if (auth) {
 </script>
 </body>
 </html>
-
 
 
