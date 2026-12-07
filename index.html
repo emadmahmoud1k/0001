@@ -2178,12 +2178,19 @@ function aiQuizDefault(l){
 function aiQuizBankId(lectureId){ return 'aiq-' + lectureId; }
 
 function mergeBanksById(local, remote, isQuiz){
+  const keyOf = function(x){
+    if (!x || typeof x !== 'object') return null;
+    if (x.id) return 'i:' + x.id;
+    if (x.lectureId || x.kind || x.lang) return 't:' + [x.lectureId || '', x.kind || '', x.lang || '', (x.v == null ? '' : x.v)].join('|');
+    try { return 'j:' + JSON.stringify(x); } catch (e) { return null; }
+  };
   const out = [], seen = {};
-  (local || []).forEach(function(x){ if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; out.push(x); });
+  (local || []).forEach(function(x){ const k = keyOf(x); if (!k || seen[k]) return; seen[k] = 1; out.push(x); });
   (remote || []).forEach(function(x){
-    if (!x || !x.id) return;
-    if (!seen[x.id]) { seen[x.id] = 1; out.push(x); return; }
-    if (!isQuiz) return;
+    const k = keyOf(x);
+    if (!k) return;
+    if (!seen[k]) { seen[k] = 1; out.push(x); return; }
+    if (!isQuiz || !x.id) return;
     const i = out.findIndex(function(y){ return y.id === x.id; });
     if (i >= 0 && quizQuestions(x).length > quizQuestions(out[i]).length) out[i] = x;
   });
