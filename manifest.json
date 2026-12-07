@@ -1,0 +1,17 @@
+{
+  "name": "Study Hub — مذاكرة أذكى",
+  "short_name": "Study Hub",
+  "description": "ملخصات، حل، محاضرات، جدول مذاكرة وتتبع تقدمك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/0001/",
+  "scope": "/0001/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#141210",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
