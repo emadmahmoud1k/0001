@@ -9,6 +9,9 @@
 <meta name="theme-color" content="#141210">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <meta name="application-name" content="Study Hub">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23D4A72C%22/%3E%3Cg fill=%22none%22 stroke=%22%2317140F%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 20c-5-3.4-11-4.6-16-3v24c5-1.6 11-.4 16 3%22/%3E%3Cpath d=%22M32 20c5-3.4 11-4.6 16-3v24c-5-1.6-11-.4-16 3%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -542,7 +545,47 @@
         <input type="time" id="nExamTime" class="px-3 py-2 rounded-xl text-sm w-32">
         <span class="switch" id="swExam" role="switch" aria-checked="false" tabindex="0" aria-label="تنبيه الفاينل"></span>
       </div>
-      <p class="text-xs text-white/40 mt-3">الإشعارات بتشتغل والصفحة مفتوحة في تاب. لو قفلت التاب أو المتصفح مش هتوصلك.</p>
+      <p class="text-xs text-white/40 mt-3">التنبيهات اللي فوق دي بتشتغل والصفحة مفتوحة بس. عشان الإشعارات توصلك والتليفون مقفول، استخدم «إشعارات على التليفون» تحت.</p>
+    </div>
+
+    <!-- PUSH CARD -->
+    <div class="glass rounded-3xl p-6 mt-6" id="pushCard">
+      <div class="flex items-center gap-3 mb-4 flex-wrap">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-xl">📲</div>
+        <div class="flex-1 min-w-[140px]">
+          <h3 class="font-bold">إشعارات على التليفون</h3>
+          <p class="text-xs text-white/50" id="pushState">—</p>
+        </div>
+        <span class="switch hidden" id="swPush" role="switch" aria-checked="false" tabindex="0" aria-label="إشعارات على التليفون"></span>
+      </div>
+
+      <div id="pushInstall" class="hidden rounded-2xl p-4 mb-2" style="background:rgba(232,194,87,.12);border:1px solid rgba(232,194,87,.4)">
+        <div class="font-bold text-base mb-1">عشان الإشعارات توصلك على الآيفون</div>
+        <div class="text-xs text-white/60 mb-3">سفاري مش بيسمح للمواقع تبعت إشعارات غير بعد ما تضيفها للشاشة الرئيسية. خمس خطوات وخلاص:</div>
+        <ol class="text-sm leading-8" style="padding-inline-start:20px;list-style:decimal">
+          <li>افتح الموقع في <b>Safari</b> — مش من جوه انستجرام أو واتساب.</li>
+          <li>دوس على زرار المشاركة <b>⬆️</b> اللي تحت في النص.</li>
+          <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+          <li>اقفل سفاري، وافتح <b>Study Hub</b> من الأيقونة اللي ظهرت على الشاشة الرئيسية.</li>
+          <li>هتلاقي هنا زرار التفعيل. دوس عليه واسمح بالإشعارات.</li>
+        </ol>
+        <div class="text-xs text-white/45 mt-3">مش هتلاقي زرار تفعيل هنا، لأن سفاري مش بيسمح بالإشعارات غير بعد الخطوات دي.</div>
+      </div>
+
+      <div id="pushOld" class="hidden rounded-2xl p-4 mb-2 bg-white/5 text-sm text-white/70"></div>
+      <div id="pushInApp" class="hidden rounded-2xl p-4 mb-2 bg-white/5 text-sm text-white/70"></div>
+      <div id="pushDenied" class="hidden rounded-2xl p-4 mb-2 text-sm text-white/75" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35)"></div>
+
+      <div id="pushTimes" class="hidden">
+        <div class="text-xs text-white/50 mb-2">الإشعارات بتوصل ٣ مرات في اليوم، والرسالة بتتغير كل مرة. غيّر المواعيد زي ما تحب:</div>
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <label class="text-xs text-white/60">الأول<input type="time" id="pushT1" class="w-full mt-1 px-2 py-2 rounded-xl text-sm" dir="ltr"></label>
+          <label class="text-xs text-white/60">التاني<input type="time" id="pushT2" class="w-full mt-1 px-2 py-2 rounded-xl text-sm" dir="ltr"></label>
+          <label class="text-xs text-white/60">التالت<input type="time" id="pushT3" class="w-full mt-1 px-2 py-2 rounded-xl text-sm" dir="ltr"></label>
+        </div>
+        <button id="pushTest" class="px-4 py-2 rounded-xl text-sm font-bold" style="background:rgba(16,185,129,.25);color:#a7f3d0">جرّب إشعار</button>
+      </div>
+      <div class="text-xs mt-2 min-h-[18px]" id="pushMsg"></div>
     </div>
   </section>
 
@@ -5222,9 +5265,220 @@ if (auth) {
 }
 </script>
 
+<!-- PUSH SCRIPT -->
+<script type="module">
+(function(){
+  var VAPID = 'BCvkxcv7bkFKwVyDXhHrdzfXzqsX1QT7g4zKfql1XMytRWnAQrbVzvyzOFdnn8kOJ8ZEJakw_hKr96uFYse5Fng';
+  var FN = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/push';
+  var SB_URL = 'https://ltederzjgdzesufljxgd.supabase.co';
+  var SB_KEY = 'sb_publishable_Un04EfPaFNhRCwQ0qP8QMQ_vuvRIV2K';
+  var DEFAULT_TIMES = ['08:00','14:00','20:00'];
+  var el = function(id){ return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter|Snapchat|TikTok|GSA\//i.test(ua);
+  var TZ = 'Africa/Cairo';
+  try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || TZ; } catch (e) {}
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem('studyHubPush') || '{}') || {}; } catch (e) { S = {}; }
+  if (!S.times || !S.times.length) S.times = DEFAULT_TIMES.slice();
+  function persist(){ try { localStorage.setItem('studyHubPush', JSON.stringify(S)); } catch (e) {} }
+  function standalone(){
+    if (navigator.standalone === true) return true;
+    try { return window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+  }
+  function iosVersion(){
+    var m = ua.match(/OS (\d+)[_.](\d+)/);
+    return m ? parseFloat(m[1] + '.' + m[2]) : 0;
+  }
+  function msg(t){ var m = el('pushMsg'); if (m) m.textContent = t || ''; }
+  function show(id, on){ var n = el(id); if (n) n.classList.toggle('hidden', !on); }
+
+  function authToken(){
+    try { return window.__auth && window.__auth.token ? window.__auth.token() : Promise.resolve(null); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  function post(action, extra){
+    return authToken().then(function(t){
+      if (!t) throw new Error('auth');
+      var body = { action: action, tz: TZ, times: S.times };
+      for (var k in (extra || {})) body[k] = extra[k];
+      return fetch(FN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify(body)
+      }).then(function(r){ return r.json().catch(function(){ return {}; }); });
+    });
+  }
+  function firebaseToken(){
+    return import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js').then(function(appMod){
+      return import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js').then(function(msgMod){
+        var cfg = {
+          apiKey: "AIzaSyDov439xu-xFvGgySNjUjrjGnXpwkZ1EI8",
+          authDomain: "emadmahmoud-s.firebaseapp.com",
+          projectId: "emadmahmoud-s",
+          storageBucket: "emadmahmoud-s.firebasestorage.app",
+          messagingSenderId: "94916768758",
+          appId: "1:94916768758:web:6764a25569f1ba83288dd7"
+        };
+        var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+        return navigator.serviceWorker.ready.then(function(reg){
+          var m = msgMod.getMessaging(app);
+          return msgMod.getToken(m, { vapidKey: VAPID, serviceWorkerRegistration: reg });
+        });
+      });
+    });
+  }
+
+  function fillTimes(){
+    ['pushT1','pushT2','pushT3'].forEach(function(id, i){
+      var n = el(id);
+      if (n) n.value = S.times[i] || '';
+    });
+  }
+
+  function render(){
+    var st = el('pushState');
+    var sw = el('swPush');
+    if (!st || !sw) return;
+    show('pushInstall', false); show('pushOld', false); show('pushInApp', false);
+    show('pushDenied', false); show('pushTimes', false);
+    sw.classList.add('hidden');
+
+    if (inApp) {
+      show('pushInApp', true);
+      el('pushInApp').innerHTML = 'انت فاتح الموقع من جوه تطبيق تاني (انستجرام، واتساب، فيسبوك). التطبيقات دي مش بتسمح بالإشعارات. افتح <b>' + location.host + '/0001/</b> في Safari أو Chrome وشوف الخطوات.';
+      st.textContent = 'افتح الموقع في المتصفح الأول';
+      return;
+    }
+
+    if (isIOS && !standalone()) {
+      show('pushInstall', true);
+      st.textContent = 'محتاجة تضيف الموقع للشاشة الرئيسية الأول';
+      return;
+    }
+
+    var hasNotif = ('Notification' in window);
+    if (!hasNotif || (isIOS && iosVersion() && iosVersion() < 16.4)) {
+      show('pushOld', true);
+      el('pushOld').textContent = 'الجهاز ده مش بيدعم إشعارات المواقع. التنبيه هيظهر جوه الصفحة وقت ما تكون فاتحها بس.';
+      st.textContent = 'الجهاز مش بيدعم إشعارات المواقع';
+      return;
+    }
+
+    if (VAPID.indexOf('PASTE') === 0) {
+      st.textContent = 'الإشعارات لسه مش متظبطة على السيرفر';
+      return;
+    }
+
+    sw.classList.remove('hidden');
+    var on = !!S.enabled && Notification.permission === 'granted';
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+
+    if (Notification.permission === 'denied') {
+      show('pushDenied', true);
+      el('pushDenied').textContent = 'المتصفح رافض الإشعارات للموقع ده. من إعدادات المتصفح: القفل جنب اسم الموقع ← الإشعارات ← اسمح، وبعدين اعمل تحديث للصفحة.';
+      st.textContent = 'المتصفح رافض الإشعارات';
+      return;
+    }
+    if (!window.__auth || !window.__auth.token) {
+      st.textContent = 'سجّل دخول الأول عشان الإشعارات توصلك';
+      return;
+    }
+    if (on) {
+      st.textContent = 'مفعّلة على الجهاز ده ✓';
+      show('pushTimes', true);
+      fillTimes();
+    } else {
+      st.textContent = 'مقفولة';
+    }
+  }
+
+  function enable(){
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'denied') { render(); return; }
+    var ask = Notification.permission === 'granted'
+      ? Promise.resolve('granted')
+      : Notification.requestPermission();
+    Promise.resolve(ask).then(function(p){
+      if (p !== 'granted') { msg('من غير موافقة الإشعارات مش هتوصلك.'); render(); return; }
+      msg('بنجهّز الإشعارات...');
+      return firebaseToken().then(function(tk){
+        if (!tk) throw new Error('no_token');
+        return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).then(function(res){
+          if (res && res.ok) {
+            S.token = tk; S.enabled = true; persist();
+            msg('الإشعارات اتفعّلت ✓');
+            render();
+          } else {
+            msg('مش عارفين نسجّل الجهاز دلوقتي. جرّب تاني.');
+          }
+        });
+      });
+    }).catch(function(e){
+      msg('حصلت مشكلة: ' + ((e && e.message) || e));
+    });
+  }
+
+  function disable(){
+    S.enabled = false; persist();
+    msg('الإشعارات اتقفلت على الجهاز ده.');
+    post('update', { token: S.token, enabled: false }).catch(function(){});
+    render();
+  }
+
+  function saveTimes(){
+    var times = ['pushT1','pushT2','pushT3'].map(function(id){ var n = el(id); return n ? n.value : ''; })
+      .filter(function(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(v); });
+    if (!times.length) return msg('لازم وقت واحد على الأقل.');
+    S.times = times; persist();
+    post('update', { token: S.token, times: times }).then(function(res){
+      msg(res && res.ok ? 'المواعيد اتظبطت ✓' : 'مش عارفين نحفظ المواعيد دلوقتي.');
+    }).catch(function(){ msg('مش عارفين نحفظ المواعيد دلوقتي.'); });
+  }
+
+  function test(){
+    msg('بنبعت...');
+    post('test', { token: S.token }).then(function(res){
+      msg(res && res.ok ? 'الاختبار اتبعت ✓ شوف التليفون.' : 'الاختبار مش ناجح. اتأكد إن الإشعارات مفعّلة في إعدادات التليفون.');
+    }).catch(function(){ msg('الاختبار مش ناجح.'); });
+  }
+
+  function bind(){
+    var sw = el('swPush');
+    if (sw) {
+      sw.addEventListener('click', function(){ S.enabled ? disable() : enable(); });
+      sw.addEventListener('keydown', function(e){ if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); S.enabled ? disable() : enable(); } });
+    }
+    ['pushT1','pushT2','pushT3'].forEach(function(id){
+      var n = el(id);
+      if (n) n.addEventListener('change', saveTimes);
+    });
+    var t = el('pushTest');
+    if (t) t.addEventListener('click', test);
+  }
+
+  // register the worker so the site is installable and can receive push
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+    }
+  } catch (e) {}
+
+  function boot(){
+    bind();
+    render();
+    if (S.enabled && S.token && 'Notification' in window && Notification.permission === 'granted' && !isIOS || (S.enabled && S.token && standalone() && Notification.permission === 'granted')) {
+      post('register', { token: S.token, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).catch(function(){});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </body>
 </html>
-
 
 
 
