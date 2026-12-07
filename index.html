@@ -20,21 +20,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
 <style>
   * { font-family: 'Cairo', sans-serif; }
-
   /* SUMMARY PANEL RENDER */
-  .sum-body{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:18px 18px 10px;font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-size:1rem;line-height:1.95;color:rgba(255,255,255,.92)}
-  .sum-body .sum-title{margin:0 0 14px;font-weight:700;font-size:1.06rem;line-height:1.7;color:#fff;max-width:62ch}
-  .sum-body p{margin:0 0 14px;max-width:62ch}
-  .sum-body h4{margin:20px 0 10px;font-weight:700;font-size:.98rem;line-height:1.7;color:#fff;padding-inline-start:10px;border-inline-start:3px solid rgba(129,140,248,.8);max-width:62ch}
-  .sum-body ul,.sum-body ol{margin:0 0 14px;padding:0;list-style:none}
-  .sum-body li{position:relative;padding-inline-start:20px;margin:0 0 9px;max-width:62ch}
-  .sum-body ul>li:before{content:'\2022';position:absolute;inset-inline-start:3px;top:0;color:#a5b4fc;font-weight:700}
+  .sum-body{background:#F8F5EE;border:1px solid rgba(23,20,15,.12);border-radius:18px;padding:14px 14px 6px;font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-size:.845rem;line-height:1.72;color:#2A2723;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .sum-body .sum-title{margin:0 0 10px;font-weight:700;font-size:.95rem;line-height:1.55;color:#17140F;max-width:62ch}
+  .sum-body p{margin:0 0 10px;max-width:62ch}
+  .sum-body h4{margin:15px 0 7px;font-weight:700;font-size:.9rem;line-height:1.5;color:#17140F;padding-inline-start:9px;border-inline-start:3px solid #4F46E5;max-width:62ch}
+  .sum-body ul,.sum-body ol{margin:0 0 10px;padding:0;list-style:none}
+  .sum-body li{position:relative;padding-inline-start:17px;margin:0 0 6px;max-width:62ch}
+  .sum-body ul>li:before{content:'\2022';position:absolute;inset-inline-start:2px;top:0;color:#6D28D9;font-weight:700}
   .sum-body ol{counter-reset:soli}
   .sum-body ol>li{counter-increment:soli}
-  .sum-body ol>li:before{content:counter(soli) '.';position:absolute;inset-inline-start:0;top:0;color:#a5b4fc;font-weight:700}
-  .sum-body hr.sum-div{border:0;border-top:1px solid rgba(255,255,255,.16);margin:22px 0 16px}
-  .sum-body .sum-exam{background:rgba(129,140,248,.10);border:1px solid rgba(129,140,248,.22);border-radius:14px;padding:14px 16px 4px;margin-top:4px}
-  .sum-body .sum-exam h4{border-inline-start-color:#fbbf24;margin-top:6px}
+  .sum-body ol>li:before{content:counter(soli) '.';position:absolute;inset-inline-start:0;top:0;color:#6D28D9;font-weight:700}
+  .sum-body hr.sum-div{border:0;border-top:1px solid rgba(23,20,15,.16);margin:16px 0 12px}
+  .sum-body .sum-exam{background:#FDF4DF;border:1px solid rgba(180,83,9,.32);border-radius:14px;padding:11px 13px 3px;margin-top:4px}
+  .sum-body .sum-exam h4{border-inline-start-color:#B45309;margin-top:4px}
+  .sum-actions{background:#F8F5EE;border:1px solid rgba(23,20,15,.12);border-radius:16px;padding:8px;margin-top:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .sum-actions>button,.sum-actions .sum-seg button{background:rgba(23,20,15,.07)!important;color:#1F2937!important;border:1px solid rgba(23,20,15,.12)!important;font-weight:700}
+  .sum-actions>button:hover,.sum-actions .sum-seg button:hover{background:rgba(23,20,15,.13)!important}
+  .sum-actions .sum-seg{border-color:rgba(23,20,15,.16)!important;background:rgba(23,20,15,.04)}
+  .sum-actions .sum-seg button.off{color:rgba(31,41,55,.78)!important}
+  .sum-actions .sum-seg button.on{background:#1F2937!important;color:#F8F5EE!important;border-color:#1F2937!important}
+
+
 
   body {
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
@@ -445,6 +452,15 @@
 
   <!-- HOME SECTION -->
   <section id="section-home" class="fade-in">
+    <!-- PUSH HINT -->
+    <div id="pushNotice" class="hidden mb-8">
+      <div class="flex items-center gap-3 rounded-2xl px-4 py-3" style="background:rgba(232,194,87,.10);border:1px solid rgba(232,194,87,.32)">
+        <div class="text-lg leading-none shrink-0">🔔</div>
+        <button type="button" onclick="pushNoticeGo()" class="flex-1 text-xs leading-6 text-right" style="background:none;border:0;padding:0;cursor:pointer;color:rgba(255,255,255,.82)"><b style="color:#FDE68A">الإشعارات تحت في آخر الصفحة</b> — فعّلها عشان يوصلك كل جديد ↓</button>
+        <button type="button" onclick="pushNoticeDismiss()" aria-label="قفل التنبيه" class="shrink-0 text-white/45 hover:text-white text-lg leading-none">✕</button>
+      </div>
+    </div>
+
     <div class="text-center mb-12">
       <div class="inline-block mb-6"><svg width="96" height="96" viewBox="0 0 64 64" role="img" aria-label="Study Hub" style="display:inline-block"><rect width="64" height="64" rx="14" fill="#D4A72C"/><g fill="none" stroke="#17140F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 20c-5-3.4-11-4.6-16-3v24c5-1.6 11-.4 16 3"/><path d="M32 20c5-3.4 11-4.6 16-3v24c-5-1.6-11-.4-16 3"/></g></svg></div>
       <h1 class="text-4xl md:text-6xl font-bold mb-4">
@@ -3670,10 +3686,10 @@ function sumLangToggleHtml(lectureId, cur){
   const btn = function(lang, label){
     const on = cur === lang;
     const has = sumHasLang(lectureId, lang);
-    const cls = on ? 'bg-indigo-500/40 text-white font-bold' : (has ? 'bg-white/5 text-white/70' : 'bg-white/5 text-white/30');
+    const cls = on ? 'on' : (has ? 'off' : 'off opacity-50');
     return '<button onclick="sumSetLang(\'' + lectureId + '\',\'' + lang + '\')" class="px-3 py-2.5 text-sm rounded-xl ' + cls + '">' + label + '</button>';
   };
-  return '<div class="flex gap-1 rounded-xl border border-white/10 p-0.5">' + btn('ar', 'عربي') + btn('en', 'EN') + '</div>';
+  return '<div class="sum-seg flex gap-1 rounded-xl border p-0.5">' + btn('ar', 'عربي') + btn('en', 'EN') + '</div>';
 }
 function sumSetLang(lectureId, lang){
   if (!sumHasLang(lectureId, lang)) {
@@ -3763,7 +3779,7 @@ function sumRenderModal(){
   box.innerHTML = head +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
     '<div class="sum-body" dir="auto">' + sumRenderText(s.text) + '</div>' +
-    '<div class="flex gap-2 flex-wrap mt-4">' +
+    '<div class="sum-actions flex gap-2 flex-wrap">' +
       sumLangToggleHtml(l.id, sumLang) +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
@@ -5338,6 +5354,30 @@ if (auth) {
   var FN = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/push';
   var BUILD = '2026-12-07 19:32';
   var IS_STANDALONE = standalone();
+  var NOTICE_KEY = 'pushNoticeDismissed';
+  function noticeWanted(){
+    try { if (localStorage.getItem(NOTICE_KEY) === '1') return false; } catch (e) {}
+    var em = '';
+    try { em = (window.__auth && window.__auth.email) ? String(window.__auth.email() || '') : ''; } catch (e) { em = ''; }
+    if (!em) return false;
+    if (!('Notification' in window)) return false;
+    if (Notification.permission === 'granted') return false;
+    return true;
+  }
+  function noticeRender(){
+    var n = document.getElementById('pushNotice');
+    if (!n) return;
+    if (noticeWanted()) n.classList.remove('hidden'); else n.classList.add('hidden');
+  }
+  window.pushNoticeRender = noticeRender;
+  window.pushNoticeDismiss = function(){
+    try { localStorage.setItem(NOTICE_KEY, '1'); } catch (e) {}
+    noticeRender();
+  };
+  window.pushNoticeGo = function(){
+    var c = document.getElementById('pushCard');
+    if (c && c.scrollIntoView) { try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { c.scrollIntoView(); } }
+  };
   var SB_URL = 'https://ltederzjgdzesufljxgd.supabase.co';
   var SB_KEY = 'sb_publishable_Un04EfPaFNhRCwQ0qP8QMQ_vuvRIV2K';
   var DEFAULT_TIMES = ['08:00','14:00','20:00'];
@@ -5406,6 +5446,7 @@ if (auth) {
   }
 
   function render(){
+    noticeRender();
     var st = el('pushState');
     var sw = el('swPush');
     if (!st || !sw) return;
@@ -5594,6 +5635,7 @@ if (auth) {
     render();
     armAuto();
     startForeground();
+    noticeRender();
     var bEl = document.getElementById('pushBuild');
     if (bEl) bEl.textContent = BUILD + ' · ' + (IS_STANDALONE ? 'home screen app' : 'browser tab');
     // Every launch mints a token in the context the page is running in and upserts the row,
@@ -5612,5 +5654,4 @@ if (auth) {
 </script>
 </body>
 </html>
-
 
