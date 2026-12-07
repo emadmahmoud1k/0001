@@ -239,6 +239,21 @@
   /* ---- اتجاه النصوص في الحقول: كل قيمة تاخد اتجاهها بنفسها ---- */
   input, textarea, select { unicode-bidi: plaintext; }
   .pt { unicode-bidi: plaintext; }
+  /* ---- نافذة أسئلة المساعد ---- */
+  #quizWin{position:fixed;inset:0;z-index:120;display:none;background:rgba(6,8,16,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #quizWin.open{display:flex;align-items:stretch;justify-content:center}
+  #quizWin .qw-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100vh;height:100dvh;background:#111528;overflow:hidden}
+  #quizWin .qw-head{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.12);background:#141a30}
+  #quizWin .qw-close{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+  #quizWin .qw-close:active{background:rgba(255,255,255,.26)}
+  #quizWin .qw-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:9px}
+  #quizWin .qw-fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#a7f3d0);border-radius:999px;transition:width .35s ease}
+  #quizWin .qw-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 44px}
+  #quizWin .qw-body button{min-height:44px}
+  @media (min-width:768px){
+    #quizWin.open{align-items:center;padding:24px}
+    #quizWin .qw-panel{height:auto;max-height:calc(100vh - 48px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1109,6 +1124,22 @@
 </div>
 
 <!-- Lecture details modal -->
+<!-- نافذة أسئلة المساعد: الأسئلة بتفتح على الشاشة على طول -->
+<div id="quizWin" dir="rtl">
+  <div class="qw-panel">
+    <div class="qw-head">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div id="quizWinTitle" class="font-bold text-sm truncate">أسئلة المساعد</div>
+          <div id="quizWinSub" class="text-xs text-white/60 mt-0.5">بجهّز الأسئلة...</div>
+        </div>
+        <button type="button" class="qw-close" onclick="aiWinClose()" aria-label="اقفل">✕</button>
+      </div>
+      <div class="qw-bar"><div id="quizWinFill" class="qw-fill"></div></div>
+    </div>
+    <div id="quizWinBody" class="qw-body text-sm"></div>
+  </div>
+</div>
 <div id="lectureModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
   <div class="glass-strong rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto scrollbar slide-in">
     <div id="lectureModalContent"></div>
@@ -2309,6 +2340,10 @@ function quizHtml(qs, key){
 }
 function renderQuizInto(box, qs, key, prog){
   if (!box) return;
+  if (box.id === 'quizWinBody') {
+    if (!aiWinIsOpen()) return;
+    aiWinMeta((qs || []).length, prog);
+  }
   window.__quiz = window.__quiz || {};
   const prev = window.__quiz[key];
   window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {} };
@@ -2367,6 +2402,88 @@ function quizGrade(key){
     (s.answered < s.total ? ' <span class="text-white/50 text-xs">(جاوبت ' + s.answered + ')</span>' : '');
 }
 // بيجيب الأسئلة على دفعات، بيحفظها في بنك المحاضرة، وبيزوّد على البنك بدل ما يعيده
+// ===== نافذة الأسئلة: بتفتح على الشاشة على طول، وبتوري الأسئلة وهي بتتولّد =====
+function aiWinEl(){ return document.getElementById('quizWin'); }
+function aiWinBodyEl(){ return document.getElementById('quizWinBody'); }
+function aiWinIsOpen(){ const w = aiWinEl(); return !!(w && w.classList.contains('open')); }
+function aiWinOpenBox(){ return aiWinIsOpen() ? aiWinBodyEl() : null; }
+function aiWinOpen(lecture, want){
+  const w = aiWinEl();
+  const body = aiWinBodyEl();
+  if (!w || !body) return null;
+  window.__quizWinWant = Math.max(1, Number(want) || 10);
+  window.__quizWinLec = lecture || null;
+  const t = document.getElementById('quizWinTitle');
+  if (t) t.textContent = (lecture && lecture.title) ? lecture.title : 'أسئلة المساعد';
+  const s = document.getElementById('quizWinSub');
+  if (s) s.textContent = '⏳ بجهّز ' + window.__quizWinWant + ' سؤال... ممكن ياخد وقت.';
+  const f = document.getElementById('quizWinFill');
+  if (f) f.style.width = '0%';
+  body.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + window.__quizWinWant + ' سؤال... ممكن ياخد وقت.</p>';
+  body.scrollTop = 0;
+  w.classList.add('open');
+  if (!window.__quizWinLocked) {
+    window.__quizWinPrevOverflow = document.body.style.overflow || '';
+    window.__quizWinLocked = 1;
+  }
+  document.body.style.overflow = 'hidden';
+  return body;
+}
+function aiWinMeta(n, prog){
+  const want = window.__quizWinWant || 0;
+  const s = document.getElementById('quizWinSub');
+  if (s) {
+    s.textContent = n
+      ? (n + ' من ' + want + ' سؤال' + (n < want ? ' — لسه بيجيب الباقي...' : ' ✓ جاهزة'))
+      : (prog || '');
+  }
+  const f = document.getElementById('quizWinFill');
+  if (f) f.style.width = (want ? Math.min(100, Math.round(n * 100 / want)) : 0) + '%';
+}
+function aiWinClose(){
+  const w = aiWinEl();
+  if (!w) return;
+  w.classList.remove('open');
+  if (window.__quizWinLocked) {
+    document.body.style.overflow = window.__quizWinPrevOverflow || '';
+    window.__quizWinLocked = 0;
+  }
+  const key = window.__quizWinKey;
+  const st = (key && window.__quiz && window.__quiz[key]) || null;
+  let target = window.__quizWinTarget;
+  window.__quizWinTarget = null;
+  window.__quizWinBusy = 0;
+  if (target && !document.contains(target)) target = (window.__quizWinLec && aiBox(window.__quizWinLec.id)) || null;
+  if (target && st && st.qs && st.qs.length) {
+    try { renderQuizInto(target, st.qs.slice(0), key, ''); } catch (e) {}
+  }
+  const body = aiWinBodyEl();
+  if (body) body.innerHTML = '';
+}
+document.addEventListener('keydown', function(e){
+  if ((e.key === 'Escape' || e.key === 'Esc') && aiWinIsOpen()) {
+    e.preventDefault();
+    e.stopPropagation();
+    aiWinClose();
+  }
+}, true);
+// اختيار موزّع على المحاضرة كلها: لو طلب عدد أقل من البنك، بناخد أسئلة موزّعة بالتساوي على الترتيب
+function aiQuizPick(bank, want){
+  const n = bank.length;
+  if (!n) return [];
+  const k = Math.max(1, Math.min(Number(want) || 0, n));
+  if (k >= n) return bank.slice(0);
+  if (k === 1) return [bank[0]];
+  const out = [];
+  const used = {};
+  for (let i = 0; i < k; i++) {
+    let idx = Math.round(i * (n - 1) / (k - 1));
+    while (used[idx] && idx < n - 1) idx++;
+    used[idx] = 1;
+    out.push(bank[idx]);
+  }
+  return out;
+}
 async function aiQuizTo(box, lecture, total, key){
   (window.__quizLec = window.__quizLec || {})[key] = { lectureId: lecture.id, groupId: lecture.groupId || '' };
   const url = aiPdf(lecture);
@@ -2377,7 +2494,7 @@ async function aiQuizTo(box, lecture, total, key){
   const bank = aiQuizBank(lecture.id).slice();
   const seen = {};
   bank.forEach(function(q){ seen[aiStemKey(q.q)] = 1; });
-  const draw = function(prog){ renderQuizInto(box, bank.slice(0, want), key, prog || ''); };
+  const draw = function(prog){ renderQuizInto(box, aiQuizPick(bank, want), key, prog || ''); };
   draw(bank.length >= want ? '' : '⏳ بجهّز الأسئلة... (' + Math.min(bank.length, want) + ' من ' + want + ')');
   let guard = 0;
   try {
@@ -2412,13 +2529,14 @@ async function aiQuizTo(box, lecture, total, key){
         added++;
       });
       draw(bank.length >= want ? '' : '⏳ بجهّز الأسئلة... (' + Math.min(bank.length, want) + ' من ' + want + ')');
+      if (added) aiQuizBankSave(lecture.id, lecture.groupId || '', bank);
       if (!added) await aiQuizWait(2);
     }
   } finally {
     if (bank.length) aiQuizBankSave(lecture.id, lecture.groupId || '', bank);
   }
-  box = aiBox(lecture.id) || box;
-  const out = bank.slice(0, want);
+  box = aiWinOpenBox() || aiBox(lecture.id) || box;
+  const out = aiQuizPick(bank, want);
   let note = '';
   if (out.length < want) {
     note = '⚠️ المساعد قدر يعمل ' + out.length + ' سؤال مختلف من أصل ' + want + ' من المحاضرة دي. جرّب تاني وهيكمّل من غير ما يعيد اللي اتعمل.';
@@ -2645,11 +2763,22 @@ async function aiRun(id, mode){
   if (mode === 'translate') { await aiTranslate(id); return; }
   if (mode === 'quiz') {
     const total = quizCount('aiCount-' + id);
-    try {
+    if (window.__quizWinBusy) return;
+    const winBody = aiWinOpen(l, total);
+    if (winBody) {
+      window.__quizWinBusy = 1;
+      window.__quizWinKey = id;
+      window.__quizWinTarget = box;
+      box.innerHTML = '<p class="text-white/60">الأسئلة فتحت في نافذة على الشاشة. اقفل النافذة ترجع هنا.</p>';
+    } else {
       box.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + total + ' سؤال... ممكن ياخد وقت.</p>';
-      await aiQuizTo(box, l, total, id);
+    }
+    try {
+      await aiQuizTo(winBody || box, l, total, id);
     } catch (e) {
-      box.innerHTML = aiErrHtml(e);
+      (aiWinOpenBox() || box).innerHTML = aiErrHtml(e);
+    } finally {
+      window.__quizWinBusy = 0;
     }
     return;
   }
@@ -2789,8 +2918,20 @@ async function aiChatSend(){
       bubble.innerHTML = renderFullHtml(rec, intent.kind);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
-      bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
-      await aiQuizTo(bubble, l, intent.count, key);
+      const winBody = window.__quizWinBusy ? null : aiWinOpen(l, intent.count);
+      if (winBody) {
+        window.__quizWinBusy = 1;
+        window.__quizWinKey = key;
+        window.__quizWinTarget = bubble;
+        bubble.innerHTML = '<p class="text-white/60">الأسئلة فتحت في نافذة على الشاشة.</p>';
+      } else {
+        bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + intent.count + ' سؤال... ممكن ياخد وقت.</p>';
+      }
+      try {
+        await aiQuizTo(winBody || bubble, l, intent.count, key);
+      } finally {
+        if (winBody) window.__quizWinBusy = 0;
+      }
     } else {
       bubble.innerHTML = '<p class="text-white/60">⏳ بدور على الإجابة في المحاضرة... ممكن ياخد من 10 لـ40 ثانية.</p>';
       const d = await aiFetch({ mode: 'ask', fileUrl: url, question: text });
@@ -4861,6 +5002,7 @@ if (auth) {
 
 </body>
 </html>
+
 
 
 
