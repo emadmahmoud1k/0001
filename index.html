@@ -4762,6 +4762,7 @@ try {
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
 
 let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
+let pushBusy = false, pushAgain = false;
 
 // "تذكر تسجيل الدخول": مفعّل = الجلسة بتفضل بعد ما المتصفح يتقفل، مقفول = الجلسة بتخلص مع التاب
 function persistFor(remember){
@@ -4851,14 +4852,24 @@ function push(){
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     pushTimer = null;
+    if (pushBusy) { pushAgain = true; return; }
+    pushBusy = true;
+    let pushDoneOnce = false;
+    const pushDone = function(){
+      if (pushDoneOnce) return;
+      pushDoneOnce = true;
+      pushBusy = false;
+      if (pushAgain) { pushAgain = false; push(); }
+    };
     const cur = window.__hub.current();
     const mine = mineOf(cur);
     const mm = mistAll();
     if ((mm.open || []).length || (mm.fixed || []).length) mine.mistakes = mm;
     const at = cur.updatedAt || Date.now();
     lastPushed = at;
-    setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
+    const pushMine = setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
       .then(() => syncTxt('اتحفظ ✓', 'ok')).catch(e => syncTxt(errText(e), 'err'));
+    let pushCat = Promise.resolve();
     if (isOwner && cref && !shardsOk) { syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err'); }
     if (isOwner && cref && shardsOk) {
       const core = JSON.stringify(catCore(cur));
@@ -4868,7 +4879,7 @@ function push(){
       if (sig !== lastCatJson) {
         lastCatJson = sig;
         const at = Date.now();
-        getDoc(cref).then(function(sn){
+        pushCat = getDoc(cref).then(function(sn){
           const meta = sn.exists() ? sn.data() : null;
           const r = meta ? parseDoc(meta) : null;
           if (!(meta && meta.schema >= 2 && r)) return { quizzes: [], translations: [] };
@@ -4891,6 +4902,7 @@ function push(){
           .catch(e => syncTxt(errText(e), 'err'));
       }
     }
+    Promise.all([pushMine, pushCat]).then(pushDone, pushDone);
   }, 800);
 }
 window.__hubChanged = function(){ if (uid && !applying) push(); };
