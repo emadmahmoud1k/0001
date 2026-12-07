@@ -2478,7 +2478,11 @@ function quizHtml(qs, key){
   const st = (window.__quiz && window.__quiz[key]) || { picked: {}, locked: {} };
   const locked = st.locked || {};
   const picked = st.picked || {};
-  return '<div id="score-' + key + '" class="mb-3 text-sm font-bold text-indigo-200">' + quizScoreText(key) + '</div>' +
+  const _s0 = quizScoreState(key);
+  return '<div class="flex items-center justify-between gap-2 mb-3 flex-wrap">' +
+      '<div id="score-' + key + '" class="text-sm font-bold text-indigo-200">' + quizScoreText(key) + '</div>' +
+      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-bold' + (_s0.answered ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
+    '</div>' +
     qs.map(function(q, i){
       const answered = !!locked[i];
       const correct = Number(q.answer);
@@ -2518,6 +2522,8 @@ function renderQuizInto(box, qs, key, prog){
   window.__quiz = window.__quiz || {};
   const prev = window.__quiz[key];
   window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {} };
+  window.__quizHost = window.__quizHost || {};
+  window.__quizHost[key] = box;
   box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
 }
 // تصحيح فوري: أول ما يختار، السؤال يتقفل ويبان الصح والغلط
@@ -2563,6 +2569,26 @@ function quizPick(key, qi, oi){
   }
   const out = document.getElementById('score-' + key);
   if (out) out.textContent = quizScoreText(key);
+  const rz = document.getElementById('rz-' + key);
+  if (rz) rz.classList.remove('hidden');
+}
+// إعادة الكويز: بتمسح إجاباتك ودرجتك وترجّعه من الأول، بعد تأكيد
+function quizReset(key){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st) return;
+  const s = quizScoreState(key);
+  if (!s.answered) return;
+  const ok = confirm('تحب تمسح إجاباتك ودرجتك في الكويز ده وتعيده من الأول؟');
+  if (!ok) return;
+  st.picked = {};
+  st.locked = {};
+  const host = (window.__quizHost || {})[key];
+  if (host && document.contains(host)) {
+    host.innerHTML = quizHtml(st.qs, key);
+  }
+  const fin = document.getElementById('final-' + key);
+  if (fin) fin.innerHTML = '';
+  showToast('الكويز رجع من الأول، تقدر تحله تاني 🔄');
 }
 function quizGrade(key){
   const st = window.__quiz && window.__quiz[key];
