@@ -572,6 +572,7 @@
         <div class="flex-1 min-w-[140px]">
           <h3 class="font-bold">إشعارات على التليفون</h3>
           <p class="text-xs text-white/50" id="pushState">—</p>
+          <p class="text-[10px] text-white/30 mt-1" id="pushBuild" dir="ltr">—</p>
         </div>
         <span class="switch hidden" id="swPush" role="switch" aria-checked="false" tabindex="0" aria-label="إشعارات على التليفون"></span>
       </div>
@@ -5335,6 +5336,8 @@ if (auth) {
 (function(){
   var VAPID = 'BCvkxcv7bkFKwVyDXhHrdzfXzqsX1QT7g4zKfql1XMytRWnAQrbVzvyzOFdnn8kOJ8ZEJakw_hKr96uFYse5Fng';
   var FN = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/push';
+  var BUILD = '2026-12-07 19:32';
+  var IS_STANDALONE = standalone();
   var SB_URL = 'https://ltederzjgdzesufljxgd.supabase.co';
   var SB_KEY = 'sb_publishable_Un04EfPaFNhRCwQ0qP8QMQ_vuvRIV2K';
   var DEFAULT_TIMES = ['08:00','14:00','20:00'];
@@ -5499,7 +5502,7 @@ if (auth) {
 
   function test(){
     msg('بنبعت...');
-    post('test', { token: S.token }).then(function(res){
+    post('test', { token: S.token, build: BUILD, standalone: IS_STANDALONE }).then(function(res){
       msg(res && res.ok ? 'الاختبار اتبعت ✓ شوف التليفون.' : 'الاختبار مش ناجح. اتأكد إن الإشعارات مفعّلة في إعدادات التليفون.');
     }).catch(function(){ msg('الاختبار مش ناجح.'); });
   }
@@ -5550,7 +5553,7 @@ if (auth) {
   function registerToken(){
     return firebaseToken().then(function(tk){
       if (!tk) throw new Error('no_token');
-      return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).then(function(res){
+      return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other', build: BUILD, standalone: IS_STANDALONE }).then(function(res){
         if (res && res.ok) { S.token = tk; S.enabled = true; persist(); msg('الإشعارات اتفعّلت ✓'); render(); }
         else msg('مش عارفين نسجّل الجهاز دلوقتي. جرّب تاني.');
       });
@@ -5591,8 +5594,16 @@ if (auth) {
     render();
     armAuto();
     startForeground();
-    if (S.enabled && S.token && 'Notification' in window && Notification.permission === 'granted' && !isIOS || (S.enabled && S.token && standalone() && Notification.permission === 'granted')) {
-      post('register', { token: S.token, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other' }).catch(function(){});
+    var bEl = document.getElementById('pushBuild');
+    if (bEl) bEl.textContent = BUILD + ' · ' + (IS_STANDALONE ? 'home screen app' : 'browser tab');
+    // Every launch mints a token in the context the page is running in and upserts the row,
+    // so a token minted in a Safari tab is replaced when the app is opened from the Home Screen.
+    if (S.token && 'Notification' in window && Notification.permission === 'granted') {
+      firebaseToken().then(function(tk){
+        if (!tk) return;
+        S.token = tk; persist();
+        return post('register', { token: tk, ua: ua.slice(0, 300), platform: isIOS ? 'ios' : 'other', build: BUILD, standalone: IS_STANDALONE, enabled: !!S.enabled });
+      }).catch(function(){});
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
