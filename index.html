@@ -40,6 +40,11 @@
   .sum-actions .sum-seg{border-color:rgba(23,20,15,.16)!important;background:rgba(23,20,15,.04)}
   .sum-actions .sum-seg button.off{color:rgba(31,41,55,.78)!important}
   .sum-actions .sum-seg button.on{background:#1F2937!important;color:#F8F5EE!important;border-color:#1F2937!important}
+  .sum-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+  .sum-top .sum-seg{border-color:rgba(255,255,255,.20)!important;background:rgba(255,255,255,.06)}
+  .sum-top .sum-seg button{background:transparent!important;color:rgba(255,255,255,.75)!important;border:1px solid transparent!important;font-weight:700;padding:6px 12px}
+  .sum-top .sum-seg button.on{background:#F8F5EE!important;color:#17140F!important;border-color:#F8F5EE!important}
+  .sum-top .sum-seg button.off{color:rgba(255,255,255,.62)!important}
 
 
 
@@ -3776,11 +3781,12 @@ function sumRenderModal(){
       '</div>';
     return;
   }
-  box.innerHTML = head +
+  const topBar = '<div class="sum-top">' + sumLangToggleHtml(l.id, sumLang) +
+    '<span class="text-[11px] text-white/35">' + (sumLang === 'ar' ? 'غيّر لغة الملخص' : 'Summary language') + '</span></div>';
+  box.innerHTML = head + topBar +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
     '<div class="sum-body" dir="auto">' + sumRenderText(s.text) + '</div>' +
     '<div class="sum-actions flex gap-2 flex-wrap">' +
-      sumLangToggleHtml(l.id, sumLang) +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
       '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
@@ -5654,4 +5660,3 @@ if (auth) {
 </script>
 </body>
 </html>
-
