@@ -836,11 +836,9 @@
         <input type="checkbox" id="accRemember" class="checkbox-custom" checked style="width:20px;height:20px;flex:0 0 auto">
         <span>تذكر تسجيل الدخول</span>
       </label>
-      <div class="flex gap-2">
-        <button onclick="accSignIn()" class="btn-primary flex-1 py-3 rounded-xl font-bold">دخول</button>
-        <button onclick="accSignUp()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">حساب جديد</button>
-      </div>
+      <button onclick="accSignIn()" class="btn-primary w-full py-3 rounded-xl font-bold">دخول</button>
       <button onclick="accReset()" class="w-full mt-3 text-sm text-indigo-300 underline">نسيت كلمة السر؟</button>
+      <button onclick="accSignUp()" class="w-full mt-2 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold">إنشاء حساب جديد</button>
     </div>
     <div id="accIn" class="hidden">
       <div class="text-xs text-white/50">أنت داخل بحساب</div>
@@ -860,6 +858,13 @@
     <button id="fvAiBtn" onclick="fvAiToggle()" style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(232,194,87,.22);color:#f5e3a3">🤖 المساعد</button>
     <a id="fvOpen" href="#" target="_blank" rel="noopener" style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(16,185,129,.3);color:#a7f3d0;text-decoration:none">فتح ↗</a>
     <a id="fvDl" href="#" download style="flex:0 0 auto;font-size:12px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(99,102,241,.3);color:#c7d2fe;text-decoration:none">تحميل ⬇</a>
+  </div>
+  <div id="fvHint" style="display:none;flex:0 0 auto;align-items:flex-start;gap:10px;padding:9px 12px;background:linear-gradient(90deg,rgba(232,194,87,.22),rgba(251,191,36,.08));border-bottom:1px solid rgba(232,194,87,.35)">
+    <div style="flex:1 1 auto;min-width:0;font-size:12px;line-height:1.7;color:#fde68a">
+      <div style="font-weight:700">فيه مساعد جوه المحاضرة، دوس "🤖 المساعد" فوق</div>
+      <div style="color:#e6d9b0;margin-top:2px">"✨ اشرح السلايد" يشرحلك السلايد اللي انت عليه، و"🌐 ترجم السلايد" يترجمه.</div>
+    </div>
+    <button onclick="fvHintClose()" aria-label="قفل التنبيه" style="flex:0 0 auto;min-width:38px;min-height:38px;font-size:14px;line-height:1.2;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff">✕</button>
   </div>
   <div id="fvSplit" style="flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:row;overflow:hidden">
   <div id="fvBody" style="flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f172a">
@@ -2061,7 +2066,7 @@ function setGroupFilter(id){ currentGroupFilter = id; renderLectures(); }
 
 const AI_URL = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/ai';
 const AI_BATCH = 25;
-const AI_COUNTS = [10, 25, 50, 100];
+const AI_COUNTS = [10, 25, 30, 50, 100];
 function aiPdf(l){
   const f = (l.files || []).find(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
   return f ? f.url : null;
@@ -3337,6 +3342,22 @@ async function sumGen(lectureId){
   }
 }
 
+// عدد الأسئلة الافتراضي في المحاضرة: 50 لو السلايدات أكتر من 40، و30 لو 40 أو أقل
+const AI_COUNT_CHOICES = [10, 25, 50, 100];
+function aiCountDefault(l){
+  const n = Number(l && l.pages);
+  if (!isFinite(n) || n <= 0) return 10;
+  return n > 40 ? 50 : 30;
+}
+function aiCountSelectHtml(l){
+  const d = aiCountDefault(l);
+  const vals = AI_COUNT_CHOICES.slice();
+  if (vals.indexOf(d) === -1) vals.push(d);
+  vals.sort(function(a, b){ return a - b; });
+  return vals.map(function(v){
+    return '<option value="' + v + '"' + (v === d ? ' selected' : '') + '>' + v + (v === 10 ? ' أسئلة' : ' سؤال') + '</option>';
+  }).join('');
+}
 function openLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
@@ -3375,12 +3396,7 @@ function openLecture(id){
           <button onclick="aiRun('${l.id}','summary')" class="flex-1 py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">✨ لخّصلي</button>
         </div>
         <div class="flex gap-2 mt-2">
-          <select id="aiCount-${l.id}" class="px-3 py-2.5 rounded-xl text-sm bg-white/5">
-            <option value="10">10 أسئلة</option>
-            <option value="25">25 سؤال</option>
-            <option value="50">50 سؤال</option>
-            <option value="100">100 سؤال</option>
-          </select>
+          <select id="aiCount-${l.id}" class="px-3 py-2.5 rounded-xl text-sm bg-white/5">${aiCountSelectHtml(l)}</select>
           <button onclick="aiRun('${l.id}','quiz')" class="flex-1 py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">❓ أسئلة</button>
           <button onclick="aiRun('${l.id}','translate')" class="flex-1 py-2.5 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">🌐 ترجمة</button>
         </div>
@@ -3805,6 +3821,25 @@ function fileKind(name, type){
   if (/^audio\//i.test(t) || /\.(mp3|wav|m4a|aac|ogg|opus|oga|weba)$/i.test(n)) return 'audio';
   return 'other';
 }
+// تنبيه المساعد: بيظهر مرة واحدة في المتصفح أول ما تفتح محاضرة PDF
+function fvHintSeen(){
+  try { return localStorage.getItem('fvHintSeen') === '1'; } catch (e) { return false; }
+}
+function fvHintShow(){
+  const h = document.getElementById('fvHint');
+  if (!h) return;
+  if (fvHintSeen()) { h.style.display = 'none'; return; }
+  h.style.display = 'flex';
+  try { localStorage.setItem('fvHintSeen', '1'); } catch (e) {}
+}
+function fvHintHide(){
+  const h = document.getElementById('fvHint');
+  if (h) h.style.display = 'none';
+}
+function fvHintClose(){
+  fvHintHide();
+  try { localStorage.setItem('fvHintSeen', '1'); } catch (e) {}
+}
 function openFileViewer(url, name, type, isBlob){
   const p = fv();
   fvClear();
@@ -3821,6 +3856,7 @@ function openFileViewer(url, name, type, isBlob){
   p.wrap.style.display = 'flex';
   document.body.style.overflow = 'hidden';
   const kind = fileKind(name, type);
+  fvHintHide();
   if (kind !== 'pdf') { fvDocUrl = ''; }
   fvLayout();
   if (kind === 'img') {
@@ -3838,6 +3874,7 @@ function openFileViewer(url, name, type, isBlob){
     p.pages.style.display = 'block';
     fvDocUrl = url;
     fvSlide = 1;
+    fvHintShow();
     renderPdf(url).then(function(){ fvTrackHook(); fvTrack(); fvAiRender(); }).catch(function(){ pdfFallback(url); });
     return;
   }
@@ -4023,6 +4060,7 @@ function closeViewer(){
   p.wrap.classList.add('hidden');
   document.body.style.overflow = '';
   fvClear();
+  fvHintHide();
 }
 // ---- PDF: بنعرضه صفحة ورا صفحة بحجم الشاشة، ولو المكتبة مش اتحمّلت بنفتحه في الفريم مباشرة ----
 function loadPdfJs(){
@@ -4699,3 +4737,4 @@ if (auth) {
 
 </body>
 </html>
+
