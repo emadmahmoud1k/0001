@@ -4954,10 +4954,13 @@ function push(){
     if ((mm.open || []).length || (mm.fixed || []).length) mine.mistakes = mm;
     const at = cur.updatedAt || Date.now();
     lastPushed = at;
-    const pushMine = setDoc(uref, { data: JSON.stringify(mine), updatedAt: at })
-      .then(() => syncTxt('اتحفظ ✓', 'ok')).catch(e => syncTxt(errText(e), 'err'));
+    const pushMine = setDoc(uref, { data: JSON.stringify(mine), updatedAt: at });
     let pushCat = Promise.resolve();
-    if (isOwner && cref && !shardsOk) { syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err'); }
+    let catBlocked = false;
+    if (isOwner && cref && !shardsOk) {
+      catBlocked = true;
+      syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err');
+    }
     if (isOwner && cref && shardsOk) {
       const core = JSON.stringify(catCore(cur));
       const qParts = splitArr(cur.quizzes || []);
@@ -4988,12 +4991,18 @@ function push(){
             .then(function(){
               return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 3, qN: qp.length, tN: tp.length, sN: sp.length, updatedAt: at, owner: uid });
             });
-        })
-          .then(() => syncTxt('اتحفظ ✓', 'ok'))
-          .catch(e => syncTxt(errText(e), 'err'));
+        });
       }
     }
-    Promise.all([pushMine, pushCat]).then(pushDone, pushDone);
+    Promise.all([pushMine, pushCat]).then(function(){
+      if (catBlocked) { pushDone(); return; }
+      syncTxt('اتحفظ ✓', 'ok');
+      pushDone();
+    }).catch(function(e){
+      lastCatJson = '';
+      syncTxt('مش اتحفظ على السيرفر: ' + errText(e) + ' — اضغط حفظ تاني.', 'err');
+      pushDone();
+    });
   }, 800);
 }
 window.__hubChanged = function(){ if (uid && !applying) push(); };
@@ -5076,7 +5085,7 @@ async function onLogin(user){
   let catSeq = 0;
   unsubC = onSnapshot(cref, function(sn){
     if (!sn.exists() || sn.metadata.hasPendingWrites) return;
-    if (isOwner && pushTimer) return;
+    if (isOwner && (pushTimer || pushBusy || pushAgain)) return;
     if (isOwner && window.__quizWinBusy) return;
     const meta = sn.data();
     const r = parseDoc(meta);
@@ -5114,6 +5123,7 @@ async function onLogin(user){
   if (unsubU) unsubU();
   unsubU = onSnapshot(uref, function(sn){
     if (!sn.exists() || sn.metadata.hasPendingWrites) return;
+    if (pushTimer || pushBusy || pushAgain) return;
     const d = sn.data();
     const cur = window.__hub.current();
     if ((d.updatedAt || 0) > (cur.updatedAt || 0) && d.updatedAt !== lastPushed) {
