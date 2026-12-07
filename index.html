@@ -896,6 +896,21 @@
   </div>
 </div>
 
+<!-- SIGNUP MODAL -->
+<div id="signupModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl p-6 max-w-md w-full slide-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-bold gradient-text">إنشاء حساب جديد</h3>
+      <button onclick="closeModal('signupModal')" class="text-xl text-white/60 hover:text-white px-1">✕</button>
+    </div>
+    <p class="text-sm text-white/60 mb-4">اكتب إيميلك وكلمة السر، واحنا نعمللك الحساب على طول.</p>
+    <input type="email" id="suEmail" placeholder="الإيميل" autocomplete="email" class="w-full px-4 py-3 rounded-xl mb-2" dir="ltr" style="text-align:left">
+    <input type="password" id="suPass" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl mb-3" dir="ltr" style="text-align:left">
+    <button id="suBtn" onclick="signupSubmit()" class="btn-primary w-full py-3 rounded-xl font-bold">تسجيل</button>
+    <div id="suSt" class="text-sm mt-3 min-h-[20px]"></div>
+  </div>
+</div>
+
 <!-- FILE VIEWER (full screen) -->
 <div id="fileViewer" class="hidden" style="position:fixed;top:0;right:0;left:0;height:100vh;height:100dvh;z-index:150;background:#0b1020;display:none;flex-direction:column">
   <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:rgba(15,23,42,.98);border-bottom:1px solid rgba(255,255,255,.12)">
@@ -1513,12 +1528,65 @@ function accSignIn(){
   accStatus('لحظة...');
   if (window.__auth) window.__auth.signIn(email, pass, accRemember()); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
 }
+let suBusy = false;
+function suStatus(msg, kind){
+  const e = document.getElementById('suSt');
+  if (!e) return;
+  e.textContent = msg || '';
+  e.className = 'text-sm mt-3 min-h-[20px] ' + (kind === 'err' ? 'text-red-300' : (kind === 'ok' ? 'text-emerald-300' : 'text-white/60'));
+}
+function suErrText(e){
+  const c = (e && e.code) || '';
+  const m = {
+    'auth/email-already-in-use': 'الإيميل ده عنده حساب بالفعل. دوس دخول بنفس الإيميل، أو استخدم إيميل تاني.',
+    'auth/invalid-email': 'الإيميل مش مكتوب صح. اكتبه زي example@mail.com.',
+    'auth/weak-password': 'كلمة السر قصيرة. خليها 6 حروف أو أكتر.',
+    'auth/missing-password': 'اكتب كلمة السر.',
+    'auth/network-request-failed': 'مفيش نت دلوقتي. اتأكد من الاتصال وجرّب تاني.',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرّب تاني.',
+    'auth/operation-not-allowed': 'التسجيل بالإيميل مش مفعّل في إعدادات الموقع.'
+  };
+  return m[c] || 'التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني بعد شوية.';
+}
+function signupSubmit(){
+  if (suBusy) return;
+  const email = (document.getElementById('suEmail').value || '').trim();
+  const pass = document.getElementById('suPass').value || '';
+  if (!email) return suStatus('اكتب الإيميل الأول.', 'err');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return suStatus('الإيميل مش مكتوب صح. اكتبه زي example@mail.com.', 'err');
+  if (!pass) return suStatus('اكتب كلمة السر.', 'err');
+  if (pass.length < 6) return suStatus('كلمة السر قصيرة. لازم 6 حروف على الأقل.', 'err');
+  if (!window.__auth) return suStatus('الحسابات مش متاحة دلوقتي. جرّب تعمل تحديث للصفحة.', 'err');
+  suBusy = true;
+  const btn = document.getElementById('suBtn');
+  const label = btn ? btn.textContent : 'تسجيل';
+  if (btn) { btn.disabled = true; btn.textContent = 'بنسجل...'; }
+  suStatus('بنسجل الحساب...');
+  Promise.resolve(window.__auth.signUp(email, pass, true)).then(function(u){
+    if (u && u.user) {
+      closeModal('signupModal');
+      const p = document.getElementById('suPass');
+      if (p) p.value = '';
+    } else {
+      suStatus('التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني بعد شوية.', 'err');
+    }
+  }).catch(function(e){
+    suStatus(suErrText(e), 'err');
+  }).then(function(){
+    suBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  });
+}
 function accSignUp(){
-  const email = document.getElementById('accEmail').value.trim();
-  const pass = document.getElementById('accPass').value;
-  if (!email || !pass) return accStatus('اكتب الإيميل وكلمة السر.', 'err');
-  accStatus('لحظة...');
-  if (window.__auth) window.__auth.signUp(email, pass, accRemember()); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
+  const src = document.getElementById('accEmail');
+  const dst = document.getElementById('suEmail');
+  if (src && dst && src.value.trim()) dst.value = src.value.trim();
+  suStatus('');
+  const am = document.getElementById('accountModal');
+  if (am) am.classList.add('hidden');
+  const sm = document.getElementById('signupModal');
+  if (sm) sm.classList.remove('hidden');
+  setTimeout(function(){ try { if (dst) dst.focus(); } catch (e) {} }, 60);
 }
 function accReset(){
   const email = document.getElementById('accEmail').value.trim();
@@ -4493,7 +4561,7 @@ function saveLectureDetails(id){
   saveData(data);
   openLecture(id);
   refreshAdminData();
-  showToast('✅ اتحفظ');
+  showToast('⏳ بيتحفظ...');
 }
 // إضافة ملفات لمحاضرة موجودة (بترفع على السحابة)
 function addLectureFiles(id){
@@ -4818,7 +4886,7 @@ function persistFor(remember){
 }
 window.__auth = {
   signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
-  signUp: (email, pass, remember) => persistFor(remember).then(() => createUserWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
+  signUp: (email, pass, remember) => persistFor(remember).then(() => createUserWithEmailAndPassword(auth, email, pass)),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('بعتنا لينك تغيير كلمة السر على الإيميل (شوف الـSpam كمان).', 'ok'))
     .catch(e => st(errText(e), 'err')),
