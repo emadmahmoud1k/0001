@@ -717,7 +717,7 @@
         </select>
       </div>
       <div class="flex gap-2 flex-wrap items-center mb-4">
-        <select id="aiTabCount" class="px-3 py-3 rounded-xl text-sm">
+        <select id="aiTabCount" onfocus="aiTabCountRefresh()" class="px-3 py-3 rounded-xl text-sm">
           <option value="10">10 أسئلة</option>
           <option value="25">25 سؤال</option>
           <option value="50">50 سؤال</option>
@@ -2115,7 +2115,7 @@ function setGroupFilter(id){ currentGroupFilter = id; renderLectures(); }
 
 const AI_URL = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/ai';
 const AI_BATCH = 25;
-const AI_COUNTS = [10, 25, 30, 50, 100];
+const AI_COUNTS = [10, 25, 50, 100];
 function aiPdf(l){
   const f = (l.files || []).find(function(x){ return x.url && /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
   return f ? f.url : null;
@@ -2126,6 +2126,54 @@ function quizCount(selId){
   const n = el ? parseInt(el.value, 10) : 10;
   return AI_COUNTS.indexOf(n) >= 0 ? n : 10;
 }
+// أقصى عدد أسئلة معقول للمحاضرة، على حسب عدد سلايداتها
+function aiMaxQuizCount(l){
+  const n = Number(l && l.pages) || 0;
+  if (n >= 40) return 100;
+  if (n >= 25) return 50;
+  if (n >= 12) return 25;
+  return 10;
+}
+function aiQuizChoices(l){
+  const max = aiMaxQuizCount(l);
+  const out = AI_COUNTS.filter(function(v){ return v <= max; });
+  return out.length ? out : [10];
+}
+function aiQuizDefault(l){
+  const max = aiMaxQuizCount(l);
+  return max >= 50 ? 50 : (max >= 25 ? 25 : 10);
+}
+// بنك أسئلة المحاضرة: بيتولّد مرة واحدة، بيتحفظ مع باقي بيانات الموقع، وبيتزوّد بعد كده
+function aiQuizBankId(lectureId){ return 'aiq-' + lectureId; }
+function aiQuizBank(lectureId){
+  const q = (getData().quizzes || []).find(function(x){ return x.id === aiQuizBankId(lectureId); });
+  return q ? quizQuestions(q) : [];
+}
+function aiQuizBankSave(lectureId, groupId, qs){
+  const cur = JSON.parse(JSON.stringify(getData()));
+  cur.quizzes = (cur.quizzes || []).filter(function(x){ return x.id !== aiQuizBankId(lectureId); });
+  if (qs.length) cur.quizzes.push(packQuiz({ id: aiQuizBankId(lectureId), lectureId: lectureId, groupId: groupId || '', title: 'أسئلة المساعد', qs: qs }));
+  saveData(cur);
+}
+function aiStemKey(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 120); }
+function aiStems(qs){ return qs.slice(-60).map(function(q){ return String(q.q || '').slice(0, 140); }); }
+// الموديل ساعات بيرجّع مصفوفة أسئلة على طول وساعات {questions:[...]} — لازم نقبل الشكلين
+function aiQuizList(d){
+  if (Array.isArray(d)) return d;
+  if (d && Array.isArray(d.questions)) return d.questions;
+  if (d && Array.isArray(d.items)) return d.items;
+  return [];
+}
+function aiQuizFocus(pages, have, want){
+  if (!pages) return {};
+  const windows = Math.max(1, Math.ceil(want / AI_BATCH));
+  const per = Math.max(1, Math.round(pages / windows));
+  const idx = Math.min(windows - 1, Math.floor(have / AI_BATCH));
+  const from = Math.min(pages, 1 + idx * per);
+  const to = Math.min(pages, from + per - 1);
+  return { from: from, to: to, pages: pages };
+}
+function aiQuizWait(n){ return new Promise(function(r){ setTimeout(r, 900 + n * 1400); }); }
 const AI_LANG_KEY = 'studyhub.aiSummaryLang';
 function aiSummaryLang(){
   try { return localStorage.getItem(AI_LANG_KEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; }
@@ -2318,38 +2366,67 @@ function quizGrade(key){
   if (out) out.innerHTML = 'درجتك النهائية: ' + s.correct + ' من ' + s.total +
     (s.answered < s.total ? ' <span class="text-white/50 text-xs">(جاوبت ' + s.answered + ')</span>' : '');
 }
-// بيجيب الأسئلة على دفعات لحد ما يوصل للعدد المطلوب
+// بيجيب الأسئلة على دفعات، بيحفظها في بنك المحاضرة، وبيزوّد على البنك بدل ما يعيده
 async function aiQuizTo(box, lecture, total, key){
   (window.__quizLec = window.__quizLec || {})[key] = { lectureId: lecture.id, groupId: lecture.groupId || '' };
   const url = aiPdf(lecture);
   if (!url) throw new Error('no_pdf');
-  const qs = [];
+  const pages = Number(lecture.pages) || 0;
+  const cap = aiMaxQuizCount(lecture);
+  const want = Math.max(1, Math.min(Number(total) || 10, cap));
+  const bank = aiQuizBank(lecture.id).slice();
   const seen = {};
-  const avoid = [];
-  while (qs.length < total) {
-    const want = Math.min(AI_BATCH, total - qs.length);
-    renderQuizInto(box, qs, key, '⏳ بجهّز الأسئلة... (' + qs.length + ' من ' + total + ')');
-    const d = await aiFetch({ mode: 'quiz', fileUrl: url, count: want, avoid: avoid.slice(-60) });
-    const got = (d.questions || []).filter(function(q){
-      return q && q.q && q.options && q.options.length >= 2 && q.answer !== undefined && q.answer !== null && Number(q.answer) >= 0;
-    });
-    let added = 0;
-    got.forEach(function(q){
-      const k = String(q.q).replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 120);
-      if (seen[k]) return;
-      seen[k] = 1;
-      qs.push(q);
-      avoid.push(String(q.q).slice(0, 140));
-      added++;
-    });
-    if (!added) {
-      if (!qs.length) throw new Error('empty_batch');
-      break;
+  bank.forEach(function(q){ seen[aiStemKey(q.q)] = 1; });
+  const draw = function(prog){ renderQuizInto(box, bank.slice(0, want), key, prog || ''); };
+  draw(bank.length >= want ? '' : '⏳ بجهّز الأسئلة... (' + Math.min(bank.length, want) + ' من ' + want + ')');
+  let guard = 0;
+  try {
+    while (bank.length < want && guard < 10) {
+      guard++;
+      const ask = Math.min(AI_BATCH, want - bank.length);
+      const focus = aiQuizFocus(pages, bank.length, want);
+      let d = null, lastErr = null;
+      for (let attempt = 0; attempt < 3 && !d; attempt++) {
+        try {
+          d = await aiFetch(Object.assign({ mode: 'quiz', fileUrl: url, count: ask, avoid: aiStems(bank) }, focus));
+        } catch (e) {
+          lastErr = e;
+          if (attempt < 2) await aiQuizWait(attempt);
+        }
+      }
+      if (!d) {
+        if (!bank.length) throw (lastErr || new Error('empty_batch'));
+        break;
+      }
+      let added = 0;
+      aiQuizList(d).forEach(function(q){
+        if (!q || !q.q || !q.options || q.options.length < 2) return;
+        if (q.answer === undefined || q.answer === null) return;
+        const ans = Number(q.answer);
+        if (!(ans >= 0 && ans < q.options.length)) return;
+        const k = aiStemKey(q.q);
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        q.answer = ans;
+        bank.push(q);
+        added++;
+      });
+      draw(bank.length >= want ? '' : '⏳ بجهّز الأسئلة... (' + Math.min(bank.length, want) + ' من ' + want + ')');
+      if (!added) await aiQuizWait(2);
     }
-    renderQuizInto(box, qs, key, qs.length < total ? '⏳ بجهّز الأسئلة... (' + qs.length + ' من ' + total + ')' : '');
+  } finally {
+    if (bank.length) aiQuizBankSave(lecture.id, lecture.groupId || '', bank);
   }
-  renderQuizInto(box, qs, key, '');
-  return qs;
+  box = aiBox(lecture.id) || box;
+  const out = bank.slice(0, want);
+  let note = '';
+  if (out.length < want) {
+    note = '⚠️ المساعد قدر يعمل ' + out.length + ' سؤال مختلف من أصل ' + want + ' من المحاضرة دي. جرّب تاني وهيكمّل من غير ما يعيد اللي اتعمل.';
+  } else if (Number(total) > cap) {
+    note = 'ℹ️ المحاضرة دي ' + (pages ? pages + ' سلايد' : 'سلايداتها قليلة') + '، فأقصى عدد أسئلة ليها ' + cap + '.';
+  }
+  renderQuizInto(box, out, key, note);
+  return out;
 }
 function aiExplainLang(){
   const el = document.getElementById('aiExplainLang');
@@ -2638,6 +2715,7 @@ function aiTabPick(v){
   const c = document.getElementById('aiChat');
   if (c) c.innerHTML = '';
   renderAiTab();
+  aiTabCountRefresh();
 }
 function aiChatAppend(role, content){
   const box = document.getElementById('aiChat');
@@ -2680,7 +2758,9 @@ function aiChatQuick(text){
   aiChatSend();
 }
 function aiChatQuizShortcut(){
-  aiChatQuick('اعمل ' + quizCount('aiTabCount') + ' سؤال');
+  const cap = aiMaxQuizCount(aiTabLecture());
+  const n = Math.min(quizCount('aiTabCount'), cap);
+  aiChatQuick('اعمل ' + n + ' سؤال');
 }
 async function aiChatSend(){
   const el = document.getElementById('aiChatInput');
@@ -3391,20 +3471,24 @@ async function sumGen(lectureId){
   }
 }
 
-// عدد الأسئلة الافتراضي في المحاضرة: 50 لو السلايدات أكتر من 40، و30 لو 40 أو أقل
+// عدد الأسئلة المعروض في المحاضرة بيمشي على عدد سلايداتها (40+ → 100، 25+ → 50، 12+ → 25)
 const AI_COUNT_CHOICES = [10, 25, 50, 100];
-function aiCountDefault(l){
-  const n = Number(l && l.pages);
-  if (!isFinite(n) || n <= 0) return 10;
-  return n > 40 ? 50 : 30;
-}
+function aiCountDefault(l){ return aiQuizDefault(l); }
 function aiCountSelectHtml(l){
   const d = aiCountDefault(l);
-  const vals = AI_COUNT_CHOICES.slice();
-  if (vals.indexOf(d) === -1) vals.push(d);
-  vals.sort(function(a, b){ return a - b; });
-  return vals.map(function(v){
+  return aiQuizChoices(l).map(function(v){
     return '<option value="' + v + '"' + (v === d ? ' selected' : '') + '>' + v + (v === 10 ? ' أسئلة' : ' سؤال') + '</option>';
+  }).join('');
+}
+function aiTabCountRefresh(){
+  const sel = document.getElementById('aiTabCount');
+  const l = aiTabLecture();
+  if (!sel || !l) return;
+  const cur = parseInt(sel.value, 10);
+  const vals = aiQuizChoices(l);
+  const pick = vals.indexOf(cur) >= 0 ? cur : aiQuizDefault(l);
+  sel.innerHTML = vals.map(function(v){
+    return '<option value="' + v + '"' + (v === pick ? ' selected' : '') + '>' + v + (v === 10 ? ' أسئلة' : ' سؤال') + '</option>';
   }).join('');
 }
 function openLecture(id){
