@@ -4938,15 +4938,23 @@ async function onLogin(user){
   hideAccount();
 
   if (unsubC) unsubC();
+  let catSeq = 0;
   unsubC = onSnapshot(cref, function(sn){
     if (!sn.exists() || sn.metadata.hasPendingWrites) return;
     if (isOwner && pushTimer) return;
+    if (isOwner && window.__quizWinBusy) return;
     const meta = sn.data();
     const r = parseDoc(meta);
     if (!r) return;
     if (meta.schema >= 2) {
+      const seq = ++catSeq;
+      const stamp = meta.updatedAt || 0;
       loadShards(meta, r).then(function(full){
-        shardsOk = true;
+        if (seq !== catSeq) return;
+        return getDoc(cref).then(function(chk){
+          if (!chk.exists()) return;
+          if (((chk.data() || {}).updatedAt || 0) !== stamp) return;
+          shardsOk = true;
         remoteCat = full;
         lastCatJson = isOwner ? JSON.stringify(catOf(full)) : '';
         const cur = window.__hub.current();
@@ -4954,6 +4962,7 @@ async function onLogin(user){
         remoteMine.__at = cur.updatedAt;
         show(key);
         syncTxt('المحتوى اتحدّث ✓', 'ok');
+        });
       }).catch(function(e){ shardsOk = false; syncTxt(errText(e), 'err'); });
       return;
     }
