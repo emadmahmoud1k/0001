@@ -3838,7 +3838,7 @@ function openFileViewer(url, name, type, isBlob){
     p.pages.style.display = 'block';
     fvDocUrl = url;
     fvSlide = 1;
-    renderPdf(url).then(function(){ fvTrackHook(); fvTrack(); fvAiRender(); }).catch(function(){ pdfFallback(url); });
+    renderPdf(url).then(function(){ fvTrackHook(); fvTrack(); fvAiRender(); fvExplainSync(); }).catch(function(){ pdfFallback(url); });
     return;
   }
   p.frame.style.display = 'block';
@@ -3950,6 +3950,7 @@ function fvLangToggle(){
   const b = document.getElementById('fvLangBtn');
   if (b) b.textContent = (fvLang === 'ar') ? 'ع' : 'EN';
   fvAiRender();
+  fvExplainSync();
 }
 function fvAiRowsFor(kind){
   const k = fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide;
@@ -3962,6 +3963,55 @@ function fvAiRowsFor(kind){
   }
   return null;
 }
+function fvExplainRowsFor(n){
+  if (!fvLectureId || !n) return null;
+  const k = fvLectureId + '|' + fvLang + '|explain|' + n;
+  if (fvSlideCache[k]) return fvSlideCache[k];
+  const rec = getFullLecture(fvLectureId, 'explain', fvLang);
+  if (rec) {
+    const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === Number(n); }).map(function(r){ return r.text; });
+    if (rows.length) return rows;
+  }
+  return null;
+}
+function fvExplainBlockHtml(n){
+  const rows = fvExplainRowsFor(n);
+  if (!rows || !rows.length) return '';
+  const items = rows.map(function(t){
+    const raw = String(t || '');
+    const txt = raw.replace(/^\s*(?:\u0633\u0644\u0627\u064a\u062f|slide)\s*\d+\s*[:\uff1a\-\u2013]\s*/i, '').trim() || raw;
+    return '<li style="margin:0 0 8px;line-height:1.95;color:rgba(255,255,255,.88)">' + esc(txt) + '</li>';
+  }).join('');
+  return '<div class="fv-explain" dir="rtl" style="margin:10px 0 0;padding:11px 13px;text-align:right;background:rgba(232,194,87,.08);border:1px solid rgba(232,194,87,.22);border-right:3px solid #E8C257;border-radius:12px">' +
+    '<div style="font-size:11px;font-weight:700;color:#E8C257;margin-bottom:7px">\u2728 \u0634\u0631\u062d \u0627\u0644\u0633\u0644\u0627\u064a\u062f</div>' +
+    '<ul style="list-style:disc;padding-inline-start:18px;margin:0;font-size:13px">' + items + '</ul></div>';
+}
+function fvExplainSync(){
+  const p = fv();
+  if (!p.pages || p.pages.style.display === 'none') return;
+  Array.prototype.slice.call(p.pages.children).forEach(function(box){
+    const n = Number(box.getAttribute('data-slide') || 0);
+    if (!n) return;
+    const old = box.querySelector('.fv-explain');
+    if (old) box.removeChild(old);
+    const html = fvExplainBlockHtml(n);
+    if (html) box.insertAdjacentHTML('beforeend', html);
+  });
+}
+function fvSaveExplainRows(n, rows){
+  try {
+    const cur = JSON.parse(JSON.stringify(getData()));
+    cur.translations = cur.translations || [];
+    let rec = cur.translations.find(function(t){ return t.lectureId === fvLectureId && t.kind === 'explain' && (t.lang || 'ar') === fvLang && t.v === FULL_V; });
+    if (!rec) {
+      rec = { lectureId: fvLectureId, lang: fvLang, kind: 'explain', v: FULL_V, slides: [], pages: (pdfDoc && pdfDoc.numPages) || 0, at: Date.now() };
+      cur.translations.push(rec);
+    }
+    rec.slides = (rec.slides || []).filter(function(x){ return Number(x.n) !== Number(n); }).concat(rows.map(function(t){ return { n: n, text: t }; }));
+    rec.at = Date.now();
+    saveData(cur);
+  } catch (e) {}
+}
 function fvAiRender(){
   const pane = document.getElementById('fvAiPane');
   if (!pane || !fvAiOn) return;
@@ -3969,16 +4019,16 @@ function fvAiRender(){
   if (sl) sl.textContent = 'سلايد ' + fvSlide;
   const body = document.getElementById('fvAiBody');
   if (!body) return;
-  const ex = fvAiRowsFor('explain'), tr = fvAiRowsFor('translate');
-  if (!ex && !tr) {
-    body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" أو "ترجم السلايد" وأنا أشتغل على السلايد اللي قدامك بالظبط.</p>';
+  const tr = fvAiRowsFor('translate');
+  if (!tr) {
+    body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">انت على سلايد ' + fvSlide + '. اضغط "ترجم السلايد" وأنا أترجم السلايد اللي قدامك بالظبط. الشرح بقى تحت كل سلايد جوه المحاضرة.</p>';
     return;
   }
   const block = function(rows, title, color){
     if (!rows) return '';
     return '<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:' + color + ';margin-bottom:6px">' + title + '</div><ul style="list-style:disc;padding-inline-start:18px;margin:0">' + rows.map(function(t){ return '<li class="pt" style="margin-bottom:7px;color:rgba(255,255,255,.86);line-height:1.9">' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   };
-  body.innerHTML = block(ex, 'شرح السلايد', '#E8C257') + block(tr, 'ترجمة السلايد', '#fde68a');
+  body.innerHTML = block(tr, 'ترجمة السلايد', '#fde68a');
 }
 async function fvSlideAi(kind){
   const body = document.getElementById('fvAiBody');
@@ -4010,6 +4060,11 @@ async function fvSlideAi(kind){
     const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
     if (!rows.length) throw new Error('empty_slide');
     fvSlideCache[fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide] = rows;
+    if (kind === 'explain') {
+      fvSaveExplainRows(fvSlide, rows);
+      fvExplainSync();
+      showToast('✅ الشرح نزل تحت سلايد ' + fvSlide);
+    }
     fvAiRender();
   } catch (e) {
     body.innerHTML = aiErrHtml(e);
@@ -4059,8 +4114,9 @@ function renderPdf(url){
           const h = Math.round(vp1.height * (width / vp1.width));
           const box = document.createElement('div');
           box.style.cssText = 'width:100%;max-width:' + width + 'px;margin:0 auto 8px;background:#1f2937;border-radius:10px;height:' + h + 'px';
+          box.setAttribute('data-slide', String(i));
           p.pages.appendChild(box);
-          items.push({ box: box, page: page });
+          items.push({ box: box, page: page, n: i });
         });
       })(i);
     }
@@ -4078,6 +4134,8 @@ function renderPdf(url){
         item.box.innerHTML = '';
         item.box.style.height = 'auto';
         item.box.appendChild(canvas);
+        const exHtml = fvExplainBlockHtml(item.n || Number(item.box.getAttribute('data-slide')) || 0);
+        if (exHtml) item.box.insertAdjacentHTML('beforeend', exHtml);
         try { return item.page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise; }
         catch (e) { return Promise.resolve(); }
       };
