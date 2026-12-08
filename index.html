@@ -5105,6 +5105,7 @@ try {
   db = getFirestore(app);
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
 
+let syncCatAt = 0;
 let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
 let pushBusy = false, pushAgain = false, pushBusySince = 0;
 
@@ -5353,6 +5354,10 @@ function push(){
           const meta = sn.exists() ? sn.data() : null;
           const r = meta ? parseDoc(meta) : null;
           if (!(meta && meta.schema >= 2 && r)) throw new Error('محتوى الموقع مش مقروء دلوقتي');
+          const freshAt = meta.updatedAt || 0;
+          if (freshAt && syncCatAt && freshAt !== syncCatAt) {
+            const e = new Error('stale'); e.code = 'stale'; throw e;
+          }
           return loadShards(meta, r, true).then(function(full){
             return {
               core: r,
@@ -5416,7 +5421,9 @@ function push(){
     }).catch(function(e){
       lastCatJson = '';
       const code = (e && (e.code || '')) + ' ' + (e && e.message || '');
-      if (/offline|unavailable|deadline|network|failed to get document/i.test(code)) {
+      if (/stale/.test(code)) {
+        syncTxt('المحتوى اتغيّر من جهاز تاني — مش هنحفظ فوق التغيير ده. اضغط تحديث للصفحة وجرّب تاني.', 'err');
+      } else if (/offline|unavailable|deadline|network|failed to get document/i.test(code)) {
         syncTxt('مفيش اتصال — مش اتحفظ. هنجرب لوحدنا لما النت يرجع.', 'err');
       } else {
         syncTxt('مش اتحفظ على السيرفر: ' + errText(e) + ' — اضغط حفظ تاني.', 'err');
@@ -5489,7 +5496,7 @@ async function onLogin(user){
   const mainMeta = csnap && csnap.exists() ? csnap.data() : null;
   remoteCat = csnap.exists() ? parseDoc(csnap.data()) : null;
   if (remoteCat && mainMeta && mainMeta.schema >= 2) {
-    try { remoteCat = await loadShards(mainMeta, remoteCat); shardsOk = true; }
+    try { remoteCat = await loadShards(mainMeta, remoteCat); shardsOk = true; syncCatAt = mainMeta.updatedAt || 0; }
     catch (e) { shardsOk = false; st('أجزاء المحتوى مش اتحملت، بنستخدم النسخة الأساسية.', 'err'); }
   }
   let um = usnap.exists() ? parseDoc(usnap.data()) : null;
@@ -5535,6 +5542,7 @@ async function onLogin(user){
     if (meta.schema >= 2) {
       const seq = ++catSeq;
       const stamp = meta.updatedAt || 0;
+      syncCatAt = stamp;
       loadShards(meta, r).then(function(full){
         if (seq !== catSeq) return;
         return getDoc(cref).then(function(chk){
