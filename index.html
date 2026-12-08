@@ -1521,6 +1521,7 @@ window.__hub = {
     try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
     renderAll();
   },
+  applyCurrent: (s) => { window.__hub.use(activeKey, s); },
   useGuest: () => {
     activeKey = GUEST_KEY;
     state = normalize(null);
@@ -5272,7 +5273,14 @@ function catKeyOf(kind, x){
   try { return 'j:' + JSON.stringify(x); } catch (e) { return null; }
 }
 function mergeTabChanges(fresh, local, base, kind){
-  const out = (fresh || []).slice();
+  const out = [];
+  const seenFresh = {};
+  const onePerKey = (kind === 'summaries' || kind === 'quizzes' || kind === 'translations');
+  (fresh || []).forEach(function(x){
+    const k = catKeyOf(kind, x);
+    if (onePerKey && k) { if (seenFresh[k]) return; seenFresh[k] = 1; }
+    out.push(x);
+  });
   const idx = {};
   out.forEach(function(x, i){ const k = catKeyOf(kind, x); if (k) idx[k] = i; });
   const bmap = {}, lkeys = {};
@@ -5382,7 +5390,7 @@ function push(){
               const next = Object.assign({}, live, merged);
               next.updatedAt = live.updatedAt;
               applying = true;
-              try { window.__hub.use(activeKey, next); } catch (e) {}
+              try { window.__hub.applyCurrent(next); } catch (e) {}
               applying = false;
               setSyncBase(next);
             });
