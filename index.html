@@ -2198,7 +2198,7 @@ const DECKQ={"mxaobj9c66xsj":[["A surgery which Is done to repair physical defor
 function deckQOf(id){ return (typeof DECKQ !== 'undefined' && DECKQ[id]) || null; }
 function deckQCount(id){ const a = deckQOf(id); return a ? a.length : 0; }
 const AR_ORD = ['أ','ب','ج','د','هـ','و'];
-function arOrdHtml(k){ return '<span style="display:inline-flex;flex-direction:row;direction:ltr"><span>' + AR_ORD[k] + '</span><span>)</span></span> '; }
+function arOrdHtml(k){ return '<span style="unicode-bidi:bidi-override;direction:ltr">' + AR_ORD[k] + ')</span> '; }
 function deckQHtml(id){
   const a = deckQOf(id) || [];
   if (!a.length) return '';
@@ -3413,7 +3413,7 @@ function renderFiles(){
 const MIST_KEY = 'studyHubMistakes';
 // The mistake bank belongs to one account, not to the device: key it by uid so a second
 // account (or a signed-out visitor) on the same phone never sees someone else's mistakes.
-function mistKey(){ return (typeof uid !== 'undefined' && uid) ? (MIST_KEY + ':' + uid) : MIST_KEY; }
+function mistKey(){ return (typeof currentUid !== 'undefined' && currentUid) ? (MIST_KEY + ':' + currentUid) : MIST_KEY; }
 function mistAll(){
   try {
     const o = JSON.parse(localStorage.getItem(mistKey()) || '{}') || {};
@@ -5295,10 +5295,11 @@ async function onLogin(user){
   uid = user.uid;
   // Move a bank saved before the per-account key existed to this account's key, once.
   try {
-    if (localStorage.getItem(mistKey()) === null) {
+    const ownKey = MIST_KEY + ':' + uid;
+    if (localStorage.getItem(ownKey) === null) {
       const legacy = localStorage.getItem(MIST_KEY);
       if (legacy && legacy !== '{}' && legacy !== 'null') {
-        localStorage.setItem(mistKey(), legacy);
+        localStorage.setItem(ownKey, legacy);
         localStorage.setItem(MIST_KEY + ':migrated', legacy);
         localStorage.removeItem(MIST_KEY);
       }
