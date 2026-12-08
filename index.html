@@ -5105,7 +5105,7 @@ try {
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
 
 let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
-let pushBusy = false, pushAgain = false;
+let pushBusy = false, pushAgain = false, pushBusySince = 0;
 
 // "تذكر تسجيل الدخول": مفعّل = الجلسة بتفضل بعد ما المتصفح يتقفل، مقفول = الجلسة بتخلص مع التاب
 function persistFor(remember){
@@ -5258,13 +5258,53 @@ function merge(cat, mine){
 function parseDoc(d){
   try { const o = JSON.parse(d.data); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; }
 }
+/* ---- Safe save path ----
+   A save must only ever change the records this tab edited. Everything else is taken
+   from a fresh read of Firestore made just before the write, so a tab left open with an
+   older copy can never bring back an old version, drop a record it never saw, or undo
+   another tab's work. syncBase is this tab's copy of the catalog as of its last sync. */
+let syncBase = null;
+function catKeyOf(kind, x){
+  if (!x || typeof x !== 'object') return null;
+  if (kind === 'summaries') return 's:' + (x.lectureId || '') + '|' + (x.lang || 'en');
+  if (x.id) return 'i:' + x.id;
+  if (x.lectureId || x.kind || x.lang) return 't:' + [x.lectureId || '', x.kind || '', x.lang || '', (x.v == null ? '' : x.v)].join('|');
+  try { return 'j:' + JSON.stringify(x); } catch (e) { return null; }
+}
+function mergeTabChanges(fresh, local, base, kind){
+  const out = (fresh || []).slice();
+  const idx = {};
+  out.forEach(function(x, i){ const k = catKeyOf(kind, x); if (k) idx[k] = i; });
+  const bmap = {}, lkeys = {};
+  (base || []).forEach(function(x){ const k = catKeyOf(kind, x); if (k) { try { bmap[k] = JSON.stringify(x); } catch (e) {} } });
+  (local || []).forEach(function(x){
+    const k = catKeyOf(kind, x);
+    if (!k) return;
+    lkeys[k] = 1;
+    let same = false;
+    try { same = (bmap[k] !== undefined) && bmap[k] === JSON.stringify(x); } catch (e) { same = false; }
+    if (same) return;                                  // not touched here: the fresh copy wins
+    if (idx[k] !== undefined) out[idx[k]] = x; else { idx[k] = out.length; out.push(x); }
+  });
+  return out.filter(function(x){                        // deletions made in this tab only
+    const k = catKeyOf(kind, x);
+    if (!k || bmap[k] === undefined) return true;
+    return lkeys[k] === 1;
+  });
+}
+function syncBaseOf(){
+  try { return syncBase ? JSON.parse(syncBase) : null; } catch (e) { return null; }
+}
+function setSyncBase(s){
+  try { syncBase = JSON.stringify(catOf(s || window.__hub.current())); } catch (e) { syncBase = null; }
+}
 function push(){
   if (!uref) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     pushTimer = null;
-    if (pushBusy) { pushAgain = true; return; }
-    pushBusy = true;
+    if (pushBusy) { if (Date.now() - pushBusySince < 30000) { pushAgain = true; return; } }
+    pushBusy = true; pushBusySince = Date.now();
     let pushDoneOnce = false;
     const pushDone = function(){
       if (pushDoneOnce) return;
@@ -5286,34 +5326,65 @@ function push(){
       syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err');
     }
     if (isOwner && cref && shardsOk) {
-      const core = JSON.stringify(catCore(cur));
-      const qParts = splitArr(cur.quizzes || []);
-      const tParts = splitArr(cur.translations || []);
-      const sParts = splitByLecture(cur.summaries || []);
-      const sig = core.length + '|' + qParts.length + '|' + tParts.length + '|' + sParts.length + '|' + JSON.stringify(cur.quizzes || []).length + '|' + JSON.stringify(cur.translations || []).length + '|' + (cur.summaries || []).length + '|' + (cur.updatedAt || 0);
+      const curCat = catOf(cur);
+      const sig = CAT_KEYS.map(function(k){
+        let body = '';
+        try { body = JSON.stringify(curCat[k] || []); } catch (e) { body = ''; }
+        return k + ':' + body.length;
+      }).join('|') + '|' + (cur.updatedAt || 0);
       if (sig !== lastCatJson) {
         lastCatJson = sig;
-        const at = Date.now();
+        const at2 = Date.now();
         pushCat = getDoc(cref).then(function(sn){
           const meta = sn.exists() ? sn.data() : null;
           const r = meta ? parseDoc(meta) : null;
-          if (!(meta && meta.schema >= 2 && r)) return { quizzes: [], translations: [], summaries: null };
-          return loadShards(meta, r).then(function(full){ return { quizzes: full.quizzes || [], translations: full.translations || [], summaries: Array.isArray(full.summaries) ? full.summaries : null }; });
+          if (!(meta && meta.schema >= 2 && r)) throw new Error('محتوى الموقع مش مقروء دلوقتي');
+          return loadShards(meta, r).then(function(full){
+            return {
+              core: r,
+              quizzes: full.quizzes || [],
+              translations: full.translations || [],
+              summaries: Array.isArray(full.summaries) ? full.summaries : []
+            };
+          });
         }).then(function(remote){
-          const mq = mergeBanksById(cur.quizzes || [], remote.quizzes, true);
-          const mt = mergeBanksById(cur.translations || [], remote.translations, false);
-          const ms = mergeSummariesById(cur.summaries || [], remote.summaries || []);
-          const merged = Object.assign({}, cur, { quizzes: mq, translations: mt, summaries: ms });
-          const qp = splitArr(mq);
-          const tp = splitArr(mt);
-          const sp = splitByLecture(ms);
+          const base = syncBaseOf();
+          if (!base) throw new Error('الصفحة محتاجة تحديث قبل الحفظ');
+          const merged = {};
+          CAT_KEYS.forEach(function(k){
+            if (SHARD_KEYS.indexOf(k) !== -1) return;
+            merged[k] = mergeTabChanges(remote.core[k] || [], curCat[k] || [], base[k] || [], k);
+          });
+          merged.quizzes = mergeTabChanges(remote.quizzes, curCat.quizzes || [], base.quizzes || [], 'quizzes');
+          merged.translations = mergeTabChanges(remote.translations, curCat.translations || [], base.translations || [], 'translations');
+          merged.summaries = mergeTabChanges(remote.summaries, curCat.summaries || [], base.summaries || [], 'summaries');
+          const qp = splitArr(merged.quizzes);
+          const tp = splitArr(merged.translations);
+          const sp = splitByLecture(merged.summaries);
           const jobs = [];
-          qp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at, owner: uid })); });
-          tp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at, owner: uid })); });
-          sp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 's' + i), { data: JSON.stringify({ summaries: part }), updatedAt: at, owner: uid })); });
+          qp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at2, owner: uid })); });
+          tp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at2, owner: uid })); });
+          sp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 's' + i), { data: JSON.stringify({ summaries: part }), updatedAt: at2, owner: uid })); });
           return Promise.all(jobs)
             .then(function(){
-              return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 3, qN: qp.length, tN: tp.length, sN: sp.length, updatedAt: at, owner: uid });
+              return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 3, qN: qp.length, tN: tp.length, sN: sp.length, updatedAt: at2, owner: uid });
+            })
+            .then(function(){
+              const live = window.__hub.current();
+              const doneIds = new Set((live.lectures || []).filter(function(l){ return l.done; }).map(function(l){ return l.id; }));
+              if (Array.isArray(merged.lectures)) {
+                merged.lectures = merged.lectures.map(function(l){
+                  const y = Object.assign({}, l);
+                  if (doneIds.has(l.id)) y.done = true;
+                  return y;
+                });
+              }
+              const next = Object.assign({}, live, merged);
+              next.updatedAt = live.updatedAt;
+              applying = true;
+              try { window.__hub.use(activeKey, next); } catch (e) {}
+              applying = false;
+              setSyncBase(next);
             });
         });
       }
@@ -5340,6 +5411,7 @@ function show(key){
   s.updatedAt = (remoteMine && remoteMine.__at) || Date.now();
   window.__hub.use(key, s);
   applying = false;
+  setSyncBase(s);
 }
 
 async function onLogin(user){
