@@ -2346,7 +2346,8 @@ function renderLectures(){
             ${recs ? '<span class="text-amber-300">🎙️ ' + recs + '</span>' : ''}
             ${l.done ? '<span class="text-emerald-400">✓ خلصتها</span>' : ''}
           </div>
-          ${deckQCount(l.id) ? '<button onclick="event.stopPropagation(); openDeckQ(\'' + l.id + '\')" class="mt-3 w-full text-xs px-3 py-2 rounded-xl font-bold" style="background:rgba(232,194,87,.14);border:1px solid rgba(232,194,87,.35);color:#FDE68A">📋 أسئلة المحاضرات (' + deckQCount(l.id) + ')</button>' : ''}
+          ${deckQCount(l.id) ? '<button onclick="event.stopPropagation(); openDeckQ(\'' + l.id + '\')" class="mt-3 w-full text-xs px-3 py-2 rounded-xl font-bold" style="background:rgba(232,194,87,.14);border:1px solid rgba(232,194,87,.35);color:#FDE68A">📋 أسئلة المحاضرات (' + deckQCount(l.id) + ')</button>' +
+              '<div class="mt-1 text-center" style="font-size:10px;line-height:1.5;color:rgba(255,255,255,.38)">(تحت المراجعة)</div>' : ''}
         </div>
       </div>`;
   }).join('');
