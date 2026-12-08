@@ -964,9 +964,9 @@
         <input type="checkbox" id="accRemember" class="checkbox-custom" checked style="width:20px;height:20px;flex:0 0 auto">
         <span>تذكر تسجيل الدخول</span>
       </label>
-      <button onclick="accSignIn()" class="btn-primary w-full py-3 rounded-xl font-bold">دخول</button>
+      <button id="accSubmit" onclick="accSignIn()" class="btn-primary w-full py-3 rounded-xl font-bold">تسجيل</button>
+      <p class="text-[11px] text-white/40 mt-2 text-center">لو الإيميل ده جديد، هيتعملّه حساب على طول وهتدخل بيه.</p>
       <button onclick="accReset()" class="w-full mt-3 text-sm text-indigo-300 underline">نسيت كلمة السر؟</button>
-      <button onclick="accSignUp()" class="w-full mt-2 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold">إنشاء حساب جديد</button>
     </div>
     <div id="accIn" class="hidden">
       <div class="text-xs text-white/50">أنت داخل بحساب</div>
@@ -975,21 +975,6 @@
       <button onclick="accSignOut()" class="mt-4 w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">تسجيل خروج</button>
     </div>
     <div id="accSt" class="text-sm mt-3 min-h-[20px]"></div>
-  </div>
-</div>
-
-<!-- SIGNUP MODAL -->
-<div id="signupModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
-  <div class="glass-strong rounded-3xl p-6 max-w-md w-full slide-in">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-xl font-bold gradient-text">إنشاء حساب جديد</h3>
-      <button onclick="closeModal('signupModal')" class="text-xl text-white/60 hover:text-white px-1">✕</button>
-    </div>
-    <p class="text-sm text-white/60 mb-4">اكتب إيميلك وكلمة السر، واحنا نعمللك الحساب على طول.</p>
-    <input type="email" id="suEmail" placeholder="الإيميل" autocomplete="email" class="w-full px-4 py-3 rounded-xl mb-2" dir="ltr" style="text-align:left">
-    <input type="password" id="suPass" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl mb-3" dir="ltr" style="text-align:left">
-    <button id="suBtn" onclick="signupSubmit()" class="btn-primary w-full py-3 rounded-xl font-bold">تسجيل</button>
-    <div id="suSt" class="text-sm mt-3 min-h-[20px]"></div>
   </div>
 </div>
 
@@ -1616,72 +1601,32 @@ function accRemember(){
   const el = document.getElementById('accRemember');
   return el ? !!el.checked : true;
 }
+let accBusy = false;
 function accSignIn(){
-  const email = document.getElementById('accEmail').value.trim();
-  const pass = document.getElementById('accPass').value;
-  if (!email || !pass) return accStatus('اكتب الإيميل وكلمة السر.', 'err');
-  accStatus('لحظة...');
-  if (window.__auth) window.__auth.signIn(email, pass, accRemember()); else accStatus('الحسابات مش متاحة دلوقتي.', 'err');
-}
-let suBusy = false;
-function suStatus(msg, kind){
-  const e = document.getElementById('suSt');
-  if (!e) return;
-  e.textContent = msg || '';
-  e.className = 'text-sm mt-3 min-h-[20px] ' + (kind === 'err' ? 'text-red-300' : (kind === 'ok' ? 'text-emerald-300' : 'text-white/60'));
-}
-function suErrText(e){
-  const c = (e && e.code) || '';
-  const m = {
-    'auth/email-already-in-use': 'الإيميل ده عنده حساب بالفعل. دوس دخول بنفس الإيميل، أو استخدم إيميل تاني.',
-    'auth/invalid-email': 'الإيميل مش مكتوب صح. اكتبه زي example@mail.com.',
-    'auth/weak-password': 'كلمة السر قصيرة. خليها 6 حروف أو أكتر.',
-    'auth/missing-password': 'اكتب كلمة السر.',
-    'auth/network-request-failed': 'مفيش نت دلوقتي. اتأكد من الاتصال وجرّب تاني.',
-    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرّب تاني.',
-    'auth/operation-not-allowed': 'التسجيل بالإيميل مش مفعّل في إعدادات الموقع.'
-  };
-  return m[c] || 'التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني بعد شوية.';
-}
-function signupSubmit(){
-  if (suBusy) return;
-  const email = (document.getElementById('suEmail').value || '').trim();
-  const pass = document.getElementById('suPass').value || '';
-  if (!email) return suStatus('اكتب الإيميل الأول.', 'err');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return suStatus('الإيميل مش مكتوب صح. اكتبه زي example@mail.com.', 'err');
-  if (!pass) return suStatus('اكتب كلمة السر.', 'err');
-  if (pass.length < 6) return suStatus('كلمة السر قصيرة. لازم 6 حروف على الأقل.', 'err');
-  if (!window.__auth) return suStatus('الحسابات مش متاحة دلوقتي. جرّب تعمل تحديث للصفحة.', 'err');
-  suBusy = true;
-  const btn = document.getElementById('suBtn');
-  const label = btn ? btn.textContent : 'تسجيل';
-  if (btn) { btn.disabled = true; btn.textContent = 'بنسجل...'; }
-  suStatus('بنسجل الحساب...');
-  Promise.resolve(window.__auth.signUp(email, pass, true)).then(function(u){
-    if (u && u.user) {
-      closeModal('signupModal');
-      const p = document.getElementById('suPass');
-      if (p) p.value = '';
-    } else {
-      suStatus('التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني بعد شوية.', 'err');
-    }
+  if (accBusy) return;
+  const email = (document.getElementById('accEmail').value || '').trim();
+  const pass = document.getElementById('accPass').value || '';
+  if (!email) return accStatus('اكتب الإيميل الأول.', 'err');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return accStatus('الإيميل مش مكتوب صح. اكتبه زي example@mail.com.', 'err');
+  if (!pass) return accStatus('اكتب كلمة السر.', 'err');
+  if (pass.length < 6) return accStatus('كلمة السر قصيرة. لازم 6 حروف على الأقل.', 'err');
+  if (!window.__auth || !window.__auth.signInOrCreate) return accStatus('الحسابات مش متاحة دلوقتي. جرّب تعمل تحديث للصفحة.', 'err');
+  accBusy = true;
+  const btn = document.getElementById('accSubmit');
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'لحظة...'; }
+  accStatus('بنسجل...');
+  Promise.resolve(window.__auth.signInOrCreate(email, pass, accRemember())).then(function(u){
+    if (u && u.user) { const p = document.getElementById('accPass'); if (p) p.value = ''; }
+    else accStatus('التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني.', 'err');
   }).catch(function(e){
-    suStatus(suErrText(e), 'err');
+    const c = (e && e.code) || '';
+    if (c === 'auth/wrong-password') accStatus('كلمة السر غلط للحساب ده. جرّب تاني، أو دوس «نسيت كلمة السر؟».', 'err');
+    else accStatus(errText(e), 'err');
   }).then(function(){
-    suBusy = false;
+    accBusy = false;
     if (btn) { btn.disabled = false; btn.textContent = label; }
   });
-}
-function accSignUp(){
-  const src = document.getElementById('accEmail');
-  const dst = document.getElementById('suEmail');
-  if (src && dst && src.value.trim()) dst.value = src.value.trim();
-  suStatus('');
-  const am = document.getElementById('accountModal');
-  if (am) am.classList.add('hidden');
-  const sm = document.getElementById('signupModal');
-  if (sm) sm.classList.remove('hidden');
-  setTimeout(function(){ try { if (dst) dst.focus(); } catch (e) {} }, 60);
 }
 function accReset(){
   const email = document.getElementById('accEmail').value.trim();
@@ -1954,6 +1899,7 @@ function deleteLectureFromModal(id){
 function renderAdminLectures(){
   const data = getData();
   const list = document.getElementById('adminLecturesList');
+  if (!data.lectures.length && window.__hubLoading) { list.innerHTML = '<p class="text-white/60 text-center py-6 text-sm">بحمّل المحاضرات...</p>'; return; }
   if (!data.lectures.length) { list.innerHTML = '<p class="text-white/50 text-center py-6 text-sm">مفيش محاضرات</p>'; return; }
   list.innerHTML = data.lectures.map(l => {
     const group = data.groups.find(g => g.id === l.groupId);
@@ -2252,17 +2198,18 @@ const DECKQ={"mxaobj9c66xsj":[["A surgery which Is done to repair physical defor
 function deckQOf(id){ return (typeof DECKQ !== 'undefined' && DECKQ[id]) || null; }
 function deckQCount(id){ const a = deckQOf(id); return a ? a.length : 0; }
 const AR_ORD = ['أ','ب','ج','د','هـ','و'];
+function arOrdHtml(k){ return '<span style="display:inline-flex;flex-direction:row;direction:ltr"><span>' + AR_ORD[k] + '</span><span>)</span></span> '; }
 function deckQHtml(id){
   const a = deckQOf(id) || [];
   if (!a.length) return '';
   return a.map(function(q, i){
     const opts = (q[1] || []).map(function(o, k){
-      return '<div class="text-sm text-white/75 leading-7">' + AR_ORD[k] + ') ' + esc(o) + '</div>';
+      return '<div class="text-sm text-white/75 leading-7">' + arOrdHtml(k) + esc(o) + '</div>';
     }).join('');
     const has = (q[2] !== null && q[2] !== undefined && q[2] >= 0);
     const body = has
       ? '<div id="dqa-' + id + '-' + i + '" class="hidden mt-2 rounded-xl px-3 py-2" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35)">' +
-          '<div class="text-sm font-bold text-emerald-200">الإجابة: ' + AR_ORD[q[2]] + ') ' + esc((q[1] || [])[q[2]] || '') + '</div>' +
+          '<div class="text-sm font-bold text-emerald-200">الإجابة: ' + arOrdHtml(q[2]) + esc((q[1] || [])[q[2]] || '') + '</div>' +
           '<div class="text-[11px] text-white/45 mt-1">' + (q[4] === 'deck' ? 'الإجابة مطبوعة في المحاضرة' : '') + '</div>' +
         '</div>' +
         '<button onclick="document.getElementById(\'dqa-' + id + '-' + i + '\').classList.toggle(\'hidden\')" class="mt-2 text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-bold">شوف الإجابة</button>'
@@ -2302,7 +2249,7 @@ function renderLectures(){
 
   filterDiv.innerHTML = `
     <button onclick="setGroupFilter('all')" class="px-4 py-2 rounded-xl text-sm ${currentGroupFilter === 'all' ? 'tab-active' : 'bg-white/5 hover:bg-white/10'} transition">الكل (${data.lectures.length})</button>
-    ${data.groups.map(g => {
+    ${data.groups.filter(g => data.lectures.some(l => l.groupId === g.id)).map(g => {
       const count = data.lectures.filter(l => l.groupId === g.id).length;
       return `<button onclick="setGroupFilter('${g.id}')" class="px-4 py-2 rounded-xl text-sm ${currentGroupFilter === g.id ? 'tab-active' : 'bg-white/5 hover:bg-white/10'} transition">
         <span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${esc(g.color)}"></span>
@@ -3464,15 +3411,18 @@ function renderFiles(){
 
 // ===== الغلطات: بنك الأسئلة اللي غلطت فيها =====
 const MIST_KEY = 'studyHubMistakes';
+// The mistake bank belongs to one account, not to the device: key it by uid so a second
+// account (or a signed-out visitor) on the same phone never sees someone else's mistakes.
+function mistKey(){ return (typeof uid !== 'undefined' && uid) ? (MIST_KEY + ':' + uid) : MIST_KEY; }
 function mistAll(){
   try {
-    const o = JSON.parse(localStorage.getItem(MIST_KEY) || '{}') || {};
+    const o = JSON.parse(localStorage.getItem(mistKey()) || '{}') || {};
     return { open: Array.isArray(o.open) ? o.open : [], fixed: Array.isArray(o.fixed) ? o.fixed : [] };
   } catch (e) { return { open: [], fixed: [] }; }
 }
 function mistSave(m){
   const out = { open: (m.open || []).slice(-600), fixed: (m.fixed || []).slice(-400) };
-  try { localStorage.setItem(MIST_KEY, JSON.stringify(out)); } catch (e) {}
+  try { localStorage.setItem(mistKey(), JSON.stringify(out)); } catch (e) {}
   updateMistCount();
   try { setTimeout(function(){ if (window.__hubChanged) window.__hubChanged(); }, 900); } catch (e) {}
 }
@@ -3518,7 +3468,7 @@ function mistMergeRemote(mr){
   Object.keys(open).forEach(function(kk){ if (fixed[kk]) { delete open[kk]; changed = true; } });
   if (!changed) return false;
   try {
-    localStorage.setItem(MIST_KEY, JSON.stringify({ open: Object.keys(open).map(function(k){ return open[k]; }), fixed: Object.keys(fixed).map(function(k){ return fixed[k]; }) }));
+    localStorage.setItem(mistKey(), JSON.stringify({ open: Object.keys(open).map(function(k){ return open[k]; }), fixed: Object.keys(fixed).map(function(k){ return fixed[k]; }) }));
   } catch (e) { return false; }
   updateMistCount();
   return true;
@@ -4362,6 +4312,10 @@ function updateStats(){
   const data = getData();
   const doneLectures = data.lectures.filter(l => l.done).length;
   const doneCustom = data.completed.filter(c => c.done).length;
+  if (window.__hubLoading && !data.lectures.length) {
+    ['stat-lectures','stat-completed','stat-links'].forEach(function(id){ const el = document.getElementById(id); if (el) el.textContent = '—'; });
+    return;
+  }
   document.getElementById('stat-lectures').textContent = data.lectures.length;
   const _sr = document.getElementById('stat-records'); if (_sr) _sr.textContent = data.records.length;
   document.getElementById('stat-completed').textContent = doneLectures + doneCustom;
@@ -5110,6 +5064,24 @@ function persistFor(remember){
 }
 window.__auth = {
   signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
+  // One press: sign in, and if this email has no account yet, create it and sign in.
+  // A wrong password on an existing account never creates or overwrites anything.
+  signInOrCreate: (email, pass, remember) => persistFor(remember)
+    .then(() => signInWithEmailAndPassword(auth, email, pass))
+    .catch(function(e){
+      const c = (e && e.code) || '';
+      const noAccount = (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials');
+      if (!noAccount) throw e;
+      return createUserWithEmailAndPassword(auth, email, pass).catch(function(e2){
+        const c2 = (e2 && e2.code) || '';
+        if (c2 === 'auth/email-already-in-use') {
+          const wrong = new Error('wrong-password');
+          wrong.code = 'auth/wrong-password';
+          throw wrong;
+        }
+        throw e2;
+      });
+    }),
   signUp: (email, pass, remember) => persistFor(remember).then(() => createUserWithEmailAndPassword(auth, email, pass)),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('بعتنا لينك تغيير كلمة السر على الإيميل (شوف الـSpam كمان).', 'ok'))
@@ -5182,23 +5154,32 @@ function catCore(s){
 async function loadShards(meta, base){
   const cat = Object.assign({}, base || {});
   const out = { quizzes: [], translations: [], summaries: null };
-  for (let i = 0; i < (meta.qN || 0); i++) {
-    const sn = await getDoc(doc(db, 'catalog', 'q' + i));
+  const qIds = []; for (let i = 0; i < (meta.qN || 0); i++) qIds.push('q' + i);
+  const tIds = []; for (let i = 0; i < (meta.tN || 0); i++) tIds.push('t' + i);
+  const sIds = []; for (let i = 0; i < (meta.sN || 0); i++) sIds.push('s' + i);
+  // One parallel round trip instead of one round trip per shard: on a phone the
+  // sequential version left the page empty for many seconds while shards trickled in.
+  const allIds = qIds.concat(tIds, sIds);
+  const snaps = await Promise.all(allIds.map(function(id){ return getDoc(doc(db, 'catalog', id)); }));
+  const byId = {};
+  allIds.forEach(function(id, i){ byId[id] = snaps[i]; });
+  qIds.forEach(function(id){
+    const sn = byId[id];
     if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.quizzes)) out.quizzes.push.apply(out.quizzes, o.quizzes); }
-  }
-  for (let i = 0; i < (meta.tN || 0); i++) {
-    const sn = await getDoc(doc(db, 'catalog', 't' + i));
+  });
+  tIds.forEach(function(id){
+    const sn = byId[id];
     if (sn.exists()) { const o = parseDoc(sn.data()); if (o && Array.isArray(o.translations)) out.translations.push.apply(out.translations, o.translations); }
-  }
+  });
   if (meta.sN) {
     const acc = [];
-    for (let i = 0; i < meta.sN; i++) {
-      const sn = await getDoc(doc(db, 'catalog', 's' + i));
+    sIds.forEach(function(id, i){
+      const sn = byId[id];
       if (!sn.exists()) throw new Error('summary_shard_' + i + '_missing');
       const o = parseDoc(sn.data());
       if (!o || !Array.isArray(o.summaries)) throw new Error('summary_shard_' + i + '_bad');
       acc.push.apply(acc, o.summaries);
-    }
+    });
     out.summaries = acc;
   }
   cat.quizzes = out.quizzes;
@@ -5302,6 +5283,7 @@ function hideAccount(){ const m = document.getElementById('accountModal'); if (m
 
 let remoteCat = null, remoteMine = null, shardsOk = true;
 function show(key){
+  window.__hubLoading = false;
   applying = true;
   const s = merge(remoteCat, remoteMine);
   s.updatedAt = (remoteMine && remoteMine.__at) || Date.now();
@@ -5311,6 +5293,17 @@ function show(key){
 
 async function onLogin(user){
   uid = user.uid;
+  // Move a bank saved before the per-account key existed to this account's key, once.
+  try {
+    if (localStorage.getItem(mistKey()) === null) {
+      const legacy = localStorage.getItem(MIST_KEY);
+      if (legacy && legacy !== '{}' && legacy !== 'null') {
+        localStorage.setItem(mistKey(), legacy);
+        localStorage.setItem(MIST_KEY + ':migrated', legacy);
+        localStorage.removeItem(MIST_KEY);
+      }
+    }
+  } catch (e) {}
   const myEmail = (user.email || '').toLowerCase();
   isRealOwner = myEmail === OWNER_EMAIL;
   uref = doc(db, 'users', uid);
@@ -5326,14 +5319,21 @@ async function onLogin(user){
   isOwner = isRealOwner || adminEmails.indexOf(myEmail) !== -1;
   window.__hub.setUser(user, isOwner);
   if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
+  window.__hubLoading = true;
   st('بحمّل البيانات...');
   const key = KEY + ':' + uid;
+  // Paint the copy on this device first so the page is never blank while Firestore answers.
+  const cachedFirst = window.__hub.cache(uid);
+  if (cachedFirst && ((cachedFirst.lectures || []).length || (cachedFirst.groups || []).length)) {
+    applying = true; window.__hub.use(key, cachedFirst); applying = false;
+  }
   let csnap = null, usnap = null, failed = false;
   try { csnap = await getDoc(cref); } catch (e) { failed = true; st(errText(e), 'err'); }
   try { usnap = await getDoc(uref); } catch (e) { failed = true; st(errText(e), 'err'); }
   if (failed) {
     const cache = window.__hub.cache(uid);
     if (cache) { applying = true; window.__hub.use(key, cache); applying = false; }
+    window.__hubLoading = false;
     return;
   }
   const mainMeta = csnap && csnap.exists() ? csnap.data() : null;
@@ -5431,6 +5431,7 @@ async function onLogin(user){
 }
 
 function onLogout(){
+  window.__hubLoading = false;
   if (unsubU) { unsubU(); unsubU = null; }
   if (unsubC) { unsubC(); unsubC = null; }
   uid = null; uref = null; cref = null; isOwner = false; remoteCat = null; remoteMine = null;
@@ -5451,7 +5452,7 @@ if (auth) {
 (function(){
   var VAPID = 'BCvkxcv7bkFKwVyDXhHrdzfXzqsX1QT7g4zKfql1XMytRWnAQrbVzvyzOFdnn8kOJ8ZEJakw_hKr96uFYse5Fng';
   var FN = 'https://ltederzjgdzesufljxgd.supabase.co/functions/v1/push';
-  var BUILD = '2026-12-07 19:32';
+  var BUILD = '2026-12-08 13:10';
   var IS_STANDALONE = standalone();
   var NOTICE_KEY = 'pushNoticeDismissed';
   function noticeWanted(){
