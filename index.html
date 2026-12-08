@@ -5422,7 +5422,23 @@ function push(){
       lastCatJson = '';
       const code = (e && (e.code || '')) + ' ' + (e && e.message || '');
       if (/stale/.test(code)) {
-        syncTxt('المحتوى اتغيّر من جهاز تاني — مش هنحفظ فوق التغيير ده. اضغط تحديث للصفحة وجرّب تاني.', 'err');
+        syncTxt('المحتوى اتغيّر من جهاز تاني — بنحدّث الصفحة. اضغط حفظ تاني بعد التحديث.', 'err');
+        try {
+          getDocFromServer(cref).then(function(sn2){
+            const meta2 = sn2.exists() ? sn2.data() : null;
+            const r2 = meta2 ? parseDoc(meta2) : null;
+            if (!(meta2 && r2)) return;
+            return loadShards(meta2, r2, true).then(function(full){
+              remoteCat = full;
+              syncCatAt = meta2.updatedAt || 0;
+              lastCatJson = JSON.stringify(catOf(full));
+              const cur2 = window.__hub.current();
+              remoteMine = mineOf(cur2); remoteMine.__at = cur2.updatedAt;
+              show(KEY + ':' + uid);
+              syncTxt('المحتوى اتغيّر من جهاز تاني — اتحدّثنا. اضغط حفظ تاني.', 'err');
+            });
+          }).catch(function(){});
+        } catch (e2) {}
       } else if (/offline|unavailable|deadline|network|failed to get document/i.test(code)) {
         syncTxt('مفيش اتصال — مش اتحفظ. هنجرب لوحدنا لما النت يرجع.', 'err');
       } else {
