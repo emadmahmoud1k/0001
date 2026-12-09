@@ -490,6 +490,7 @@
       <button onclick="showSection('solutions')" class="nav-item" data-nav="solutions">الحل</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
       <button onclick="showSection('essay')" class="nav-item" data-nav="essay">أسئلة مقالي</button>
+      <button onclick="showSection('finals')" class="nav-item" data-nav="finals">الفاينل</button>
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
       <button onclick="showSection('schedule')" class="nav-item" data-nav="schedule">الجدول</button>
       <button onclick="showSection('links')" class="nav-item" data-nav="links">لنكات الحل</button>
@@ -514,6 +515,7 @@
     <button onclick="showSection('solutions')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="solutions">الحل</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
     <button onclick="showSection('essay')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="essay">أسئلة مقالي</button>
+    <button onclick="showSection('finals')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="finals">الفاينل</button>
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
     <button onclick="showSection('schedule')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="schedule">الجدول</button>
     <button onclick="showSection('links')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="links">لنكات الحل</button>
@@ -973,6 +975,35 @@
       </div>
     </div>
     <div id="essayList"></div>
+  </section>
+
+  <!-- FINAL EXAM FILES SECTION -->
+  <section id="section-finals" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">الفاينل</h2>
+        <p class="text-white/60 text-sm mt-1">ملفات مراجعة الفاينل مرتبة حسب المادة</p>
+      </div>
+    </div>
+    <div class="glass rounded-2xl mb-3 overflow-hidden">
+      <button type="button" onclick="toggleFinalSubject()" class="w-full flex items-center gap-3 px-4 py-3 text-right">
+        <span class="text-lg shrink-0">✅</span>
+        <span class="font-bold text-sm flex-1">Medical Surgical</span>
+        <span class="text-xs text-white/50 shrink-0">1 ملف</span>
+        <span id="finalSubjectArrow" class="text-white/40 shrink-0">▾</span>
+      </button>
+      <div id="finalSubjectFiles" class="px-4 pb-4">
+        <div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">
+          <div class="text-xl shrink-0">📄</div>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-sm truncate pt">Medical-Surgical Nursing — Theory — Short Answers (Final Review)</div>
+            <div class="text-xs text-white/45 truncate">PDF · 12 questions · 5 short answers each</div>
+          </div>
+          <a href="https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796841490567-1-file-0792d83a.pdf" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>
+          <a href="https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796841490567-1-file-0792d83a.pdf" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- SUMMARIES SECTION -->
@@ -1651,6 +1682,15 @@ window.__hub = {
 };
 
 // ============ NAVIGATION ============
+let finalSubjectExpanded = true;
+function toggleFinalSubject(){
+  finalSubjectExpanded = !finalSubjectExpanded;
+  const files = document.getElementById('finalSubjectFiles');
+  const arrow = document.getElementById('finalSubjectArrow');
+  if (files) files.classList.toggle('hidden', !finalSubjectExpanded);
+  if (arrow) arrow.textContent = finalSubjectExpanded ? '▾' : '▸';
+}
+
 function showSection(name){
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
   const target = document.getElementById('section-' + name);
