@@ -417,6 +417,27 @@
     .site-ann-card { padding: 11px 12px; gap: 8px; }
     .site-ann-text { font-size: .84rem; line-height: 1.85; }
   }
+
+/* ==== Summary view v2 (sample: one lecture) — no blur, light shadows, phone first ==== */
+.sv2-wrap{--sv2-line:rgba(23,20,15,.12)}
+.sv2-wrap .sv2-hdr{background:#17140F;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.sv2-wrap .sv2-t{font-weight:700;font-size:15px;line-height:1.6}
+.sv2-wrap .sv2-card{background:#fff;border:1px solid var(--sv2-line);border-radius:13px;padding:11px 13px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sv2-wrap .sv2-card h3{margin:0 0 7px;font-size:14.5px;font-weight:700;color:var(--sv2-ac,#4F46E5);border-inline-start:4px solid var(--sv2-ac,#4F46E5);padding-inline-start:8px;line-height:1.5;max-width:none}
+.sv2-wrap ul,.sv2-wrap ol{margin:0 0 4px;padding:0;list-style:none}
+.sv2-wrap li{position:relative;padding-inline-start:16px;margin:0 0 6px;max-width:62ch}
+.sv2-wrap ul>li:before{content:'\2022';position:absolute;inset-inline-start:2px;top:0;color:var(--sv2-ac,#4F46E5);font-weight:700}
+.sv2-wrap ol>li:before{content:none}
+.sv2-wrap .sv2-n{font-weight:700;color:var(--sv2-ac,#4F46E5);margin-inline-end:4px}
+.sv2-wrap p{margin:0 0 8px}
+.sv2-wrap u{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:#C2410C}
+.sv2-wrap .sv2-tbl{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:.8rem}
+.sv2-wrap .sv2-tbl td{border-bottom:1px dashed var(--sv2-line);padding:5px 4px;vertical-align:top}
+.sv2-wrap .sv2-tbl td.sv2-sp{width:24px;text-align:center;color:#9A9388;border-bottom:0}
+.sv2-wrap .sv2-exam{background:#FDF4DF;border-color:rgba(180,83,9,.32)}
+.sv2-wrap .sv2-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sv2-wrap .sv2-chip{background:#F1EEE6;border:1px solid var(--sv2-line);border-radius:10px;padding:3px 8px;font-size:.78rem;line-height:1.6}
+@media(max-width:480px){.sv2-wrap .sv2-card{padding:10px 11px;margin:9px 0}}
 </style>
 </head>
 <body class="bg-orbs">
@@ -3939,6 +3960,88 @@ function sumSetLang(lectureId, lang){
   renderSummaries();
 }
 function sumLectureById(id){ return getData().lectures.find(function(x){ return x.id === id; }); }
+var SUMV2_PAL = ['#4F46E5','#0E7490','#B45309','#7C3AED','#047857','#BE123C'];
+function sumv2Mark(s){
+  var out = esc(s), n = 0;
+  out = out.replace(/[0-9\u0660-\u0669]+([.\u066B][0-9\u0660-\u0669]+)?/g, function(m){
+    if (n++ >= 3) return m;
+    return '<u>' + m + '</u>';
+  });
+  ['ممنوع','أخطر','contraindicated','never'].forEach(function(w){
+    var ww = esc(w);
+    if (out.indexOf(ww) >= 0 && out.indexOf('<u>' + ww) < 0) out = out.replace(ww, '<u>' + ww + '</u>');
+  });
+  out = out.replace(/==([^=]{1,90})==/g, '<u>$1</u>');
+  return out;
+}
+function sumRenderTextV2(text){
+  var raw = String(text || '').replace(/\r/g, '');
+  var lines = raw.split('\n'), secs = [], cur = null, title = '';
+  for (var i = 0; i < lines.length; i++){
+    var s = lines[i].trim();
+    if (!s) continue;
+    if (!title && !/^[\u25A0\u25C6\u25B6\u25B8\u25AA\u2022\-*\d]/.test(s)){ title = s; continue; }
+    if (/^[\u25A0\u25C6\u25B6\u25B8\u25AA]\s*/.test(s)){
+      cur = { h: s.replace(/^[\u25A0\u25C6\u25B6\u25B8\u25AA]\s*/, ''), items: [] };
+      secs.push(cur); continue;
+    }
+    if (!cur){ cur = { h: '', items: [] }; secs.push(cur); }
+    if (/^[\u2022\-*]\s+/.test(s)) cur.items.push({ t: 'li', v: s.replace(/^[\u2022\-*]\s+/, '') });
+    else if (/^[\u0660-\u0669]+[.)]\s*/.test(s)) cur.items.push({ t: 'oli', v: s.replace(/^[\u0660-\u0669]+[.)]\s*/, '') });
+    else if (/^[0-9]+[.)]\s+/.test(s)) cur.items.push({ t: 'oli', v: s.replace(/^[0-9]+[.)]\s+/, '') });
+    else cur.items.push({ t: 'p', v: s });
+  }
+  var html = '<div class="sv2-hdr"><div class="sv2-t">' + esc(title) + '</div></div>', ci = 0;
+  for (var k = 0; k < secs.length; k++){
+    var sec = secs[k], h = sec.h || '', low = h.toLowerCase();
+    var isNums = /أرقام|numbers/.test(low), isExam = /أسئلة|questions|امتحان|exam/.test(low);
+    var accent = isExam ? '#B45309' : SUMV2_PAL[ci++ % SUMV2_PAL.length];
+    html += '<section class="sv2-card' + (isExam ? ' sv2-exam' : '') + '" style="--sv2-ac:' + accent + '">';
+    if (h) html += '<h3>' + esc(h) + '</h3>';
+    if (isNums){
+      var chips = '';
+      for (var a = 0; a < sec.items.length; a++){
+        var parts = sec.items[a].v.split(/[،,]/);
+        for (var b = 0; b < parts.length; b++){
+          var pc = parts[b].trim();
+          if (pc) chips += '<span class="sv2-chip">' + sumv2Mark(pc) + '</span>';
+        }
+      }
+      html += '<div class="sv2-chips">' + chips + '</div></section>';
+      continue;
+    }
+    var rows = [], rest = [];
+    for (var c = 0; c < sec.items.length; c++){
+      if (sec.items[c].v.indexOf('\u27F7') >= 0) rows.push(sec.items[c].v); else rest.push(sec.items[c]);
+    }
+    if (rows.length){
+      var tr = '';
+      for (var d = 0; d < rows.length; d++){
+        var pr = rows[d].split('\u27F7');
+        tr += '<tr><td>' + sumv2Mark((pr[0] || '').trim()) + '</td><td class="sv2-sp">\u27F7</td><td>' + sumv2Mark((pr[1] || '').trim()) + '</td></tr>';
+      }
+      html += '<table class="sv2-tbl">' + tr + '</table>';
+    }
+    var j = 0;
+    while (j < rest.length){
+      var it = rest[j];
+      if (it.t === 'li'){
+        var ul = '';
+        while (j < rest.length && rest[j].t === 'li'){ ul += '<li>' + sumv2Mark(rest[j].v) + '</li>'; j++; }
+        html += '<ul>' + ul + '</ul>'; continue;
+      }
+      if (it.t === 'oli'){
+        var ol = '', num = 0;
+        while (j < rest.length && rest[j].t === 'oli'){ num++; ol += '<li><span class="sv2-n">' + num + '.</span>' + sumv2Mark(rest[j].v) + '</li>'; j++; }
+        html += '<ol>' + ol + '</ol>'; continue;
+      }
+      html += '<p>' + sumv2Mark(it.v) + '</p>'; j++;
+    }
+    html += '</section>';
+  }
+  return '<div class="sv2-wrap">' + html + '</div>';
+}
+
 function sumRenderText(text){
   var raw = String(text || '').replace(/\r/g, '');
   var lines = raw.split('\n');
@@ -4017,7 +4120,7 @@ function sumRenderModal(){
     '<span class="text-[11px] text-white/35">' + (sumLang === 'ar' ? 'غيّر لغة الملخص' : 'Summary language') + '</span></div>';
   box.innerHTML = head + topBar +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
-    '<div class="sum-body" dir="auto">' + sumRenderText(s.text) + '</div>' +
+    '<div class="sum-body" dir="auto">' + (String(l.id) === 'mxanalxs69cql' ? sumRenderTextV2(s.text) : sumRenderText(s.text)) + '</div>' +
     '<div class="sum-actions flex gap-2 flex-wrap">' +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
