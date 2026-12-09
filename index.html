@@ -3923,6 +3923,14 @@ function sumCardHtml(l, s, gname, gcolor){
       '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-3 py-2 rounded-xl bg-red-500/15 text-red-200 text-xs">🗑️</button>' +
     '</div></div>';
 }
+var sumSubjOpen = {};
+var sumSubjNames = [];
+function toggleSumSubject(i){
+  const name = sumSubjNames[i];
+  if (name === undefined) return;
+  sumSubjOpen[name] = !sumSubjOpen[name];
+  renderSummaries();
+}
 function renderSummaries(){
   const list = document.getElementById('sumList');
   if (!list) return;
@@ -3938,29 +3946,33 @@ function renderSummaries(){
   });
   const byGroup = {};
   rows.forEach(function(l){ const k = l.groupId || ''; (byGroup[k] = byGroup[k] || []).push(l); });
-  function block(name, color, arr){
-    if (!arr.length) return '';
-    const saved = arr.filter(function(l){ return sumRecordFor(l.id); }).length;
-    return '<div class="mb-9">' +
-      '<div class="flex items-center gap-3 mb-3 pb-2 border-b border-white/10 flex-wrap">' +
-        '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + esc(color || '#818cf8') + '"></span>' +
-        '<h3 class="font-bold text-lg">' + esc(name) + '</h3>' +
-        '<span class="text-[11px] px-2 py-1 rounded-lg bg-white/10 text-white/60">' + saved + ' ملخص من ' + arr.length + ' محاضرة</span>' +
-      '</div>' +
-      '<div class="grid md:grid-cols-2 gap-4">' +
-        arr.map(function(l){ return sumCardHtml(l, sumRecordFor(l.id), name, color); }).join('') +
-      '</div></div>';
-  }
-  let html = '';
+  const blocks = [];
   groups.forEach(function(g){
     const arr = byGroup[g.id] || [];
     if (!arr.length) return;
-    html += block(g.name, g.color, arr);
+    blocks.push({ name: g.name, color: g.color, arr: arr });
     delete byGroup[g.id];
   });
   const rest = Object.keys(byGroup).reduce(function(a, k){ return a.concat(byGroup[k]); }, []);
-  if (rest.length) html += block('بدون مادة', '#94a3b8', rest);
-  list.innerHTML = html;
+  if (rest.length) blocks.push({ name: 'بدون مادة', color: '#94a3b8', arr: rest });
+  sumSubjNames = blocks.map(function(b){ return b.name; });
+  list.innerHTML = blocks.map(function(b, i){
+    const saved = b.arr.filter(function(l){ return sumRecordFor(l.id); }).length;
+    const open = q ? true : !!sumSubjOpen[b.name];
+    const label = saved + ' ملخص' + (saved < b.arr.length ? ' من ' + b.arr.length : '');
+    const inner = '<div class="grid md:grid-cols-2 gap-3">' +
+      b.arr.map(function(l){ return sumCardHtml(l, sumRecordFor(l.id), b.name, b.color); }).join('') +
+      '</div>';
+    return '<div class="glass rounded-2xl mb-3 overflow-hidden">' +
+      '<button type="button" onclick="toggleSumSubject(' + i + ')" class="w-full flex items-center gap-3 px-4 py-3 text-right">' +
+        '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + esc(b.color || '#818cf8') + '"></span>' +
+        '<span class="font-bold text-sm flex-1 truncate">' + esc(b.name) + '</span>' +
+        '<span class="text-xs text-white/50 shrink-0 whitespace-nowrap">' + esc(label) + '</span>' +
+        '<span class="text-white/40 shrink-0">' + (open ? '▾' : '▸') + '</span>' +
+      '</button>' +
+      '<div class="px-3 pb-3' + (open ? '' : ' hidden') + '">' + inner + '</div>' +
+    '</div>';
+  }).join('');
   const empty = document.getElementById('noSummaries');
   if (empty) empty.classList.toggle('hidden', rows.length > 0);
   const cnt = document.getElementById('sumCount');
