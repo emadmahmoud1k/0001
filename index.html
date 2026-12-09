@@ -468,6 +468,16 @@
 
 @media(min-width:900px){.sv2-wrap{max-width:none;columns:2;column-gap:12px}.sv2-wrap .sv2-hdr,.sv2-wrap .sv2-card{break-inside:avoid;margin:0 0 12px}.sv2-wrap .sv2-card.sv2-wide{column-span:all}}
 @media(min-width:1300px){.sv2-wrap{columns:3}}
+/* desktop: the summary opens wide (near full viewport), header and language toggle on one line */
+@media(min-width:900px){
+ #sumModal:has(.sv2-wrap){padding:18px}
+ #sumModal:has(.sv2-wrap) > div{max-width:min(1600px,96vw);width:min(1600px,96vw);max-height:94vh;padding:16px 18px}
+ #sumModalContent:has(.sv2-wrap){display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:0}
+ #sumModalContent:has(.sv2-wrap) > div:first-child{flex:1 1 auto;min-width:0;margin-bottom:0}
+ #sumModalContent:has(.sv2-wrap) > .sum-top{flex:0 0 auto;margin:0}
+ #sumModalContent:has(.sv2-wrap) > .sum-body{flex:1 1 100%;margin-top:12px}
+ #sumModalContent:has(.sv2-wrap) > .sum-actions{flex:1 1 100%;margin-top:12px}
+}
 
 </style>
 </head>
