@@ -4093,7 +4093,9 @@ function sumRenderTextV2(text){
       var tr = '';
       for (var d = 0; d < rows.length; d++){
         var pr = rows[d].split('\u27F7');
-        tr += '<tr><td>' + sumv2Mark((pr[0] || '').trim()) + '</td><td class="sv2-sp">\u27F7</td><td>' + sumv2Mark((pr[1] || '').trim()) + '</td></tr>';
+        var left = (pr[0] || '').trim();
+        var right = pr.slice(1).join(' \u27F7 ').trim();
+        tr += '<tr><td>' + sumv2Mark(left) + '</td><td class="sv2-sp">\u27F7</td><td>' + sumv2Mark(right) + '</td></tr>';
       }
       html += '<table class="sv2-tbl">' + tr + '</table>';
     }
