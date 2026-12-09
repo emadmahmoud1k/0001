@@ -385,6 +385,29 @@
     .signin-pulse { animation: none; box-shadow: 0 0 0 2px rgba(232,194,87,.9); }
     .signin-bob { animation: none; }
   }
+  /* SITE ANNOUNCEMENT BANNER (text comes from Firestore: catalog/announcement) */
+  #siteAnn { margin: 0 0 18px; }
+  .site-ann-card {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: linear-gradient(135deg, rgba(212,167,44,.18), rgba(212,167,44,.05));
+    border: 1px solid rgba(212,167,44,.45);
+    border-inline-start: 4px solid #D4A72C;
+    border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 10px 24px -18px rgba(0,0,0,.85);
+  }
+  .site-ann-ico { font-size: 18px; line-height: 1.5; flex: none; }
+  .site-ann-text { margin: 0; flex: 1; font-size: .88rem; line-height: 1.8; color: #F3EAD7; font-weight: 700; }
+  .site-ann-x {
+    flex: none; border: 1px solid rgba(212,167,44,.35); background: rgba(255,255,255,.08);
+    color: #E8C257; border-radius: 10px; width: 30px; height: 30px; font-size: 13px;
+    line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .site-ann-x:hover { background: rgba(255,255,255,.2); }
+  @media (max-width: 640px) {
+    #siteAnn { margin: 0 0 14px; }
+    .site-ann-card { padding: 11px 12px; gap: 8px; }
+    .site-ann-text { font-size: .84rem; line-height: 1.85; }
+  }
 </style>
 </head>
 <body class="bg-orbs">
@@ -438,6 +461,15 @@
 </nav>
 
 <main class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-32 pb-20">
+
+  <!-- Site announcement: text is read from Firestore (catalog/announcement) -->
+  <div id="siteAnn" class="hidden" role="status" aria-live="polite">
+    <div class="site-ann-card">
+      <span class="site-ann-ico" aria-hidden="true">📣</span>
+      <p id="siteAnnText" class="site-ann-text"></p>
+      <button type="button" id="siteAnnClose" class="site-ann-x" aria-label="إغلاق الإعلان" title="إغلاق الإعلان">✕</button>
+    </div>
+  </div>
 
   <div id="signinNotice" class="hidden mb-6">
     <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:0 4px 6px">
@@ -5962,6 +5994,60 @@ if (auth) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script type="module">
+/* Site announcement banner.
+   The text lives in Firestore at catalog/announcement ({ text, enabled, updatedAt }) so it can be
+   changed from the console without touching this file. Anyone can read that doc, signed in or not.
+   Dismissing hides it for this browser until the text itself changes. */
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const annConfig = {
+  apiKey: "AIzaSyDov439xu-xFvGgySNjUjrjGnXpwkZ1EI8",
+  authDomain: "emadmahmoud-s.firebaseapp.com",
+  projectId: "emadmahmoud-s",
+  storageBucket: "emadmahmoud-s.firebasestorage.app",
+  messagingSenderId: "94916768758",
+  appId: "1:94916768758:web:6764a25569f1ba83288dd7",
+  measurementId: "G-14QLN9CP16"
+};
+const ANN_SEEN_KEY = 'studyHubAnnSeen';
+
+/* Short stable fingerprint of the text: change the wording and the banner comes back. */
+function annFingerprint(t) {
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = (((h * 33) ^ t.charCodeAt(i)) >>> 0);
+  return 'a' + h.toString(36) + '-' + t.length.toString(36);
+}
+
+(async function showSiteAnnouncement() {
+  try {
+    const app = getApps().length ? getApp() : initializeApp(annConfig);
+    const db = getFirestore(app);
+    const snap = await getDoc(doc(db, 'catalog', 'announcement'));
+    if (!snap.exists()) return;
+    const data = snap.data() || {};
+    const text = String(data.text || '').trim();
+    if (!text || data.enabled === false) return;
+
+    const fp = annFingerprint(text);
+    let seen = '';
+    try { seen = localStorage.getItem(ANN_SEEN_KEY) || ''; } catch (e) {}
+    if (seen === fp) return;
+
+    const box = document.getElementById('siteAnn');
+    const p = document.getElementById('siteAnnText');
+    const btn = document.getElementById('siteAnnClose');
+    if (!box || !p || !btn) return;
+    p.textContent = text;
+    box.classList.remove('hidden');
+    btn.addEventListener('click', function () {
+      try { localStorage.setItem(ANN_SEEN_KEY, fp); } catch (e) {}
+      box.classList.add('hidden');
+    });
+  } catch (e) { /* no banner rather than a broken page */ }
 })();
 </script>
 </body>
