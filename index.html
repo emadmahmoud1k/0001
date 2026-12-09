@@ -2884,6 +2884,14 @@ function aiItemHtml(t){
   if (m && m[1].trim() && m[1].trim().split(/\s+/).length <= 10) {
     return numHtml + '<span style="color:#fff;font-weight:700">' + esc(m[1].trim()) + ':</span> <span style="color:rgba(255,255,255,.8)">' + esc(m[2]) + '</span>';
   }
+  if (!num) {
+    /* سطر من غير ترقيم: أول كلمتين تلاتة يبانوا أفتح شوية عشان تعرف البند بيبدأ منين */
+    const words = t.split(/\s+/);
+    if (words.length > 3) {
+      const head = words.slice(0, 3).join(' ');
+      return numHtml + '<span style="color:#fff;font-weight:600">' + esc(head) + '</span>' + esc(t.slice(head.length));
+    }
+  }
   return numHtml + esc(t);
 }
 function aiRowsHtml(rows, liClass, liStyle){
