@@ -272,20 +272,22 @@
   input, textarea, select { unicode-bidi: plaintext; }
   .pt { unicode-bidi: plaintext; }
   /* ---- نافذة أسئلة المساعد ---- */
-  #quizWin{position:fixed;inset:0;z-index:120;display:none;background:rgba(6,8,16,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  #quizWin.open{display:flex;align-items:stretch;justify-content:center}
-  #quizWin .qw-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100vh;height:100dvh;background:#111528;overflow:hidden}
-  #quizWin .qw-head{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.12);background:#141a30}
-  #quizWin .qw-close{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
-  #quizWin .qw-close:active{background:rgba(255,255,255,.26)}
-  #quizWin .qw-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:9px}
-  #quizWin .qw-fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#a7f3d0);border-radius:999px;transition:width .35s ease}
-  #quizWin .qw-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 44px}
-  #quizWin .qw-body button{min-height:44px}
+  .qw-shell{position:fixed;inset:0;z-index:120;display:none;background:rgba(6,8,16,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .qw-shell.open{display:flex;align-items:stretch;justify-content:center}
+  .qw-shell .qw-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100vh;height:100dvh;background:#111528;overflow:hidden}
+  .qw-shell .qw-head{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.12);background:#141a30}
+  .qw-shell .qw-close{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+  .qw-shell .qw-close:active{background:rgba(255,255,255,.26)}
+  .qw-shell .qw-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:9px}
+  .qw-shell .qw-fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#a7f3d0);border-radius:999px;transition:width .35s ease}
+  .qw-shell .qw-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 44px}
+  .qw-shell .qw-body button{min-height:44px}
   @media (min-width:768px){
-    #quizWin.open{align-items:center;padding:24px}
-    #quizWin .qw-panel{height:auto;max-height:calc(100vh - 48px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+    .qw-shell.open{align-items:center;padding:24px}
+    .qw-shell .qw-panel{height:auto;max-height:calc(100vh - 48px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
   }
+  /* نافذة كويز المحاضرة: نفس قوقعة نافذة المساعد، بس فوق كل النوافذ التانية */
+  #lectureQuizWin{z-index:140}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1327,6 +1329,22 @@
 <div id="sumModal" class="hidden fixed inset-0 z-[130] modal-overlay flex items-center justify-center p-4">
   <div class="glass-strong rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar slide-in p-6">
     <div id="sumModalContent"></div>
+  </div>
+</div>
+
+<!-- نافذة كويز المحاضرة: نفس شكل نافذة المساعد (بتفتح لوحدها على الشاشة) -->
+<div id="lectureQuizWin" class="qw-shell" dir="rtl">
+  <div class="qw-panel">
+    <div class="qw-head">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div id="lectureQuizTitle" class="font-bold text-sm leading-snug truncate"></div>
+          <div id="lectureQuizSub" class="text-xs text-white/60 mt-0.5"></div>
+        </div>
+        <button type="button" class="qw-close" onclick="lectureQuizClose()" aria-label="اقفل">✕</button>
+      </div>
+    </div>
+    <div id="lectureQuizBody" class="qw-body text-sm"></div>
   </div>
 </div>
 
@@ -3331,12 +3349,63 @@ function packQuiz(q){
 function quizReady(qid){
   return !!(getData().quizzes || []).find(function(q){ return q.id === qid && quizQuestions(q).length; });
 }
+// ===== نافذة كويز المحاضرة: بتفتح لوحدها على الشاشة زي نافذة المساعد =====
+// دلوقتي التجربة على محاضرة واحدة بس (9 - Heart Failure). باقي المحاضرات زي ما هي.
+var QUIZ_WIN_SAMPLE_LECTURES = { 'mxao5tobx8s3n': 1 };
+function lectureQuizWanted(lectureId){ return !!QUIZ_WIN_SAMPLE_LECTURES[String(lectureId || '')]; }
+function lectureQuizEl(){ return document.getElementById('lectureQuizWin'); }
+function lectureQuizIsOpen(){ const w = lectureQuizEl(); return !!(w && w.classList.contains('open')); }
+function lectureQuizHead(title, sub){
+  const t = document.getElementById('lectureQuizTitle');
+  if (t) t.textContent = title || 'كويز';
+  const s = document.getElementById('lectureQuizSub');
+  if (s) s.textContent = sub || '';
+}
+function lectureQuizShow(){
+  const w = lectureQuizEl();
+  if (!w) return;
+  w.classList.add('open');
+  if (!window.__lecQuizLocked) {
+    window.__lecQuizPrevOverflow = document.body.style.overflow || '';
+    window.__lecQuizLocked = 1;
+  }
+  document.body.style.overflow = 'hidden';
+  const body = document.getElementById('lectureQuizBody');
+  if (body) body.scrollTop = 0;
+}
+function lectureQuizClose(){
+  const w = lectureQuizEl();
+  if (!w) return;
+  w.classList.remove('open');
+  if (window.__lecQuizLocked) {
+    document.body.style.overflow = window.__lecQuizPrevOverflow || '';
+    window.__lecQuizLocked = 0;
+  }
+}
+document.addEventListener('click', function(e){
+  const w = lectureQuizEl();
+  if (w && e.target === w) lectureQuizClose();
+});
+document.addEventListener('keydown', function(e){
+  if ((e.key === 'Escape' || e.key === 'Esc') && lectureQuizIsOpen()) {
+    e.preventDefault();
+    e.stopPropagation();
+    lectureQuizClose();
+  }
+}, true);
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
   const qs = quizQuestions(q);
+  if (lectureQuizWanted(q.lectureId || (lec && lec.id))) {
+    const winBody = document.getElementById('lectureQuizBody');
+    lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
+    if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
+    lectureQuizShow();
+    return;
+  }
   const t = document.getElementById('quizModalTitle');
   if (t) t.textContent = (lec ? lec.title : 'كويز') + ' — كويز الموقع (' + qs.length + ' سؤال)';
   const box = document.getElementById('quizModalBody');
