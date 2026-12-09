@@ -2875,6 +2875,17 @@ function translatePromptFor(n, lines){
 }
 /* بنقسم نص كل سطر مخزّن على أسطره: السلايد الواحد بيتخزن في صف واحد وفيه أسطر
    البنود متفرقة بـ \n، ولو رميناها في <li> واحد الـ HTML بيضم الأسطر في فقرة واحدة. */
+function aiItemHtml(t){
+  let num = '';
+  const nm = t.match(/^(\(?\d{1,3}\)?\s*[\.\)\-–—:]|[١-٩]{1,3}\s*[\.\)\-–—:])\s*/);
+  if (nm) { num = nm[1]; t = t.slice(nm[0].length); }
+  const numHtml = num ? '<span style="color:rgba(232,194,87,.95);font-weight:700">' + esc(num) + '</span> ' : '';
+  const m = t.match(/^([^:：]{1,60}):\s*(\S.*)$/);
+  if (m && m[1].trim() && m[1].trim().split(/\s+/).length <= 10) {
+    return numHtml + '<span style="color:#fff;font-weight:700">' + esc(m[1].trim()) + ':</span> <span style="color:rgba(255,255,255,.8)">' + esc(m[2]) + '</span>';
+  }
+  return numHtml + esc(t);
+}
 function aiRowsHtml(rows, liClass, liStyle){
   const out = [];
   (rows || []).forEach(function(raw){
@@ -2883,7 +2894,7 @@ function aiRowsHtml(rows, liClass, liStyle){
       if (!t) return;
       if (/^(?:[•·▪●○◦*]|[-–—](?=\s))\s*/.test(t)) t = t.replace(/^(?:[•·▪●○◦*]|[-–—](?=\s))\s*/, '');
       const numbered = /^(?:\(?\d{1,3}\)?\s*[\.\)\-–—:]|[١-٩]{1,3}\s*[\.\)\-–—:])\s*/.test(t);
-      out.push('<li class="' + liClass + '" style="' + (numbered ? 'list-style:none;' : '') + (liStyle || '') + '">' + esc(t) + '</li>');
+      out.push('<li class="' + liClass + '" style="' + (numbered ? 'list-style:none;' : '') + (liStyle || '') + '">' + aiItemHtml(t) + '</li>');
     });
   });
   return out.join('');
@@ -4652,11 +4663,11 @@ function fvAiRender(){
     body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" أو "ترجم السلايد" وأنا أشتغل على السلايد اللي قدامك بالظبط.</p>';
     return;
   }
-  const block = function(rows, title, color){
+  const block = function(rows, first){
     if (!rows) return '';
-    return '<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:' + color + ';margin-bottom:6px">' + title + '</div><ul style="list-style:disc;padding-inline-start:18px;margin:0">' + aiRowsHtml(rows, 'pt', 'margin-bottom:7px;color:rgba(255,255,255,.86);line-height:1.9') + '</ul></div>';
+    return '<div style="margin-bottom:16px' + (first ? '' : ';padding-top:10px;border-top:1px solid rgba(255,255,255,.08)') + '"><ul style="list-style:disc;padding-inline-start:18px;margin:0">' + aiRowsHtml(rows, 'pt', 'margin-bottom:7px;color:rgba(255,255,255,.86);line-height:1.9') + '</ul></div>';
   };
-  body.innerHTML = block(ex, 'شرح السلايد', '#E8C257') + block(tr, 'ترجمة السلايد', '#fde68a');
+  body.innerHTML = block(ex, true) + block(tr, false);
 }
 async function fvSlideAi(kind){
   const body = document.getElementById('fvAiBody');
