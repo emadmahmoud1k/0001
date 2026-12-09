@@ -437,6 +437,15 @@
 .sv2-wrap .sv2-exam{background:#FDF4DF;border-color:rgba(180,83,9,.32)}
 .sv2-wrap .sv2-chips{display:flex;flex-wrap:wrap;gap:6px}
 .sv2-wrap .sv2-chip{background:#F1EEE6;border:1px solid var(--sv2-line);border-radius:10px;padding:3px 8px;font-size:.78rem;line-height:1.6}
+ /* folded exam / expected-questions block (closed by default, opens on tap) */
+ .sv2-wrap .sv2-card.sv2-fold{padding:0;background:#FDF4DF;border-color:rgba(180,83,9,.32)}
+ .sv2-wrap .sv2-fold>.sv2-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;font-weight:700;font-size:13px;line-height:1.5;color:#B45309;border-inline-start:4px solid #B45309;-webkit-user-select:none;user-select:none}
+ .sv2-wrap .sv2-fold>.sv2-sum::-webkit-details-marker{display:none}
+ .sv2-wrap .sv2-fold>.sv2-sum::marker{content:''}
+ .sv2-wrap .sv2-fold .sv2-chev{flex:0 0 auto;font-size:11px;opacity:.85;transition:transform .18s ease}
+ .sv2-wrap .sv2-fold[open] .sv2-chev{transform:rotate(180deg)}
+ .sv2-wrap .sv2-fold>:not(summary){margin-inline:11px}
+ .sv2-wrap .sv2-fold>:not(summary):last-child{margin-bottom:10px}
 @media(max-width:480px){.sv2-wrap .sv2-card{padding:10px 11px;margin:9px 0}}
 @media(min-width:340px) and (max-width:899px){
  #sumModal:has(.sv2-wrap){padding:0}
@@ -4114,15 +4123,21 @@ function sumRenderTextV2(text){
     else cur.items.push({ t: 'p', v: s });
   }
   var html = '<div class="sv2-hdr"><div class="sv2-t">' + esc(title) + '</div></div>', ci = 0;
-  for (var k = 0; k < secs.length; k++){
-    var sec = secs[k], h = sec.h || '', low = h.toLowerCase();
+  var sv2IsExam = function(x){ return /أسئلة|questions|امتحان|exam/.test((x.h || '').toLowerCase()); };
+  var sv2Plain = [], sv2Folded = [];
+  for (var si = 0; si < secs.length; si++){ (sv2IsExam(secs[si]) ? sv2Folded : sv2Plain).push(secs[si]); }
+  var sv2Order = sv2Plain.concat(sv2Folded);
+  for (var k = 0; k < sv2Order.length; k++){
+    var sec = sv2Order[k], h = sec.h || '', low = h.toLowerCase();
+    var tag = sv2IsExam(sec) ? 'details' : 'section';
     var isNums = /أرقام|numbers/.test(low), isExam = /أسئلة|questions|امتحان|exam/.test(low);
     var accent = isExam ? '#B45309' : SUMV2_PAL[ci++ % SUMV2_PAL.length];
     var hasTbl = false;
     for (var q = 0; q < sec.items.length; q++){ if (sec.items[q].v.indexOf('\u27F7') >= 0) hasTbl = true; }
     var isWide = hasTbl || isNums || isExam;
-    html += '<section class="sv2-card' + (isExam ? ' sv2-exam' : '') + (isWide ? ' sv2-wide' : '') + '" style="--sv2-ac:' + accent + '">';
-    if (h) html += '<h3>' + esc(h) + '</h3>';
+    html += '<' + tag + ' class="sv2-card' + (isExam ? ' sv2-exam sv2-fold' : '') + (isWide ? ' sv2-wide' : '') + '" style="--sv2-ac:' + accent + '">';
+    if (isExam) html += '<summary class="sv2-sum"><span class="sv2-sumt">' + esc(h || 'أسئلة متوقعة') + '</span><span class="sv2-chev">\u25BE</span></summary>';
+    else if (h) html += '<h3>' + esc(h) + '</h3>';
     if (isNums){
       var chips = '';
       for (var a = 0; a < sec.items.length; a++){
@@ -4132,7 +4147,7 @@ function sumRenderTextV2(text){
           if (pc) chips += '<span class="sv2-chip">' + sumv2Mark(pc) + '</span>';
         }
       }
-      html += '<div class="sv2-chips">' + chips + '</div></section>';
+      html += '<div class="sv2-chips">' + chips + '</div></' + tag + '>';
       continue;
     }
     var rows = [], rest = [];
@@ -4164,7 +4179,7 @@ function sumRenderTextV2(text){
       }
       html += '<p>' + sumv2Mark(it.v) + '</p>'; j++;
     }
-    html += '</section>';
+    html += '</' + tag + '>';
   }
   return '<div class="sv2-wrap">' + html + '</div>';
 }
