@@ -4004,12 +4004,27 @@ function sumSetLang(lectureId, lang){
 }
 function sumLectureById(id){ return getData().lectures.find(function(x){ return x.id === id; }); }
 var SUMV2_PAL = ['#4F46E5','#0E7490','#B45309','#7C3AED','#047857','#BE123C'];
+function sv2EntChar(e){
+  var named = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&nbsp;': ' ' };
+  if (named[e]) return named[e];
+  var m = e.match(/^&#([0-9]+);$/);
+  if (m) return String.fromCharCode(parseInt(m[1], 10));
+  m = e.match(/^&#[xX]([0-9a-fA-F]+);$/);
+  if (m) return String.fromCharCode(parseInt(m[1], 16));
+  return e;
+}
 function sumv2Mark(s){
-  var out = esc(s), n = 0;
-  out = out.replace(/[0-9\u0660-\u0669]+([.\u066B][0-9\u0660-\u0669]+)?/g, function(m){
-    if (n++ >= 3) return m;
-    return '<u>' + m + '</u>';
-  });
+  var raw = String(s == null ? '' : s);
+  var segs = raw.split(/(&[a-zA-Z#0-9]+;)/);
+  var n = 0;
+  var out = segs.map(function(seg){
+    if (/^&[a-zA-Z#0-9]+;$/.test(seg)) return esc(sv2EntChar(seg));
+    var e = esc(seg);
+    return e.replace(/[0-9\u0660-\u0669]+([.\u066B][0-9\u0660-\u0669]+)?/g, function(m){
+      if (n++ >= 3) return m;
+      return '<u>' + m + '</u>';
+    });
+  }).join('');
   ['ممنوع','أخطر','contraindicated','never'].forEach(function(w){
     var ww = esc(w);
     if (out.indexOf(ww) >= 0 && out.indexOf('<u>' + ww) < 0) out = out.replace(ww, '<u>' + ww + '</u>');
@@ -4020,6 +4035,7 @@ function sumv2Mark(s){
 function sumRenderTextV2(text){
   var raw = String(text || '').replace(/\r/g, '');
   var lines = raw.split('\n'), secs = [], cur = null, title = '';
+  var hasBlockMark = /^[\u25A0\u25C6\u25B6\u25B8\u25AA]/m.test(raw);
   for (var i = 0; i < lines.length; i++){
     var s = lines[i].trim();
     if (!s) continue;
@@ -4027,6 +4043,15 @@ function sumRenderTextV2(text){
     if (/^[\u25A0\u25C6\u25B6\u25B8\u25AA]\s*/.test(s)){
       cur = { h: s.replace(/^[\u25A0\u25C6\u25B6\u25B8\u25AA]\s*/, ''), items: [] };
       secs.push(cur); continue;
+    }
+    if (!hasBlockMark && !/^[\u2022\-*]\s+/.test(s) && !/^[0-9\u0660-\u0669]+[.)]\s*/.test(s)){
+      var nx = '';
+      for (var j2 = i + 1; j2 < lines.length; j2++){ var t2 = lines[j2].trim(); if (t2){ nx = t2; break; } }
+      var nextIsItem = /^[\u2022\-*]\s+/.test(nx) || /^[0-9\u0660-\u0669]+[.)]\s+/.test(nx);
+      if (s.length <= 70 && !/[.:;\u060C\u061B]$/.test(s) && nextIsItem){
+        cur = { h: s, items: [] };
+        secs.push(cur); continue;
+      }
     }
     if (!cur){ cur = { h: '', items: [] }; secs.push(cur); }
     if (/^[\u2022\-*]\s+/.test(s)) cur.items.push({ t: 'li', v: s.replace(/^[\u2022\-*]\s+/, '') });
