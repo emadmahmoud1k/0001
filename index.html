@@ -3357,9 +3357,6 @@ function quizReady(qid){
   return !!(getData().quizzes || []).find(function(q){ return q.id === qid && quizQuestions(q).length; });
 }
 // ===== نافذة كويز المحاضرة: بتفتح لوحدها على الشاشة زي نافذة المساعد =====
-// دلوقتي التجربة على محاضرة واحدة بس (9 - Heart Failure). باقي المحاضرات زي ما هي.
-var QUIZ_WIN_SAMPLE_LECTURES = { 'mxao5tobx8s3n': 1 };
-function lectureQuizWanted(lectureId){ return !!QUIZ_WIN_SAMPLE_LECTURES[String(lectureId || '')]; }
 function lectureQuizEl(){ return document.getElementById('lectureQuizWin'); }
 function lectureQuizIsOpen(){ const w = lectureQuizEl(); return !!(w && w.classList.contains('open')); }
 function lectureQuizHead(title, sub){
@@ -3415,18 +3412,10 @@ function openStoredQuiz(qid){
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
   const qs = quizQuestions(q);
-  if (lectureQuizWanted(q.lectureId || (lec && lec.id))) {
-    const winBody = document.getElementById('lectureQuizBody');
-    lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
-    if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
-    lectureQuizShow();
-    return;
-  }
-  const t = document.getElementById('quizModalTitle');
-  if (t) t.textContent = (lec ? lec.title : 'كويز') + ' — كويز الموقع (' + qs.length + ' سؤال)';
-  const box = document.getElementById('quizModalBody');
-  if (box) renderQuizInto(box, qs, 'stored-' + qid, '');
-  document.getElementById('quizModal').classList.remove('hidden');
+  const winBody = document.getElementById('lectureQuizBody');
+  lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
+  if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
+  lectureQuizShow();
 }
 
 // ===== تبويب الحل: ملفات الحلول فقط =====
