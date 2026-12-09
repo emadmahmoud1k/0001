@@ -4019,11 +4019,15 @@ function sumv2Mark(s){
   var n = 0;
   var out = segs.map(function(seg){
     if (/^&[a-zA-Z#0-9]+;$/.test(seg)) return esc(sv2EntChar(seg));
-    var e = esc(seg);
-    return e.replace(/[0-9\u0660-\u0669]+([.\u066B][0-9\u0660-\u0669]+)?/g, function(m){
-      if (n++ >= 3) return m;
-      return '<u>' + m + '</u>';
-    });
+    var res = '', last = 0;
+    var re = /[0-9\u0660-\u0669]+([.\u066B][0-9\u0660-\u0669]+)?/g, m;
+    while ((m = re.exec(seg)) !== null){
+      res += esc(seg.slice(last, m.index));
+      res += (n++ < 3) ? ('<u>' + esc(m[0]) + '</u>') : esc(m[0]);
+      last = m.index + m[0].length;
+    }
+    res += esc(seg.slice(last));
+    return res;
   }).join('');
   ['ممنوع','أخطر','contraindicated','never'].forEach(function(w){
     var ww = esc(w);
