@@ -438,6 +438,9 @@
 .sv2-wrap .sv2-chips{display:flex;flex-wrap:wrap;gap:6px}
 .sv2-wrap .sv2-chip{background:#F1EEE6;border:1px solid var(--sv2-line);border-radius:10px;padding:3px 8px;font-size:.78rem;line-height:1.6}
 @media(max-width:480px){.sv2-wrap .sv2-card{padding:10px 11px;margin:9px 0}}
+@media(min-width:900px){.sv2-wrap{max-width:none;columns:2;column-gap:12px}.sv2-wrap .sv2-hdr,.sv2-wrap .sv2-card{break-inside:avoid;margin:0 0 12px}.sv2-wrap .sv2-card.sv2-wide{column-span:all}}
+@media(min-width:1300px){.sv2-wrap{columns:3}}
+
 </style>
 </head>
 <body class="bg-orbs">
@@ -3996,7 +3999,10 @@ function sumRenderTextV2(text){
     var sec = secs[k], h = sec.h || '', low = h.toLowerCase();
     var isNums = /أرقام|numbers/.test(low), isExam = /أسئلة|questions|امتحان|exam/.test(low);
     var accent = isExam ? '#B45309' : SUMV2_PAL[ci++ % SUMV2_PAL.length];
-    html += '<section class="sv2-card' + (isExam ? ' sv2-exam' : '') + '" style="--sv2-ac:' + accent + '">';
+    var hasTbl = false;
+    for (var q = 0; q < sec.items.length; q++){ if (sec.items[q].v.indexOf('\u27F7') >= 0) hasTbl = true; }
+    var isWide = hasTbl || isNums || isExam;
+    html += '<section class="sv2-card' + (isExam ? ' sv2-exam' : '') + (isWide ? ' sv2-wide' : '') + '" style="--sv2-ac:' + accent + '">';
     if (h) html += '<h3>' + esc(h) + '</h3>';
     if (isNums){
       var chips = '';
