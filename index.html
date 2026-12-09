@@ -4166,7 +4166,7 @@ function sumRenderModal(){
     '<span class="text-[11px] text-white/35">' + (sumLang === 'ar' ? 'غيّر لغة الملخص' : 'Summary language') + '</span></div>';
   box.innerHTML = head + topBar +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
-    '<div class="sum-body" dir="auto">' + (String(l.id) === 'mxanalxs69cql' ? sumRenderTextV2(s.text) : sumRenderText(s.text)) + '</div>' +
+    '<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>' +
     '<div class="sum-actions flex gap-2 flex-wrap">' +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
