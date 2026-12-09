@@ -286,8 +286,15 @@
     .qw-shell.open{align-items:center;padding:24px}
     .qw-shell .qw-panel{height:auto;max-height:calc(100vh - 48px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
   }
-  /* نافذة كويز المحاضرة: نفس قوقعة نافذة المساعد، بس فوق كل النوافذ التانية */
-  #lectureQuizWin{z-index:140}
+  /* نافذة كويز المحاضرة: نفس قوقعة نافذة المساعد.
+     من غير blur على الخلفية (الـblur على الشاشة كلها كان بيعمل لاج وتجميد على أجهزة ضعيفة)،
+     وعلى الديسكتوب الطول ثابت بدل auto + max-height عشان المتصفح ما يقعدش يقيس 13000px محتوى كل مرة */
+  #lectureQuizWin{z-index:140;background:rgba(6,8,16,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #lectureQuizWin .qw-panel{min-height:0}
+  #lectureQuizWin .qw-body{flex:1 1 0%;min-height:0}
+  @media (min-width:768px){
+    #lectureQuizWin .qw-panel{height:calc(100vh - 48px);max-height:calc(100vh - 48px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -3386,6 +3393,15 @@ document.addEventListener('click', function(e){
   const w = lectureQuizEl();
   if (w && e.target === w) lectureQuizClose();
 });
+// عجلة الماوس فوق بره البانل بتسكرول جوه الكويز، عشان النافذة ما تبقاش واقفة
+document.addEventListener('wheel', function(e){
+  const w = lectureQuizEl();
+  if (!w || !lectureQuizIsOpen() || e.target !== w) return;
+  const body = document.getElementById('lectureQuizBody');
+  if (!body) return;
+  e.preventDefault();
+  body.scrollTop += e.deltaY;
+}, { passive: false });
 document.addEventListener('keydown', function(e){
   if ((e.key === 'Escape' || e.key === 'Esc') && lectureQuizIsOpen()) {
     e.preventDefault();
