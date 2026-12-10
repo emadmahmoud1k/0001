@@ -312,8 +312,11 @@
 
 /* ===== صفحة واحدة (A4) للملخص ===== */
 .sheet-box{margin:2px 0 4px}
-.sheet-open{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8}
-.sheet-img{display:block;width:100%;height:auto}
+.sheet-open{display:flex;align-items:flex-start;justify-content:center;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8;padding:4px}
+/* الصفحة كلها تبان مرة واحدة على الموبايل واللابتوب، والتكبير بضغطة على الصورة */
+.sheet-img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(90vh - 190px);margin:0 auto}
+@media (max-width:767px){ .sheet-img{max-height:calc(100vh - 260px)} }
+.sheet-hint{font-size:11px;color:rgba(255,255,255,.5);font-weight:700}
 .sheet-box.sheet-failed .sheet-open{position:relative;padding-bottom:26px}
 .sheet-box.sheet-failed .sheet-open:after{content:'لو الصورة ما ظهرتش اضغط لفتحها';position:absolute;inset-inline:0;bottom:0;padding:5px 8px;text-align:center;font-size:11px;font-weight:700;color:#7A3C05;background:#FFF1DC}
 .sheet-links{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
@@ -4202,9 +4205,10 @@ function sheetBodyHtml(sh, s, l){
   return '<div class="sheet-box" dir="rtl">' +
     '<div class="sheet-links">' +
       '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)"><span class="lb">الملخص الكامل</span><span class="ar">&#9662;</span></button>' +
+      '<span class="sheet-hint">اضغط على الصورة لفتحها بالحجم الكامل</span>' +
     '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
-      '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" width="1120" height="1584" decoding="async" fetchpriority="high">' +
+      '<img class="sheet-img" src="' + esc(sh.v || sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" width="1320" height="1868" decoding="async" fetchpriority="high">' +
     '</a>' +
     '<div class="sum-body sheet-full" dir="auto" style="display:none">' + sumRenderTextV2(s.text) + '</div>' +
   '</div>';
