@@ -4388,8 +4388,6 @@ function aiTabCountRefresh(){
     return '<option value="' + v + '"' + (v === pick ? ' selected' : '') + '>' + v + (v === 10 ? ' أسئلة' : ' سؤال') + '</option>';
   }).join('');
 }
-// تجربة: زر «فتح المحاضرة» ظاهر على محاضرة واحدة بس لحد ما عماد يوافق على الشكل، وبعدها نشيل الشرط
-const OPEN_BTN_TRIAL = 'mxamni7xjb4aa';
 function openLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
@@ -4402,7 +4400,7 @@ function openLecture(id){
   });
   const lecLinks = ownLinks.concat(extraLinks).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
   const mainFile = (l.files || []).find(f => (f.type || '').includes('pdf')) || (l.files || [])[0] || null;
-  const showOpenBtn = !!mainFile && l.id === OPEN_BTN_TRIAL;
+  const showOpenBtn = !!mainFile;
   const content = document.getElementById('lectureModalContent');
   content.innerHTML = `
     <div class="p-6">
