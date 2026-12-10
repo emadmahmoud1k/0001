@@ -2685,13 +2685,34 @@ async function aiFetch(payload){
   return j.data || {};
 }
 function summaryHtml(d){
-  const pts = (d.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
+  const pts = (d.points || []).map(function(x){
+    const line = String(x == null ? '' : x).trim();
+    if (!line) return '';
+    if (/^[\u25A0\u25C6\u25B8\u25AA]/.test(line)) return '<li class="list-none font-bold text-indigo-200 mt-3 mb-1">' + esc(line.replace(/^[\u25A0\u25C6\u25B8\u25AA]\s*/, '')) + '</li>';
+    return '<li class="mb-1">' + esc(line) + '</li>';
+  }).join('');
   const terms = (d.terms || []).map(function(t){ return '<div class="mb-1"><span class="text-indigo-300 font-bold">' + esc(t.term) + '</span> <span class="text-white/70">' + esc(t.meaning) + '</span></div>'; }).join('');
   const exam = (d.exam || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
   return (d.title ? '<div class="font-bold text-base mb-2 pt">' + esc(d.title) + '</div>' : '') +
     (pts ? '<div class="font-bold text-indigo-200 mb-1">الخلاصة</div><ul class="list-disc pr-5 text-white/80 mb-3">' + pts + '</ul>' : '') +
     (terms ? '<div class="font-bold text-indigo-200 mb-1">مصطلحات</div><div class="mb-3">' + terms + '</div>' : '') +
     (exam ? '<div class="font-bold text-amber-200 mb-1">مهم للامتحان</div><ul class="list-disc pr-5 text-white/80">' + exam + '</ul>' : '');
+}
+// الملخص المحفوظ على الموقع (نفس اللي في تبويب الملخصات) — بيتعرض في المساعد بدل ما يتولّد من جديد
+function sumSavedFor(lectureId, lang){
+  const want = lang === 'ar' ? 'ar' : 'en';
+  return (getData().summaries || []).find(function(x){
+    return x.lectureId === lectureId && (x.lang || 'en') === want && x.text;
+  }) || null;
+}
+function savedSummaryHtml(s, l){
+  const when = s && s.at ? sumDate(s.at) : '';
+  const langName = s && s.lang === 'ar' ? 'عربي' : 'إنجليزي';
+  return '<div dir="rtl">' +
+    '<div class="text-[11px] text-emerald-300 mb-2">✅ الملخص المحفوظ على الموقع (' + langName + (when ? ' • ' + when : '') + ') — نفسه اللي في تبويب الملخصات، مش توليد جديد.</div>' +
+    '<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>' +
+    (l ? '<button onclick="openSummary(\'' + l.id + '\')" class="mt-3 px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">افتحه في تبويب الملخصات ←</button>' : '') +
+    '</div>';
 }
 function answerHtml(question, d){
   const pts = (d.points || []).map(function(x){ return '<li class="mb-1">' + esc(x) + '</li>'; }).join('');
@@ -3373,13 +3394,24 @@ async function aiChatSend(){
   if (!text) return;
   const l = aiTabLecture();
   if (!l) return showToast('⚠️ اختار محاضرة الأول');
-  const url = aiPdf(l);
-  if (!url) { aiChatAppend('bot', '<p class="text-amber-300">المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.</p>'); return; }
+  const intent = aiParseIntent(text);
   if (el) el.value = '';
   aiChatAppend('user', text);
   const bubble = aiChatAppend('bot', '<p class="text-white/60">⏳ ثانية بشوف المحاضرة...</p>');
   if (!bubble) return;
-  const intent = aiParseIntent(text);
+  // «لخّصلي»: لو فيه ملخص محفوظ على الموقع للغة دي، اعرضه هو نفسه (مش توليد جديد يكتب فوقه)
+  if (intent.kind === 'summary') {
+    const sumLangNow = aiLangFromText(text) || aiSummaryLang();
+    const savedNow = sumSavedFor(l.id, sumLangNow);
+    if (savedNow && savedNow.text) {
+      bubble.innerHTML = savedSummaryHtml(savedNow, l);
+      const chatBox = document.getElementById('aiChat');
+      try { chatBox.scrollTop = chatBox.scrollHeight; } catch (e) {}
+      return;
+    }
+  }
+  const url = aiPdf(l);
+  if (!url) { bubble.innerHTML = '<p class="text-amber-300">المحاضرة دي ملهاش ملف PDF على السحابة، ارفعها الأول.</p>'; return; }
   try {
     if (intent.kind === 'summary') {
       bubble.innerHTML = '<p class="text-white/60">⏳ بلخص الملف... ممكن ياخد من 10 لـ40 ثانية.</p>';
@@ -3885,7 +3917,12 @@ function startMistakePractice(){
 function summaryToText(d){
   const lines = [];
   if (d && d.title) lines.push(String(d.title));
-  ((d && d.points) || []).forEach(function(p){ lines.push('• ' + p); });
+  ((d && d.points) || []).forEach(function(p){
+    const line = String(p == null ? '' : p).trim();
+    if (!line) return;
+    if (/^[\u25A0\u25C6\u25B8\u25AA]/.test(line)) { lines.push(''); lines.push(line); }
+    else lines.push('• ' + line);
+  });
   const terms = (d && d.terms) || [];
   if (terms.length) {
     lines.push('');
@@ -6396,3 +6433,4 @@ function annFingerprint(t) {
 </script>
 </body>
 </html>
+
