@@ -4183,7 +4183,7 @@ function sheetFor(id, lang){
 function loadSheets(){
   if (sheetsLoaded) return;
   sheetsLoaded = true;
-  fetch('sheets.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+  fetch('sheets.json?v=' + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) return;
     SHEETS = j;
     try { if (sumOpenId) sumRenderModal(); } catch (e) {}
