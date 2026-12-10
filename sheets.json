@@ -3,7 +3,7 @@
   "png": "sheets/mxanalxrn0bjm.png",
   "pdf": "sheets/mxanalxrn0bjm.pdf",
   "title": "1 - Hypertension and Hypotension",
-  "at": 1765375200000
+  "at": 1796925042504
  },
  "mxaobj9c66xsj|ar": {
   "png": "sheets/mxaobj9c66xsj.png",
@@ -147,61 +147,61 @@
   "png": "sheets/mxanalxspobz7.png",
   "pdf": "sheets/mxanalxspobz7.pdf",
   "title": "2 - Diabetes Mellitus",
-  "at": 1796910872632
+  "at": 1796925042511
  },
  "mxanalxs8c7cz|ar": {
   "png": "sheets/mxanalxs8c7cz.png",
   "pdf": "sheets/mxanalxs8c7cz.pdf",
   "title": "3 - Anemia",
-  "at": 1796910951023
+  "at": 1796925042515
  },
  "mxanalxsdqbt6|ar": {
   "png": "sheets/mxanalxsdqbt6.png",
   "pdf": "sheets/mxanalxsdqbt6.pdf",
-  "title": "4 - Hepatitis and Liver Failure",
-  "at": 1796911040894
+  "title": "4 - Viral Hepatitis and Cirrhosis",
+  "at": 1796925042518
  },
  "mxanalxs69cql|ar": {
   "png": "sheets/mxanalxs69cql.png",
   "pdf": "sheets/mxanalxs69cql.pdf",
   "title": "5 - Thyroid Disorders",
-  "at": 1796911138841
+  "at": 1796925042522
  },
  "mxanalxsflj1v|ar": {
   "png": "sheets/mxanalxsflj1v.png",
   "pdf": "sheets/mxanalxsflj1v.pdf",
   "title": "6 - Blood Transfusion",
-  "at": 1796911282463
+  "at": 1796925042527
  },
  "mxanalxschsed|ar": {
   "png": "sheets/mxanalxschsed.png",
   "pdf": "sheets/mxanalxschsed.pdf",
   "title": "7 - Inherited Coagulation Disorders",
-  "at": 1796911382247
+  "at": 1796925042530
  },
  "mxanalxsa6qqq|ar": {
   "png": "sheets/mxanalxsa6qqq.png",
   "pdf": "sheets/mxanalxsa6qqq.pdf",
   "title": "8 - Platelet Disorders",
-  "at": 1796911499069
+  "at": 1796925042535
  },
  "mxanalxsko9ku|ar": {
   "png": "sheets/mxanalxsko9ku.png",
   "pdf": "sheets/mxanalxsko9ku.pdf",
-  "title": "9 - Asthma and Pneumonia",
-  "at": 1796911595070
+  "title": "9 - Asthma, Pneumonia and COPD",
+  "at": 1796925042539
  },
  "mxanalxsdxo8g|ar": {
   "png": "sheets/mxanalxsdxo8g.png",
   "pdf": "sheets/mxanalxsdxo8g.pdf",
   "title": "10 - Rheumatic Fever and Infective Endocarditis",
-  "at": 1796911743498
+  "at": 1796925042542
  },
  "mxandgqsp4bog|ar": {
   "png": "sheets/mxandgqsp4bog.png",
   "pdf": "sheets/mxandgqsp4bog.pdf",
-  "title": "11 - Chronic Kidney Disease (CKD)",
-  "at": 1796911846465
+  "title": "11 - Chronic Kidney Disease",
+  "at": 1796925042546
  },
  "mxaoofxp3wze8|ar": {
   "png": "sheets/mxaoofxp3wze8.png",
@@ -622,5 +622,71 @@
   "pdf": "sheets/mxamni7x3b0ev.pdf",
   "title": "7 - Bilharziasis",
   "at": 1796924096224
+ },
+ "mxanalxrn0bjm|en": {
+  "png": "sheets/en/mxanalxrn0bjm.png",
+  "pdf": "sheets/en/mxanalxrn0bjm.pdf",
+  "title": "1 - Hypertension and Hypotension",
+  "at": 1796925042507
+ },
+ "mxanalxspobz7|en": {
+  "png": "sheets/en/mxanalxspobz7.png",
+  "pdf": "sheets/en/mxanalxspobz7.pdf",
+  "title": "2 - Diabetes Mellitus",
+  "at": 1796925042512
+ },
+ "mxanalxs8c7cz|en": {
+  "png": "sheets/en/mxanalxs8c7cz.png",
+  "pdf": "sheets/en/mxanalxs8c7cz.pdf",
+  "title": "3 - Anemia",
+  "at": 1796925042516
+ },
+ "mxanalxsdqbt6|en": {
+  "png": "sheets/en/mxanalxsdqbt6.png",
+  "pdf": "sheets/en/mxanalxsdqbt6.pdf",
+  "title": "4 - Viral Hepatitis and Cirrhosis",
+  "at": 1796925042519
+ },
+ "mxanalxs69cql|en": {
+  "png": "sheets/en/mxanalxs69cql.png",
+  "pdf": "sheets/en/mxanalxs69cql.pdf",
+  "title": "5 - Thyroid Disorders",
+  "at": 1796925042524
+ },
+ "mxanalxsflj1v|en": {
+  "png": "sheets/en/mxanalxsflj1v.png",
+  "pdf": "sheets/en/mxanalxsflj1v.pdf",
+  "title": "6 - Blood Transfusion",
+  "at": 1796925042529
+ },
+ "mxanalxschsed|en": {
+  "png": "sheets/en/mxanalxschsed.png",
+  "pdf": "sheets/en/mxanalxschsed.pdf",
+  "title": "7 - Inherited Coagulation Disorders",
+  "at": 1796925042533
+ },
+ "mxanalxsa6qqq|en": {
+  "png": "sheets/en/mxanalxsa6qqq.png",
+  "pdf": "sheets/en/mxanalxsa6qqq.pdf",
+  "title": "8 - Platelet Disorders",
+  "at": 1796925042536
+ },
+ "mxanalxsko9ku|en": {
+  "png": "sheets/en/mxanalxsko9ku.png",
+  "pdf": "sheets/en/mxanalxsko9ku.pdf",
+  "title": "9 - Asthma, Pneumonia and COPD",
+  "at": 1796925042541
+ },
+ "mxanalxsdxo8g|en": {
+  "png": "sheets/en/mxanalxsdxo8g.png",
+  "pdf": "sheets/en/mxanalxsdxo8g.pdf",
+  "title": "10 - Rheumatic Fever and Infective Endocarditis",
+  "at": 1796925042544
+ },
+ "mxandgqsp4bog|en": {
+  "png": "sheets/en/mxandgqsp4bog.png",
+  "pdf": "sheets/en/mxandgqsp4bog.pdf",
+  "title": "11 - Chronic Kidney Disease",
+  "at": 1796925042547
  }
 }
