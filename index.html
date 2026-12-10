@@ -4199,7 +4199,6 @@ function sheetBodyHtml(sh, s, l){
   return '<div class="sheet-box" dir="rtl">' +
     '<div class="sheet-links">' +
       '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)"><span class="lb">الملخص الكامل</span><span class="ar">&#9662;</span></button>' +
-      '<a class="sheet-dl" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">تحميل PDF &#11015;</a>' +
     '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
       '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" loading="lazy">' +
