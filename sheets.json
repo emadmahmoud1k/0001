@@ -339,61 +339,61 @@
   "png": "sheets/lmxapjdri1.png",
   "pdf": "sheets/lmxapjdri1.pdf",
   "title": "1 - Introduction to Health Education",
-  "at": 1796915418371
+  "at": 1796928687407
  },
  "lmxapjdri2|ar": {
   "png": "sheets/lmxapjdri2.png",
   "pdf": "sheets/lmxapjdri2.pdf",
   "title": "2 - Health and Human Behaviors",
-  "at": 1796915524003
+  "at": 1796928687412
  },
  "lmxapjdri3|ar": {
   "png": "sheets/lmxapjdri3.png",
   "pdf": "sheets/lmxapjdri3.pdf",
   "title": "3 - Lecture 3",
-  "at": 1796915671174
+  "at": 1796928687419
  },
  "lmxapjdri4|ar": {
   "png": "sheets/lmxapjdri4.png",
   "pdf": "sheets/lmxapjdri4.pdf",
   "title": "4 - Communication in Health Education",
-  "at": 1796915787462
+  "at": 1796928687423
  },
  "lmxapjdri5|ar": {
   "png": "sheets/lmxapjdri5.png",
   "pdf": "sheets/lmxapjdri5.pdf",
   "title": "5 - Educational Methods",
-  "at": 1796915988154
+  "at": 1796928687428
  },
  "lmxapjdri6|ar": {
   "png": "sheets/lmxapjdri6.png",
   "pdf": "sheets/lmxapjdri6.pdf",
   "title": "6 - Educational Materials",
-  "at": 1796916091257
+  "at": 1796928687432
  },
  "lmxapjdri7|ar": {
   "png": "sheets/lmxapjdri7.png",
   "pdf": "sheets/lmxapjdri7.pdf",
   "title": "7 - Counselling with AI",
-  "at": 1796916232843
+  "at": 1796928687436
  },
  "lmxapjdri8|ar": {
   "png": "sheets/lmxapjdri8.png",
   "pdf": "sheets/lmxapjdri8.pdf",
   "title": "8 - Planning a Health Education Program",
-  "at": 1796916420866
+  "at": 1796928687438
  },
  "lmxapk51a|ar": {
   "png": "sheets/lmxapk51a.png",
   "pdf": "sheets/lmxapk51a.pdf",
   "title": "9 - Evaluation of health education",
-  "at": 1796916540319
+  "at": 1796928687441
  },
  "lmxapkm02|ar": {
   "png": "sheets/lmxapkm02.png",
   "pdf": "sheets/lmxapkm02.pdf",
   "title": "10 - Ethics in Health Education",
-  "at": 1796916659100
+  "at": 1796928687445
  },
  "mxd9dd5n1h4dz|ar": {
   "png": "sheets/mxd9dd5n1h4dz.png",
@@ -820,5 +820,65 @@
   "pdf": "sheets/en/mxc7aq91508hr.pdf",
   "title": "11 - Group Dynamics",
   "at": 1796927560151
+ },
+ "lmxapjdri1|en": {
+  "png": "sheets/en/lmxapjdri1.png",
+  "pdf": "sheets/en/lmxapjdri1.pdf",
+  "title": "1 - Introduction to Health Education",
+  "at": 1796928687410
+ },
+ "lmxapjdri2|en": {
+  "png": "sheets/en/lmxapjdri2.png",
+  "pdf": "sheets/en/lmxapjdri2.pdf",
+  "title": "2 - Health and Human Behaviors",
+  "at": 1796928687416
+ },
+ "lmxapjdri3|en": {
+  "png": "sheets/en/lmxapjdri3.png",
+  "pdf": "sheets/en/lmxapjdri3.pdf",
+  "title": "3 - Lecture 3",
+  "at": 1796928687422
+ },
+ "lmxapjdri4|en": {
+  "png": "sheets/en/lmxapjdri4.png",
+  "pdf": "sheets/en/lmxapjdri4.pdf",
+  "title": "4 - Communication in Health Education",
+  "at": 1796928687425
+ },
+ "lmxapjdri5|en": {
+  "png": "sheets/en/lmxapjdri5.png",
+  "pdf": "sheets/en/lmxapjdri5.pdf",
+  "title": "5 - Educational Methods",
+  "at": 1796928687430
+ },
+ "lmxapjdri6|en": {
+  "png": "sheets/en/lmxapjdri6.png",
+  "pdf": "sheets/en/lmxapjdri6.pdf",
+  "title": "6 - Educational Materials",
+  "at": 1796928687435
+ },
+ "lmxapjdri7|en": {
+  "png": "sheets/en/lmxapjdri7.png",
+  "pdf": "sheets/en/lmxapjdri7.pdf",
+  "title": "7 - Counselling with AI",
+  "at": 1796928687437
+ },
+ "lmxapjdri8|en": {
+  "png": "sheets/en/lmxapjdri8.png",
+  "pdf": "sheets/en/lmxapjdri8.pdf",
+  "title": "8 - Planning a Health Education Program",
+  "at": 1796928687439
+ },
+ "lmxapk51a|en": {
+  "png": "sheets/en/lmxapk51a.png",
+  "pdf": "sheets/en/lmxapk51a.pdf",
+  "title": "9 - Evaluation of health education",
+  "at": 1796928687442
+ },
+ "lmxapkm02|en": {
+  "png": "sheets/en/lmxapkm02.png",
+  "pdf": "sheets/en/lmxapkm02.pdf",
+  "title": "10 - Ethics in Health Education",
+  "at": 1796928687448
  }
 }
