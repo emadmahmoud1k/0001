@@ -309,6 +309,16 @@
   @media (min-width:768px){
     #lectureQuizWin .qw-panel{height:calc(100vh - 48px);max-height:calc(100vh - 48px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
   }
+
+/* ===== صفحة واحدة (A4) للملخص ===== */
+.sheet-box{margin:2px 0 4px}
+.sheet-open{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8}
+.sheet-img{display:block;width:100%;height:auto}
+.sheet-links{display:flex;gap:8px;align-items:center;margin:9px 0 2px;flex-wrap:wrap}
+.sheet-toggle,.sheet-dl{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
+.sheet-toggle{background:rgba(255,255,255,.10);color:#fff}
+.sheet-dl{background:rgba(16,185,129,.20);color:#A7F3D0}
+.sheet-full{margin-top:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -2706,11 +2716,13 @@ function sumSavedFor(lectureId, lang){
   }) || null;
 }
 function savedSummaryHtml(s, l){
+  loadSheets();
   const when = s && s.at ? sumDate(s.at) : '';
   const langName = s && s.lang === 'ar' ? 'عربي' : 'إنجليزي';
+  var sh = l ? sheetFor(l.id, s && s.lang) : null;
   return '<div dir="rtl">' +
     '<div class="text-[11px] text-emerald-300 mb-2">✅ الملخص المحفوظ على الموقع (' + langName + (when ? ' • ' + when : '') + ') — نفسه اللي في تبويب الملخصات، مش توليد جديد.</div>' +
-    '<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>' +
+    (sh ? sheetBodyHtml(sh, s, l) : ('<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>')) +
     (l ? '<button onclick="openSummary(\'' + l.id + '\')" class="mt-3 px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">افتحه في تبويب الملخصات ←</button>' : '') +
     '</div>';
 }
@@ -4147,6 +4159,50 @@ function sumv2Mark(s){
   out = out.replace(/==([^=]{1,90})==/g, '<u>$1</u>');
   return out;
 }
+
+/* ===== صفحة واحدة: صور الملخص المضغوط (A4) =====
+   الصور والملفات بتتحمّل من sheets.json في جذر الموقع، فإضافة محاضرة جديدة
+   مش محتاجة تعديل في الكود. الملخص النصي القديم بيفضل محفوظ في نفس السجل
+   وبيتفتح من زرار «الملخص الكامل» تحت الصورة. */
+var SHEETS = {}, sheetsLoaded = false;
+function sheetKeyOf(id, lang){ return String(id) + '|' + (lang === 'ar' ? 'ar' : 'en'); }
+function sheetFor(id, lang){
+  var k = sheetKeyOf(id, lang);
+  if (SHEETS[k]) return SHEETS[k];
+  if (lang !== 'ar' && SHEETS[sheetKeyOf(id, 'ar')]) return SHEETS[sheetKeyOf(id, 'ar')];
+  return null;
+}
+function loadSheets(){
+  if (sheetsLoaded) return;
+  sheetsLoaded = true;
+  fetch('sheets.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j) return;
+    SHEETS = j;
+    try { if (sumOpenId) sumRenderModal(); } catch (e) {}
+    try { renderSummaries(); } catch (e) {}
+  }).catch(function(){});
+}
+function sumToggleFull(btn){
+  var box = btn.closest ? btn.closest('.sheet-box') : null;
+  var full = box ? box.querySelector('.sheet-full') : null;
+  if (!full) return;
+  var open = full.style.display === 'none';
+  full.style.display = open ? 'block' : 'none';
+  btn.textContent = open ? 'إخفاء الملخص الكامل' : 'الملخص الكامل';
+}
+function sheetBodyHtml(sh, s, l){
+  return '<div class="sheet-box" dir="rtl">' +
+    '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
+      '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" loading="lazy">' +
+    '</a>' +
+    '<div class="sheet-links">' +
+      '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)">الملخص الكامل</button>' +
+      '<a class="sheet-dl" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">تحميل PDF</a>' +
+    '</div>' +
+    '<div class="sum-body sheet-full" dir="auto" style="display:none">' + sumRenderTextV2(s.text) + '</div>' +
+  '</div>';
+}
+
 function sumRenderTextV2(text){
   var raw = String(text || '').replace(/\r/g, '');
   var lines = raw.split('\n'), secs = [], cur = null, title = '';
@@ -4291,6 +4347,7 @@ function sumRenderModal(){
   if (!l) { box.innerHTML = '<p class="text-white/60">المحاضرة مش موجودة.</p>'; return; }
   const sumLang = sumLangFor(sumOpenId);
   const s = sumRecordFor(sumOpenId, sumLang);
+  loadSheets();
   const head = '<div class="flex items-start justify-between gap-2 mb-4">' +
     '<div><div class="font-bold text-lg pt">' + esc(l.title) + '</div>' +
     '<div class="text-xs text-white/45">' + (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') + '</div></div>' +
@@ -4314,7 +4371,8 @@ function sumRenderModal(){
     '<span class="text-[11px] text-white/35">' + (sumLang === 'ar' ? 'غيّر لغة الملخص' : 'Summary language') + '</span></div>';
   box.innerHTML = head + topBar +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
-    '<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>' +
+    (sheetFor(l.id, sumLang) ? sheetBodyHtml(sheetFor(l.id, sumLang), s, l)
+      : ('<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>')) +
     '<div class="sum-actions flex gap-2 flex-wrap">' +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
@@ -4323,6 +4381,7 @@ function sumRenderModal(){
     '</div>';
 }
 function openSummary(lectureId){
+  loadSheets();
   sumOpenId = lectureId;
   sumEditing = false;
   sumRenderModal();
