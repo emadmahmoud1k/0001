@@ -398,62 +398,62 @@
  "mxd9dd5n1h4dz|ar": {
   "png": "sheets/mxd9dd5n1h4dz.png",
   "pdf": "sheets/mxd9dd5n1h4dz.pdf",
-  "title": "Chapter 1 - Introduction to Psychology",
-  "at": 1796916847650
+  "title": "مقدمة في علم النفس",
+  "at": 1796930337882
  },
  "mxd9dd5r3ksz1|ar": {
   "png": "sheets/mxd9dd5r3ksz1.png",
   "pdf": "sheets/mxd9dd5r3ksz1.pdf",
-  "title": "Chapter 2 - Biological Foundations of Behaviour",
-  "at": 1796916968122
+  "title": "الأساس البيولوجي للسلوك",
+  "at": 1796930337884
  },
  "mxd9dd5uw36up|ar": {
   "png": "sheets/mxd9dd5uw36up.png",
   "pdf": "sheets/mxd9dd5uw36up.pdf",
-  "title": "Chapter 3 - Human Growth and Development",
-  "at": 1796917154294
+  "title": "النمو الإنساني عبر مراحل العمر",
+  "at": 1796930337885
  },
  "mxd9dd5wxqznd|ar": {
   "png": "sheets/mxd9dd5wxqznd.png",
   "pdf": "sheets/mxd9dd5wxqznd.pdf",
-  "title": "Chapter 4 - Learning, Memory, and Intelligence",
-  "at": 1796917250725
+  "title": "التعلم والذاكرة والذكاء",
+  "at": 1796930337886
  },
  "mxd9dd5ydl9u2|ar": {
   "png": "sheets/mxd9dd5ydl9u2.png",
   "pdf": "sheets/mxd9dd5ydl9u2.pdf",
-  "title": "Chapter 5 - Motivation, Emotion, and Behaviour",
-  "at": 1796917348276
+  "title": "الدافعية والانفعال والسلوك",
+  "at": 1796930337888
  },
  "mxd9dd61dwjvq|ar": {
   "png": "sheets/mxd9dd61dwjvq.png",
   "pdf": "sheets/mxd9dd61dwjvq.pdf",
-  "title": "Chapter 6 - Personality and Individual Differences",
-  "at": 1796917562560
+  "title": "الشخصية والفروق الفردية",
+  "at": 1796930337889
  },
  "mxd9dd63yid8z|ar": {
   "png": "sheets/mxd9dd63yid8z.png",
   "pdf": "sheets/mxd9dd63yid8z.pdf",
-  "title": "Chapter 7 - Stress, Coping, and Adaptation",
-  "at": 1796917660067
+  "title": "الضغط والتكيّف والتوائم",
+  "at": 1796930337890
  },
  "mxd9dd65d9a7e|ar": {
   "png": "sheets/mxd9dd65d9a7e.png",
   "pdf": "sheets/mxd9dd65d9a7e.pdf",
-  "title": "Chapter 8 - Psychological Aspects of Illness and Hospitalization",
-  "at": 1796917783628
+  "title": "الجوانب النفسية للمرض والتنويم",
+  "at": 1796930337891
  },
  "mxd9dd67bizc7|ar": {
   "png": "sheets/mxd9dd67bizc7.png",
   "pdf": "sheets/mxd9dd67bizc7.pdf",
-  "title": "Chapter 9 - Therapeutic Communication Skills",
-  "at": 1796917897557
+  "title": "مهارات التواصل العلاجي",
+  "at": 1796930337892
  },
  "mxetea5zcu90j|ar": {
   "png": "sheets/mxetea5zcu90j.png",
   "pdf": "sheets/mxetea5zcu90j.pdf",
-  "title": "Chapter 10 - Pain, Chronic Illness, and Quality of Life",
-  "at": 1796918100940
+  "title": "الألم والمرض المزمن وجودة الحياة",
+  "at": 1796930337894
  },
  "lmxapu70n1|ar": {
   "png": "sheets/lmxapu70n1.png",
@@ -880,5 +880,65 @@
   "pdf": "sheets/en/lmxapkm02.pdf",
   "title": "10 - Ethics in Health Education",
   "at": 1796928687448
+ },
+ "mxd9dd5n1h4dz|en": {
+  "png": "sheets/en/mxd9dd5n1h4dz.png",
+  "pdf": "sheets/en/mxd9dd5n1h4dz.pdf",
+  "title": "Introduction to Psychology",
+  "at": 1796930337883
+ },
+ "mxd9dd5r3ksz1|en": {
+  "png": "sheets/en/mxd9dd5r3ksz1.png",
+  "pdf": "sheets/en/mxd9dd5r3ksz1.pdf",
+  "title": "Biological Foundations of Behaviour",
+  "at": 1796930337884
+ },
+ "mxd9dd5uw36up|en": {
+  "png": "sheets/en/mxd9dd5uw36up.png",
+  "pdf": "sheets/en/mxd9dd5uw36up.pdf",
+  "title": "Human Growth and Development",
+  "at": 1796930337886
+ },
+ "mxd9dd5wxqznd|en": {
+  "png": "sheets/en/mxd9dd5wxqznd.png",
+  "pdf": "sheets/en/mxd9dd5wxqznd.pdf",
+  "title": "Learning, Memory and Intelligence",
+  "at": 1796930337887
+ },
+ "mxd9dd5ydl9u2|en": {
+  "png": "sheets/en/mxd9dd5ydl9u2.png",
+  "pdf": "sheets/en/mxd9dd5ydl9u2.pdf",
+  "title": "Motivation, Emotion and Behaviour",
+  "at": 1796930337888
+ },
+ "mxd9dd61dwjvq|en": {
+  "png": "sheets/en/mxd9dd61dwjvq.png",
+  "pdf": "sheets/en/mxd9dd61dwjvq.pdf",
+  "title": "Personality and Individual Differences",
+  "at": 1796930337889
+ },
+ "mxd9dd63yid8z|en": {
+  "png": "sheets/en/mxd9dd63yid8z.png",
+  "pdf": "sheets/en/mxd9dd63yid8z.pdf",
+  "title": "Stress, Coping and Adaptation",
+  "at": 1796930337891
+ },
+ "mxd9dd65d9a7e|en": {
+  "png": "sheets/en/mxd9dd65d9a7e.png",
+  "pdf": "sheets/en/mxd9dd65d9a7e.pdf",
+  "title": "Psychological Aspects of Illness and Hospitalization",
+  "at": 1796930337892
+ },
+ "mxd9dd67bizc7|en": {
+  "png": "sheets/en/mxd9dd67bizc7.png",
+  "pdf": "sheets/en/mxd9dd67bizc7.pdf",
+  "title": "Therapeutic Communication Skills",
+  "at": 1796930337893
+ },
+ "mxetea5zcu90j|en": {
+  "png": "sheets/en/mxetea5zcu90j.png",
+  "pdf": "sheets/en/mxetea5zcu90j.pdf",
+  "title": "Pain, Chronic Illness and Quality of Life",
+  "at": 1796930337894
  }
 }
