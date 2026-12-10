@@ -314,9 +314,11 @@
 .sheet-box{margin:2px 0 4px}
 .sheet-open{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8}
 .sheet-img{display:block;width:100%;height:auto}
-.sheet-links{display:flex;gap:8px;align-items:center;margin:9px 0 2px;flex-wrap:wrap}
+.sheet-links{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 .sheet-toggle,.sheet-dl{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
-.sheet-toggle{background:rgba(255,255,255,.10);color:#fff}
+.sheet-toggle{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;gap:6px}
+.sheet-toggle .ar{display:inline-block;transition:transform .18s;font-size:11px;line-height:1}
+.sheet-toggle.open .ar{transform:rotate(180deg)}
 .sheet-dl{background:rgba(16,185,129,.20);color:#A7F3D0}
 .sheet-full{margin-top:10px}
 </style>
@@ -4163,7 +4165,7 @@ function sumv2Mark(s){
 /* ===== صفحة واحدة: صور الملخص المضغوط (A4) =====
    الصور والملفات بتتحمّل من sheets.json في جذر الموقع، فإضافة محاضرة جديدة
    مش محتاجة تعديل في الكود. الملخص النصي القديم بيفضل محفوظ في نفس السجل
-   وبيتفتح من زرار «الملخص الكامل» تحت الصورة. */
+   وبيتفتح من زرار «الملخص الكامل» فوق الصفحة. */
 var SHEETS = {}, sheetsLoaded = false;
 function sheetKeyOf(id, lang){ return String(id) + '|' + (lang === 'ar' ? 'ar' : 'en'); }
 function sheetFor(id, lang){
@@ -4188,17 +4190,20 @@ function sumToggleFull(btn){
   if (!full) return;
   var open = full.style.display === 'none';
   full.style.display = open ? 'block' : 'none';
-  btn.textContent = open ? 'إخفاء الملخص الكامل' : 'الملخص الكامل';
+  if (open) { btn.classList.add('open'); } else { btn.classList.remove('open'); }
+  var lab = btn.querySelector('.lb');
+  if (lab) { lab.textContent = open ? 'إخفاء الملخص الكامل' : 'الملخص الكامل'; }
+  if (open && full.scrollIntoView) { try { full.scrollIntoView({block:'start',behavior:'smooth'}); } catch(e){} }
 }
 function sheetBodyHtml(sh, s, l){
   return '<div class="sheet-box" dir="rtl">' +
+    '<div class="sheet-links">' +
+      '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)"><span class="lb">الملخص الكامل</span><span class="ar">&#9662;</span></button>' +
+      '<a class="sheet-dl" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">تحميل PDF &#11015;</a>' +
+    '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
       '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" loading="lazy">' +
     '</a>' +
-    '<div class="sheet-links">' +
-      '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)">الملخص الكامل</button>' +
-      '<a class="sheet-dl" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">تحميل PDF</a>' +
-    '</div>' +
     '<div class="sum-body sheet-full" dir="auto" style="display:none">' + sumRenderTextV2(s.text) + '</div>' +
   '</div>';
 }
