@@ -273,67 +273,67 @@
   "png": "sheets/lmxaoz0jn1.png",
   "pdf": "sheets/lmxaoz0jn1.pdf",
   "title": "1 - Communication Fundamentals",
-  "at": 1796913296350
+  "at": 1796927560100
  },
  "lmxaoz0jn2|ar": {
   "png": "sheets/lmxaoz0jn2.png",
   "pdf": "sheets/lmxaoz0jn2.pdf",
   "title": "2 - Communication Skills",
-  "at": 1796913397608
+  "at": 1796927560107
  },
  "lmxaoz0jn3|ar": {
   "png": "sheets/lmxaoz0jn3.png",
   "pdf": "sheets/lmxaoz0jn3.pdf",
-  "title": "3 - Etiquette",
-  "at": 1796913502601
+  "title": "3 - Professional Etiquette",
+  "at": 1796927560112
  },
  "lmxaoz0jn4|ar": {
   "png": "sheets/lmxaoz0jn4.png",
   "pdf": "sheets/lmxaoz0jn4.pdf",
-  "title": "4 - Basics of Helping Relationship",
-  "at": 1796914387905
+  "title": "4 - Basics of the Helping Relationship",
+  "at": 1796927560119
  },
  "lmxaozhfa|ar": {
   "png": "sheets/lmxaozhfa.png",
   "pdf": "sheets/lmxaozhfa.pdf",
-  "title": "5 - Phases of Helping Relationship",
-  "at": 1796914596350
+  "title": "5 - Phases of the Helping Relationship",
+  "at": 1796927560126
  },
  "lmxap0r5w|ar": {
   "png": "sheets/lmxap0r5w.png",
   "pdf": "sheets/lmxap0r5w.pdf",
   "title": "6 - Self Concept",
-  "at": 1796914700184
+  "at": 1796927560130
  },
  "lmxap1rmo|ar": {
   "png": "sheets/lmxap1rmo.png",
   "pdf": "sheets/lmxap1rmo.pdf",
   "title": "7 - Self Awareness",
-  "at": 1796914801833
+  "at": 1796927560133
  },
  "lmxap29dy|ar": {
   "png": "sheets/lmxap29dy.png",
   "pdf": "sheets/lmxap29dy.pdf",
   "title": "8 - Motivation",
-  "at": 1796914901245
+  "at": 1796927560135
  },
  "lmxap56239|ar": {
   "png": "sheets/lmxap56239.png",
   "pdf": "sheets/lmxap56239.pdf",
   "title": "9 - Change",
-  "at": 1796915009439
+  "at": 1796927560140
  },
  "lmxap562310|ar": {
   "png": "sheets/lmxap562310.png",
   "pdf": "sheets/lmxap562310.pdf",
   "title": "10 - Conflict Resolution",
-  "at": 1796915125100
+  "at": 1796927560144
  },
  "mxc7aq91508hr|ar": {
   "png": "sheets/mxc7aq91508hr.png",
   "pdf": "sheets/mxc7aq91508hr.pdf",
   "title": "11 - Group Dynamics",
-  "at": 1796915227082
+  "at": 1796927560148
  },
  "lmxapjdri1|ar": {
   "png": "sheets/lmxapjdri1.png",
@@ -754,5 +754,71 @@
   "pdf": "sheets/en/mxbv4wjqx3hm5.pdf",
   "title": "11 - Evaluating Services and Evidence-Based Practice",
   "at": 1796926442555
+ },
+ "lmxaoz0jn1|en": {
+  "png": "sheets/en/lmxaoz0jn1.png",
+  "pdf": "sheets/en/lmxaoz0jn1.pdf",
+  "title": "1 - Communication Fundamentals",
+  "at": 1796927560105
+ },
+ "lmxaoz0jn2|en": {
+  "png": "sheets/en/lmxaoz0jn2.png",
+  "pdf": "sheets/en/lmxaoz0jn2.pdf",
+  "title": "2 - Communication Skills",
+  "at": 1796927560108
+ },
+ "lmxaoz0jn3|en": {
+  "png": "sheets/en/lmxaoz0jn3.png",
+  "pdf": "sheets/en/lmxaoz0jn3.pdf",
+  "title": "3 - Professional Etiquette",
+  "at": 1796927560115
+ },
+ "lmxaoz0jn4|en": {
+  "png": "sheets/en/lmxaoz0jn4.png",
+  "pdf": "sheets/en/lmxaoz0jn4.pdf",
+  "title": "4 - Basics of the Helping Relationship",
+  "at": 1796927560123
+ },
+ "lmxaozhfa|en": {
+  "png": "sheets/en/lmxaozhfa.png",
+  "pdf": "sheets/en/lmxaozhfa.pdf",
+  "title": "5 - Phases of the Helping Relationship",
+  "at": 1796927560128
+ },
+ "lmxap0r5w|en": {
+  "png": "sheets/en/lmxap0r5w.png",
+  "pdf": "sheets/en/lmxap0r5w.pdf",
+  "title": "6 - Self Concept",
+  "at": 1796927560132
+ },
+ "lmxap1rmo|en": {
+  "png": "sheets/en/lmxap1rmo.png",
+  "pdf": "sheets/en/lmxap1rmo.pdf",
+  "title": "7 - Self Awareness",
+  "at": 1796927560134
+ },
+ "lmxap29dy|en": {
+  "png": "sheets/en/lmxap29dy.png",
+  "pdf": "sheets/en/lmxap29dy.pdf",
+  "title": "8 - Motivation",
+  "at": 1796927560137
+ },
+ "lmxap56239|en": {
+  "png": "sheets/en/lmxap56239.png",
+  "pdf": "sheets/en/lmxap56239.pdf",
+  "title": "9 - Change",
+  "at": 1796927560141
+ },
+ "lmxap562310|en": {
+  "png": "sheets/en/lmxap562310.png",
+  "pdf": "sheets/en/lmxap562310.pdf",
+  "title": "10 - Conflict Resolution",
+  "at": 1796927560147
+ },
+ "mxc7aq91508hr|en": {
+  "png": "sheets/en/mxc7aq91508hr.png",
+  "pdf": "sheets/en/mxc7aq91508hr.pdf",
+  "title": "11 - Group Dynamics",
+  "at": 1796927560151
  }
 }
