@@ -398,86 +398,86 @@
  "mxd9dd5n1h4dz|ar": {
   "png": "sheets/mxd9dd5n1h4dz.png",
   "pdf": "sheets/mxd9dd5n1h4dz.pdf",
-  "title": "مقدمة في علم النفس",
-  "at": 1796930337882
+  "title": "Chapter 1 - Introduction to Psychology",
+  "at": 1796916847650
  },
  "mxd9dd5r3ksz1|ar": {
   "png": "sheets/mxd9dd5r3ksz1.png",
   "pdf": "sheets/mxd9dd5r3ksz1.pdf",
-  "title": "الأساس البيولوجي للسلوك",
-  "at": 1796930337884
+  "title": "Chapter 2 - Biological Foundations of Behaviour",
+  "at": 1796916968122
  },
  "mxd9dd5uw36up|ar": {
   "png": "sheets/mxd9dd5uw36up.png",
   "pdf": "sheets/mxd9dd5uw36up.pdf",
-  "title": "النمو الإنساني عبر مراحل العمر",
-  "at": 1796930337885
+  "title": "Chapter 3 - Human Growth and Development",
+  "at": 1796917154294
  },
  "mxd9dd5wxqznd|ar": {
   "png": "sheets/mxd9dd5wxqznd.png",
   "pdf": "sheets/mxd9dd5wxqznd.pdf",
-  "title": "التعلم والذاكرة والذكاء",
-  "at": 1796930337886
+  "title": "Chapter 4 - Learning, Memory, and Intelligence",
+  "at": 1796917250725
  },
  "mxd9dd5ydl9u2|ar": {
   "png": "sheets/mxd9dd5ydl9u2.png",
   "pdf": "sheets/mxd9dd5ydl9u2.pdf",
-  "title": "الدافعية والانفعال والسلوك",
-  "at": 1796930337888
+  "title": "Chapter 5 - Motivation, Emotion, and Behaviour",
+  "at": 1796917348276
  },
  "mxd9dd61dwjvq|ar": {
   "png": "sheets/mxd9dd61dwjvq.png",
   "pdf": "sheets/mxd9dd61dwjvq.pdf",
-  "title": "الشخصية والفروق الفردية",
-  "at": 1796930337889
+  "title": "Chapter 6 - Personality and Individual Differences",
+  "at": 1796917562560
  },
  "mxd9dd63yid8z|ar": {
   "png": "sheets/mxd9dd63yid8z.png",
   "pdf": "sheets/mxd9dd63yid8z.pdf",
-  "title": "الضغط والتكيّف والتوائم",
-  "at": 1796930337890
+  "title": "Chapter 7 - Stress, Coping, and Adaptation",
+  "at": 1796917660067
  },
  "mxd9dd65d9a7e|ar": {
   "png": "sheets/mxd9dd65d9a7e.png",
   "pdf": "sheets/mxd9dd65d9a7e.pdf",
-  "title": "الجوانب النفسية للمرض والتنويم",
-  "at": 1796930337891
+  "title": "Chapter 8 - Psychological Aspects of Illness and Hospitalization",
+  "at": 1796917783628
  },
  "mxd9dd67bizc7|ar": {
   "png": "sheets/mxd9dd67bizc7.png",
   "pdf": "sheets/mxd9dd67bizc7.pdf",
-  "title": "مهارات التواصل العلاجي",
-  "at": 1796930337892
+  "title": "Chapter 9 - Therapeutic Communication Skills",
+  "at": 1796917897557
  },
  "mxetea5zcu90j|ar": {
   "png": "sheets/mxetea5zcu90j.png",
   "pdf": "sheets/mxetea5zcu90j.pdf",
-  "title": "الألم والمرض المزمن وجودة الحياة",
-  "at": 1796930337894
+  "title": "Chapter 10 - Pain, Chronic Illness, and Quality of Life",
+  "at": 1796918100940
  },
  "lmxapu70n1|ar": {
   "png": "sheets/lmxapu70n1.png",
   "pdf": "sheets/lmxapu70n1.pdf",
-  "title": "1 - Introduction to Pharmacology (Pharmacodynamics)",
-  "at": 1796918495226
+  "title": "الديناميكا الدوائية",
+  "at": 1796930750175
  },
  "lmxapu70n2|ar": {
   "png": "sheets/lmxapu70n2.png",
   "pdf": "sheets/lmxapu70n2.pdf",
-  "title": "2 - Pharmacokinetics",
-  "at": 1796918495227
+  "title": "الحركية الدوائية",
+  "at": 1796930750176
  },
  "mxat3zlgnazqi|ar": {
   "png": "sheets/mxat3zlgnazqi.png",
   "pdf": "sheets/mxat3zlgnazqi.pdf",
-  "title": "4 - Introduction to Pharmacology (Pharmacodynamics) - with questions",
-  "at": 1796918495228
+  "title": "التضاد والآثار الضارة",
+  "at": 1796930750178
  },
  "lmxapwpyf|ar": {
   "png": "sheets/lmxapwpyf.png",
   "pdf": "sheets/lmxapwpyf.pdf",
-  "title": "9 - Routes of Administration",
-  "at": 1796918495229
+  "title": "طرق إعطاء الأدوية",
+  "at": 1796930750177
  },
  "mxaobj9c66xsj|en": {
   "png": "sheets/en/mxaobj9c66xsj.png",
@@ -881,64 +881,28 @@
   "title": "10 - Ethics in Health Education",
   "at": 1796928687448
  },
- "mxd9dd5n1h4dz|en": {
-  "png": "sheets/en/mxd9dd5n1h4dz.png",
-  "pdf": "sheets/en/mxd9dd5n1h4dz.pdf",
-  "title": "Introduction to Psychology",
-  "at": 1796930337883
+ "lmxapu70n1|en": {
+  "png": "sheets/en/lmxapu70n1.png",
+  "pdf": "sheets/en/lmxapu70n1.pdf",
+  "title": "Pharmacodynamics",
+  "at": 1796930750175
  },
- "mxd9dd5r3ksz1|en": {
-  "png": "sheets/en/mxd9dd5r3ksz1.png",
-  "pdf": "sheets/en/mxd9dd5r3ksz1.pdf",
-  "title": "Biological Foundations of Behaviour",
-  "at": 1796930337884
+ "lmxapu70n2|en": {
+  "png": "sheets/en/lmxapu70n2.png",
+  "pdf": "sheets/en/lmxapu70n2.pdf",
+  "title": "Pharmacokinetics",
+  "at": 1796930750177
  },
- "mxd9dd5uw36up|en": {
-  "png": "sheets/en/mxd9dd5uw36up.png",
-  "pdf": "sheets/en/mxd9dd5uw36up.pdf",
-  "title": "Human Growth and Development",
-  "at": 1796930337886
+ "lmxapwpyf|en": {
+  "png": "sheets/en/lmxapwpyf.png",
+  "pdf": "sheets/en/lmxapwpyf.pdf",
+  "title": "Routes of Administration",
+  "at": 1796930750178
  },
- "mxd9dd5wxqznd|en": {
-  "png": "sheets/en/mxd9dd5wxqznd.png",
-  "pdf": "sheets/en/mxd9dd5wxqznd.pdf",
-  "title": "Learning, Memory and Intelligence",
-  "at": 1796930337887
- },
- "mxd9dd5ydl9u2|en": {
-  "png": "sheets/en/mxd9dd5ydl9u2.png",
-  "pdf": "sheets/en/mxd9dd5ydl9u2.pdf",
-  "title": "Motivation, Emotion and Behaviour",
-  "at": 1796930337888
- },
- "mxd9dd61dwjvq|en": {
-  "png": "sheets/en/mxd9dd61dwjvq.png",
-  "pdf": "sheets/en/mxd9dd61dwjvq.pdf",
-  "title": "Personality and Individual Differences",
-  "at": 1796930337889
- },
- "mxd9dd63yid8z|en": {
-  "png": "sheets/en/mxd9dd63yid8z.png",
-  "pdf": "sheets/en/mxd9dd63yid8z.pdf",
-  "title": "Stress, Coping and Adaptation",
-  "at": 1796930337891
- },
- "mxd9dd65d9a7e|en": {
-  "png": "sheets/en/mxd9dd65d9a7e.png",
-  "pdf": "sheets/en/mxd9dd65d9a7e.pdf",
-  "title": "Psychological Aspects of Illness and Hospitalization",
-  "at": 1796930337892
- },
- "mxd9dd67bizc7|en": {
-  "png": "sheets/en/mxd9dd67bizc7.png",
-  "pdf": "sheets/en/mxd9dd67bizc7.pdf",
-  "title": "Therapeutic Communication Skills",
-  "at": 1796930337893
- },
- "mxetea5zcu90j|en": {
-  "png": "sheets/en/mxetea5zcu90j.png",
-  "pdf": "sheets/en/mxetea5zcu90j.pdf",
-  "title": "Pain, Chronic Illness and Quality of Life",
-  "at": 1796930337894
+ "mxat3zlgnazqi|en": {
+  "png": "sheets/en/mxat3zlgnazqi.png",
+  "pdf": "sheets/en/mxat3zlgnazqi.pdf",
+  "title": "Antagonism and Adverse Effects",
+  "at": 1796930750179
  }
 }
