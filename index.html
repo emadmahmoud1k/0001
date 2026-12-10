@@ -113,6 +113,20 @@
     background: linear-gradient(135deg, #10b981, #059669);
     box-shadow: 0 10px 30px -10px rgba(16,185,129,0.5);
   }
+  /* زر «فتح المحاضرة» جوه لوحة المحاضرة */
+  .lecture-open-btn{
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    width:100%;padding:15px 18px;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,#E8C14B,#D4A72C);color:#17140F;
+    box-shadow:0 10px 26px -10px rgba(212,167,44,.75);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .lecture-open-btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(212,167,44,.95)}
+  .lecture-open-btn:active{transform:translateY(0)}
+  .lecture-open-btn .lo-ico{font-size:1.3rem;line-height:1}
+  .lecture-open-btn .lo-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;min-width:0}
+  .lecture-open-btn .lo-main{font-weight:700;font-size:1.02rem;line-height:1.25}
+  .lecture-open-btn .lo-sub{font-size:.72rem;font-weight:600;color:rgba(23,20,15,.6);max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card-hover {
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -4374,6 +4388,8 @@ function aiTabCountRefresh(){
     return '<option value="' + v + '"' + (v === pick ? ' selected' : '') + '>' + v + (v === 10 ? ' أسئلة' : ' سؤال') + '</option>';
   }).join('');
 }
+// تجربة: زر «فتح المحاضرة» ظاهر على محاضرة واحدة بس لحد ما عماد يوافق على الشكل، وبعدها نشيل الشرط
+const OPEN_BTN_TRIAL = 'mxamni7xjb4aa';
 function openLecture(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
@@ -4385,6 +4401,8 @@ function openLecture(id){
     return k.lectureId === l.id && !ownLinks.some(function(x){ return x.id === k.id || (x.url && x.url === k.url); });
   });
   const lecLinks = ownLinks.concat(extraLinks).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
+  const mainFile = (l.files || []).find(f => (f.type || '').includes('pdf')) || (l.files || [])[0] || null;
+  const showOpenBtn = !!mainFile && l.id === OPEN_BTN_TRIAL;
   const content = document.getElementById('lectureModalContent');
   content.innerHTML = `
     <div class="p-6">
@@ -4400,6 +4418,14 @@ function openLecture(id){
         </div>
         <button onclick="closeModal('lectureModal')" class="text-2xl text-white/60 hover:text-white">✕</button>
       </div>
+      ${showOpenBtn ? `
+      <button type="button" onclick="openLectureFile('${l.id}','${mainFile.id}')" class="lecture-open-btn mb-4">
+        <span class="lo-ico">📄</span>
+        <span class="lo-txt">
+          <span class="lo-main">فتح المحاضرة</span>
+          <span class="lo-sub">${esc(mainFile.name || 'ملف المحاضرة')}</span>
+        </span>
+      </button>` : ''}
       ${l.desc ? '<p class="text-white/70 mb-4 pt">' + esc(l.desc) + '</p>' : ''}
       ${l.videoUrl ? `
         <div class="mb-4">
