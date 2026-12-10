@@ -321,6 +321,7 @@
 .sheet-toggle.open .ar{transform:rotate(180deg)}
 .sheet-dl{background:rgba(16,185,129,.20);color:#A7F3D0}
 .sheet-full{margin-top:10px}
+.sheet-note{margin:0 0 10px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);font-size:11px;font-weight:700;text-align:center}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -4171,7 +4172,6 @@ function sheetKeyOf(id, lang){ return String(id) + '|' + (lang === 'ar' ? 'ar' :
 function sheetFor(id, lang){
   var k = sheetKeyOf(id, lang);
   if (SHEETS[k]) return SHEETS[k];
-  if (lang !== 'ar' && SHEETS[sheetKeyOf(id, 'ar')]) return SHEETS[sheetKeyOf(id, 'ar')];
   return null;
 }
 function loadSheets(){
@@ -4377,7 +4377,8 @@ function sumRenderModal(){
   box.innerHTML = head + topBar +
     (s.fileUrl ? '<a href="' + esc(s.fileUrl) + '" target="_blank" rel="noopener" class="inline-block mb-3 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 text-xs font-bold">📄 ' + esc(s.fileName || 'ملف الملخص') + '</a>' : '') +
     (sheetFor(l.id, sumLang) ? sheetBodyHtml(sheetFor(l.id, sumLang), s, l)
-      : ('<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>')) +
+      : ((sumLang !== 'ar' ? '<div class="sheet-note" dir="ltr">One-page sheet is in Arabic only. Full English summary below.</div>' : '') +
+         '<div class="sum-body" dir="auto">' + sumRenderTextV2(s.text) + '</div>')) +
     '<div class="sum-actions flex gap-2 flex-wrap">' +
       '<button onclick="sumCopy(\'' + l.id + '\')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm font-bold">📋 نسخ</button>' +
       '<button onclick="sumEditStart()" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm font-bold">✏️ تعديل</button>' +
