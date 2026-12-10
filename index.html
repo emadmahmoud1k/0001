@@ -314,6 +314,8 @@
 .sheet-box{margin:2px 0 4px}
 .sheet-open{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8}
 .sheet-img{display:block;width:100%;height:auto}
+.sheet-box.sheet-failed .sheet-open{position:relative;padding-bottom:26px}
+.sheet-box.sheet-failed .sheet-open:after{content:'لو الصورة ما ظهرتش اضغط لفتحها';position:absolute;inset-inline:0;bottom:0;padding:5px 8px;text-align:center;font-size:11px;font-weight:700;color:#7A3C05;background:#FFF1DC}
 .sheet-links{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 .sheet-toggle,.sheet-dl{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
 .sheet-toggle{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;gap:6px}
@@ -1877,7 +1879,7 @@ function openAdminPanel(){
   document.getElementById('adminPanel').classList.remove('hidden');
   refreshAdminData();
 }
-function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); if (id === 'sumModal') { sumLastSig = ''; } }
 document.addEventListener('click', function(e){
   const a = e.target && e.target.closest ? e.target.closest('a[href^="inapp:"]') : null;
   if (!a) return;
@@ -4108,6 +4110,7 @@ function renderSummaries(){
   }
 }
 let sumOpenId = '';
+let sumLastSig = '';
 let sumEditing = false;
 function sumLangToggleHtml(lectureId, cur){
   const btn = function(lang, label){
@@ -4201,10 +4204,43 @@ function sheetBodyHtml(sh, s, l){
       '<button type="button" class="sheet-toggle" onclick="sumToggleFull(this)"><span class="lb">الملخص الكامل</span><span class="ar">&#9662;</span></button>' +
     '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
-      '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" loading="lazy">' +
+      '<img class="sheet-img" src="' + esc(sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" width="1120" height="1584" decoding="async" fetchpriority="high">' +
     '</a>' +
     '<div class="sum-body sheet-full" dir="auto" style="display:none">' + sumRenderTextV2(s.text) + '</div>' +
   '</div>';
+}
+
+/* الصورة بتتحمّل فورًا (مش lazy): iOS Safari ما بيكمّلش تحميل صور lazy جوه نافذة كانت مخفية وقت بنائها،
+   والنافذة بتتبني بـ innerHTML وهي hidden، فكانت الصورة تفضل مستنية للأبد. */
+function sheetImgRetry(img){
+  if (!img) return;
+  var n = (parseInt(img.getAttribute('data-retry') || '0', 10) || 0) + 1;
+  if (n > 2) return;
+  img.setAttribute('data-retry', String(n));
+  var base = img.getAttribute('data-src0');
+  if (!base) { base = img.getAttribute('src') || ''; img.setAttribute('data-src0', base); }
+  img.src = base + (base.indexOf('?') < 0 ? '?' : '&') + 'r=' + n;
+}
+function sheetImgDone(img){
+  if (!img) return;
+  var box = img.closest ? img.closest('.sheet-box') : null;
+  if (box) box.classList.remove('sheet-failed');
+}
+function sheetImgWatch(img, tries){
+  tries = tries || 0;
+  if (!img || !img.isConnected) return;
+  if (img.complete && img.naturalWidth > 0) { sheetImgDone(img); return; }
+  if (tries >= 2) {
+    var bx = img.closest ? img.closest('.sheet-box') : null;
+    if (bx) bx.classList.add('sheet-failed');
+    return;
+  }
+  setTimeout(function(){
+    if (!img.isConnected) return;
+    if (img.complete && img.naturalWidth > 0) { sheetImgDone(img); return; }
+    sheetImgRetry(img);
+    sheetImgWatch(img, tries + 1);
+  }, 1200);
 }
 
 function sumRenderTextV2(text){
@@ -4352,6 +4388,10 @@ function sumRenderModal(){
   const sumLang = sumLangFor(sumOpenId);
   const s = sumRecordFor(sumOpenId, sumLang);
   loadSheets();
+  const _sh0 = sheetFor(sumOpenId, sumLang);
+  const _sig = [sumOpenId, sumLang, s ? (s.at || 0) : 'none', sumEditing ? 'edit' : 'view', _sh0 ? _sh0.png : 'nosheet', (_sh0 && _sh0.title) || ''].join('|');
+  if (_sig === sumLastSig && box.firstChild) return;
+  sumLastSig = _sig;
   const head = '<div class="flex items-start justify-between gap-2 mb-4">' +
     '<div><div class="font-bold text-lg pt">' + esc(l.title) + '</div>' +
     '<div class="text-xs text-white/45">' + (s ? (s.lang === 'ar' ? 'ملخص عربي' : 'ملخص إنجليزي') + ' • ' + sumDate(s.at) : 'لسه مفيش ملخص') + '</div></div>' +
@@ -4384,10 +4424,12 @@ function sumRenderModal(){
       '<button onclick="sumGen(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-100 text-sm">🔄 تحديث</button>' +
       '<button onclick="sumDelete(\'' + l.id + '\')" class="owner-only px-4 py-2.5 rounded-xl bg-red-500/15 text-red-200 text-sm">🗑️ حذف</button>' +
     '</div>';
+  try { sheetImgWatch(box.querySelector('img.sheet-img')); } catch (e) {}
 }
 function openSummary(lectureId){
   loadSheets();
   sumOpenId = lectureId;
+  sumLastSig = '';
   sumEditing = false;
   sumRenderModal();
   document.getElementById('sumModal').classList.remove('hidden');
