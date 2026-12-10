@@ -4244,7 +4244,7 @@ function sheetImgWatch(img, tries){
     if (img.complete && img.naturalWidth > 0) { sheetImgDone(img); return; }
     sheetImgRetry(img);
     sheetImgWatch(img, tries + 1);
-  }, 1200);
+  }, 4000);
 }
 
 function sumRenderTextV2(text){
