@@ -1226,17 +1226,17 @@
       <div style="width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,.25)"></div>
     </div>
     <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1)">
-      <span style="font-size:12px;font-weight:700;color:#f5e3a3">🤖 مساعد السلايد</span>
-      <span id="fvAiSlide" style="font-size:11px;color:rgba(255,255,255,.55)">سلايد 1</span>
+      <span style="font-size:14px;font-weight:700;color:#f5e3a3">🤖 مساعد السلايد</span>
+      <span id="fvAiSlide" style="font-size:13px;color:rgba(255,255,255,.6)">سلايد 1</span>
       <span style="flex:1 1 auto"></span>
-      <button onclick="fvLangToggle()" id="fvLangBtn" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#e5e7eb">ع</button>
+      <button onclick="fvLangToggle()" id="fvLangBtn" style="font-size:12px;font-weight:700;padding:6px 11px;border-radius:9px;background:rgba(255,255,255,.1);color:#e5e7eb">ع</button>
       <button onclick="fvAiToggle()" style="font-size:13px;font-weight:700;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff">✕</button>
     </div>
     <div style="flex:0 0 auto;display:flex;gap:6px;padding:8px 10px">
-      <button onclick="fvSlideAi('explain')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(232,194,87,.22);color:#f5e3a3">✨ اشرح السلايد</button>
-      <button onclick="fvSlideAi('translate')" style="flex:1 1 auto;font-size:12px;font-weight:700;padding:9px 6px;border-radius:11px;background:rgba(251,191,36,.18);color:#fde68a">🌐 ترجم السلايد</button>
+      <button id="fvBtnExplain" onclick="fvSlideAi('explain')" style="flex:1 1 auto;font-size:13.5px;font-weight:700;padding:11px 6px;border-radius:11px;background:rgba(232,194,87,.5);color:#1b1508">✨ اشرح السلايد</button>
+      <button id="fvBtnTranslate" onclick="fvSlideAi('translate')" style="flex:1 1 auto;font-size:13.5px;font-weight:700;padding:11px 6px;border-radius:11px;background:rgba(251,191,36,.16);color:#fde68a">🌐 ترجم السلايد</button>
     </div>
-    <div id="fvAiBody" style="flex:1 1 auto;min-height:0;overflow:auto;padding:0 12px 18px;font-size:13px"></div>
+    <div id="fvAiBody" style="flex:1 1 auto;min-height:0;overflow:auto;padding:0 12px 22px;font-size:16px"></div>
   </div>
   </div>
 </div>
@@ -3069,41 +3069,28 @@ function parseSlideLines(lines, fallbackN){
   return out;
 }
 function explainPromptFor(n, lines, lang){
-  const txt = (lines || []).join(' | ').slice(0, 3000);
-  const min = Math.max(5, Math.min(16, (lines || []).length + 3));
+  const cnt = (lines || []).length;
   if (lang === 'en') {
-    const itemRule = txt ? ('The slide has this text, item by item: ' + txt + '\nYou must cover EVERY item above, one line each.\n') : 'This slide has little or no extractable text (usually a title or a figure). Explain the topic the title names in full detail from the lecture. Never claim to see a figure, image or table that is not in the text.\n';
-    return 'You are a pathology tutor teaching a second-year student who knows nothing about the topic.\n' +
-      'This is slide ' + n + ' of the lecture.\n' + itemRule + '\n' +
-      'Explain EVERYTHING on the slide in full detail, item by item, one line per item, each line starting with "Slide ' + n + ': ".\n' +
-      'For each item: quote the item, then explain it: what it means, the mechanism or cause behind it, why it matters, and what happens in the body because of it.\n' +
-      'Every line must be at least two sentences (20 words or more). Do not compress an item into one clause or just restate it.\n' +
-      'Use the whole slide text: every heading, every bullet, every number and every table row gets its own explained line.\n' +
-      'Unpack every scientific term (English term in brackets plus its meaning).\n' +
-      'Add clinical or nursing relevance where it fits. End with what gets asked in exams from this slide.\n' +
-      'Never summarise, never give a general idea, no filler, never invent details. Write in natural English at student level. Write at least ' + min + ' lines.\n' +
-      'Write only in English letters. Do not use Arabic script anywhere.';
+    const cEn = cnt ? ('The slide has ' + cnt + ' items, so write one line per item. ') : '';
+    return 'Explain this lecture slide in full detail, one line per item, in the slide\u2019s own order, each line starting with "Slide ' + n + ': ".\n' +
+      'For each item: what it means, the mechanism or cause behind it, why it matters, and what happens in the body because of it.\n' +
+      'Rules: write plain English only, no Arabic script anywhere. Every line at least two sentences. Do not compress, do not invent. ' +
+      cEn + 'Last line: the most likely exam question from this slide. Put everything in points.';
   }
-  return "\u0623\u0646\u062a \u0645\u062f\u0631\u0633 \u0628\u0627\u062b\u0648\u0644\u0648\u062c\u064a \u0628\u062a\u0634\u0631\u062d \u0644\u0637\u0627\u0644\u0628 \u0633\u0646\u0629 \u062a\u0627\u0646\u064a\u0629 \u0645\u0634 \u0641\u0627\u0647\u0645 \u062d\u0627\u062c\u0629 \u0639\u0646 \u0627\u0644\u0645\u0648\u0636\u0648\u0639." +
-    (txt ? ("\u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 " + n + " \u0628\u0646\u062f \u0628\u0646\u062f:\n" + txt + "\n\u0644\u0627\u0632\u0645 \u062a\u0634\u0631\u062d \u0643\u0644 \u0628\u0646\u062f \u0645\u0646 \u062f\u0648\u0644\u060c \u0633\u0637\u0631 \u0644\u0643\u0644 \u0628\u0646\u062f.\n\n") : ("\u0627\u0644\u0633\u0644\u0627\u064a\u062f \u062f\u064a \u0646\u0635\u0647\u0627 \u0642\u0644\u064a\u0644 \u0623\u0648 \u0645\u0641\u064a\u0634 (\u063a\u0627\u0644\u0628\u064b\u0627 \u0639\u0646\u0648\u0627\u0646 \u0623\u0648 \u0631\u0633\u0645\u0629). \u0627\u0634\u0631\u062d \u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u0644\u064a \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0628\u064a\u0642\u0648\u0644\u0647 \u0628\u0627\u0644\u062a\u0641\u0635\u064a\u0644 \u0645\u0646 \u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629. \u0645\u0645\u0646\u0648\u0639 \u062a\u0642\u0648\u0644 \u0625\u0646\u0643 \u0634\u0627\u064a\u0641 \u0631\u0633\u0645\u0629 \u0623\u0648 \u0635\u0648\u0631\u0629 \u0623\u0648 \u062c\u062f\u0648\u0644 \u0645\u0634 \u0645\u0643\u062a\u0648\u0628 \u0641\u064a \u0627\u0644\u0646\u0635.\n\n")) +
-    "\u0627\u0644\u0645\u0637\u0644\u0648\u0628: \u0627\u0634\u0631\u062d \u0643\u0644 \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0628\u0627\u0644\u062a\u0641\u0635\u064a\u0644\u060c \u0628\u0646\u062f \u0628\u0646\u062f\u060c \u0648\u0643\u0644 \u0628\u0646\u062f \u0641\u064a \u0633\u0637\u0631 \u0644\u0648\u062d\u062f\u0647 \u064a\u0628\u062f\u0623 \u0628\u0640 \"\u0633\u0644\u0627\u064a\u062f " + n + ": \".\n" +
-    "\u0644\u0643\u0644 \u0628\u0646\u062f: \u0627\u0643\u062a\u0628 \u0646\u0635 \u0627\u0644\u0628\u0646\u062f \u0632\u064a \u0645\u0627 \u0647\u0648\u060c \u0648\u0628\u0639\u062f\u0647 \u0634\u0631\u062d\u0647 \u0628\u0627\u0644\u0639\u0631\u0628\u064a: \u0645\u0639\u0646\u0627\u0647\u060c \u0648\u0627\u0644\u0645\u064a\u0643\u0627\u0646\u064a\u0632\u0645 \u0623\u0648 \u0627\u0644\u0633\u0628\u0628 \u0648\u0631\u0627\u0647\u060c \u0648\u0644\u064a\u0647 \u0645\u0647\u0645\u060c \u0648\u0625\u064a\u0647 \u0627\u0644\u0644\u064a \u0628\u064a\u062d\u0635\u0644 \u0641\u064a \u0627\u0644\u062c\u0633\u0645 \u0646\u062a\u064a\u062c\u0629 \u0644\u0647.\n" +
-    "\u0643\u0644 \u0633\u0637\u0631 \u0644\u0627\u0632\u0645 \u064a\u0643\u0648\u0646 \u062c\u0645\u0644\u062a\u064a\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 (\u0662\u0660 \u0643\u0644\u0645\u0629 \u0623\u0648 \u0623\u0643\u062a\u0631). \u0645\u0645\u0646\u0648\u0639 \u062a\u062e\u062a\u0635\u0631 \u0627\u0644\u0628\u0646\u062f \u0641\u064a \u0643\u0644\u0645\u062a\u064a\u0646 \u0623\u0648 \u062a\u0639\u064a\u062f \u0635\u064a\u0627\u063a\u062a\u0647 \u0628\u0633.\n" +
-    "\u0627\u0633\u062a\u062e\u062f\u0645 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0643\u0644\u0647: \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0648\u0643\u0644 \u0628\u0646\u062f \u0648\u0643\u0644 \u0631\u0642\u0645 \u0648\u0643\u0644 \u0635\u0641 \u0641\u064a \u0623\u064a \u062c\u062f\u0648\u0644 \u0644\u0647 \u0633\u0637\u0631 \u0634\u0631\u062d \u062e\u0627\u0635 \u0628\u064a\u0647.\n" +
-    "\u0627\u0634\u0631\u062d \u0623\u064a \u0645\u0635\u0637\u0644\u062d \u0639\u0644\u0645\u064a (\u0627\u0644\u0645\u0635\u0637\u0644\u062d \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646 + \u0645\u0639\u0646\u0627\u0647 \u0628\u0627\u0644\u0639\u0631\u0628\u064a).\n" +
-    "\u0627\u0631\u0628\u0637 \u0628\u0627\u0644\u0643\u0644\u064a\u0646\u064a\u0643\u0627\u0644 \u0623\u0648 \u0627\u0644\u062a\u0645\u0631\u064a\u0636 \u0644\u0648 \u0645\u0646\u0627\u0633\u0628. \u0648\u0641\u064a \u0622\u062e\u0631 \u0633\u0637\u0631 \u0642\u0648\u0644 \u0623\u0647\u0645 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u0633\u0623\u0644 \u0641\u064a \u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0645\u0646 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u062f\u064a.\n" +
-    "\u0645\u0645\u0646\u0648\u0639: \u062a\u0644\u062e\u064a\u0635\u060c \u0641\u0643\u0631\u0629 \u0639\u0627\u0645\u0629\u060c \u0643\u0644\u0627\u0645 \u0639\u0627\u0645 \u0632\u064a \"\u0647\u0630\u0627 \u0645\u0647\u0645\"\u060c \u062a\u0623\u0644\u064a\u0641 \u062a\u0641\u0627\u0635\u064a\u0644 \u0645\u0634 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f. \u0639\u0631\u0628\u064a \u0645\u0635\u0631\u064a \u0628\u0633\u064a\u0637 \u0643\u0623\u0646\u0643 \u0628\u062a\u0634\u0631\u062d \u0644\u0635\u0627\u062d\u0628\u0643.\n" +
-    "\u0627\u0643\u062a\u0628 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 " + min + " \u0623\u0633\u0637\u0631.";
+  /* عربي فصيح، شرح بس، ومفيش أي إنجليزي — الشرح منفصل تمامًا عن الترجمة */
+  const cAr = cnt ? ('السلايد فيه ' + cnt + ' عنصر، اكتب سطر لكل عنصر. ') : '';
+  return 'اشرح سلايد المحاضرة اللي فوق بالتفصيل، سطر لكل بند في السلايد بنفس ترتيبه، وكل سطر يبدأ بـ "سلايد ' + n + ': ".\n' +
+    'لكل بند: معناه، والميكانيزم أو السبب وراه، وليه مهم، وإيه اللي بيحصل في الجسم بسببه.\n' +
+    'قواعد: عربي فصيح بسيط، مش لهجة مصرية. ممنوع أي كلمة إنجليزي ولا مصطلح بين قوسين، اكتب العربي الطبي بس. ' +
+    cAr + 'كل سطر جملتين على الأقل. متختصرش ومتألفش. آخر سطر: أهم سؤال امتحان من السلايد. حط كل الشرح في points.';
 }
 function translatePromptFor(n, lines){
-  const txt = (lines || []).join(' | ').slice(0, 1600);
-  const cnt = (lines || []).length || 4;
-  return '\u0623\u0646\u062a \u0645\u062a\u0631\u062c\u0645 \u0639\u0644\u0645\u064a \u062f\u0642\u064a\u0642. \u062f\u0647 \u0646\u0635 \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0631\u0642\u0645 ' + n + ' \u0628\u0646\u062f \u0628\u0646\u062f (' + cnt + ' \u0639\u0646\u0635\u0631):\n' + txt + '\n\n' +
-    '\u0627\u0644\u0645\u0637\u0644\u0648\u0628: \u062a\u0631\u062c\u0645\u0629 \u0639\u0631\u0628\u064a\u0629 \u0643\u0627\u0645\u0644\u0629 \u0623\u0645\u064a\u0646\u0629 \u0644\u0643\u0644 \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f: \u0643\u0644 \u0639\u0646\u0648\u0627\u0646\u060c \u0648\u0643\u0644 \u0628\u0646\u062f\u060c \u0648\u0643\u0644 \u0635\u0641 \u0641\u064a \u0623\u064a \u062c\u062f\u0648\u0644\u060c \u0648\u0643\u0644 \u062a\u0639\u0644\u064a\u0642 \u062a\u062d\u062a \u0623\u064a \u0635\u0648\u0631\u0629 \u0623\u0648 \u0631\u0633\u0645\u0629\u060c \u0648\u0623\u064a \u0645\u0644\u0627\u062d\u0638\u0629.\n' +
-    '\u0642\u0648\u0627\u0639\u0643:\n1. \u0633\u0637\u0631 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f \u0628\u0646\u0641\u0633 \u062a\u0631\u062a\u064a\u0628\u0647\u060c \u0648\u0643\u0644 \u0633\u0637\u0631 \u064a\u0628\u062f\u0623 \u0628\u0640 "\u0633\u0644\u0627\u064a\u062f ' + n + ': ". \u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0645\u0637\u0644\u0648\u0628: ' + cnt + '.\n' +
-    '2. \u0645\u062a\u062e\u062a\u0635\u0631\u0634 \u0648\u0645\u062a\u062d\u0630\u0641\u0634 \u062d\u0627\u062c\u0629\u060c \u0648\u0645\u062a\u0642\u0648\u0644\u0634 \u0641\u0643\u0631\u0629 \u0639\u0627\u0645\u0629 \u0628\u062f\u0644 \u0627\u0644\u0646\u0635. \u0643\u0644 \u0639\u0646\u0635\u0631 \u064a\u062a\u0631\u062c\u0645 \u0643\u0627\u0645\u0644.\n' +
-    '3. \u062d\u0637 \u0627\u0644\u0645\u0635\u0637\u0644\u062d \u0627\u0644\u0639\u0644\u0645\u064a \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646 \u0628\u0639\u062f \u062a\u0631\u062c\u0645\u062a\u0647.\n4. \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0648\u062d\u062f\u0627\u062a \u0648\u0627\u0644\u0631\u0645\u0648\u0632 \u0632\u064a \u0645\u0627 \u0647\u064a.\n' +
-    '5. \u0639\u0631\u0628\u064a \u0648\u0627\u0636\u062d \u0633\u0647\u0644\u060c \u0645\u0634 \u0641\u0635\u062d\u0649 \u0642\u062f\u064a\u0645\u0629.\n6. \u0645\u0645\u0646\u0648\u0639 \u062a\u0623\u0644\u064a\u0641 \u0623\u064a \u062d\u0627\u062c\u0629 \u0645\u0634 \u0641\u064a \u0627\u0644\u0633\u0644\u0627\u064a\u062f.';
+  const cnt = (lines || []).length;
+  const cAr = cnt ? ('السلايد فيه ' + cnt + ' عنصر، اكتب سطر لكل عنصر. ') : '';
+  return 'ترجم كل بند في السلايد اللي فوق للعربي: سطر لكل بند بنفس ترتيبه، وكل سطر يبدأ بـ "سلايد ' + n + ': ".\n' +
+    'ترجمة بس، ممنوع أي شرح أو تعليق أو إضافة أو مثال أو فكرة عامة.\n' +
+    'عربي فصيح بسيط. ممنوع أي كلمة إنجليزي ولا المصطلح الإنجليزي بين قوسين، اكتب العربي الطبي بس.\n' +
+    cAr + 'متختصرش ومتحذفش حاجة، والأرقام والوحدات زي ما هي. حط الترجمة كلها في points.';
 }
 /* بنقسم نص كل سطر مخزّن على أسطره: السلايد الواحد بيتخزن في صف واحد وفيه أسطر
    البنود متفرقة بـ \n، ولو رميناها في <li> واحد الـ HTML بيضم الأسطر في فقرة واحدة. */
@@ -5126,7 +5113,7 @@ function openFileViewer(url, name, type, isBlob){
 }
 
 // ===== سبليت فيو: بانة المحاضرة + بانة المساعد =====
-let fvSlide = 1, fvLectureId = '', fvDocUrl = '', fvAiOn = false, fvLang = 'ar', fvSheetH = 0.5;
+let fvSlide = 1, fvLectureId = '', fvDocUrl = '', fvAiOn = false, fvLang = 'ar', fvSheetH = 0.62, fvAiKind = 'explain';
 const fvSlideCache = {};
 function fvIsMobile(){ return window.innerWidth < 820; }
 function fvRatio(){ const v = parseFloat(localStorage.getItem('fvSplitRatio') || ''); return (v >= 0.25 && v <= 0.72) ? v : 0.38; }
@@ -5231,41 +5218,55 @@ function fvLangToggle(){
   if (b) b.textContent = (fvLang === 'ar') ? 'ع' : 'EN';
   fvAiRender();
 }
+/* مساعد السلايد بيولّد الشرح والترجمة من جديد بالشكل الجديد (شرح لوحده وترجمة لوحدها).
+   النسخ القديمة المحفوظة في الموقع فيها خلط إنجليزي وعربي، فمش بنستخدمها هنا — ومش بنمسحها. */
 function fvAiRowsFor(kind){
   const k = fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide;
-  if (fvSlideCache[k]) return fvSlideCache[k];
-  if (!fvLectureId) return null;
-  const rec = getFullLecture(fvLectureId, kind, fvLang);
-  if (rec) {
-    const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === fvSlide; }).map(function(r){ return r.text; });
-    if (rows.length) { fvSlideCache[k] = rows; return rows; }
+  return fvSlideCache[k] || null;
+}
+function fvAiBtns(){
+  const e = document.getElementById('fvBtnExplain'), t = document.getElementById('fvBtnTranslate');
+  if (e) {
+    const on = (fvAiKind === 'explain');
+    e.style.background = on ? 'rgba(232,194,87,.5)' : 'rgba(232,194,87,.14)';
+    e.style.color = on ? '#1b1508' : '#f5e3a3';
+    e.style.boxShadow = on ? '0 0 0 1.5px rgba(232,194,87,.8) inset' : 'none';
   }
-  return null;
+  if (t) {
+    const on = (fvAiKind === 'translate');
+    t.style.background = on ? 'rgba(251,191,36,.5)' : 'rgba(251,191,36,.14)';
+    t.style.color = on ? '#1b1508' : '#fde68a';
+    t.style.boxShadow = on ? '0 0 0 1.5px rgba(251,191,36,.8) inset' : 'none';
+  }
 }
 function fvAiRender(){
   const pane = document.getElementById('fvAiPane');
   if (!pane || !fvAiOn) return;
   const sl = document.getElementById('fvAiSlide');
   if (sl) sl.textContent = 'سلايد ' + fvSlide;
+  fvAiBtns();
   const body = document.getElementById('fvAiBody');
   if (!body) return;
-  const ex = fvAiRowsFor('explain'), tr = fvAiRowsFor('translate');
-  if (!ex && !tr) {
-    body.innerHTML = '<p style="color:#94a3b8;font-size:13px;line-height:1.9">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" أو "ترجم السلايد" وأنا أشتغل على السلايد اللي قدامك بالظبط.</p>';
+  const isTr = (fvAiKind === 'translate');
+  const rows = fvAiRowsFor(fvAiKind);
+  if (!rows || !rows.length) {
+    body.innerHTML = '<p style="color:#94a3b8;font-size:15.5px;line-height:2">انت على سلايد ' + fvSlide + '. دوس "' +
+      (isTr ? '🌐 ترجم السلايد' : '✨ اشرح السلايد') + '" وهتلاقي ' + (isTr ? 'الترجمة' : 'الشرح') + ' هنا لوحده، من غير أي خلط.</p>';
     return;
   }
-  const block = function(rows, first){
-    if (!rows) return '';
-    return '<div style="margin-bottom:16px' + (first ? '' : ';padding-top:10px;border-top:1px solid rgba(255,255,255,.08)') + '"><ul style="list-style:disc;padding-inline-start:18px;margin:0">' + aiRowsHtml(rows, 'pt', 'margin-bottom:7px;color:rgba(255,255,255,.86);line-height:1.9') + '</ul></div>';
-  };
-  body.innerHTML = block(ex, true) + block(tr, false);
+  body.innerHTML = '<div style="padding:10px 0 8px;font-size:14px;font-weight:700;color:' + (isTr ? '#fde68a' : '#f5e3a3') + '">' +
+      (isTr ? '🌐 الترجمة' : '✨ الشرح') + '</div>' +
+    '<ul style="list-style:disc;padding-inline-start:20px;margin:0">' +
+      aiRowsHtml(rows, 'pt', 'margin-bottom:12px;color:rgba(255,255,255,.93);line-height:2') + '</ul>';
 }
 async function fvSlideAi(kind){
   const body = document.getElementById('fvAiBody');
   if (!body) return;
-  if (!fvLectureId) { body.innerHTML = '<p style="color:#fca5a5">افتح المحاضرة الأول.</p>'; return; }
-  if (fvAiRowsFor(kind)) { fvAiRender(); return; }
-  body.innerHTML = '<p style="color:#94a3b8">⏳ ' + (kind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + fvSlide + '...</p>';
+  fvAiKind = (kind === 'translate') ? 'translate' : 'explain';
+  fvAiBtns();
+  if (!fvLectureId) { body.innerHTML = '<p style="color:#fca5a5;font-size:15.5px">افتح المحاضرة الأول.</p>'; return; }
+  if (fvAiRowsFor(fvAiKind)) { fvAiRender(); return; }
+  body.innerHTML = '<p style="color:#94a3b8;font-size:15.5px;line-height:2">⏳ ' + (fvAiKind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + fvSlide + '...</p>';
   try {
     const doc = pdfDoc;
     if (!doc) throw new Error('no_pdf');
@@ -5274,7 +5275,7 @@ async function fvSlideAi(kind){
     const lines = []; let cur = '';
     (tc.items || []).forEach(function(it){ cur += (it.str || ''); if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; } });
     if (cur.trim()) lines.push(cur.trim());
-    const q = (kind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
+    const q = (fvAiKind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
     let d = null, lastErr = null;
     for (let t = 0; t < 3; t++) {
       try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q }); lastErr = null; break; }
@@ -5289,7 +5290,7 @@ async function fvSlideAi(kind){
     }
     const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
     if (!rows.length) throw new Error('empty_slide');
-    fvSlideCache[fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide] = rows;
+    fvSlideCache[fvLectureId + '|' + fvLang + '|' + fvAiKind + '|' + fvSlide] = rows;
     fvAiRender();
   } catch (e) {
     body.innerHTML = aiErrHtml(e);
