@@ -2898,17 +2898,17 @@ function quizPick(key, qi, oi){
     const el = document.getElementById('o-' + key + '-' + qi + '-' + k);
     if (!el) return;
     el.disabled = true;
-    let cls = 'block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm ';
-    if (k === correct) cls += 'bg-emerald-500/30 text-emerald-100';
-    else if (k === oi) cls += 'bg-red-500/30 text-red-100';
-    else cls += 'bg-white/5 text-white/40';
+    let cls = 'qz-opt pt';
+    if (k === correct) cls = 'qz-opt qz-opt-ok pt';
+    else if (k === oi) cls = 'qz-opt qz-opt-bad pt';
+    else cls = 'qz-opt qz-opt-off pt';
     el.className = cls;
   });
   if (row) {
     let extra = (oi === correct)
-      ? '<div class="text-xs mt-1 text-emerald-300">✓ صح</div>'
-      : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: <span class="pt">' + esc((q.options || [])[correct] || '') + '</span></div>';
-    if (q.why) extra += '<div class="text-xs mt-1 text-white/60">ليه؟ ' + esc(q.why) + '</div>';
+      ? '<div class="qz-res qz-res-ok">✓ صح</div>'
+      : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">' + esc((q.options || [])[correct] || '') + '</span></div>';
+    if (q.why) extra += '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>';
     row.insertAdjacentHTML('beforeend', extra);
   }
   const out = document.getElementById('score-' + key);
