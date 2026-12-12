@@ -3604,6 +3604,7 @@ function lectureQuizHead(title, sub){
 function lectureQuizShow(){
   const w = lectureQuizEl();
   if (!w) return;
+  w.classList.add('qz-light');
   w.classList.add('open');
   if (!window.__lecQuizLocked) {
     window.__lecQuizPrevOverflow = document.body.style.overflow || '';
@@ -3718,13 +3719,10 @@ function orderQuizQs(qid, qs){
   for (let i = 0; i < ord.length; i++) { const q = qs[ord[i]]; if (q) out.push(q); }
   return out.length === qs.length ? out : qs;
 }
-const QUIZ_LIGHT_BANK = 'qmxbryjj1p6zi';   /* الكويز الوحيد بالشكل الفاتح لحد ما يتوافق عليه */
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
-  const qwin = document.getElementById('lectureQuizWin');
-  if (qwin) qwin.classList.toggle('qz-light', qid === QUIZ_LIGHT_BANK);
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
   const qs = orderQuizQs(qid, quizQuestions(q));
   const winBody = document.getElementById('lectureQuizBody');
