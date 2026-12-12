@@ -4610,6 +4610,20 @@ function openSummaryText(lectureId){
   window.addEventListener('load', tryOpen);
   window.addEventListener('hashchange', tryOpen);
 })();
+/* رابط مباشر: #quiz=<bankId> يفتح كويز المحاضرة ده على طول */
+(function quizDeepLink(){
+  var tries = 0;
+  function tryOpen(){
+    var m = /(?:^|[#&])quiz=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+    if (!m) return;
+    var ok = false;
+    try { ok = quizReady(m[1]); } catch (e) {}
+    if (!ok) { if (tries++ < 40) setTimeout(tryOpen, 400); return; }
+    try { openStoredQuiz(m[1]); } catch (e) {}
+  }
+  window.addEventListener('load', tryOpen);
+  window.addEventListener('hashchange', tryOpen);
+})();
 function sumEditStart(){
   if (!requireOwner()) return;
   sumEditing = true;
