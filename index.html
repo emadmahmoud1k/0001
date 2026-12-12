@@ -3579,12 +3579,24 @@ document.addEventListener('keydown', function(e){
     lectureQuizClose();
   }
 }, true);
+/* ترتيب أسئلة الكويز على ترتيب السلايدات: لكل بنك، الأرقام دي هي ترتيب الأسئلة الأصلية
+   بعد ما اترتبت على السلايد اللي كل سؤال بيشرحها. مفيش سؤال اتغير أو اتمسح ولا نص اتعدل. */
+const QUIZ_SLIDE_ORDER = {
+  'qmxbrvr653h1h': [0, 22, 1, 38, 3, 4, 43, 5, 24, 31, 6, 25, 46, 30, 45, 7, 8, 26, 19, 44, 9, 10, 11, 42, 49, 21, 20, 23, 39, 41, 48, 12, 13, 14, 15, 36, 29, 27, 28, 34, 47, 32, 33, 35, 18, 37, 40, 16, 17, 2]
+};
+function orderQuizQs(qid, qs){
+  const ord = QUIZ_SLIDE_ORDER[qid];
+  if (!ord || !qs || ord.length !== qs.length) return qs;
+  const out = [];
+  for (let i = 0; i < ord.length; i++) { const q = qs[ord[i]]; if (q) out.push(q); }
+  return out.length === qs.length ? out : qs;
+}
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
-  const qs = quizQuestions(q);
+  const qs = orderQuizQs(qid, quizQuestions(q));
   const winBody = document.getElementById('lectureQuizBody');
   lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
   if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
