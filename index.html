@@ -5225,7 +5225,7 @@ function openFileViewer(url, name, type, isBlob){
 }
 
 // ===== سبليت فيو: بانة المحاضرة + بانة المساعد =====
-let fvSlide = 1, fvLectureId = '', fvDocUrl = '', fvAiOn = false, fvLang = 'ar', fvSheetH = 0.62, fvAiKind = 'explain';
+let fvSlide = 1, fvLectureId = '', fvDocUrl = '', fvAiOn = false, fvLang = 'ar', fvSheetH = 0.62, fvAiKind = 'translate';
 const fvSlideCache = {};
 function fvIsMobile(){ return window.innerWidth < 820; }
 function fvRatio(){ const v = parseFloat(localStorage.getItem('fvSplitRatio') || ''); return (v >= 0.25 && v <= 0.72) ? v : 0.38; }
@@ -5270,7 +5270,7 @@ function fvAiToggle(){
   const b = document.getElementById('fvAiBtn');
   if (b) b.style.background = fvAiOn ? 'rgba(232,194,87,.45)' : 'rgba(232,194,87,.22)';
   fvLayout();
-  if (fvAiOn) fvAiRender();
+  if (fvAiOn) { fvAiRender(); fvAutoTranslate(); }
 }
 function fvDragStart(e){
   const split = document.getElementById('fvSplit');
@@ -5314,7 +5314,7 @@ function fvSlideAt(){
 }
 function fvTrack(){
   const n = fvSlideAt();
-  if (n !== fvSlide) { fvSlide = n; fvAiRender(); }
+  if (n !== fvSlide) { fvSlide = n; fvAiRender(); fvAutoTranslate(); }
   const el = document.getElementById('fvAiSlide');
   if (el) el.textContent = 'سلايد ' + fvSlide;
 }
@@ -5332,9 +5332,31 @@ function fvLangToggle(){
 }
 /* مساعد السلايد بيولّد الشرح والترجمة من جديد بالشكل الجديد (شرح لوحده وترجمة لوحدها).
    النسخ القديمة المحفوظة في الموقع فيها خلط إنجليزي وعربي، فمش بنستخدمها هنا — ومش بنمسحها. */
-function fvAiRowsFor(kind){
-  const k = fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide;
+function fvAiRowsFor(kind, n){
+  const k = fvLectureId + '|' + fvLang + '|' + kind + '|' + (n || fvSlide);
   return fvSlideCache[k] || null;
+}
+/* الترجمة بتيجي لوحدها: أول ما يوقف على سلايد، وبعد مهلة صغيرة عشان السكرول السريع
+   ما يبعتش طلب لكل سلايد. الشرح لسه بضغطة زرار. */
+let fvAutoSeq = 0, fvAutoTimer = null;
+function fvAutoTranslate(){
+  if (!fvAiOn || !fvLectureId || !pdfDoc) return;
+  clearTimeout(fvAutoTimer);
+  fvAutoTimer = setTimeout(function(){ fvAutoNow(); }, 550);
+}
+function fvAutoNow(){
+  if (!fvAiOn || !fvLectureId || !pdfDoc) return;
+  const n = fvSlide;
+  if (fvAiRowsFor('translate', n)) { if (fvAiKind === 'translate') fvAiRender(); return; }
+  const seq = ++fvAutoSeq;
+  fvAiKind = 'translate';
+  fvAiBtns();
+  const body = document.getElementById('fvAiBody');
+  if (body) body.innerHTML = '<p style="color:#94a3b8;font-size:15.5px;line-height:2">⏳ بترجم سلايد ' + n + '...</p>';
+  fvSlideAi('translate', n).then(function(){
+    if (seq !== fvAutoSeq || fvSlide !== n) return;
+    fvAiRender();
+  }).catch(function(){});
 }
 function fvAiBtns(){
   const e = document.getElementById('fvBtnExplain'), t = document.getElementById('fvBtnTranslate');
@@ -5371,23 +5393,24 @@ function fvAiRender(){
     '<ul style="list-style:disc;padding-inline-start:20px;margin:0">' +
       aiRowsHtml(rows, 'pt', 'margin-bottom:12px;color:rgba(255,255,255,.93);line-height:2') + '</ul>';
 }
-async function fvSlideAi(kind){
+async function fvSlideAi(kind, atSlide){
   const body = document.getElementById('fvAiBody');
   if (!body) return;
+  const slideNo = atSlide || fvSlide;
   fvAiKind = (kind === 'translate') ? 'translate' : 'explain';
   fvAiBtns();
   if (!fvLectureId) { body.innerHTML = '<p style="color:#fca5a5;font-size:15.5px">افتح المحاضرة الأول.</p>'; return; }
-  if (fvAiRowsFor(fvAiKind)) { fvAiRender(); return; }
-  body.innerHTML = '<p style="color:#94a3b8;font-size:15.5px;line-height:2">⏳ ' + (fvAiKind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + fvSlide + '...</p>';
+  if (fvAiRowsFor(fvAiKind, slideNo)) { fvAiRender(); return; }
+  body.innerHTML = '<p style="color:#94a3b8;font-size:15.5px;line-height:2">⏳ ' + (fvAiKind === 'translate' ? 'بترجم' : 'بشرح') + ' سلايد ' + slideNo + '...</p>';
   try {
     const doc = pdfDoc;
     if (!doc) throw new Error('no_pdf');
-    const page = await doc.getPage(fvSlide);
+    const page = await doc.getPage(slideNo);
     const tc = await page.getTextContent();
     const lines = []; let cur = '';
     (tc.items || []).forEach(function(it){ cur += (it.str || ''); if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; } });
     if (cur.trim()) lines.push(cur.trim());
-    const q = (fvAiKind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
+    const q = (fvAiKind === 'translate') ? translatePromptFor(slideNo, lines) : explainPromptFor(slideNo, lines, fvLang);
     let d = null, lastErr = null;
     for (let t = 0; t < 3; t++) {
       try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q }); lastErr = null; break; }
@@ -5400,10 +5423,10 @@ async function fvSlideAi(kind){
       try { const d2 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q2 }); got = aiLines(d2); }
       catch (e2) { if (/429|quota|resource_exhausted/i.test(String((e2 && e2.message) || ''))) throw e2; }
     }
-    const rows = parseSlideLines(got, fvSlide).map(function(x){ return x.text; });
+    const rows = parseSlideLines(got, slideNo).map(function(x){ return x.text; });
     if (!rows.length) throw new Error('empty_slide');
-    fvSlideCache[fvLectureId + '|' + fvLang + '|' + fvAiKind + '|' + fvSlide] = rows;
-    fvAiRender();
+    fvSlideCache[fvLectureId + '|' + fvLang + '|' + fvAiKind + '|' + slideNo] = rows;
+    if (fvSlide === slideNo) fvAiRender();
   } catch (e) {
     body.innerHTML = aiErrHtml(e);
   }
