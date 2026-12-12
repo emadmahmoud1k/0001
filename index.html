@@ -314,6 +314,41 @@
     #lectureQuizWin .qw-panel{height:calc(100vh - 48px);max-height:calc(100vh - 48px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
   }
 
+
+/* ===== كويز بألوان الملخصات: صفحة فاتحة كريمي، كروت بيضاء، ولمسات أزرق/أخضر/برتقالي/بنفسجي ===== */
+#lectureQuizWin, #quizWin, #quizModal{--qz-page:#F6F2E8;--qz-ink:#181410;--qz-mute:#6B6355;--qz-line:#E3DACA;--qz-gold:#D4A72C}
+#lectureQuizWin{background:rgba(20,18,16,.55)}
+#lectureQuizWin .qw-panel, #quizWin .qw-panel{background:var(--qz-page);color:var(--qz-ink)}
+#lectureQuizWin .qw-head, #quizWin .qw-head{background:#F0EBDE;border-bottom:1px solid var(--qz-line)}
+#lectureQuizWin .qw-close, #quizWin .qw-close{background:#FFFFFF;color:var(--qz-ink);border:1px solid var(--qz-line)}
+#lectureQuizWin .qw-close:active, #quizWin .qw-close:active{background:#EDE6D6}
+#quizWin .qw-bar{background:#E3DACA}
+#quizWin .qw-fill{background:linear-gradient(90deg,#D4A72C,#ABCDCE)}
+#lectureQuizTitle, #quizWinTitle{color:var(--qz-ink)}
+#lectureQuizSub, #quizWinSub{color:var(--qz-mute)!important}
+.qz-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qz-score{font-size:14px;font-weight:700;color:#7A5B12}
+.qz-again{font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px;background:#FFFFFF;border:1px solid var(--qz-line);color:#5B5344}
+.qz-card{background:#FFFFFF;border:1px solid var(--qz-line);border-inline-start:5px solid #D7B9D9;border-radius:14px;padding:12px;margin-bottom:10px}
+.qz-c0{border-inline-start-color:#A9B7E4}
+.qz-c1{border-inline-start-color:#ABCDCE}
+.qz-c2{border-inline-start-color:#E5DAAC}
+.qz-c3{border-inline-start-color:#DEB4AC}
+.qz-c4{border-inline-start-color:#D7B9D9}
+.qz-q{font-weight:700;color:var(--qz-ink);margin-bottom:8px;line-height:1.7}
+.qz-opt{display:block;width:100%;text-align:right;padding:10px 12px;border-radius:11px;margin-bottom:6px;font-size:14px;line-height:1.6;background:#FBF8F1;border:1px solid #E9E1D2;color:#241F19}
+.qz-opt:active{background:#F3ECDC}
+.qz-opt-ok{background:#ABCDCE;border-color:#7FA9A8;color:#12332E;font-weight:700}
+.qz-opt-bad{background:#DEB4AC;border-color:#C08A80;color:#5A1F18;font-weight:700}
+.qz-opt-off{background:#F4F0E6;border-color:#E9E1D2;color:#8A8272}
+.qz-res{font-size:12px;margin-top:4px;font-weight:700}
+.qz-res-ok{color:#1F6B4A}
+.qz-res-bad{color:#A3301F}
+.qz-why{font-size:12px;margin-top:4px;color:#6B6355;line-height:1.7}
+.qz-grade{width:100%;padding:11px 12px;border-radius:12px;background:#D4A72C;color:#17140F;font-weight:700;font-size:14px;margin-top:8px;border:0}
+.qz-grade:active{background:#C0952A}
+.qz-final{margin-top:8px;font-weight:700;color:#7A5B12}
+
 /* ===== صفحة واحدة (A4) للملخص ===== */
 .sheet-box{margin:2px 0 4px}
 .sheet-open{display:flex;align-items:flex-start;justify-content:center;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8;padding:4px}
@@ -2773,39 +2808,39 @@ function quizHtml(qs, key){
   const locked = st.locked || {};
   const picked = st.picked || {};
   const _s0 = quizScoreState(key);
-  return '<div class="flex items-center justify-between gap-2 mb-3 flex-wrap">' +
-      '<div id="score-' + key + '" class="text-sm font-bold text-indigo-200">' + quizScoreText(key) + '</div>' +
-      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-bold' + (_s0.answered ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
+  return '<div class="qz-top">' +
+      '<div id="score-' + key + '" class="qz-score">' + quizScoreText(key) + '</div>' +
+      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again' + (_s0.answered ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
     '</div>' +
     qs.map(function(q, i){
       const answered = !!locked[i];
       const correct = Number(q.answer);
       const mine = picked[i];
       const opts = (q.options || []).map(function(o, k){
-        let cls = 'bg-white/5 hover:bg-white/10';
+        let cls = 'qz-opt';
         if (answered) {
-          if (k === correct) cls = 'bg-emerald-500/30 text-emerald-100';
-          else if (k === mine) cls = 'bg-red-500/30 text-red-100';
-          else cls = 'bg-white/5 text-white/40';
+          if (k === correct) cls = 'qz-opt qz-opt-ok';
+          else if (k === mine) cls = 'qz-opt qz-opt-bad';
+          else cls = 'qz-opt qz-opt-off';
         }
         return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
           (answered ? ' disabled' : '') +
-          ' class="block w-full text-right px-3 py-2 rounded-lg mb-1 text-sm pt ' + cls + '">' + esc(o) + '</button>';
+          ' class="' + cls + ' pt">' + esc(o) + '</button>';
       }).join('');
       const res = answered
         ? (mine === correct
-            ? '<div class="text-xs mt-1 text-emerald-300">✓ صح</div>'
-            : '<div class="text-xs mt-1 text-red-300">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
+            ? '<div class="qz-res qz-res-ok">✓ صح</div>'
+            : '<div class="qz-res qz-res-bad">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
         : '';
       const why = (answered && q.why)
-        ? '<div class="text-xs mt-1 text-white/60">ليه؟ ' + esc(q.why) + '</div>'
+        ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>'
         : '';
-      return '<div class="p-3 rounded-xl bg-white/5 mb-2" id="q-' + key + '-' + i + '">' +
-        '<div class="font-bold mb-2 pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
+      return '<div class="qz-card qz-c' + (i % 5) + '" id="q-' + key + '-' + i + '">' +
+        '<div class="qz-q pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
         opts + res + why + '</div>';
     }).join('') +
-    '<button onclick="quizGrade(\'' + key + '\')" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm mt-2">النتيجة النهائية</button>' +
-    '<div id="final-' + key + '" class="mt-2 font-bold"></div>';
+    '<button onclick="quizGrade(\'' + key + '\')" class="qz-grade">النتيجة النهائية</button>' +
+    '<div id="final-' + key + '" class="qz-final"></div>';
 }
 function renderQuizInto(box, qs, key, prog){
   if (!box) return;
