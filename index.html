@@ -5829,7 +5829,7 @@ document.addEventListener('DOMContentLoaded', function(){});
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, collection, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDov439xu-xFvGgySNjUjrjGnXpwkZ1EI8",
@@ -5882,7 +5882,9 @@ function persistFor(remember){
   return setPersistence(auth, p).catch(function(){});
 }
 // ===== حد أقصى للحسابات =====
-// بيتقرأ من catalog/limit: {cap, count, closed}. أي مشكلة في القراءة = بنكمل عادي (fail-open).
+// catalog/limit: {cap, base, closed}. base = عدد الحسابات اللي كانت موجودة قبل ما السجل يبدأ.
+// كل حساب جديد بيسجل نفسه في signups/{uid}، والإجمالي = base + عدد مستندات signups.
+// أي مشكلة في القراءة = بنكمل عادي (fail-open).
 const SIGNUP_CAP = 80;
 let lastCap = SIGNUP_CAP;
 async function signupOpen(){
@@ -5893,10 +5895,15 @@ async function signupOpen(){
     const cap = Number(d.cap) > 0 ? Number(d.cap) : SIGNUP_CAP;
     lastCap = cap;
     if (d.closed === true) return false;
-    const count = Number(d.count);
-    if (isFinite(count) && count >= cap) return false;
+    const base = Number(d.base) >= 0 ? Number(d.base) : 0;
+    let ledger = 0;
+    try { const c = await getCountFromServer(collection(db, 'signups')); ledger = c.data().count; } catch (e) { ledger = 0; }
+    if (base + ledger >= cap) return false;
     return true;
   } catch (e) { return true; }
+}
+async function recordSignup(uid){
+  try { await setDoc(doc(db, 'signups', uid), {uid: uid, t: Date.now()}); } catch (e) {}
 }
 function siteFullErr(){
   const e = new Error('site-full');
@@ -5916,7 +5923,10 @@ window.__auth = {
       if (!noAccount) throw e;
       return signupOpen().then(function(open){
         if (!open) throw siteFullErr();
-        return createUserWithEmailAndPassword(auth, email, pass).catch(function(e2){
+        return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){
+          recordSignup(cred.user.uid);
+          return cred;
+        }).catch(function(e2){
           const c2 = (e2 && e2.code) || '';
           if (c2 === 'auth/email-already-in-use') {
             const wrong = new Error('wrong-password');
@@ -5927,7 +5937,7 @@ window.__auth = {
         });
       });
     }),
-  signUp: (email, pass, remember) => persistFor(remember).then(() => signupOpen()).then(function(open){ if (!open) throw siteFullErr(); return createUserWithEmailAndPassword(auth, email, pass); }),
+  signUp: (email, pass, remember) => persistFor(remember).then(() => signupOpen()).then(function(open){ if (!open) throw siteFullErr(); return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){ recordSignup(cred.user.uid); return cred; }); }),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('لو الإيميل ده حقيقي هتلاقي لينك تغيير كلمة السر عليه (شوف الـSpam كمان). لو الإيميل وهمي مش هيوصلك حاجة، فاحفظ كلمة السر.', 'ok'))
     .catch(e => st(errText(e), 'err')),
