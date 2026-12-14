@@ -484,6 +484,16 @@
     .signin-pulse { animation: none; box-shadow: 0 0 0 2px rgba(232,194,87,.9); }
     .signin-bob { animation: none; }
   }
+  /* شاشة قفل الموقع (catalog/site) */
+  #closedScreen { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; background: #141210; }
+  #closedScreen.hidden { display: none !important; }
+  .closed-card { max-width: 420px; width: 100%; text-align: center; background: #1c1a17; border: 1px solid rgba(212,167,44,.35); border-radius: 22px; padding: 32px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .closed-ico { font-size: 40px; line-height: 1; margin-bottom: 14px; }
+  .closed-title { color: #F2E8D5; font-weight: 800; font-size: 22px; margin: 0 0 10px; }
+  .closed-txt { color: rgba(242,232,213,.75); font-size: 15px; line-height: 1.8; margin: 0 0 20px; }
+  .closed-btn { background: rgba(255,255,255,.08); color: #F2E8D5; border: 0; border-radius: 14px; padding: 10px 22px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .closed-btn:hover { background: rgba(255,255,255,.14); }
+
   /* SITE ANNOUNCEMENT BANNER (text comes from Firestore: catalog/announcement) */
   #siteAnn { margin: 0 0 18px; }
   .site-ann-card {
@@ -1461,6 +1471,15 @@
           <input type="email" id="newAdminEmail" placeholder="example@gmail.com" class="w-full px-4 py-2.5 rounded-xl text-sm mb-2" dir="ltr">
           <button onclick="addAdminEmail()" class="w-full py-2.5 rounded-xl bg-indigo-500/25 text-indigo-100 font-bold text-sm">+ ضيف مشرف</button>
         </div>
+        <div id="siteGateBox" class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-bold">حالة الموقع: <span id="siteGateState">شغال للكل</span></div>
+              <div class="text-xs text-white/60 mt-1 leading-6">لما تقفله، أي حساب غير حسابك وحسابات المشرفين هيشوف رسالة إن الموقع مقفول ومش هيقدر يستخدمه.</div>
+            </div>
+            <button id="siteGateBtn" onclick="toggleSiteGate()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">اقفل الموقع</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1909,7 +1928,7 @@ function accSignIn(){
     else accStatus('التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني.', 'err');
   }).catch(function(e){
     const c = (e && e.code) || '';
-    if (c === 'app/site-full') accStatus((e && e.userMsg) || errText(e), 'err');
+    if (c === 'app/site-full' || c === 'app/site-closed') accStatus((e && e.userMsg) || errText(e), 'err');
     else if (c === 'auth/wrong-password') accStatus('كلمة السر غلط للحساب ده. جرّب تاني، أو دوس «نسيت كلمة السر؟».', 'err');
     else accStatus(errText(e), 'err');
   }).then(function(){
@@ -1998,6 +2017,29 @@ function renderAdminAdmins(){
   box.innerHTML = rows.join('');
   const addWrap = document.getElementById('adminAdminsAdd');
   if (addWrap) addWrap.style.display = owner ? 'block' : 'none';
+  renderSiteGate();
+}
+
+// ===== قفل الموقع: الزرار بيقلب catalog/site.closed =====
+function renderSiteGate(){
+  const t = document.getElementById('siteGateState');
+  const b = document.getElementById('siteGateBtn');
+  const closed = !!(window.__siteGate && window.__siteGate.closed());
+  if (t) t.textContent = closed ? 'مقفول (حسابك والمشرفين بس)' : 'شغال للكل';
+  if (b) b.textContent = closed ? 'افتح الموقع للكل' : 'اقفل الموقع';
+}
+async function toggleSiteGate(){
+  if (!window.__siteGate || !window.__siteGate.set) return showToast('جرّب تحديث الصفحة الأول.');
+  const now = window.__siteGate.closed();
+  if (!now && !confirm('تقفل الموقع على كل الناس ما عدا حسابك وحسابات المشرفين؟')) return;
+  try {
+    await window.__siteGate.set(!now);
+    renderSiteGate();
+    showToast(now ? '✅ الموقع اتفتح للكل تاني.' : '🔒 الموقع اتقفل. حسابك شغال عادي.');
+  } catch (e) { showToast('مقدرتش أغيّر الحالة. جرّب من Firebase console.'); }
+}
+function closedLogout(){
+  if (window.__auth && window.__auth.signOut) window.__auth.signOut();
 }
 async function addAdminEmail(){
   const inp = document.getElementById('newAdminEmail');
@@ -5852,6 +5894,7 @@ const ERR = {
   'auth/too-many-requests': 'محاولات كتير، استنى شوية وجرّب تاني.',
   'auth/network-request-failed': 'مفيش نت دلوقتي.',
   'app/site-full': 'الموقع وصل للحد الأقصى ومش بنقبل تسجيل جديد دلوقتي. لو عندك حساب قديم دوس دخول.',
+  'app/site-closed': 'الموقع مقفول مؤقتًا للصيانة. مش بنقبل حسابات جديدة دلوقتي، جرّب تاني بعد شوية.',
   'auth/operation-not-allowed': 'الدخول بالإيميل مش مفعّل في Firebase (Authentication ← Sign-in method ← Email/Password).',
   'permission-denied': 'القواعد في Firestore مش مظبوطة. الصق ملف القواعد وانشره.',
   'unavailable': 'مفيش اتصال بالسيرفر دلوقتي، البيانات محفوظة على الجهاز وهتتزامن لما النت يرجع.'
@@ -5911,6 +5954,12 @@ function siteFullErr(){
   e.userMsg = 'الموقع وصل للحد الأقصى (' + lastCap + ' حساب) ومش بنقبل تسجيل جديد دلوقتي. لو عندك حساب قديم دوس دخول.';
   return e;
 }
+function siteClosedErr(){
+  const e = new Error('site-closed');
+  e.code = 'app/site-closed';
+  e.userMsg = 'الموقع مقفول مؤقتًا للصيانة. مش بنقبل حسابات جديدة دلوقتي، جرّب تاني بعد شوية.';
+  return e;
+}
 window.__auth = {
   signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
   // One press: sign in, and if this email has no account yet, create it and sign in.
@@ -5922,6 +5971,7 @@ window.__auth = {
       const noAccount = (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials');
       if (!noAccount) throw e;
       return signupOpen().then(function(open){
+        if (siteClosed) throw siteClosedErr();
         if (!open) throw siteFullErr();
         return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){
           recordSignup(cred.user.uid);
@@ -5937,7 +5987,7 @@ window.__auth = {
         });
       });
     }),
-  signUp: (email, pass, remember) => persistFor(remember).then(() => signupOpen()).then(function(open){ if (!open) throw siteFullErr(); return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){ recordSignup(cred.user.uid); return cred; }); }),
+  signUp: (email, pass, remember) => persistFor(remember).then(() => signupOpen()).then(function(open){ if (siteClosed) throw siteClosedErr(); if (!open) throw siteFullErr(); return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){ recordSignup(cred.user.uid); return cred; }); }),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('لو الإيميل ده حقيقي هتلاقي لينك تغيير كلمة السر عليه (شوف الـSpam كمان). لو الإيميل وهمي مش هيوصلك حاجة، فاحفظ كلمة السر.', 'ok'))
     .catch(e => st(errText(e), 'err')),
@@ -5960,6 +6010,62 @@ window.__admins = {
 };
 
 const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
+
+// ===== قفل الموقع =====
+// الحالة في Firestore: catalog/site = { closed: true/false, allow: [إيميلات], updatedAt, by }
+// closed = true ‏الموقع مقفول على الكل ما عدا حساب عماد (OWNER_EMAIL) وحسابات المشرفين وأي إيميل في allow.
+// الوثيقة بتتقرأ من غير تسجيل دخول، وكتابتها للمالك والمشرفين بس (Firestore rules).
+const SITE_DOC = doc(db, 'catalog', 'site');
+let siteClosed = false, siteAllow = [], siteBlocked = false, siteKnown = false, unsubSite = null;
+
+function gateAllowed(myEmail){
+  const em = String(myEmail || '').toLowerCase();
+  if (!em) return false;
+  if (em === OWNER_EMAIL) return true;
+  if (siteAllow.indexOf(em) !== -1) return true;
+  return adminEmails.indexOf(em) !== -1;
+}
+function applySiteFlag(data){
+  siteClosed = !!(data && data.closed === true);
+  siteAllow = Array.isArray(data && data.allow) ? data.allow.map(function(x){ return String(x).trim().toLowerCase(); }) : [];
+}
+async function readSiteFlag(fromServer){
+  try {
+    const sn = fromServer ? await getDocFromServer(SITE_DOC) : await getDoc(SITE_DOC);
+    applySiteFlag(sn.exists() ? sn.data() : null);
+    siteKnown = true;
+  } catch (e) {
+    if (fromServer) { try { const sn2 = await getDoc(SITE_DOC); applySiteFlag(sn2.exists() ? sn2.data() : null); } catch (e2) {} }
+  }
+  return siteClosed;
+}
+function showClosedScreen(){
+  siteBlocked = true;
+  if (unsubU) { try { unsubU(); } catch (e) {} unsubU = null; }
+  if (unsubC) { try { unsubC(); } catch (e) {} unsubC = null; }
+  clearTimeout(pushTimer); pushTimer = null;
+  try { window.__hub.useGuest(); } catch (e) {}
+  const el = document.getElementById('closedScreen');
+  if (el) el.classList.remove('hidden');
+}
+function hideClosedScreen(){
+  siteBlocked = false;
+  const el = document.getElementById('closedScreen');
+  if (el) el.classList.add('hidden');
+}
+window.__siteGate = {
+  closed: function(){ return !!siteClosed; },
+  allowed: function(){ return gateAllowed(auth && auth.currentUser ? (auth.currentUser.email || '') : ''); },
+  set: async function(v){
+    if (!isOwner) throw new Error('owner_only');
+    const data = { closed: !!v, updatedAt: Date.now(), by: (auth && auth.currentUser ? (auth.currentUser.email || '') : '') };
+    if (siteAllow.length) data.allow = siteAllow.slice();
+    await setDoc(SITE_DOC, data, { merge: true });
+    siteClosed = !!v;
+    return siteClosed;
+  }
+};
+
 const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations'];
 const SHARD_KEYS = ['quizzes','translations','summaries'];
 const SUM_SHARD_CHARS = 160000;
@@ -6112,6 +6218,7 @@ function setSyncBase(s){
 }
 function push(){
   if (!uref) return;
+  if (siteBlocked) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     pushTimer = null;
@@ -6292,6 +6399,17 @@ async function onLogin(user){
     }
   } catch (e) { adminsRef = null; }
   isOwner = isRealOwner || adminEmails.indexOf(myEmail) !== -1;
+  // قفل الموقع: غير حساب عماد والمشرفين بيشوف رسالة قصيرة ومش بيحمّل أي حاجة من الموقع
+  await readSiteFlag(true);
+  if (siteClosed && !gateAllowed(myEmail)) { showClosedScreen(); return; }
+  hideClosedScreen();
+  if (unsubSite) { try { unsubSite(); } catch (e) {} unsubSite = null; }
+  unsubSite = onSnapshot(SITE_DOC, function(sn){
+    applySiteFlag(sn.exists() ? sn.data() : null);
+    const em = (auth && auth.currentUser) ? (auth.currentUser.email || '') : '';
+    if (siteClosed && !gateAllowed(em)) showClosedScreen();
+    else if (!siteClosed && siteBlocked) location.reload();
+  }, function(){});
   window.__hub.setUser(user, isOwner);
   if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
   window.__hubLoading = true;
@@ -6412,14 +6530,19 @@ function onLogout(){
   if (unsubC) { unsubC(); unsubC = null; }
   uid = null; uref = null; cref = null; isOwner = false; remoteCat = null; remoteMine = null;
   clearTimeout(pushTimer); pushTimer = null;
+  if (unsubSite) { try { unsubSite(); } catch (e) {} unsubSite = null; }
   window.__hub.setUser(null, false);
   window.__hub.useGuest();
   st('تم تسجيل الخروج.', 'ok');
+  const decide = function(){ if (siteClosed) showClosedScreen(); else hideClosedScreen(); };
+  if (siteKnown) decide(); else readSiteFlag(true).then(decide);
 }
 
 if (auth) {
   onAuthStateChanged(auth, function(user){ if (user) onLogin(user); else onLogout(); });
   window.addEventListener('online', function(){ if (uid) push(); });
+  // اقرأ حالة القفل بدري عشان الزائر اللي مش مسجل يشوف الرسالة (onLogout بيستخدم النتيجة)
+  readSiteFlag(true);
 }
 </script>
 
@@ -6782,6 +6905,16 @@ function annFingerprint(t) {
   } catch (e) { /* no banner rather than a broken page */ }
 })();
 </script>
+
+<!-- شاشة القفل: بتظهر لما الموقع يبقى مقفول على حساب مش مسموح -->
+<div id="closedScreen" class="hidden" dir="rtl" role="alertdialog" aria-labelledby="closedTitle">
+  <div class="closed-card">
+    <div class="closed-ico" aria-hidden="true">🔒</div>
+    <h2 id="closedTitle" class="closed-title">الموقع مقفول مؤقتًا</h2>
+    <p class="closed-txt">مش هتقدر تستخدم الموقع دلوقتي. جرّب تاني بعد شوية.</p>
+    <button type="button" onclick="closedLogout()" class="closed-btn">تسجيل خروج</button>
+  </div>
+</div>
 </body>
 </html>
 
