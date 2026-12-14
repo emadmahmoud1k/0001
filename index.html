@@ -486,6 +486,21 @@
     .signin-pulse { animation: none; box-shadow: 0 0 0 2px rgba(232,194,87,.9); }
     .signin-bob { animation: none; }
   }
+  /* الكروت */
+  #cardsWin { position: fixed; inset: 0; z-index: 2147482900; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,9,8,.94); }
+  #cardsWin.hidden { display: none !important; }
+  .cards-panel { width: 100%; max-width: 560px; background: #1b1916; border: 1px solid rgba(232,194,87,.3); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; max-height: 92vh; }
+  .cards-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .cards-body { flex: 1; overflow-y: auto; }
+  .card-face { min-height: 240px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); padding: 18px; display: flex; flex-direction: column; gap: 10px; justify-content: center; text-align: center; cursor: pointer; }
+  .card-sec { font-size: 11px; color: rgba(232,194,87,.9); font-weight: 700; }
+  .card-q { font-size: 20px; font-weight: 800; color: #F5EEDD; line-height: 1.6; }
+  .card-a { font-size: 15px; color: rgba(255,255,255,.87); line-height: 1.9; text-align: right; }
+  .card-hint { font-size: 11px; color: rgba(255,255,255,.4); }
+  .cards-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .cards-btn { flex: 1; padding: 11px 8px; border-radius: 14px; background: rgba(255,255,255,.08); color: #F2E8D5; font-weight: 700; font-size: 13px; border: 0; cursor: pointer; font-family: inherit; }
+  .cards-btn.primary { background: rgba(232,194,87,.22); color: #FDE68A; }
+
   /* خطة المراجعة يوم بيوم */
   .plan-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07); }
   .plan-row.today { background: rgba(232,194,87,.10); border-color: rgba(232,194,87,.45); }
@@ -624,6 +639,7 @@
       <button onclick="showSection('home')" class="nav-item active" data-nav="home">الرئيسية</button>
       <button onclick="showSection('ai')" class="nav-item" data-nav="ai">المساعد</button>
       <button onclick="showSection('summaries')" class="nav-item" data-nav="summaries">الملخصات</button>
+      <button onclick="showSection('cards')" class="nav-item" data-nav="cards">كروت</button>
       <button onclick="showSection('solutions')" class="nav-item" data-nav="solutions">الحل</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
       <button onclick="showSection('essay')" class="nav-item" data-nav="essay">أسئلة مقالي</button>
@@ -649,6 +665,7 @@
     <button onclick="showSection('home')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="home">الرئيسية</button>
     <button onclick="showSection('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="ai">المساعد</button>
     <button onclick="showSection('summaries')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="summaries">الملخصات</button>
+    <button onclick="showSection('cards')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="cards">كروت</button>
     <button onclick="showSection('solutions')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="solutions">الحل</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
     <button onclick="showSection('essay')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="essay">أسئلة مقالي</button>
@@ -1151,6 +1168,16 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="section-cards" class="hidden fade-in">
+    <div class="mb-6">
+      <h2 class="text-3xl font-bold gradient-text">كروت</h2>
+      <p class="text-white/60 text-sm mt-1">كارت سؤال وجواب من ملخص كل محاضرة — دوس على الكارت تشوف الإجابة</p>
+    </div>
+    <div class="glass rounded-2xl p-3 mb-4 text-xs text-white/55 leading-6">نسخة تجريبية على مادة <b>Medical Surgical</b>. كل كارت مأخوذ من نص الملخص نفسه، ومفيش كارت من عندنا.</div>
+    <div id="cardsList" class="grid md:grid-cols-2 gap-3"></div>
   </section>
 
   <!-- SUMMARIES SECTION -->
@@ -1867,6 +1894,7 @@ function showSection(name){
   if (name === 'mistakes') renderMistakes();
   if (name === 'essay') renderEssay();
   if (name === 'home') { updateStats(); renderExam(); }
+  if (name === 'cards') { renderCards(); }
 }
 
 function renderAll(){
@@ -5123,6 +5151,76 @@ function markDone(id){
   showToast('🎉 تم تسجيل إنجازك!');
 }
 
+// ===== كروت: سؤال وجواب من نص الملخص =====
+// نسخة تجريبية على مادة Medical Surgical. الكروت بتتكوّن من بنود الملخص اللي فيها ":"
+// (المصطلح: التعريف) — السؤال هو المصطلح زي ما هو مكتوب، والإجابة هي نص التعريف نفسه.
+const CARDS_SAMPLE_GROUP = 'mxao5tob91lvk';
+let cardDeck = [], cardIdx = 0, cardShown = false;
+function cardsForLecture(lectureId){
+  const all = getData().summaries || [];
+  const s = all.find(function(x){ return x.lectureId === lectureId && x.lang === 'ar'; }) ||
+            all.find(function(x){ return x.lectureId === lectureId; });
+  if (!s) return [];
+  const out = [];
+  let sec = '';
+  String(s.text || '').split('\n').forEach(function(line){
+    const t = line.trim();
+    if (!t) return;
+    if (t.charAt(0) === '■') { sec = t.replace(/^■\s*/, ''); return; }
+    if (t.charAt(0) !== '•') return;
+    const body = t.replace(/^•\s*/, '');
+    const i = body.indexOf(':');
+    if (i < 3) return;
+    const term = body.slice(0, i).trim();
+    let def = body.slice(i + 1).trim();
+    def = def.replace(/[.\u06D4]\s*$/, '');
+    if (term.length < 3 || def.length < 12) return;
+    out.push({ q: term, a: def, sec: sec });
+  });
+  return out;
+}
+function renderCards(){
+  const host = document.getElementById('cardsList');
+  if (!host) return;
+  const d = getData();
+  const lecs = sortLectures((d.lectures || []).filter(function(l){ return l.groupId === CARDS_SAMPLE_GROUP; }));
+  if (!lecs.length) { host.innerHTML = '<div class="text-sm text-white/50 p-3">المحاضرات لسه بتتحمل...</div>'; return; }
+  host.innerHTML = lecs.map(function(l){
+    const n = cardsForLecture(l.id).length;
+    return '<button type="button" onclick="openCards(\'' + l.id + '\')" class="glass rounded-2xl p-4 text-right' + (n ? ' card-hover' : ' opacity-50') + '"' + (n ? '' : ' disabled') + '>' +
+      '<div class="font-bold text-sm pt">' + esc(l.title) + '</div>' +
+      '<div class="text-xs text-white/55 mt-2">' + (n ? ('🃏 ' + n + ' كارت') : 'مفيش كروت من الملخص') + '</div>' +
+      '</button>';
+  }).join('');
+}
+function openCards(id){
+  cardDeck = cardsForLecture(id);
+  if (!cardDeck.length) return showToast('مفيش كروت من الملخص ده.');
+  cardIdx = 0; cardShown = false;
+  const l = (getData().lectures || []).find(function(x){ return x.id === id; });
+  const t = document.getElementById('cardsTitle');
+  if (t) t.textContent = l ? l.title : 'كروت';
+  const w = document.getElementById('cardsWin');
+  if (w) w.classList.remove('hidden');
+  drawCard();
+}
+function drawCard(){
+  const b = document.getElementById('cardsBody');
+  const s = document.getElementById('cardsSub');
+  const c = cardDeck[cardIdx] || {};
+  if (s) s.textContent = (cardIdx + 1) + ' / ' + cardDeck.length;
+  if (!b) return;
+  b.innerHTML = '<div class="card-face" onclick="cardFlip()">' +
+    (c.sec ? '<div class="card-sec">' + esc(c.sec) + '</div>' : '') +
+    '<div class="card-q">' + esc(c.q) + '</div>' +
+    (cardShown ? '<div class="card-a">' + esc(c.a) + '</div>' : '<div class="card-hint">دوس على الكارت تشوف الإجابة</div>') +
+    '</div>';
+}
+function cardFlip(){ cardShown = !cardShown; drawCard(); }
+function cardNext(){ if (cardIdx < cardDeck.length - 1) { cardIdx++; cardShown = false; drawCard(); } }
+function cardPrev(){ if (cardIdx > 0) { cardIdx--; cardShown = false; drawCard(); } }
+function closeCards(){ const w = document.getElementById('cardsWin'); if (w) w.classList.add('hidden'); }
+
 // ===== خطة المراجعة يوم بيوم =====
 // الصفوف بتتكتب هنا: { d: 'YYYY-MM-DD', subject: '...', topic: '...', hours: 2 }
 const PLAN_ROWS = [
@@ -7030,6 +7128,25 @@ function annFingerprint(t) {
   } catch (e) { /* no banner rather than a broken page */ }
 })();
 </script>
+
+<!-- نافذة الكروت -->
+<div id="cardsWin" class="hidden" dir="rtl" role="dialog" aria-label="كروت">
+  <div class="cards-panel">
+    <div class="cards-head">
+      <div class="min-w-0">
+        <div id="cardsTitle" class="font-bold text-sm truncate">كروت</div>
+        <div id="cardsSub" class="text-xs text-white/55 mt-1"></div>
+      </div>
+      <button type="button" onclick="closeCards()" class="text-2xl text-white/60 hover:text-white shrink-0">✕</button>
+    </div>
+    <div id="cardsBody" class="cards-body"></div>
+    <div class="cards-actions">
+      <button type="button" onclick="cardPrev()" class="cards-btn">السابق</button>
+      <button type="button" onclick="cardFlip()" class="cards-btn primary">اقلب الكارت</button>
+      <button type="button" onclick="cardNext()" class="cards-btn">التالي</button>
+    </div>
+  </div>
+</div>
 
 <!-- شاشة القفل: بتظهر لما الموقع يبقى مقفول على حساب مش مسموح -->
 <div id="closedScreen" class="hidden" dir="rtl" role="alertdialog" aria-labelledby="closedTitle">
