@@ -2041,6 +2041,18 @@ async function toggleSiteGate(){
 function closedLogout(){
   if (window.__auth && window.__auth.signOut) window.__auth.signOut();
 }
+function closedLogin(){
+  const el = document.getElementById('closedScreen');
+  if (el) el.classList.add('hidden');
+  try { if (typeof openAccountModal === 'function') openAccountModal(); } catch (e) {}
+  setTimeout(function(){
+    const u = window.__auth && window.__auth.email ? window.__auth.email() : '';
+    if (!u && window.__siteGate && window.__siteGate.closed()) {
+      const s = document.getElementById('closedScreen');
+      if (s) s.classList.remove('hidden');
+    }
+  }, 25000);
+}
 async function addAdminEmail(){
   const inp = document.getElementById('newAdminEmail');
   const email = ((inp && inp.value) || '').trim().toLowerCase();
@@ -6045,6 +6057,8 @@ function showClosedScreen(){
   if (unsubC) { try { unsubC(); } catch (e) {} unsubC = null; }
   clearTimeout(pushTimer); pushTimer = null;
   try { window.__hub.useGuest(); } catch (e) {}
+  const lo = document.getElementById('closedLogoutBtn');
+  if (lo) lo.style.display = uid ? '' : 'none';
   const el = document.getElementById('closedScreen');
   if (el) el.classList.remove('hidden');
 }
@@ -6912,7 +6926,8 @@ function annFingerprint(t) {
     <div class="closed-ico" aria-hidden="true">🔒</div>
     <h2 id="closedTitle" class="closed-title">الموقع مقفول مؤقتًا</h2>
     <p class="closed-txt">مش هتقدر تستخدم الموقع دلوقتي. جرّب تاني بعد شوية.</p>
-    <button type="button" onclick="closedLogout()" class="closed-btn">تسجيل خروج</button>
+    <button type="button" onclick="closedLogin()" class="closed-btn">دخول بحساب مسموح</button>
+    <button type="button" id="closedLogoutBtn" onclick="closedLogout()" class="closed-btn" style="margin-top:10px">تسجيل خروج</button>
   </div>
 </div>
 </body>
