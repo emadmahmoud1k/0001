@@ -494,6 +494,7 @@
   .plan-subject { font-weight: 700; font-size: 13px; color: #FDE68A; }
   .plan-topic { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.7; margin-top: 2px; }
   .plan-hours { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 4px; }
+  .plan-sep { margin: 14px 0 6px; padding: 8px 12px; border-radius: 12px; background: rgba(232,194,87,.12); border: 1px dashed rgba(232,194,87,.45); color: #FDE68A; font-size: 12px; font-weight: 700; text-align: center; }
   .plan-empty { text-align: center; color: rgba(255,255,255,.55); font-size: 13px; padding: 18px 6px; line-height: 1.9; }
   @media (max-width: 420px) { .plan-row { grid-template-columns: 76px 1fr; } }
 
@@ -978,10 +979,11 @@
     <!-- خطة المراجعة يوم بيوم (PLAN_ROWS في آخر الملف) -->
     <div class="glass rounded-3xl p-4 md:p-6 mb-6">
       <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-        <h3 class="font-bold text-lg">خطة المراجعة يوم بيوم</h3>
+        <h3 class="font-bold text-lg">خطة مراجعة مقترحة</h3>
         <span class="text-xs text-white/50" id="planWindow"></span>
       </div>
       <div id="planList" class="space-y-2"></div>
+      <p class="text-[11px] text-white/40 mt-3 leading-6">دي خطة مقترحة مش الجدول الرسمي للجامعة ولا حاجة ملزمة — الساعات أهداف مقترحة، ولو يوم ضاع رحّل الباقي.</p>
     </div>
 
     <div id="weekGridCard" class="glass rounded-3xl p-6 overflow-x-auto">
@@ -5123,7 +5125,19 @@ function markDone(id){
 
 // ===== خطة المراجعة يوم بيوم =====
 // الصفوف بتتكتب هنا: { d: 'YYYY-MM-DD', subject: '...', topic: '...', hours: 2 }
-const PLAN_ROWS = [];
+const PLAN_ROWS = [
+  { d: '2026-12-14', subject: 'ميديكال سيرجيكال', topic: 'راجع Heart Failure و Asthma و Pneumonia من الملخص؛ لو فيه محاضرة لسه مخلصتهاش ابدأ بيها', hours: '1 ساعة مساءً' },
+  { d: '2026-12-15', subject: 'ميديكال سيرجيكال', topic: 'كويز وبنك الغلطات، وبعدهم الأسئلة القصيرة في تاب الفاينل', hours: '2 ساعة مساءً' },
+  { d: '2026-12-16', subject: 'جينيرال ميديسين', topic: 'مراجعة أولى من الملخصات، ابدأ بالمواضيع الأضعف', hours: '2 ساعة مساءً' },
+  { d: '2026-12-17', subject: 'جينيرال ميديسين', topic: 'حل كويزات وراجع الغلطات', hours: '2 ساعة مساءً' },
+  { d: '2026-12-18', subject: 'باثولوجي', topic: 'مراجعة Neoplasia والأنيميا؛ أي محاضرة جديدة بس لو متأكد إنها لسه فاضلة', hours: '2 ساعة مساءً' },
+  { d: '2026-12-19', subject: 'باثولوجي', topic: 'كمّل أهم الموضوعات وحل كويزات', hours: '3 ساعات بعد الرجوع والراحة' },
+  { d: '2026-12-20', subject: 'فارماكولوجي + تثقيف صحي', topic: 'مراجعة فارما سريعة، وبعدها تثقيف صحي 1-3 حسب الوقت', hours: '3 ساعات بعد الرجوع والراحة' },
+  { d: '2026-12-21', subject: 'تواصل + إعادة تأهيل', topic: 'ابدأ بتواصل؛ الهدف تواصل 1-3 وتأهيل 1-2، والباقي يترحل لو الوقت ميسمحش', hours: '2 ساعة مساءً' },
+  { d: '2026-12-22', subject: 'إعادة تأهيل + وقت لحاق', topic: 'تأهيل 3-4 أو أهم حاجة اترحلت', hours: '2 ساعة مساءً' },
+  { d: '2026-12-23', subject: 'سايكولوجي + مراجعة خفيفة', topic: 'سايكولوجي الأول، وبعدها مراجعة خفيفة لبنك غلطات مواد الأولوية', hours: '1.5 ساعة مساءً' },
+  { d: '2026-12-24', subject: 'بداية امتحانات النظري', topic: 'مواعيد المواد مش مؤكدة؛ اتبع جدول الجامعة', hours: 'غير محددة', exam: 1 }
+];
 const PLAN_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PLAN_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function planTodayISO(){
@@ -5144,16 +5158,17 @@ function renderPlan(){
   const today = planTodayISO();
   const rows = PLAN_ROWS.slice().sort(function(a, b){ return String(a.d).localeCompare(String(b.d)); });
   host.innerHTML = rows.map(function(r){
+    const sep = r.exam ? '<div class="plan-sep">من هنا بداية امتحانات النظري — لسه مش جدول، اتبع جدول الجامعة</div>' : '';
     const parts = String(r.d).split('-');
     const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     const dayName = PLAN_DAYS[dt.getDay()];
     const dateTxt = Number(parts[2]) + ' ' + PLAN_MONTHS[Number(parts[1]) - 1];
     const isToday = r.d === today;
-    return '<div class="plan-row' + (isToday ? ' today' : '') + '">' +
+    return sep + '<div class="plan-row' + (isToday ? ' today' : '') + '">' +
       '<div><div class="plan-day">' + esc(dayName) + (isToday ? ' · النهاردة' : '') + '</div><div class="plan-date">' + esc(dateTxt) + '</div></div>' +
       '<div><div class="plan-subject">' + esc(r.subject || '') + '</div>' +
       '<div class="plan-topic">' + esc(r.topic || '') + '</div>' +
-      (r.hours ? '<div class="plan-hours">⏱️ حوالي ' + esc(String(r.hours)) + ' ساعة</div>' : '') +
+      (r.hours ? '<div class="plan-hours">⏱️ ' + esc(String(r.hours)) + '</div>' : '') +
       '</div></div>';
   }).join('');
   if (win) {
