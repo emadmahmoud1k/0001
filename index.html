@@ -2194,7 +2194,7 @@ function openQuickAdd(){
   const d = getData();
   const sel = document.getElementById('qaGroup');
   sel.innerHTML = '<option value="">بدون مادة</option>' +
-    (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+    (d.groups || []).filter(function(g){ return (d.lectures || []).some(function(l){ return l.groupId === g.id; }); }).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
   document.getElementById('qaTitle').value = '';
   const fi = document.getElementById('qaFiles');
   fi.value = '';
@@ -2618,6 +2618,26 @@ const NOT_IN_FINAL = { 'mxamni7xjb4aa': 1, 'mxamni7xmz18i': 1, 'mxamni7xjj46x': 
 const NOT_IN_FINAL_TXT = 'مش معانا في الفاينل';
 function notFinalNote(id){ return NOT_IN_FINAL[id] ? '<div class="not-final">' + NOT_IN_FINAL_TXT + '</div>' : ''; }
 
+// ترتيب المحاضرات بالأرقام اللي في أول اسم المحاضرة (1, 2, 3 …) وبياخد باله من "7 (2)"
+function lecOrderKey(title){
+  const m = String(title || '').match(/^\s*(\d+)\s*(?:\((\d+)\))?/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2] || 0)];
+}
+function sortLectures(arr){
+  const list = (arr || []).slice();
+  const pos = new Map();
+  list.forEach(function(l, i){ pos.set(l, i); });
+  list.sort(function(a, b){
+    const ka = lecOrderKey(a && a.title), kb = lecOrderKey(b && b.title);
+    if (ka && kb) { if (ka[0] !== kb[0]) return ka[0] - kb[0]; if (ka[1] !== kb[1]) return ka[1] - kb[1]; }
+    else if (ka) return -1;
+    else if (kb) return 1;
+    return (pos.get(a) || 0) - (pos.get(b) || 0);
+  });
+  return list;
+}
+
 function renderLectures(){
   const data = getData();
   const searchEl = document.getElementById('searchLecture');
@@ -2635,7 +2655,7 @@ function renderLectures(){
       </button>`;
     }).join('')}`;
 
-  let lectures = data.lectures;
+  let lectures = sortLectures(data.lectures);
   if (currentGroupFilter !== 'all') lectures = lectures.filter(l => l.groupId === currentGroupFilter);
   if (search) lectures = lectures.filter(l => (l.title || '').toLowerCase().includes(search) || (l.teacher || '').toLowerCase().includes(search));
 
@@ -3809,7 +3829,7 @@ function solRecords(){
 function solRefreshSelects(){
   const d = getData();
   const gs = document.getElementById('solGroup');
-  if (gs) gs.innerHTML = '<option value="">كل المواد</option>' + (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+  if (gs) gs.innerHTML = '<option value="">كل المواد</option>' + (d.groups || []).filter(function(g){ return (d.lectures || []).some(function(l){ return l.groupId === g.id; }); }).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
   const ls = document.getElementById('solLecture');
   if (ls) ls.innerHTML = '<option value="">بدون محاضرة معينة</option>' + (d.lectures || []).map(function(l){ return '<option value="' + l.id + '">' + esc(l.title) + '</option>'; }).join('');
 }
@@ -4268,11 +4288,11 @@ function renderSummaries(){
   const q = ((qEl && qEl.value) || '').trim().toLowerCase();
   const sums = d.summaries || [];
   const groups = d.groups || [];
-  const rows = (d.lectures || []).filter(function(l){
+  const rows = sortLectures((d.lectures || []).filter(function(l){
     if (!q) return true;
     const g = groups.find(function(x){ return x.id === l.groupId; });
     return (String(l.title || '') + ' ' + (g ? g.name : '')).toLowerCase().indexOf(q) >= 0;
-  });
+  }));
   const byGroup = {};
   rows.forEach(function(l){ const k = l.groupId || ''; (byGroup[k] = byGroup[k] || []).push(l); });
   const blocks = [];
