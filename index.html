@@ -5196,7 +5196,13 @@ function cardsForLecture(lectureId){
     const type = cardTypeOf(sec, def);
     if (!type) return;                       // قسم مش من الأنواع المطلوبة → الكارت بيتشال
     const en = engTermOf(term);
-    out.push({ q: en || term, a: def, sec: sec, type: type, en: !!en });
+    const q = en || term;
+    // كارت سؤاله مقطوع (كلمة واحدة مش مصطلح) بيتشال — ما عدا قسم المصطلحات، فيه الكلمة الواحدة مصطلح حقيقي
+    const qClean = String(q).replace(/\([^)]*\)/g, '').trim();
+    const qWords = qClean.split(/\s+/).filter(Boolean);
+    const qLatin = /[A-Za-z]/.test(qClean);
+    if (type !== 'تعريف' && !qLatin && qWords.length < 2) return;
+    out.push({ q: q, a: def, sec: sec, type: type, en: !!en });
   });
   return out;
 }
