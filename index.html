@@ -2031,7 +2031,6 @@ function renderSiteGate(){
 async function toggleSiteGate(){
   if (!window.__siteGate || !window.__siteGate.set) return showToast('جرّب تحديث الصفحة الأول.');
   const now = window.__siteGate.closed();
-  if (!now && !confirm('تقفل الموقع على كل الناس ما عدا حساباتك انت؟')) return;
   try {
     await window.__siteGate.set(!now);
     renderSiteGate();
