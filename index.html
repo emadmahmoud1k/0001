@@ -1177,7 +1177,7 @@
       <h2 class="text-3xl font-bold gradient-text">كروت</h2>
       <p class="text-white/60 text-sm mt-1">كارت سؤال وجواب من ملخص كل محاضرة — دوس على الكارت تشوف الإجابة</p>
     </div>
-    <div class="text-xs text-white/50 mb-4 leading-6">🛠️ الكروت جاري العمل عليها — النسخة الحالية تجربة على <b class="text-white/70">Medical Surgical</b>.</div>
+    <div class="text-xs text-white/50 mb-4 leading-6">🛠️ الكروت جاري العمل عليها — النسخة الحالية تجربة على محاضرة واحدة: <b class="text-white/70">Heart Failure 9</b> (Medical Surgical).</div>
     <div id="cardsList" class="grid md:grid-cols-2 gap-3"></div>
   </section>
 
@@ -5156,27 +5156,24 @@ function markDone(id){
 // نسخة تجريبية على مادة Medical Surgical. الكروت بتتكوّن من بنود الملخص اللي فيها ":"
 // (المصطلح: التعريف) — السؤال هو المصطلح زي ما هو مكتوب، والإجابة هي نص التعريف نفسه.
 const CARDS_SAMPLE_GROUP = 'mxao5tob91lvk';
+const CARDS_ONLY_LECTURE = 'mxao5tobx8s3n';   // تجربة على محاضرة واحدة الأول (Heart Failure 9)
 let cardDeck = [], cardIdx = 0, cardShown = false;
 function cardTypeOf(sec, def){
-  const t = String(sec || '');
-  if (/مصطلح|تعريف/.test(t)) return 'تعريف';
-  if (/سبب|أسباب/.test(t)) return 'أسباب';
-  if (/أعراض|علامات|مظاهر/.test(t)) return 'أعراض وعلامات';
-  if (/مضاعف/.test(t)) return 'مضاعفات';
-  if (/تمريض|تدبير|علاج|تدخل|رعاية|تقييم|تخطيط|خطة|إدارة|تجهيز|أدوية/.test(t)) return 'تدبير وعلاج';
-  if (/رقم|أرقام/.test(t)) return 'أرقام';
+  const t = String(sec || '').toLowerCase();
+  if (/term|definition|تعريف|مصطلح/.test(t)) return 'تعريف';
+  if (/cause|risk|aetiol|etiol|سبب|أسباب/.test(t)) return 'أسباب';
+  if (/manifestation|symptom|sign|clinical|أعراض|علامات|مظاهر/.test(t)) return 'أعراض وعلامات';
+  if (/complication|مضاعف/.test(t)) return 'مضاعفات';
+  if (/management|treatment|nursing|intervention|care|assess|planning|drug|medicat|therap|تمريض|تدبير|علاج|تدخل|رعاية|تقييم|تخطيط|خطة|إدارة|تجهيز|أدوية/.test(t)) return 'تدبير وعلاج';
+  if (/number|value|dose|dosage|duration|رقم|أرقام/.test(t)) return 'أرقام';
   if (/[0-9\u0660-\u0669]/.test(String(def || ''))) return 'أرقام';
   return '';
 }
-function engTermOf(term){
-  const m = String(term || '').match(/\(([^)]*[A-Za-z][^)]*)\)/);
-  if (m) return m[1].trim();
-  const m2 = String(term || '').match(/[A-Za-z][A-Za-z0-9 ,\/\-'.]{2,}/);
-  return m2 ? m2[0].trim() : '';
-}
+const CARD_FRAGMENT_WORDS = { answer:1, answers:1, note:1, notes:1, definition:1, definitions:1, classification:1, types:1, causes:1, symptoms:1, complications:1, management:1, treatment:1, prevention:1, assessment:1, conclusion:1, summary:1, introduction:1, other:1, others:1 };
 function cardsForLecture(lectureId){
   const all = getData().summaries || [];
-  const s = all.find(function(x){ return x.lectureId === lectureId && x.lang === 'ar'; }) ||
+  // الكروت بتتبني من الملخص الإنجليزي للمحاضرة
+  const s = all.find(function(x){ return x.lectureId === lectureId && x.lang === 'en'; }) ||
             all.find(function(x){ return x.lectureId === lectureId; });
   if (!s) return [];
   const out = [];
@@ -5185,24 +5182,23 @@ function cardsForLecture(lectureId){
     const t = line.trim();
     if (!t) return;
     if (t.charAt(0) === '■') { sec = t.replace(/^■\s*/, ''); return; }
-    if (t.charAt(0) !== '•') return;
+    if (t.charAt(0) !== '•') {
+      // سطر مش نقطة = عنوان قسم في الملخص الإنجليزي
+      if (t.length < 90 && !/\.$/.test(t)) sec = t;
+      return;
+    }
     const body = t.replace(/^•\s*/, '');
     const k = body.indexOf(':');
     if (k < 3) return;
     const term = body.slice(0, k).trim();
-    let def = body.slice(k + 1).trim();
-    def = def.replace(/[.\u06D4]\s*$/, '');
+    let def = body.slice(k + 1).trim().replace(/[.]\s*$/, '');
     if (term.length < 3 || def.length < 12) return;
     const type = cardTypeOf(sec, def);
-    if (!type) return;                       // قسم مش من الأنواع المطلوبة → الكارت بيتشال
-    const en = engTermOf(term);
-    const q = en || term;
-    // كارت سؤاله مقطوع (كلمة واحدة مش مصطلح) بيتشال — ما عدا قسم المصطلحات، فيه الكلمة الواحدة مصطلح حقيقي
-    const qClean = String(q).replace(/\([^)]*\)/g, '').trim();
-    const qWords = qClean.split(/\s+/).filter(Boolean);
-    const qLatin = /[A-Za-z]/.test(qClean);
-    if (type !== 'تعريف' && !qLatin && qWords.length < 2) return;
-    out.push({ q: q, a: def, sec: sec, type: type, en: !!en });
+    if (!type) return;                              // قسم مش من الأنواع المطلوبة
+    const words = term.split(/\s+/).filter(Boolean);
+    if (words.length < 2 && CARD_FRAGMENT_WORDS[String(term).toLowerCase()]) return;   // كلمة مقطوعة
+    if (words.length < 2 && !/[A-Za-z]/.test(term)) return;
+    out.push({ q: term, a: def, sec: sec, type: type });
   });
   return out;
 }
@@ -5210,7 +5206,7 @@ function renderCards(){
   const host = document.getElementById('cardsList');
   if (!host) return;
   const d = getData();
-  const lecs = sortLectures((d.lectures || []).filter(function(l){ return l.groupId === CARDS_SAMPLE_GROUP; }));
+  const lecs = sortLectures((d.lectures || []).filter(function(l){ return l.groupId === CARDS_SAMPLE_GROUP && (!CARDS_ONLY_LECTURE || l.id === CARDS_ONLY_LECTURE); }));
   if (!lecs.length) { host.innerHTML = '<div class="text-sm text-white/50 p-3">المحاضرات لسه بتتحمل...</div>'; return; }
   host.innerHTML = lecs.map(function(l){
     const cs = cardsForLecture(l.id);
