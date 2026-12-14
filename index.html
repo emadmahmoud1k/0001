@@ -493,6 +493,7 @@
   .cards-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
   .cards-body { flex: 1; overflow-y: auto; }
   .card-face { min-height: 240px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); padding: 18px; display: flex; flex-direction: column; gap: 10px; justify-content: center; text-align: center; cursor: pointer; }
+  .card-type { display: inline-block; align-self: center; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 9px; background: rgba(232,194,87,.16); border: 1px solid rgba(232,194,87,.4); color: #FDE68A; }
   .card-sec { font-size: 11px; color: rgba(232,194,87,.9); font-weight: 700; }
   .card-q { font-size: 20px; font-weight: 800; color: #F5EEDD; line-height: 1.6; }
   .card-a { font-size: 15px; color: rgba(255,255,255,.87); line-height: 1.9; text-align: right; }
@@ -5156,6 +5157,23 @@ function markDone(id){
 // (المصطلح: التعريف) — السؤال هو المصطلح زي ما هو مكتوب، والإجابة هي نص التعريف نفسه.
 const CARDS_SAMPLE_GROUP = 'mxao5tob91lvk';
 let cardDeck = [], cardIdx = 0, cardShown = false;
+function cardTypeOf(sec, def){
+  const t = String(sec || '');
+  if (/مصطلح|تعريف/.test(t)) return 'تعريف';
+  if (/سبب|أسباب/.test(t)) return 'أسباب';
+  if (/أعراض|علامات|مظاهر/.test(t)) return 'أعراض وعلامات';
+  if (/مضاعف/.test(t)) return 'مضاعفات';
+  if (/تمريض|تدبير|علاج|تدخل|رعاية|تقييم|تخطيط|خطة|إدارة|تجهيز|أدوية/.test(t)) return 'تدبير وعلاج';
+  if (/رقم|أرقام/.test(t)) return 'أرقام';
+  if (/[0-9\u0660-\u0669]/.test(String(def || ''))) return 'أرقام';
+  return '';
+}
+function engTermOf(term){
+  const m = String(term || '').match(/\(([^)]*[A-Za-z][^)]*)\)/);
+  if (m) return m[1].trim();
+  const m2 = String(term || '').match(/[A-Za-z][A-Za-z0-9 ,\/\-'.]{2,}/);
+  return m2 ? m2[0].trim() : '';
+}
 function cardsForLecture(lectureId){
   const all = getData().summaries || [];
   const s = all.find(function(x){ return x.lectureId === lectureId && x.lang === 'ar'; }) ||
@@ -5169,13 +5187,16 @@ function cardsForLecture(lectureId){
     if (t.charAt(0) === '■') { sec = t.replace(/^■\s*/, ''); return; }
     if (t.charAt(0) !== '•') return;
     const body = t.replace(/^•\s*/, '');
-    const i = body.indexOf(':');
-    if (i < 3) return;
-    const term = body.slice(0, i).trim();
-    let def = body.slice(i + 1).trim();
+    const k = body.indexOf(':');
+    if (k < 3) return;
+    const term = body.slice(0, k).trim();
+    let def = body.slice(k + 1).trim();
     def = def.replace(/[.\u06D4]\s*$/, '');
     if (term.length < 3 || def.length < 12) return;
-    out.push({ q: term, a: def, sec: sec });
+    const type = cardTypeOf(sec, def);
+    if (!type) return;                       // قسم مش من الأنواع المطلوبة → الكارت بيتشال
+    const en = engTermOf(term);
+    out.push({ q: en || term, a: def, sec: sec, type: type, en: !!en });
   });
   return out;
 }
@@ -5186,10 +5207,15 @@ function renderCards(){
   const lecs = sortLectures((d.lectures || []).filter(function(l){ return l.groupId === CARDS_SAMPLE_GROUP; }));
   if (!lecs.length) { host.innerHTML = '<div class="text-sm text-white/50 p-3">المحاضرات لسه بتتحمل...</div>'; return; }
   host.innerHTML = lecs.map(function(l){
-    const n = cardsForLecture(l.id).length;
+    const cs = cardsForLecture(l.id);
+    const n = cs.length;
+    const by = {};
+    cs.forEach(function(c){ by[c.type] = (by[c.type] || 0) + 1; });
+    const breakdown = Object.keys(by).map(function(k){ return esc(k) + ' ' + by[k]; }).join(' · ');
     return '<button type="button" onclick="openCards(\'' + l.id + '\')" class="glass rounded-2xl p-4 text-right' + (n ? ' card-hover' : ' opacity-50') + '"' + (n ? '' : ' disabled') + '>' +
       '<div class="font-bold text-sm pt">' + esc(l.title) + '</div>' +
       '<div class="text-xs text-white/55 mt-2">' + (n ? ('🃏 ' + n + ' كارت') : 'مفيش كروت من الملخص') + '</div>' +
+      (breakdown ? '<div class="text-[11px] text-white/40 mt-1 leading-6">' + breakdown + '</div>' : '') +
       '</button>';
   }).join('');
 }
@@ -5211,6 +5237,7 @@ function drawCard(){
   if (s) s.textContent = (cardIdx + 1) + ' / ' + cardDeck.length;
   if (!b) return;
   b.innerHTML = '<div class="card-face" onclick="cardFlip()">' +
+    (c.type ? '<div class="card-type">' + esc(c.type) + '</div>' : '') +
     (c.sec ? '<div class="card-sec">' + esc(c.sec) + '</div>' : '') +
     '<div class="card-q">' + esc(c.q) + '</div>' +
     (cardShown ? '<div class="card-a">' + esc(c.a) + '</div>' : '<div class="card-hint">دوس على الكارت تشوف الإجابة</div>') +
