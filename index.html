@@ -5167,7 +5167,6 @@ function cardTypeOf(sec, def){
   if (/complication|مضاعف/.test(t)) return 'مضاعفات';
   if (/management|treatment|nursing|intervention|care|assess|planning|drug|medicat|therap|تمريض|تدبير|علاج|تدخل|رعاية|تقييم|تخطيط|خطة|إدارة|تجهيز|أدوية/.test(t)) return 'تدبير وعلاج';
   if (/number|value|dose|dosage|duration|رقم|أرقام/.test(t)) return 'أرقام';
-  if (/[0-9\u0660-\u0669]/.test(String(def || ''))) return 'أرقام';
   return '';
 }
 const CARD_FRAGMENT_WORDS = { answer:1, answers:1, note:1, notes:1, definition:1, definitions:1, classification:1, types:1, causes:1, symptoms:1, complications:1, management:1, treatment:1, prevention:1, assessment:1, conclusion:1, summary:1, introduction:1, other:1, others:1 };
