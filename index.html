@@ -484,6 +484,10 @@
     .signin-pulse { animation: none; box-shadow: 0 0 0 2px rgba(232,194,87,.9); }
     .signin-bob { animation: none; }
   }
+  /* ملاحظة "مش معانا في الفاينل" تحت المحاضرة */
+  .not-final { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 4px 10px; border-radius: 10px; background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.38); color: #FCA5A5; font-size: 12px; font-weight: 700; line-height: 1.6; }
+  .not-final::before { content: "🚫"; font-size: 12px; }
+
   /* شاشة قفل الموقع (catalog/site) */
   #closedScreen { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; background: #141210; }
   #closedScreen.hidden { display: none !important; }
@@ -2609,6 +2613,11 @@ function openDeckQ(id){
   if (m) m.classList.remove('hidden');
   if (b) b.scrollTop = 0;
 }
+// محاضرات مش داخلة في الفاينل (أول 4 محاضرات باثولوجي) — الملاحظة دي تحت المحاضرة نفسها
+const NOT_IN_FINAL = { 'mxamni7xjb4aa': 1, 'mxamni7xmz18i': 1, 'mxamni7xjj46x': 1, 'mxamni7xlxb7o': 1 };
+const NOT_IN_FINAL_TXT = 'مش معانا في الفاينل';
+function notFinalNote(id){ return NOT_IN_FINAL[id] ? '<div class="not-final">' + NOT_IN_FINAL_TXT + '</div>' : ''; }
+
 function renderLectures(){
   const data = getData();
   const searchEl = document.getElementById('searchLecture');
@@ -2652,6 +2661,7 @@ function renderLectures(){
           </div>
         </div>
         <h3 class="font-bold text-lg mb-2 pt">${esc(l.title)}</h3>
+        ${notFinalNote(l.id)}
         <div class="text-xs text-white/60 space-y-1">
           ${l.teacher ? '<div>👨‍🏫 ' + esc(l.teacher) + '</div>' : ''}
           ${l.duration ? '<div>⏱️ ' + esc(l.duration) + ' دقيقة</div>' : ''}
@@ -4810,6 +4820,7 @@ function openLecture(id){
       <div class="flex items-start justify-between mb-4 gap-3">
         <div>
           <h3 class="text-2xl font-bold mb-2 pt">${esc(l.title)}</h3>
+          ${notFinalNote(l.id)}
           <div class="flex gap-2 flex-wrap text-xs">
             ${group ? '<span class="px-2 py-1 rounded-lg" style="background:' + esc(group.color) + '33;color:' + esc(group.color) + '">📁 ' + esc(group.name) + '</span>' : ''}
             ${l.teacher ? '<span class="px-2 py-1 rounded-lg bg-white/10">👨‍🏫 ' + esc(l.teacher) + '</span>' : ''}
