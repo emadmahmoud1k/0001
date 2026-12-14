@@ -1475,7 +1475,7 @@
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-sm font-bold">حالة الموقع: <span id="siteGateState">شغال للكل</span></div>
-              <div class="text-xs text-white/60 mt-1 leading-6">لما تقفله، أي حساب غير حسابك وحسابات المشرفين هيشوف رسالة إن الموقع مقفول ومش هيقدر يستخدمه.</div>
+              <div class="text-xs text-white/60 mt-1 leading-6">لما تقفله، كل الحسابات غير حساباتك (ومشرفين الموقع كمان) هيشوفوا رسالة إن الموقع مقفول ومش هيقدروا يستخدموه.</div>
             </div>
             <button id="siteGateBtn" onclick="toggleSiteGate()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-sm">اقفل الموقع</button>
           </div>
@@ -2025,13 +2025,13 @@ function renderSiteGate(){
   const t = document.getElementById('siteGateState');
   const b = document.getElementById('siteGateBtn');
   const closed = !!(window.__siteGate && window.__siteGate.closed());
-  if (t) t.textContent = closed ? 'مقفول (حسابك والمشرفين بس)' : 'شغال للكل';
+  if (t) t.textContent = closed ? 'مقفول (حساباتك بس)' : 'شغال للكل';
   if (b) b.textContent = closed ? 'افتح الموقع للكل' : 'اقفل الموقع';
 }
 async function toggleSiteGate(){
   if (!window.__siteGate || !window.__siteGate.set) return showToast('جرّب تحديث الصفحة الأول.');
   const now = window.__siteGate.closed();
-  if (!now && !confirm('تقفل الموقع على كل الناس ما عدا حسابك وحسابات المشرفين؟')) return;
+  if (!now && !confirm('تقفل الموقع على كل الناس ما عدا حساباتك انت؟')) return;
   try {
     await window.__siteGate.set(!now);
     renderSiteGate();
@@ -6025,7 +6025,8 @@ const OWNER_EMAIL = 'emadmahmoud1k@gmail.com';
 
 // ===== قفل الموقع =====
 // الحالة في Firestore: catalog/site = { closed: true/false, allow: [إيميلات], updatedAt, by }
-// closed = true ‏الموقع مقفول على الكل ما عدا حساب عماد (OWNER_EMAIL) وحسابات المشرفين وأي إيميل في allow.
+// closed = true ‏الموقع مقفول على الكل ما عدا حساب عماد (OWNER_EMAIL) وأي إيميل في allow.
+// (المشرفين مش مسموح لهم وقت القفل.)
 // الوثيقة بتتقرأ من غير تسجيل دخول، وكتابتها للمالك والمشرفين بس (Firestore rules).
 const SITE_DOC = doc(db, 'catalog', 'site');
 let siteClosed = false, siteAllow = [], siteBlocked = false, siteKnown = false, unsubSite = null;
@@ -6034,8 +6035,7 @@ function gateAllowed(myEmail){
   const em = String(myEmail || '').toLowerCase();
   if (!em) return false;
   if (em === OWNER_EMAIL) return true;
-  if (siteAllow.indexOf(em) !== -1) return true;
-  return adminEmails.indexOf(em) !== -1;
+  return siteAllow.indexOf(em) !== -1;
 }
 function applySiteFlag(data){
   siteClosed = !!(data && data.closed === true);
