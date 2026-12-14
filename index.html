@@ -484,6 +484,17 @@
     .signin-pulse { animation: none; box-shadow: 0 0 0 2px rgba(232,194,87,.9); }
     .signin-bob { animation: none; }
   }
+  /* خطة المراجعة يوم بيوم */
+  .plan-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07); }
+  .plan-row.today { background: rgba(232,194,87,.10); border-color: rgba(232,194,87,.45); }
+  .plan-day { font-weight: 800; font-size: 13px; color: #F2E8D5; }
+  .plan-date { font-size: 11px; color: rgba(242,232,213,.55); margin-top: 2px; }
+  .plan-subject { font-weight: 700; font-size: 13px; color: #FDE68A; }
+  .plan-topic { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.7; margin-top: 2px; }
+  .plan-hours { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 4px; }
+  .plan-empty { text-align: center; color: rgba(255,255,255,.55); font-size: 13px; padding: 18px 6px; line-height: 1.9; }
+  @media (max-width: 420px) { .plan-row { grid-template-columns: 76px 1fr; } }
+
   /* ملاحظة "مش معانا في الفاينل" تحت المحاضرة */
   .not-final { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 4px 10px; border-radius: 10px; background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.38); color: #FCA5A5; font-size: 12px; font-weight: 700; line-height: 1.6; }
   .not-final::before { content: "🚫"; font-size: 12px; }
@@ -962,7 +973,16 @@
       <p class="text-white/60 text-sm mt-1">نظم أسبوعك بخطة واضحة</p>
     </div>
 
-    <div class="glass rounded-3xl p-6 overflow-x-auto">
+    <!-- خطة المراجعة يوم بيوم (PLAN_ROWS في آخر الملف) -->
+    <div class="glass rounded-3xl p-4 md:p-6 mb-6">
+      <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+        <h3 class="font-bold text-lg">خطة المراجعة يوم بيوم</h3>
+        <span class="text-xs text-white/50" id="planWindow"></span>
+      </div>
+      <div id="planList" class="space-y-2"></div>
+    </div>
+
+    <div id="weekGridCard" class="glass rounded-3xl p-6 overflow-x-auto">
       <div class="min-w-[700px]">
         <div class="grid grid-cols-8 gap-2 mb-3">
           <div class="text-sm text-white/60 p-2">الوقت</div>
@@ -5099,11 +5119,57 @@ function markDone(id){
   showToast('🎉 تم تسجيل إنجازك!');
 }
 
+// ===== خطة المراجعة يوم بيوم =====
+// الصفوف بتتكتب هنا: { d: 'YYYY-MM-DD', subject: '...', topic: '...', hours: 2 }
+const PLAN_ROWS = [];
+const PLAN_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const PLAN_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function planTodayISO(){
+  const n = new Date();
+  const mm = String(n.getMonth() + 1).padStart(2, '0');
+  const dd = String(n.getDate()).padStart(2, '0');
+  return n.getFullYear() + '-' + mm + '-' + dd;
+}
+function renderPlan(){
+  const host = document.getElementById('planList');
+  const win = document.getElementById('planWindow');
+  if (!host) return;
+  if (!PLAN_ROWS.length) {
+    host.innerHTML = '<div class="plan-empty">الجدول بيتجهز وهينزل هنا يوم بيوم — كل يوم بمواده واللي مطلوب فيه وعدد الساعات.</div>';
+    if (win) win.textContent = '';
+    return;
+  }
+  const today = planTodayISO();
+  const rows = PLAN_ROWS.slice().sort(function(a, b){ return String(a.d).localeCompare(String(b.d)); });
+  host.innerHTML = rows.map(function(r){
+    const parts = String(r.d).split('-');
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const dayName = PLAN_DAYS[dt.getDay()];
+    const dateTxt = Number(parts[2]) + ' ' + PLAN_MONTHS[Number(parts[1]) - 1];
+    const isToday = r.d === today;
+    return '<div class="plan-row' + (isToday ? ' today' : '') + '">' +
+      '<div><div class="plan-day">' + esc(dayName) + (isToday ? ' · النهاردة' : '') + '</div><div class="plan-date">' + esc(dateTxt) + '</div></div>' +
+      '<div><div class="plan-subject">' + esc(r.subject || '') + '</div>' +
+      '<div class="plan-topic">' + esc(r.topic || '') + '</div>' +
+      (r.hours ? '<div class="plan-hours">⏱️ حوالي ' + esc(String(r.hours)) + ' ساعة</div>' : '') +
+      '</div></div>';
+  }).join('');
+  if (win) {
+    const a = rows[0], b = rows[rows.length - 1];
+    const t = function(x){ const p = String(x).split('-'); return Number(p[2]) + ' ' + PLAN_MONTHS[Number(p[1]) - 1]; };
+    win.textContent = t(a.d) + ' → ' + t(b.d);
+  }
+}
+
 function renderSchedule(){
   const data = getData();
   const grid = document.getElementById('scheduleGrid');
   const days = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
   const timeSlots = ['صباحاً (8-12)','ظهراً (12-3)','عصراً (3-6)','مساءً (6-9)','ليلاً (9+)'];
+
+  const gridCard = document.getElementById('weekGridCard');
+  if (gridCard) gridCard.style.display = (data.schedule || []).length ? '' : 'none';
+  renderPlan();
 
   grid.innerHTML = timeSlots.map((slot, si) => {
     return `
