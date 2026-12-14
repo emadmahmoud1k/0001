@@ -6414,8 +6414,6 @@ async function onLogin(user){
   isOwner = isRealOwner || adminEmails.indexOf(myEmail) !== -1;
   // قفل الموقع: غير حساب عماد والمشرفين بيشوف رسالة قصيرة ومش بيحمّل أي حاجة من الموقع
   await readSiteFlag(true);
-  if (siteClosed && !gateAllowed(myEmail)) { showClosedScreen(); return; }
-  hideClosedScreen();
   if (unsubSite) { try { unsubSite(); } catch (e) {} unsubSite = null; }
   unsubSite = onSnapshot(SITE_DOC, function(sn){
     applySiteFlag(sn.exists() ? sn.data() : null);
@@ -6423,6 +6421,8 @@ async function onLogin(user){
     if (siteClosed && !gateAllowed(em)) showClosedScreen();
     else if (!siteClosed && siteBlocked) location.reload();
   }, function(){});
+  if (siteClosed && !gateAllowed(myEmail)) { showClosedScreen(); return; }
+  hideClosedScreen();
   window.__hub.setUser(user, isOwner);
   if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
   window.__hubLoading = true;
