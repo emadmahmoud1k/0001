@@ -643,7 +643,6 @@
       <button onclick="showSection('cards')" class="nav-item" data-nav="cards">كروت</button>
       <button onclick="showSection('solutions')" class="nav-item" data-nav="solutions">الحل</button>
       <button onclick="showSection('lectures')" class="nav-item" data-nav="lectures">المحاضرات</button>
-      <button onclick="showSection('essay')" class="nav-item" data-nav="essay">أسئلة مقالي</button>
       <button onclick="showSection('finals')" class="nav-item" data-nav="finals">الفاينل</button>
       <button onclick="showSection('progress')" class="nav-item" data-nav="progress">المتراكم</button>
       <button onclick="showSection('schedule')" class="nav-item" data-nav="schedule">الجدول</button>
@@ -669,7 +668,6 @@
     <button onclick="showSection('cards')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="cards">كروت</button>
     <button onclick="showSection('solutions')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="solutions">الحل</button>
     <button onclick="showSection('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="lectures">المحاضرات</button>
-    <button onclick="showSection('essay')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="essay">أسئلة مقالي</button>
     <button onclick="showSection('finals')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="finals">الفاينل</button>
     <button onclick="showSection('progress')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="progress">المتراكم</button>
     <button onclick="showSection('schedule')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="schedule">الجدول</button>
@@ -764,7 +762,7 @@
           <span>←</span>
         </div>
       </div>
-      <div onclick="showSection('essay')" class="glass rounded-3xl p-6 cursor-pointer card-hover">
+      <div onclick="showSection('finals')" class="glass rounded-3xl p-6 cursor-pointer card-hover">
         <div class="text-4xl mb-3">📝</div>
         <h3 class="text-xl font-bold mb-2">أسئلة مقالي</h3>
         <p class="text-sm text-white/60">الأسئلة المقالية المتوقعة وإجاباتها</p>
@@ -1131,16 +1129,7 @@
   </section>
 
   <!-- ESSAY QUESTIONS SECTION -->
-  <section id="section-essay" class="hidden fade-in">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
-      <div>
-        <h2 class="text-3xl font-bold gradient-text">أسئلة مقالي</h2>
-        <p class="text-white/60 text-sm mt-1">الأسئلة المقالية المتوقعة في الفاينل، وكل سؤال تحته إجابته</p>
-        <p id="essayCount" class="text-xs text-white/40 mt-1"></p>
-      </div>
-    </div>
-    <div id="essayList"></div>
-  </section>
+
 
   <!-- FINAL EXAM FILES SECTION -->
   <section id="section-finals" class="hidden fade-in">
@@ -1169,7 +1158,18 @@
         </div>
       </div>
     </div>
-  </section>
+      <!-- أسئلة مقالي (انتقلت هنا من تاب لوحده) -->
+    <div id="essayBlock" class="mt-8">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div>
+        <h2 class="text-2xl font-bold gradient-text mt-8">أسئلة مقالي</h2>
+        <p class="text-white/60 text-sm mt-1">الأسئلة المقالية المتوقعة في الفاينل، وكل سؤال تحته إجابته</p>
+        <p id="essayCount" class="text-xs text-white/40 mt-1"></p>
+      </div>
+    </div>
+    <div id="essayList"></div>
+    </div>
+</section>
 
   <!-- FLASHCARDS -->
   <section id="section-cards" class="hidden fade-in">
@@ -1893,7 +1893,8 @@ function showSection(name){
   if (name === 'files') renderFiles();
   if (name === 'solutions') renderSolutions();
   if (name === 'mistakes') renderMistakes();
-  if (name === 'essay') renderEssay();
+  if (name === 'essay') { showSection('finals'); return; }
+  if (name === 'finals') { renderEssay(); }
   if (name === 'home') { updateStats(); renderExam(); }
   if (name === 'cards') { renderCards(); }
 }
