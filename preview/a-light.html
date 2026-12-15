@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Hub — تصميم ١ (فاتح ونظيف)</title>
+<link rel="icon" type="image/svg+xml" href="../logo-icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{--bg:#F5F7FB;--card:#FFFFFF;--ink:#0F172A;--mut:#5B6B85;--line:#E5EAF2;--acc:#2563EB;--acc2:#0D9488}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:70px}
+.hd{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9}
+.lg{border-radius:12px;display:block}
+.hdt{display:flex;flex-direction:column;line-height:1.3}
+.hdt b{font-size:17px}
+.hdt span{font-size:11px;color:var(--mut)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:73px;z-index:8;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;font-size:12px;padding:7px 12px;border-radius:999px;color:var(--mut);text-decoration:none;background:#F1F4FA}
+.nav a.on{background:var(--acc);color:#fff;font-weight:700}
+.wrap{padding:18px 16px;max-width:520px;margin:0 auto}
+.hero{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.hero h1{font-size:23px;line-height:1.35;margin-bottom:8px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{font-size:13px;color:var(--mut);line-height:1.8}
+.people{font-size:11px;color:var(--mut);margin-top:10px;line-height:1.9}
+.people b{color:#B58900}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.stat b{display:block;font-size:24px;color:var(--acc);line-height:1.1}
+.stat span{font-size:11px;color:var(--mut)}
+h2.sec{font-size:15px;margin:22px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+h2.sec a{font-size:11px;color:var(--acc);text-decoration:none;font-weight:600}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(15,23,42,.05);text-decoration:none;color:inherit}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.sub .nm{font-size:12.5px;font-weight:600;line-height:1.4;flex:1}
+.sub .ct{font-size:12px;color:var(--mut);background:#F1F4FA;border-radius:8px;padding:2px 7px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.q .ic{font-size:20px}
+.q b{display:block;font-size:13.5px;margin:8px 0 4px}
+.q p{font-size:11.5px;color:var(--mut);line-height:1.7}
+.q .go{font-size:11px;color:var(--acc2);margin-top:8px;font-weight:600}
+.preview-note{position:fixed;bottom:0;left:0;right:0;background:#0F172A;color:#fff;font-size:11px;text-align:center;padding:9px}
+.preview-note a{color:#93C5FD}
+
+</style>
+</head>
+<body>
+<header class="hd"><img src="../logo-icon.svg" width="40" height="40" alt="Study Hub" class="lg"><div class="hdt"><b>Study Hub</b><span>مذاكرة أدبي — Emad Mahmoud</span></div></header><nav class="nav"><a class="on" href="../">الرئيسية</a><a class="" href="../">المساعد</a><a class="" href="../">الملخصات</a><a class="" href="../">الحل</a><a class="" href="../">المحاضرات</a><a class="" href="../">الفاينل</a><a class="" href="../">المتراكم</a><a class="" href="../">الجدول</a><a class="" href="../">لنكات الحل</a><a class="" href="../">الغلطات</a></nav>
+<div class="wrap">
+  <section class="hero">
+    <h1>ابدأ مذاكرتك <em>بأسلوب احترافي</em></h1>
+    <p>كل اللي محتاجه في مكان واحد — محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك</p>
+    <div class="people">مالك ومؤسس الموقع: <b>Emad Mahmoud</b><br>مشرفين الموقع: <b>Abdelrahman Elfergany</b> · <b>Ibrahim Mansour</b></div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b>88</b><span>محاضرة</span></div>
+    <div class="stat"><b>129</b><span>لنك حل</span></div>
+    <div class="stat"><b>17</b><span>حل</span></div>
+  </div>
+  <h2 class="sec"><span>المواد</span><a href="../">كل المحاضرات ←</a></h2>
+  <div class="subs"><a class="sub" href="../"><span class="dot" style="background:#6366f1"></span><span class="nm">باثولوجي</span><span class="ct">11</span></a><a class="sub" href="../"><span class="dot" style="background:#0ea5e9"></span><span class="nm">General Medicine</span><span class="ct">11</span></a><a class="sub" href="../"><span class="dot" style="background:#10b981"></span><span class="nm">Medical Surgical</span><span class="ct">12</span></a><a class="sub" href="../"><span class="dot" style="background:#f59e0b"></span><span class="nm">Rehabilitation</span><span class="ct">11</span></a><a class="sub" href="../"><span class="dot" style="background:#0ea5e9"></span><span class="nm">Communication</span><span class="ct">11</span></a><a class="sub" href="../"><span class="dot" style="background:#a855f7"></span><span class="nm">Health Education</span><span class="ct">10</span></a><a class="sub" href="../"><span class="dot" style="background:#f43f5e"></span><span class="nm">Pharmacology</span><span class="ct">4</span></a><a class="sub" href="../"><span class="dot" style="background:#ec4899"></span><span class="nm">Psychology</span><span class="ct">10</span></a><a class="sub" href="../"><span class="dot" style="background:#14b8a6"></span><span class="nm">العملي</span><span class="ct">8</span></a></div>
+  <h2 class="sec"><span>الوصول السريع</span></h2>
+  <div class="quick">
+    <a class="q" href="../"><div class="ic">📚</div><b>المحاضرات</b><p>تصفح كل المحاضرات والمجموعات</p><div class="go">استكشف ←</div></a>
+    <a class="q" href="../"><div class="ic">📝</div><b>أسئلة مقالي</b><p>الأسئلة المتوقعة وإجاباتها</p><div class="go">افتح ←</div></a>
+    <a class="q" href="../"><div class="ic">📊</div><b>تتبع المتراكم</b><p>سجل اللي خلصته وتابع تقدمك</p><div class="go">ابدأ ←</div></a>
+    <a class="q" href="../"><div class="ic">📅</div><b>جدول المذاكرة</b><p>خطة واضحة لأيام المراجعة</p><div class="go">شوف الجدول ←</div></a>
+  </div>
+</div>
+
+<div class="preview-note">نسخة تجريبية للتصميم — دي مش الصفحة الفعلية. <a href="../">ارجع للموقع</a></div>
+</body>
+</html>

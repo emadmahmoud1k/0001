@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Hub — تصميم احترافي (معاينة)</title>
+<link rel="icon" type="image/svg+xml" href="../logo-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#FAFAFA;--surface:#FFFFFF;--ink:#0B0B0F;--ink-2:#3F3F46;--muted:#71717A;--line:#E8E8EC;--accent:#0F766E;--accent-ink:#0B5F58;--accent-tint:#E6F2F0;--r:12px;--r-lg:16px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.i{flex:0 0 auto}
+.hdr{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.82);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:9px;display:block}
+.brand b{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.brand span{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.4}
+.hdr-actions{margin-inline-start:auto;display:flex;align-items:center;gap:4px}
+.iconbtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);border:1px solid transparent;background:none;cursor:pointer}
+.iconbtn:hover{background:#F1F1F4;border-color:var(--line)}
+.tabs{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:53px;z-index:19}
+.tabs-in{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;font-size:13px;color:var(--muted);padding:11px 10px;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.main{max-width:1180px;margin:0 auto;padding:var(--s3) 16px var(--s6)}
+.grid{display:grid;gap:var(--s2);grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:1.55fr 1fr;gap:var(--s3)}}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s3)}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--accent-ink);background:var(--accent-tint);border-radius:999px;padding:4px 10px;font-weight:500}
+.hero h1{font-size:26px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin:14px 0 8px;text-wrap:balance}
+.hero p{font-size:14px;color:var(--ink-2);line-height:1.85;max-width:46ch}
+.cta{display:flex;gap:8px;margin-top:var(--s2);flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 16px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-ink)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{background:#F7F7F9}
+@media(min-width:960px){.hero{padding:var(--s4)}.hero h1{font-size:32px}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:var(--s2)}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat .v{font-size:20px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.stat .l{font-size:11.5px;color:var(--muted)}
+.stat .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#F4F4F6;color:var(--ink-2)}
+.side{display:grid;gap:var(--s2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s2)}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-h h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.panel-h a{font-size:12px;color:var(--accent-ink);font-weight:500;display:inline-flex;align-items:center;gap:2px}
+.continue{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.panel .continue:first-of-type,.panel .panel-h + .continue{border-top:0}
+.continue .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#F4F4F6;color:var(--ink-2)}
+.continue .t{min-width:0;flex:1}
+.continue .t b{display:block;font-size:13px;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continue .t span{font-size:11.5px;color:var(--muted)}
+.continue .go{color:var(--muted)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:var(--s3) 0 10px}
+.sec-h h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.sec-h span{font-size:12px;color:var(--muted)}
+.subs{display:grid;gap:8px;grid-template-columns:1fr}
+@media(min-width:600px){.subs{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.subs{grid-template-columns:1fr 1fr 1fr}}
+.sub{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;transition:border-color .15s,transform .15s}
+.sub:hover{border-color:#D6D6DC;transform:translateY(-1px)}
+.sub .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub .nm{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.sub .ct{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.bar{height:3px;border-radius:999px;background:#EDEDF0;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.sub .meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:var(--s2)}
+@media(min-width:600px){.quick{grid-template-columns:repeat(4,1fr)}}
+.q{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.q:hover{border-color:#D6D6DC}
+.q .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#F4F4F6;color:var(--ink-2)}
+.q b{font-size:12.5px;font-weight:600}
+.q span{display:block;font-size:10.5px;color:var(--muted);line-height:1.5}
+.ftr{border-top:1px solid var(--line);margin-top:var(--s4);padding:var(--s3) 0 0}
+.ftr-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.ftr b{color:var(--ink-2);font-weight:600}
+.note{background:#0B0B0F;color:#FAFAFA;font-size:11.5px;text-align:center;padding:10px}
+.note a{color:#9BE3DA;text-decoration:underline;text-underline-offset:2px}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <a class="brand" href="../"><img src="../logo-icon.svg" alt="Study Hub"><span><b>Study Hub</b><span>مذاكرة أدبي — Emad Mahmoud</span></span></a>
+  <div class="hdr-actions">
+    <button class="iconbtn" aria-label="بحث"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="iconbtn" aria-label="إشعارات"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+    <button class="iconbtn" aria-label="حسابي"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  </div>
+</div></header>
+<div class="tabs"><div class="tabs-in"><a class="tab on" href="../">الرئيسية</a><a class="tab" href="../">المساعد</a><a class="tab" href="../">الملخصات</a><a class="tab" href="../">الحل</a><a class="tab" href="../">المحاضرات</a><a class="tab" href="../">الفاينل</a><a class="tab" href="../">المتراكم</a><a class="tab" href="../">الجدول</a><a class="tab" href="../">لنكات الحل</a><a class="tab" href="../">الغلطات</a></div></div>
+
+<main class="main">
+  <div class="grid">
+    <div>
+      <section class="hero">
+        <span class="eyebrow"><svg class="i " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg> خطة الفاينل جاهزة</span>
+        <h1>كل محاضراتك وملخصاتك وجدولك في مكان واحد</h1>
+        <p>٨٨ محاضرة على ٩ مواد، مع ١٢٩ لنك حل و١٧ حل كامل. افتح المحاضرة، شوف الملخص، وسجّل اللي خلصته.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="../">ابدأ المذاكرة <svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+          <a class="btn btn-ghost" href="../"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> شوف الجدول</a>
+        </div>
+      </section>
+      <div class="stats"><div class="stat"><div class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div><div class="v">88</div><div class="l">محاضرة</div></div></div><div class="stat"><div class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div><div><div class="v">129</div><div class="l">لنك حل</div></div></div><div class="stat"><div class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="v">17</div><div class="l">حل</div></div></div><div class="stat"><div class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></div><div><div class="v">0</div><div class="l">مكتمل</div></div></div></div>
+
+      <div class="sec-h"><h2>المواد</h2><span>٩ مواد · ٨٨ محاضرة</span></div>
+      <div class="subs"><a class="sub" href="../"><div class="top"><span class="nm">باثولوجي</span><span class="ct">11 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 11</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">General Medicine</span><span class="ct">11 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 11</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Medical Surgical</span><span class="ct">12 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 12</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Rehabilitation</span><span class="ct">11 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 11</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Communication</span><span class="ct">11 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 11</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Health Education</span><span class="ct">10 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 10</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Pharmacology</span><span class="ct">4 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 4</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">Psychology</span><span class="ct">10 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 10</span></div></a><a class="sub" href="../"><div class="top"><span class="nm">العملي</span><span class="ct">8 محاضرة</span></div><div class="bar"><i style="width:0%"></i></div><div class="meta"><span>0 مكتمل</span><span>من 8</span></div></a></div>
+
+      <div class="sec-h"><h2>الوصول السريع</h2></div>
+      <div class="quick">
+        <a class="q" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span><b>المحاضرات</b><span>٨٨ محاضرة</span></span></a>
+        <a class="q" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span><span><b>أسئلة مقالي</b><span>جوّه الفاينل</span></span></a>
+        <a class="q" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></span><span><b>المتراكم</b><span>تابع تقدمك</span></span></a>
+        <a class="q" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span><span><b>لنكات الحل</b><span>١٢٩ لنك</span></span></a>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-h"><h2>أكمل من حيث وقفت</h2><a href="../">الكل <svg class="i " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a></div>
+        <a class="continue" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span><span class="t"><b>Heart Failure 9</b><span>Medical Surgical</span></span><svg class="i go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a><a class="continue" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span><span class="t"><b>Asthma and Pneumonia 9</b><span>General Medicine</span></span><svg class="i go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a><a class="continue" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span><span class="t"><b>Change 9</b><span>Communication</span></span><svg class="i go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a><a class="continue" href="../"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span><span class="t"><b>Evaluation of health education 9</b><span>Health Education</span></span><svg class="i go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>حالتك النهاردة</h2></div>
+        <div class="continue"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t"><b>٠ من ٨٨ محاضرة خلصتها</b><span>ابدأ بأول محاضرة في خطتك</span></span></div>
+        <div class="continue"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="t"><b>الفاينل</b><span>خطة المراجعة محفوظة في تاب الجدول</span></span></div>
+        <div class="continue"><span class="ic"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span><span class="t"><b>١٧ حل متاح</b><span>افتح تاب الحل</span></span></div>
+      </div>
+    </aside>
+  </div>
+  <footer class="ftr"><div class="ftr-in">
+    <span>مالك ومؤسس الموقع: <b>Emad Mahmoud</b> · مشرفين: <b>Abdelrahman Elfergany</b> · <b>Ibrahim Mansour</b></span>
+    <span>Study Hub · ٢٠٢٦</span>
+  </div></footer>
+</main>
+<div class="note">دي معاينة تصميم — مش الموقع الفعلي. <a href="../">ارجع للموقع</a></div>
+
+</body>
+</html>

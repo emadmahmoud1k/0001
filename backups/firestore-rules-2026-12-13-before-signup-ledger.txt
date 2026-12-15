@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // المالك الأصلي ثابت هنا
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'emadmahmoud1k@gmail.com';
+    }
+
+    function adminsDoc() {
+      return /databases/$(database)/documents/config/admins;
+    }
+
+    function isAdmin() {
+      return isOwner() || (request.auth != null
+        && exists(adminsDoc())
+        && request.auth.token.email in get(adminsDoc()).data.emails);
+    }
+
+    // محتوى الموقع: أي حد يقرأ، والمشرفين بس يكتبوا
+    match /catalog/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // قائمة المشرفين: قراءة للمسجلين، وكتابة للمالك الأصلي بس
+    match /config/admins {
+      allow read: if request.auth != null;
+      allow write: if isOwner();
+    }
+
+    // بيانات كل طالب لنفسه
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

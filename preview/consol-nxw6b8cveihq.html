@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة: أربع تابات · Study Hub</title>
+<style>
+:root{--bg:#FAFAFA;--surface:#FFFFFF;--soft:#F4F4F6;--ink:#0B0B0F;--ink2:#3F3F46;--muted:#71717A;
+--line:#E8E8EC;--hdr:rgba(250,250,250,.9);--accent:#0F766E;--accent-ink:#0B5F58;--accent-tint:#E6F2F0;--accent-on:#fff;
+--ok:#047857;--warn:#B45309;color-scheme:light}
+html[data-theme="dark"]{--bg:#0B0B0F;--surface:#121216;--soft:#1A1A20;--ink:#F4F4F5;--ink2:#C7C7CD;--muted:#8A8A93;
+--line:#232329;--hdr:rgba(11,11,15,.86);--accent:#2DD4BF;--accent-ink:#5EEAD4;--accent-tint:rgba(45,212,191,.12);--accent-on:#062521;
+--ok:#34D399;--warn:#F59E0B;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.hdr{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px;display:block}
+.brand b{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.brand span{display:block;font-size:10.5px;color:var(--muted);line-height:1.4;white-space:nowrap}
+.actions{margin-inline-start:auto;display:flex;align-items:center;gap:6px}
+.tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:44px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);cursor:pointer;font-family:inherit;line-height:1}
+.tbtn i{font-style:normal;font-size:15px}
+.tbtn small{font-size:8.5px;font-weight:700}
+.iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:15px;cursor:pointer}
+.tabs{position:sticky;top:53px;z-index:19;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1100px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:11px 11px;white-space:nowrap;cursor:pointer;font-family:inherit}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.tab .ic{font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+.sub{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.sub::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px}
+.chip.on{background:var(--accent-tint);border-color:transparent;color:var(--accent-ink)}
+@media(max-width:520px){.sub{flex-wrap:wrap;overflow:visible;gap:5px}.chip{font-size:11.5px;padding:5px 9px;gap:4px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--accent-ink);background:var(--accent-tint);border-radius:999px;padding:4px 10px}
+h1{font-size:23px;line-height:1.3;letter-spacing:-.02em;font-weight:700;margin:12px 0 6px}
+.hero p{font-size:13.5px;color:var(--ink2);line-height:1.85}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.stat{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat .v{font-size:19px;font-weight:700;line-height:1.1}
+.stat .l{font-size:11px;color:var(--muted)}
+.stat .i{width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-size:15px}
+.sec-t{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px}
+.row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px}
+.row .nm{font-weight:700;font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ct{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-tint);color:var(--accent-ink);white-space:nowrap}
+.pill.g{background:rgba(4,120,87,.12);color:var(--ok)}
+.pill.w{background:rgba(180,83,9,.12);color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;border-radius:10px;padding:10px 14px;border:1px solid transparent;background:var(--accent);color:var(--accent-on);cursor:pointer;font-family:inherit;width:100%}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.note{background:var(--accent-tint);border:1px solid transparent;color:var(--accent-ink);border-radius:11px;padding:9px 12px;font-size:12px;font-weight:600;margin-bottom:10px}
+.thread{display:flex;gap:8px;margin-bottom:10px}
+.bubble{max-width:82%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.8;background:var(--soft);border:1px solid var(--line)}
+.bubble.me{margin-inline-start:auto;background:var(--accent);color:var(--accent-on);border-color:transparent}
+.composer{display:flex;gap:8px;margin-top:10px}
+.composer input{flex:1;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;color:var(--ink)}
+.tag{font-size:10.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-tint);border-radius:6px;padding:1px 7px}
+.board{display:grid;grid-template-columns:1fr;gap:10px}
+.boardcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.boardcard .top{padding:11px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.boardcard .prev{height:150px;background:repeating-linear-gradient(135deg,var(--soft),var(--soft) 10px,var(--surface) 10px,var(--surface) 20px);display:grid;place-items:center;color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--warn);background:rgba(180,83,9,.12);border-radius:999px;padding:2px 9px}
+.hide{display:none!important}
+.struct{padding:9px 0;border-bottom:1px solid var(--line)}
+.struct:last-child{border-bottom:0}
+.struct b{display:block;font-size:13.5px}
+.struct span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand">
+      <img src="../logo-icon.svg" alt="">
+      <div><b>Study Hub</b><span>Emad Mahmoud</span></div>
+    </div>
+    <div class="actions">
+      <button class="tbtn" id="tbtn" onclick="toggleTheme()"><i id="tico">🌙</i><small id="tlbl">دارك مود</small></button>
+      <button class="iconbtn" title="حسابي">👤</button>
+    </div>
+  </div>
+  <nav class="tabs"><div class="tabs-in" id="tabs">
+    <button class="tab on" data-t="home"><span class="ic">🏠</span>الرئيسية</button>
+    <button class="tab" data-t="lect"><span class="ic">📚</span>المحاضرات</button>
+    <button class="tab" data-t="plan"><span class="ic">🗓️</span>الخطة</button>
+    <button class="tab" data-t="ai"><span class="ic">🤖</span>المساعد</button>
+  </div></nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="p-home">
+    <div class="hero">
+      <span class="eyebrow">معاينة تصميم · مش الموقع الفعلي</span>
+      <h1>ابدأ مذاكرتك بأسلوب احترافي</h1>
+      <p>كل اللي محتاجه في مكان واحد: ملخصات، حل، ستيكي نوتس، جدول، ومتابعة تقدمك. أربع تابات بس بدل عشر.</p>
+      <div class="stats">
+        <div class="stat"><div class="i">✅</div><div><div class="v">30</div><div class="l">ملف حل</div></div></div>
+        <div class="stat"><div class="i">📚</div><div><div class="v">88</div><div class="l">محاضرة</div></div></div>
+        <div class="stat"><div class="i">📝</div><div><div class="v">176</div><div class="l">ملخص</div></div></div>
+        <div class="stat"><div class="i">🧩</div><div><div class="v">9</div><div class="l">مواد</div></div></div>
+      </div>
+    </div>
+    <div class="sec-t">الشكل الجديد</div>
+    <div class="card">
+      <div class="struct"><b>📚 المحاضرات</b><span>الملخصات · الحل · الستيكي نوتس · لنكات الحل · الغلطات</span></div>
+      <div class="struct"><b>🗓️ الخطة</b><span>الجدول · الفاينل · المتراكم</span></div>
+      <div class="struct"><b>🤖 المساعد</b><span>أسئلة وشرح</span></div>
+    </div>
+  </section>
+
+  <!-- LECTURES -->
+  <section id="p-lect" class="hide">
+    <div class="sub" id="sublect">
+      <button class="chip on" data-s="sum">📝 الملخصات</button>
+      <button class="chip" data-s="sol">✅ الحل</button>
+      <button class="chip" data-s="sticky">🧩 الستيكي نوتس</button>
+      <button class="chip" data-s="links">🔗 لنكات الحل</button>
+      <button class="chip" data-s="mist">⚠️ الغلطات</button>
+    </div>
+
+    <div id="s-sum">
+      <div class="note">الملخصات بقت جوه المحاضرات، مش تاب لوحدها.</div>
+      <div class="row"><span class="dot" style="background:#6366f1"></span><span class="nm">باثولوجي</span><span class="ct">11 ملخص</span><span class="pill">📝</span></div>
+      <div class="row"><span class="dot" style="background:#0EA5E9"></span><span class="nm">General Medicine</span><span class="ct">11 ملخص</span><span class="pill">📝</span></div>
+      <div class="row"><span class="dot" style="background:#10B981"></span><span class="nm">Medical Surgical</span><span class="ct">12 ملخص</span><span class="pill">📝</span></div>
+      <div class="row"><span class="dot" style="background:#F59E0B"></span><span class="nm">Rehabilitation</span><span class="ct">11 ملخص</span><span class="pill">📝</span></div>
+      <div class="row"><span class="dot" style="background:#06B6D4"></span><span class="nm">Communication</span><span class="ct">11 ملخص</span><span class="pill">📝</span></div>
+      <div class="row"><span class="dot" style="background:#8B5CF6"></span><span class="nm">Health Education</span><span class="ct">10 ملخص</span><span class="pill">📝</span></div>
+    </div>
+
+    <div id="s-sol" class="hide">
+      <div class="note">نفس ملفات الحل، بقت قسم جوه المحاضرات.</div>
+      <div class="row"><span class="dot" style="background:#6366f1"></span><span class="nm">باثولوجي</span><span class="ct">21 ملف حل</span><span class="pill g">✅</span></div>
+      <div class="row"><span class="dot" style="background:#0EA5E9"></span><span class="nm">General Medicine</span><span class="ct">15 ملف حل</span><span class="pill g">✅</span></div>
+      <div class="row"><span class="dot" style="background:#10B981"></span><span class="nm">Medical Surgical</span><span class="ct">19 ملف حل</span><span class="pill g">✅</span></div>
+      <div class="row"><span class="dot" style="background:#F59E0B"></span><span class="nm">Rehabilitation</span><span class="ct">16 ملف حل</span><span class="pill g">✅</span></div>
+    </div>
+
+    <div id="s-sticky" class="hide">
+      <div class="note">بورد ستيكي نوتس لكل محاضرة، متجمّع بالمادة.</div>
+      <div class="board">
+        <div class="boardcard">
+          <div class="top"><span class="tag">باثولوجي</span><span style="font-weight:700;font-size:13px">1 - Introduction and Cell Injury</span><span class="badge">قريب</span></div>
+          <div class="prev">معاينة البورد هنا</div>
+        </div>
+        <div class="boardcard">
+          <div class="top"><span class="tag">Medical Surgical</span><span style="font-weight:700;font-size:13px">9 - Heart Failure</span><span class="pill">جاهز</span></div>
+          <div class="prev">معاينة البورد هنا</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s-links" class="hide">
+      <div class="note">لنكات الحل بقت قسم هنا، مش تاب.</div>
+      <div class="row"><span class="dot" style="background:#6366f1"></span><span class="nm">لنكات باثولوجي</span><span class="ct">129 لنك</span><span class="pill">🔗</span></div>
+      <div class="row"><span class="dot" style="background:#10B981"></span><span class="nm">لنكات Medical Surgical</span><span class="ct">—</span><span class="pill">🔗</span></div>
+    </div>
+
+    <div id="s-mist" class="hide">
+      <div class="note">الغلطات بقت قسم هنا كمان.</div>
+      <div class="row"><span class="dot" style="background:var(--warn)"></span><span class="nm">الغلطات المتكررة</span><span class="ct">بتتحسب من الكويزات</span><span class="pill w">⚠️</span></div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="p-plan" class="hide">
+    <div class="sub" id="subplan">
+      <button class="chip on" data-s="sched">🗓️ الجدول</button>
+      <button class="chip" data-s="final">🎯 الفاينل</button>
+      <button class="chip" data-s="prog">📈 المتراكم</button>
+    </div>
+    <div id="p-sched">
+      <div class="card"><div class="row" style="border:0;padding:4px 0;margin:0"><span class="dot" style="background:var(--accent)"></span><span class="nm">الجدول الأسبوعي</span><span class="ct">محاضرات + مراجعة</span></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:6px">الجدول والفاينل والمتراكم بقوا جوه تاب واحد اسمه الخطة.</p></div>
+    </div>
+    <div id="p-final" class="hide">
+      <div class="card"><div class="row" style="border:0;padding:4px 0;margin:0"><span class="dot" style="background:var(--warn)"></span><span class="nm">خطة الفاينل</span><span class="ct">يوم بيوم</span></div></div>
+    </div>
+    <div id="p-prog" class="hide">
+      <div class="stats"><div class="stat"><div class="i">📈</div><div><div class="v">64%</div><div class="l">متراكم</div></div></div><div class="stat"><div class="i">🔥</div><div><div class="v">12</div><div class="l">يوم متواصل</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section id="p-ai" class="hide">
+    <div class="card">
+      <div class="thread"><div class="bubble me">اشرحلي فرق systolic و diastolic heart failure</div></div>
+      <div class="thread"><div class="bubble">ده شكل المعاينة بس، المساعد مش متوصل بـ AI هنا. الشكل بس اللي بيتغير.</div></div>
+      <div class="composer"><input placeholder="اكتب سؤالك..."><button class="btn" style="width:auto">إرسال</button></div>
+    </div>
+  </section>
+
+  <p class="foot">معاينة تصميم · Study Hub</p>
+</main>
+
+<script>
+function toggleTheme(){
+  var d=document.documentElement.getAttribute('data-theme')==='dark';
+  setTheme(d?'light':'dark');
+}
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('tico').textContent=(t==='dark'?'☀️':'🌙');
+  document.getElementById('tlbl').textContent=(t==='dark'?'لايت مود':'دارك مود');
+  try{localStorage.setItem('sh-prev-theme',t);}catch(e){}
+}
+(function(){var t='light';try{if(localStorage.getItem('sh-prev-theme')==='dark')t='dark';}catch(e){}setTheme(t);})();
+
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(!b)return;
+  var t=b.getAttribute('data-t');
+  [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b);});
+  ['home','lect','plan','ai'].forEach(function(k){
+    document.getElementById('p-'+k).classList.toggle('hide',k!==t);
+  });
+  window.scrollTo(0,0);
+});
+function subBind(wrapId,map){
+  var w=document.getElementById(wrapId);
+  w.addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b)return;
+    [].forEach.call(w.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b);});
+    var s=b.getAttribute('data-s');
+    Object.keys(map).forEach(function(k){document.getElementById(map[k]).classList.toggle('hide',k!==s);});
+  });
+}
+subBind('sublect',{sum:'s-sum',sol:'s-sol',sticky:'s-sticky',links:'s-links',mist:'s-mist'});
+subBind('subplan',{sched:'p-sched',final:'p-final',prog:'p-prog'});
+</script>
+
+</body>
+</html>
