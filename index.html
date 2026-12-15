@@ -7219,6 +7219,16 @@ function aiAnswerLines(d, n){
   });
   return out;
 }
+function fvCleanArabic(rows){
+  return (rows || []).map(function(x){
+    let t = String(x || '');
+    t = t.replace(/\s*\(([^)]*[A-Za-z][^)]*)\)/g, ' ');
+    t = t.replace(/\s*\[([^\]]*[A-Za-z][^\]]*)\]/g, ' ');
+    t = t.replace(/[A-Za-z]+/g, ' ');
+    t = t.replace(/\s{2,}/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
+    return t;
+  }).filter(function(x){ return x && /[\u0600-\u06FF]/.test(x); });
+}
 function fvBadTranslate(rows){
   return (rows || []).some(function(x){ return /[A-Za-z]{2,}/.test(String(x)); });
 }
@@ -7262,13 +7272,16 @@ async function fvSlideAi(kind){
     };
     let rows = buildRows(d);
     if (!rows.length) throw new Error('empty_slide');
-    if (kind === 'translate' && fvLang !== 'en' && fvBadTranslate(rows)) {
-      try {
-        const q5 = q + '\n\nتنبيه: الترجمة السابقة مرفوضة لأنها تحتوي كلمات إنجليزية أو حروفًا لاتينية. أعد الترجمة كاملة بالعربية فقط، بلا أي حرف لاتيني وبلا مصطلح إنجليزي بين قوسين، والوحدات بالعربية.';
-        const d5 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q5 });
-        const rows5 = buildRows(d5);
-        if (rows5.length && !fvBadTranslate(rows5)) rows = rows5;
-      } catch (e5) {}
+    if (kind === 'translate' && fvLang !== 'en') {
+      rows = fvCleanArabic(rows);
+      if (!rows.length || fvBadTranslate(rows) || fvBadArabic(rows)) {
+        try {
+          const q5 = q + '\n\nتنبيه: الترجمة السابقة مرفوضة لأنها تحتوي كلمات إنجليزية أو حروفًا لاتينية أو كلمات عامية. أعد الترجمة كاملة بالعربية الفصحى المبسطة فقط، بلا أي حرف لاتيني وبلا مصطلح إنجليزي بين قوسين، والوحدات بالعربية، وبلا أي كلمة عامية.';
+          const d5 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q5 });
+          const rows5 = fvCleanArabic(buildRows(d5));
+          if (rows5.length) rows = rows5;
+        } catch (e5) {}
+      }
     }
     const tooThin = function(rr){
       if (!rr || !rr.length) return true;
