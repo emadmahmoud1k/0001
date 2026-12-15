@@ -7265,6 +7265,7 @@ function push(){
               try { window.__hub.applyCurrent(next); } catch (e) {}
               applying = false;
               setSyncBase(next);
+              syncCatAt = at2; lastShardAt = at2;   /* this device is now on the copy it just wrote */
             });
         });
       }
