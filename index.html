@@ -3788,7 +3788,7 @@ function explainPromptFor(n, lines, lang){
     "٤) كل سطر جملة عربية كاملة طويلة (١٢ كلمة على الأقل، ويفضل جملتان) تشرح: ما معنى البند، والسبب أو الميكانيزم وراءه، ولماذا يهم. ممنوع أن يكون السطر عنوانًا مقتضبًا أو نقاطًا ناقصة أو مجرد إعادة صياغة.\n" +
     "٥) استخدم نص السلايد كله: كل عنوان وكل بند وكل رقم وكل صف في أي جدول له سطر شرح خاص به.\n" +
     "٦) اربط بالكلينيكال أو التمريض لو مناسب، واجعل آخر سطر أهم ما يُسأل عنه في الامتحان من هذا السلايد.\n" +
-    "٧) ممنوع التلخيص أو الكلام العام أو تأليف تفاصيل ليست في السلايد. عدد الأسطر لا يقل عن " + min + " سطرًا." + (txt ? (" عدد بنود السلايد " + (lines || []).length + "، فاكتب عددًا مساويًا من النقاط، نقطة واحدة لكل بند، ولا تدمج بندين في نقطة.") : "");
+    "٧) ممنوع الترحيب أو المقدمة أو الخاتمة أو مخاطبة الطالب (مثل: أهلاً، يا بني، عزيزي الطالب، في هذا السلايد سنتعلم)؛ ابدأ مباشرة بشرح أول بند. ممنوع التلخيص أو الكلام العام أو تأليف تفاصيل ليست في السلايد. عدد الأسطر لا يقل عن " + min + " سطرًا." + (txt ? (" عدد بنود السلايد " + (lines || []).length + "، فاكتب عددًا مساويًا من النقاط، نقطة واحدة لكل بند، ولا تدمج بندين في نقطة.") : "");
 }
 function translatePromptFor(n, lines){
   const txt = (lines || []).join(' | ').slice(0, 1600);
@@ -7204,9 +7204,15 @@ function aiAnswerLines(d, n){
   parts.forEach(function(p){
     const clean = p.replace(/^(?:\u0633\u0644\u0627\u064a\u062f\s*\d+\s*[:\uff1a\-\u2013]\s*)/, '').trim();
     if (!clean) return;
-    if (clean.length <= 120) { out.push(clean); return; }
     const sents = clean.split(/(?<=[.!\u061f])\s+/).filter(Boolean);
-    for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
+    if (sents.length <= 1) { out.push(clean); return; }
+    let buf = '';
+    sents.forEach(function(sn){
+      if (!buf) { buf = sn; return; }
+      if ((buf + ' ' + sn).length <= 200) { buf = buf + ' ' + sn; return; }
+      out.push(buf); buf = sn;
+    });
+    if (buf) out.push(buf);
   });
   return out;
 }
