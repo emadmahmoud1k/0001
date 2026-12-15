@@ -680,6 +680,7 @@ body:has(#sumModal:not(.hidden)){overflow:hidden!important}
 #fvAiBody .fv-en{color:#9FD6FF!important;font-weight:600;direction:ltr;unicode-bidi:isolate}
 #fvAiBody .fv-head{color:#FFFFFF!important;font-weight:700}
 #fvAiBody .fv-num{color:#F6D06A!important;font-weight:800}
+#fvAiBody .fv-lbl{color:#E8C257!important;font-weight:800!important;font-size:11.5px!important;line-height:1.7!important;margin:0 0 8px!important}
 #fvAiPane .fv-note,#fvAiPane .fv-note span{color:#C7D2E4!important}
 #fvAiPane button{color:#F5E3A3!important;font-weight:800!important}
 #fvAiPane #fvLangBtn{color:#FFFFFF!important}
@@ -6375,7 +6376,7 @@ function fvAiRender(){
     return;
   }
   const blockLabel = function(txt){
-    return '<div style="font-size:11.5px;font-weight:800;color:#E8C257;margin:0 0 8px;text-align:start">' + txt + '</div>';
+    return '<div class="fv-lbl" style="text-align:start">' + txt + '</div>';
   };
   const block = function(rows, title, first){
     if (!rows) return '';
@@ -6852,6 +6853,7 @@ try {
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
 
 let syncCatAt = 0;
+let lastShardAt = 0;
 let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
 let pushBusy = false, pushAgain = false, pushBusySince = 0;
 
@@ -7062,6 +7064,14 @@ async function loadShards(meta, base, fromServer){
   const allIds = qIds.concat(tIds, sIds);
   const readOne = fromServer ? getDocFromServer : getDoc;
   const snaps = await Promise.all(allIds.map(function(id){ return readOne(doc(db, 'catalog', id)); }));
+  if (fromServer) {
+    try {
+      lastShardAt = snaps.reduce(function(m, sn){
+        const at = (sn && sn.exists && sn.exists() && (sn.data().updatedAt || 0)) || 0;
+        return at > m ? at : m;
+      }, 0);
+    } catch (e) { lastShardAt = 0; }
+  }
   const byId = {};
   allIds.forEach(function(id, i){ byId[id] = snaps[i]; });
   qIds.forEach(function(id){
@@ -7207,6 +7217,9 @@ function push(){
             const e = new Error('stale'); e.code = 'stale'; throw e;
           }
           return loadShards(meta, r, true).then(function(full){
+            if (lastShardAt && syncCatAt && lastShardAt > syncCatAt) {
+              const e = new Error('stale'); e.code = 'stale'; throw e;
+            }
             return {
               core: r,
               quizzes: full.quizzes || [],
