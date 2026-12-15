@@ -3839,6 +3839,8 @@ function aiRowsHtml(rows, liClass, liStyle){
 function aiSecHtml(title, body){
   return '<div style="margin:0 0 16px"><div style="color:#E8C257;font-weight:800;font-size:11.5px;line-height:1.7;margin:0 0 8px">' + title + '</div>' + body + '</div>';
 }
+const STACKED_SAMPLE_IDS = { 'm12mxozhyqa': 1 };   /* عيّنة واحدة بس لحد ما عماد يوافق، وبعدها نعمّمها */
+function aiStacked(l){ return !!(l && STACKED_SAMPLE_IDS[l.id]); }
 function aiBothHtml(l, exRec, trRec){
   const ex = exRec || getFullLecture(l.id, 'explain', 'ar');
   const tr = trRec || getFullLecture(l.id, 'translate', 'ar');
@@ -3982,7 +3984,7 @@ async function aiTranslate(id){
   try {
     box.innerHTML = progHtml(0, 0, 'بجهّز الترجمة...');
     const rec = await aiFullLecture(l, 'translate', function(done, total){ box.innerHTML = progHtml(done, total, 'بترجم'); });
-    box.innerHTML = aiBothHtml(l, null, rec);
+    box.innerHTML = aiStacked(l) ? aiBothHtml(l, null, rec) : renderFullHtml(rec, 'translate');
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
   }
@@ -4158,7 +4160,7 @@ async function aiChatSend(){
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + (intent.kind === 'translate' ? 'ترجمة' : 'شرح') + ' سلايد سلايد... ممكن تاخد دقيقة.</p>';
       const exLang = intent.kind === 'explain' ? aiExplainLang() : 'ar';
       const rec = await aiFullLecture(l, intent.kind, function(done, total){ bubble.innerHTML = progHtml(done, total, (intent.kind === 'translate' ? 'بترجم' : 'بشرح')); }, exLang);
-      bubble.innerHTML = aiBothHtml(l, intent.kind === 'explain' ? rec : null, intent.kind === 'translate' ? rec : null);
+      bubble.innerHTML = aiStacked(l) ? aiBothHtml(l, intent.kind === 'explain' ? rec : null, intent.kind === 'translate' ? rec : null) : renderFullHtml(rec, intent.kind);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       const winBody = window.__quizWinBusy ? null : aiWinOpen(l, intent.count);
