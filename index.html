@@ -7187,17 +7187,17 @@ function fvAiRender(){
   if (!body) return;
   const ex = fvAiRowsFor('explain'), tr = fvAiRowsFor('translate');
   if (!ex && !tr) {
-    body.innerHTML = '<p class="fv-note" style="color:#C7D2E4;font-size:13.5px;line-height:1.95">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" أو "ترجم السلايد" وأنا أشتغل على السلايد اللي قدامك بالظبط.</p>';
+    body.innerHTML = '<p class="fv-note" style="color:#C7D2E4;font-size:13.5px;line-height:1.95">انت على سلايد ' + fvSlide + '. اضغط "اشرح السلايد" وأنا أعرض الشرح وتحته الترجمة لنفس السلايد.</p>';
     return;
   }
-  const blockLabel = function(txt){
-    return '<div class="fv-lbl" style="text-align:start">' + txt + '</div>';
+  const block = function(rows, title){
+    if (!rows || !rows.length) return '';
+    return '<details open style="margin:0 0 16px">' +
+      '<summary class="fv-lbl" style="text-align:start;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px"><span style="opacity:.75">\u25be</span><span>' + title + '</span></summary>' +
+      '<ul style="list-style:disc;padding-inline-start:20px;margin:8px 0 0">' + aiRowsHtml(rows, 'pt', 'margin-bottom:12px;color:#E9EDF7;font-size:15px;line-height:2.05') + '</ul>' +
+      '</details>';
   };
-  const block = function(rows, title, first){
-    if (!rows) return '';
-    return '<div style="margin-bottom:22px' + (first ? '' : ';padding-top:2px') + '">' + blockLabel(title) + '<ul style="list-style:disc;padding-inline-start:20px;margin:0">' + aiRowsHtml(rows, 'pt', 'margin-bottom:12px;color:#E9EDF7;font-size:15px;line-height:2.05') + '</ul></div>';
-  };
-  body.innerHTML = block(ex, 'شرح السلايد', true) + block(tr, 'ترجمة السلايد', false);
+  body.innerHTML = block(ex, 'شرح السلايد') + block(tr, 'ترجمة السلايد');
 }
 function aiAnswerLines(d, n){
   const a = d && (d.answer || d.text || d.summary);
@@ -7250,6 +7250,14 @@ function fvBadArabic(rows){
   return (rows || []).some(function(x){ return bad.test(String(x)) || eng.test(String(x)); });
 }
 async function fvSlideAi(kind){
+  await fvSlideAiOne(kind);
+  const other = (kind === 'translate') ? 'explain' : 'translate';
+  if (!fvAiRowsFor(other)) {
+    try { await fvSlideAiOne(other); } catch (e) {}
+  }
+  fvAiRender();
+}
+async function fvSlideAiOne(kind){
   const body = document.getElementById('fvAiBody');
   if (!body) return;
   if (!fvLectureId) { body.innerHTML = '<p style="color:#fca5a5">افتح المحاضرة الأول.</p>'; return; }
