@@ -7256,6 +7256,21 @@ async function fvSlideAi(kind){
     };
     let rows = buildRows(d);
     if (!rows.length) throw new Error('empty_slide');
+    const tooThin = function(rr){
+      if (!rr || !rr.length) return true;
+      const words = rr.join(' ').split(/\s+/).filter(Boolean).length;
+      return (words / rr.length) < 9;
+    };
+    if (kind === 'explain' && fvLang !== 'en' && tooThin(rows)) {
+      try {
+        const q4 = q + '\n\nتنبيه: الشرح السابق مختصر جدًا ومرفوض. أعد كتابته أطول وأعمق: لكل بند جملتان كاملتان على الأقل تشرحان المعنى ثم الميكانيزم أو السبب، وأضف الأهمية الكلينيكية أو التمريضية، واختم بسطر الامتحان.';
+        const d4 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q4 });
+        const rows4 = buildRows(d4);
+        const w4 = rows4.join(' ').split(/\s+/).filter(Boolean).length;
+        const w0 = rows.join(' ').split(/\s+/).filter(Boolean).length;
+        if (rows4.length && !fvBadArabic(rows4) && w4 > w0) rows = rows4;
+      } catch (e4) {}
+    }
     if (kind === 'explain' && fvLang !== 'en' && fvBadArabic(rows)) {
       try {
         const q3 = q + '\n\nتنبيه: الرد السابق مرفوض لأنه استخدم كلمات عامية أو نصًا إنجليزيًا. أعد كتابة الشرح كاملًا بالفصحى المبسطة فقط، بلا أي كلمة عامية وبلا أي جملة إنجليزية، سطرًا لكل بند.';
