@@ -7226,6 +7226,9 @@ function fvCleanArabic(rows){
     t = t.replace(/\s*\[([^\]]*[A-Za-z][^\]]*)\]/g, ' ');
     t = t.replace(/[A-Za-z]+/g, ' ');
     t = t.replace(/\s{2,}/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
+    t = t.replace(/\s+(?:أو|و|من نوع|من|إلى)\s*([.،؛:])/g, '$1');
+    t = t.replace(/\s*[-\u2013]\s*([.،؛:])/g, '$1');
+    t = t.replace(/\s{2,}/g, ' ').trim();
     return t;
   }).filter(function(x){ return x && /[\u0600-\u06FF]/.test(x); });
 }
