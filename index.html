@@ -7222,8 +7222,8 @@ function aiAnswerLines(d, n){
 function fvCleanArabic(rows){
   return (rows || []).map(function(x){
     let t = String(x || '');
-    t = t.replace(/\s*\(([^)]*[a-z]{3,}[^)]*)\)/g, ' ');
-    t = t.replace(/\s*\[([^\]]*[a-z]{3,}[^\]]*)\]/g, ' ');
+    t = t.replace(/\s*\(([^)]*[a-z]{5,}[^)]*)\)/g, ' ');
+    t = t.replace(/\s*\[([^\]]*[a-z]{5,}[^\]]*)\]/g, ' ');
     t = t.replace(/\b[a-z]{4,}\b/g, ' ');
     t = t.replace(/\s{2,}/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
     t = t.replace(/\s+(?:أو|و|من نوع|من|إلى)\s*([.،؛:])/g, '$1');
