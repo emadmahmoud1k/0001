@@ -7222,9 +7222,9 @@ function aiAnswerLines(d, n){
 function fvCleanArabic(rows){
   return (rows || []).map(function(x){
     let t = String(x || '');
-    t = t.replace(/\s*\(([^)]*[A-Za-z][^)]*)\)/g, ' ');
-    t = t.replace(/\s*\[([^\]]*[A-Za-z][^\]]*)\]/g, ' ');
-    t = t.replace(/[A-Za-z]+/g, ' ');
+    t = t.replace(/\s*\(([^)]*[a-z]{3,}[^)]*)\)/g, ' ');
+    t = t.replace(/\s*\[([^\]]*[a-z]{3,}[^\]]*)\]/g, ' ');
+    t = t.replace(/\b[a-z]{4,}\b/g, ' ');
     t = t.replace(/\s{2,}/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
     t = t.replace(/\s+(?:أو|و|من نوع|من|إلى)\s*([.،؛:])/g, '$1');
     t = t.replace(/\s*[-\u2013]\s*([.،؛:])/g, '$1');
@@ -7238,6 +7238,7 @@ function fvStripGreeting(rows){
     for (let i = 0; i < 3; i++) {
       const before = t;
       t = t.replace(/^(?:\u0623\u0647\u0644\u0627\u064b?\s*(?:\u0648\u0633\u0647\u0644\u0627\u064b?)?\s*(?:\u0628\u0643|\u0628\u0643\u0645)?[^.\u061f]*[.\u061f]\s*)/, '');
+      t = t.replace(/^(?:\u0633\u0646\u0634\u0631\u062d|\u0633\u0646\u062a\u0639\u0631\u0641|\u0633\u0646\u062a\u0646\u0627\u0648\u0644|\u0633\u0646\u0630\u0643\u0631|\u0633\u0648\u0641 \u0646|\u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0633\u0644\u0627\u064a\u062f|\u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629|\u064a\u0647\u062f\u0641 \u0647\u0630\u0627|\u064a\u062a\u0646\u0627\u0648\u0644 \u0647\u0630\u0627|\u0646\u0633\u062a\u0639\u0631\u0636|\u0647\u0630\u0627 \u0627\u0644\u0633\u0644\u0627\u064a\u062f|\u0647\u0630\u0647 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629)[^.\u061f]*[.\u061f]\s*/, '');
       t = t.replace(/^(?:\u0645\u0631\u062d\u0628\u0627\u064b?|\u0623\u0647\u0644\u0627\u064b|\u0628\u0643\u0644 \u0633\u0631\u0648\u0631|\u0639\u0632\u064a\u0632\u064a \u0627\u0644\u0637\u0627\u0644\u0628|\u064a\u0627 \u0628\u0646\u064a|\u064a\u0627 \u0627\u0628\u0646\u064a)[^.\u061f]*[.\u061f]\s*/, '');
       if (t === before) break;
     }
@@ -7245,7 +7246,12 @@ function fvStripGreeting(rows){
   }).filter(Boolean);
 }
 function fvBadTranslate(rows){
-  return (rows || []).some(function(x){ return /[A-Za-z]{2,}/.test(String(x)); });
+  return (rows || []).some(function(x){
+    const t = String(x || '');
+    if (/[A-Za-z]{4,}\s+[A-Za-z]{2,}/.test(t)) return true;
+    if (/\b[a-z]{5,}\b/.test(t)) return true;
+    return false;
+  });
 }
 function fvBadArabic(rows){
   const bad = /(\u0639\u0634\u0627\u0646|\u0627\u0644\u0644\u064a\b|\b\u062f\u0647\b|\b\u062f\u064a\b|\u0628\u064a\u062d\u0635\u0644|\u0628\u0646\u0639\u0645\u0644|\u0645\u0639\u0646\u0627\u0647|\u0625\u0632\u0627\u064a|\u0627\u0632\u0627\u064a|\u0643\u0645\u0627\u0646|\u0644\u0644\u0631\u062c\u0627\u0644\u0629|\u0644\u0644\u0633\u062a\u0627\u062a|\u0627\u0644\u0631\u062c\u0627\u0644\u0629|\u0627\u0644\u0633\u062a\u0627\u062a|\u0628\u062a\u0627\u0639|\u0628\u0646\u0628\u062f\u0623)/;
@@ -7296,15 +7302,15 @@ async function fvSlideAiOne(kind){
     let rows = buildRows(d);
     if (!rows.length) throw new Error('empty_slide');
     if (kind === 'translate' && fvLang !== 'en') {
-      rows = fvCleanArabic(rows);
       if (!rows.length || fvBadTranslate(rows) || fvBadArabic(rows)) {
         try {
-          const q5 = q + '\n\nتنبيه: الترجمة السابقة مرفوضة لأنها تحتوي كلمات إنجليزية أو حروفًا لاتينية أو كلمات عامية. أعد الترجمة كاملة بالعربية الفصحى المبسطة فقط، بلا أي حرف لاتيني وبلا مصطلح إنجليزي بين قوسين، والوحدات بالعربية، وبلا أي كلمة عامية.';
+          const q5 = q + '\n\nتنبيه: الترجمة السابقة مرفوضة لأنها تحتوي جملة إنجليزية أو كلمة عامية. أعد الترجمة كاملة بالعربية الفصحى المبسطة: اكتب اسم المصطلح العلمي بالعربية واترك اختصاره اللاتيني بين قوسين كما هو (مثل ALT و AST و IgM anti-HAV و mmHg)، وممنوع حذف كلمة أو ترك جملة ناقصة أو حرف جر معلق، وممنوع أي كلمة عامية.';
           const d5 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q5 });
-          const rows5 = fvCleanArabic(buildRows(d5));
-          if (rows5.length) rows = rows5;
+          const rows5 = buildRows(d5);
+          if (rows5.length && !fvBadArabic(rows5)) rows = rows5;
         } catch (e5) {}
       }
+      if (!rows.length || fvBadArabic(rows)) rows = fvCleanArabic(rows);
     }
     const tooThin = function(rr){
       if (!rr || !rr.length) return true;
