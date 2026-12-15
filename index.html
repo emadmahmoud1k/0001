@@ -3834,6 +3834,18 @@ function aiRowsHtml(rows, liClass, liStyle){
   });
   return out.join('');
 }
+/* الشرح والترجمة مع بعض في نفس المكان: عنوان ذهبي لكل جزء، الشرح الأول وبعده الترجمة.
+   بنستخدم اللي متخزّن على الموقع بس — مفيش توليد جديد من هنا. */
+function aiSecHtml(title, body){
+  return '<div style="margin:0 0 16px"><div style="color:#E8C257;font-weight:800;font-size:11.5px;line-height:1.7;margin:0 0 8px">' + title + '</div>' + body + '</div>';
+}
+function aiBothHtml(l, exRec, trRec){
+  const ex = exRec || getFullLecture(l.id, 'explain', 'ar');
+  const tr = trRec || getFullLecture(l.id, 'translate', 'ar');
+  const miss = function(what){ return '<div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.9">' + what + ' لسه مش متخزّن للمحاضرة دي.</div>'; };
+  return aiSecHtml('شرح السلايد', ex ? renderFullHtml(ex, 'explain') : miss('الشرح')) +
+         aiSecHtml('ترجمة السلايد', tr ? renderFullHtml(tr, 'translate') : miss('الترجمة'));
+}
 function renderFullHtml(rec, kind){
   const langTag = (rec.lang === 'en') ? 'EN' : 'عربي';
   const order = [];
@@ -3970,7 +3982,7 @@ async function aiTranslate(id){
   try {
     box.innerHTML = progHtml(0, 0, 'بجهّز الترجمة...');
     const rec = await aiFullLecture(l, 'translate', function(done, total){ box.innerHTML = progHtml(done, total, 'بترجم'); });
-    box.innerHTML = renderFullHtml(rec, 'translate');
+    box.innerHTML = aiBothHtml(l, null, rec);
   } catch (e) {
     box.innerHTML = aiErrHtml(e);
   }
@@ -4146,7 +4158,7 @@ async function aiChatSend(){
       bubble.innerHTML = '<p class="text-white/60">⏳ بجهّز ' + (intent.kind === 'translate' ? 'ترجمة' : 'شرح') + ' سلايد سلايد... ممكن تاخد دقيقة.</p>';
       const exLang = intent.kind === 'explain' ? aiExplainLang() : 'ar';
       const rec = await aiFullLecture(l, intent.kind, function(done, total){ bubble.innerHTML = progHtml(done, total, (intent.kind === 'translate' ? 'بترجم' : 'بشرح')); }, exLang);
-      bubble.innerHTML = renderFullHtml(rec, intent.kind);
+      bubble.innerHTML = aiBothHtml(l, intent.kind === 'explain' ? rec : null, intent.kind === 'translate' ? rec : null);
     } else if (intent.kind === 'quiz') {
       const key = 'c' + (++aiMsgSeq);
       const winBody = window.__quizWinBusy ? null : aiWinOpen(l, intent.count);
