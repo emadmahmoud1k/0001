@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <meta name="application-name" content="Study Hub">
 <link rel="manifest" href="manifest.json">
-<script>window.__bip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});window.addEventListener('appinstalled',function(){window.__bip=null;var c=document.getElementById('installCard');if(c)c.classList.add('hidden');});</script>
+<script>window.__bip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});window.addEventListener('appinstalled',function(){window.__bip=null;var c=document.getElementById('installBtnHdr');if(c)c.classList.add('hidden');});</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="logo-icon.svg">
@@ -1098,6 +1098,10 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         <span>⚙️</span>
         <span class="hidden sm:inline">لوحة التحكم</span>
       </button>
+      <button onclick="shOpenInstall()" id="installBtnHdr" class="hidden px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white/10 hover:bg-white/20 transition" title="حمّل Study Hub على جهازك" aria-label="تحميل التطبيق">
+        <span>⬇️</span>
+        <span class="hidden sm:inline">تحميل</span>
+      </button>
     </div>
   </div>
   <!-- Mobile nav -->
@@ -1341,76 +1345,6 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       <div class="text-xs mt-2 min-h-[18px]" id="pushMsg"></div>
     </div>
 
-    <!-- Install the app -->
-    <div class="glass rounded-3xl p-6 mt-6 hidden" id="installCard">
-      <div class="flex items-center gap-3 flex-wrap">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:rgba(232,194,87,.16);border:1px solid rgba(232,194,87,.4)">📲</div>
-        <div class="flex-1 min-w-[160px]">
-          <h3 class="font-bold">ثبّت Study Hub على جهازك</h3>
-          <p class="text-xs text-white/50" id="installState">—</p>
-        </div>
-        <button id="installBtn" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold hidden" onclick="shInstallApp()">ثبّت التطبيق</button>
-      </div>
-      <div id="installIos" class="hidden mt-4 rounded-2xl p-4" style="background:rgba(232,194,87,.1);border:1px solid rgba(232,194,87,.32)">
-        <div class="font-bold text-sm mb-2">على الآيفون (Safari)</div>
-        <ol class="text-xs leading-7 text-white/75" style="padding-inline-start:18px;list-style:decimal">
-          <li>افتح الموقع في <b>Safari</b> — مش من جوه انستجرام أو واتساب.</li>
-          <li>دوس زرار المشاركة <b>⬆️</b> اللي تحت في النص.</li>
-          <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
-          <li>دوس <b>«إضافة»</b>، وبعدها افتح Study Hub من الأيقونة اللي ظهرت.</li>
-        </ol>
-      </div>
-      <div id="installHint" class="hidden mt-3 text-xs text-white/55">من قائمة المتصفح <b>⋮</b> اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
-    </div>
-
-    <script>
-    (function(){
-      var deferred = window.__bip || null;
-      function standalone(){
-        try { if (window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
-        return navigator.standalone === true;
-      }
-      function isIOS(){
-        var ua = navigator.userAgent || '';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      }
-      function show(id, on){ var n = document.getElementById(id); if (n) n.classList.toggle('hidden', !on); }
-      window.shRenderInstall = function(){
-        var c = document.getElementById('installCard');
-        if (!c) return;
-        if (standalone()) { c.classList.add('hidden'); return; }
-        deferred = deferred || window.__bip || null;
-        c.classList.remove('hidden');
-        var ios = isIOS();
-        show('installBtn', !!deferred);
-        show('installIos', ios && !deferred);
-        show('installHint', !ios && !deferred);
-        var st = document.getElementById('installState');
-        if (st) st.textContent = deferred
-          ? 'دوس الزرار وهيتحط على الشاشة الرئيسية، ويفتح على طول من غير شريط المتصفح.'
-          : (ios ? 'خطوتين في Safari وبيبقى أيقونة على الشاشة الرئيسية.' : 'من قائمة المتصفح تقدر تثبته على جهازك.');
-      };
-      window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip = e; deferred = e; window.shRenderInstall(); });
-      window.addEventListener('appinstalled', function(){
-        deferred = null; window.__bip = null;
-        var c = document.getElementById('installCard'); if (c) c.classList.add('hidden');
-        try { if (window.showToast) window.showToast('✅ اتثبت — افتحه من الشاشة الرئيسية'); } catch (e) {}
-      });
-      window.shInstallApp = function(){
-        var p = deferred || window.__bip;
-        if (!p) return;
-        p.prompt();
-        Promise.resolve(p.userChoice).then(function(res){
-          if (res && res.outcome === 'accepted') { deferred = null; window.__bip = null; }
-          window.shRenderInstall();
-        }).catch(function(){ window.shRenderInstall(); });
-      };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.shRenderInstall);
-      else window.shRenderInstall();
-      setTimeout(window.shRenderInstall, 1500);
-      setTimeout(window.shRenderInstall, 4000);
-    })();
-    </script>
   </section>
 
   <!-- LECTURES SECTION -->
@@ -9787,6 +9721,81 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
     <div class="sw-body" id="stickyBody"></div>
   </div>
 </div>
+<!-- Install sheet -->
+<div id="installSheet" class="fixed inset-0 z-[150] hidden items-center justify-center p-4">
+  <div class="absolute inset-0" onclick="shCloseInstall()" style="background:rgba(12,10,8,.66)"></div>
+  <div class="relative glass rounded-3xl p-6 w-full max-w-md">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:rgba(232,194,87,.16);border:1px solid rgba(232,194,87,.4)">📲</div>
+      <div class="flex-1">
+        <h3 class="font-bold">ثبّت Study Hub على جهازك</h3>
+        <p class="text-xs text-white/50">يفتح زي أي تطبيق، من غير شريط المتصفح.</p>
+      </div>
+      <button onclick="shCloseInstall()" class="sw-close" aria-label="قفل">✕</button>
+    </div>
+    <div id="installIos" class="hidden rounded-2xl p-4" style="background:rgba(232,194,87,.1);border:1px solid rgba(232,194,87,.32)">
+      <div class="font-bold text-sm mb-2">على الآيفون (Safari)</div>
+      <ol class="text-xs leading-7 text-white/75" style="padding-inline-start:18px;list-style:decimal">
+        <li>افتح الموقع في <b>Safari</b> — مش من جوه انستجرام أو واتساب.</li>
+        <li>دوس زرار المشاركة <b>⬆️</b> اللي تحت في النص.</li>
+        <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+        <li>دوس <b>«إضافة»</b>، وبعدها افتح Study Hub من الأيقونة اللي ظهرت.</li>
+      </ol>
+    </div>
+    <div id="installHint" class="hidden rounded-2xl p-4 text-xs leading-7 text-white/70" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
+      من قائمة المتصفح <b>⋮</b> اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.
+    </div>
+  </div>
+</div>
+<style>#installSheet.open{display:flex}</style>
+<script>
+(function(){
+  var deferred = window.__bip || null;
+  function standalone(){
+    try { if (window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+    return navigator.standalone === true;
+  }
+  function isIOS(){
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function show(id, on){ var n = document.getElementById(id); if (n) n.classList.toggle('hidden', !on); }
+  window.shRenderInstall = function(){
+    var b = document.getElementById('installBtnHdr');
+    if (!b) return;
+    deferred = deferred || window.__bip || null;
+    if (standalone()) { b.classList.add('hidden'); return; }
+    b.classList.remove('hidden');
+  };
+  window.shOpenInstall = function(){
+    var p = deferred || window.__bip;
+    if (p) {
+      p.prompt();
+      Promise.resolve(p.userChoice).then(function(res){
+        if (res && res.outcome === 'accepted') { deferred = null; window.__bip = null; window.shRenderInstall(); }
+      }).catch(function(){});
+      return;
+    }
+    var ios = isIOS();
+    show('installIos', ios);
+    show('installHint', !ios);
+    var sheet = document.getElementById('installSheet');
+    if (sheet) sheet.classList.add('open');
+  };
+  window.shCloseInstall = function(){ var s = document.getElementById('installSheet'); if (s) s.classList.remove('open'); };
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip = e; deferred = e; window.shRenderInstall(); });
+  window.addEventListener('appinstalled', function(){
+    deferred = null; window.__bip = null;
+    var b = document.getElementById('installBtnHdr'); if (b) b.classList.add('hidden');
+    var s = document.getElementById('installSheet'); if (s) s.classList.remove('open');
+    try { if (window.showToast) window.showToast('✅ اتثبت — افتحه من الشاشة الرئيسية'); } catch (e) {}
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.shRenderInstall);
+  else window.shRenderInstall();
+  setTimeout(window.shRenderInstall, 1500);
+  setTimeout(window.shRenderInstall, 4000);
+})();
+</script>
 </body>
 </html>
 
