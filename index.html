@@ -1065,6 +1065,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
   100%{opacity:1;transform:translateY(0) rotate(var(--sn-rot,0deg)) scale(1)}
 }
 @media (prefers-reduced-motion: reduce){#stickyWin.sn-special .sn-note{animation:none}}
+.sn-banner{margin:0 0 18px}
 </style>
 </head>
 <body class="bg-orbs">
@@ -1507,6 +1508,12 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     <div class="mb-6">
       <h2 class="text-3xl font-bold gradient-text">الستيكي نوتس</h2>
       <p class="text-white/60 text-sm mt-1">بورد ملخّص لكل محاضرة، بيتضاف هنا أول ما يجهز</p>
+    </div>
+    <div class="sn-banner" role="status">
+      <div class="site-ann-card">
+        <span class="site-ann-ico" aria-hidden="true">🧩</span>
+        <p class="site-ann-text">كل بورد هنا ملخص محاضرة، بالعربي والإنجليزي. دوس على البورد يفتح، وبدّل اللغة من جوّه.</p>
+      </div>
     </div>
     <div id="stickyGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
     <div id="stickyEmpty" class="glass rounded-2xl p-6 text-sm" style="color:var(--muted)">مفيش بورد مرفوع لحد الآن.</div>
