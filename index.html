@@ -288,7 +288,6 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
   .flash{animation:flashRow 1.6s ease}
   @keyframes flashRow{0%,100%{background:transparent}20%,60%{background:rgba(167,139,250,.25)}}
   body:not(.is-owner) .owner-only { display: none !important; }
-  body:not(.sn-owner) #section-sticky { display: none !important; }
   /* ---- cloud storage (Supabase) ---- */
   .up-wrap{margin-top:.6rem}
   .up-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -2198,8 +2197,6 @@ let state = normalize(null);
 let currentUid = null;
 let currentEmail = '';
 let isOwner = false;
-// الستيكي نوتس للمالك بس (مش للمشرفين)
-function snOwnerOnly(){ try { return !!(window.__admins && window.__admins.isRealOwner && window.__admins.isRealOwner()); } catch(e){ return false; } }
 let currentGroupFilter = 'all';
 
 function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], updatedAt: 0 }; }
@@ -2320,8 +2317,6 @@ window.__hub = {
     isOwner = !!(user && owner);
     document.body.classList.toggle('is-owner', isOwner);
     if (!isOwner) { const p = document.getElementById('adminPanel'); if (p) p.classList.add('hidden'); }
-    try { document.body.classList.toggle('sn-owner', snOwnerOnly()); } catch(e) {}
-    try { const act = document.querySelector('main > section:not(.hidden)'); shRenderSubnav(act ? act.id.replace('section-','') : 'home'); } catch(e) {}
     updateAccountUI();
   }
 };
@@ -2347,7 +2342,7 @@ var SH_CHIP_LABEL = {
   home: '🏠 الرئيسية',
   summaries: '📝 الملخصات',
   solutions: '✅ الحل',
-  sticky: '🧩 الستيكي نوتس 🔒',
+  sticky: '🧩 الستيكي نوتس',
   links: '🔗 لنكات الحل',
   mistakes: '⚠️ الغلطات',
   lectures: '📚 المحاضرات',
@@ -2371,7 +2366,7 @@ function shRenderSubnav(active) {
     return;
   }
   el.innerHTML = SH_GROUPS[g].map(function (x) {
-    return '<button class="subchip' + (x === active ? ' on' : '') + '"' + (x === 'sticky' ? ' title="للمالك فقط" aria-label="الستيكي نوتس — للمالك فقط"' : '') + ' onclick="showSection(\'' + x + '\')">' + SH_CHIP_LABEL[x] + '</button>';
+    return '<button class="subchip' + (x === active ? ' on' : '') + '" onclick="showSection(\'' + x + '\')">' + SH_CHIP_LABEL[x] + '</button>';
   }).join('');
   el.classList.remove('hidden');
 }
@@ -2381,7 +2376,6 @@ function showGroup(g) {
 }
 
 function showSection(name){
-  if (name === 'sticky' && !snOwnerOnly()) { showToast('🧩 الستيكي نوتس للمالك بس.'); return; }
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
   const target = document.getElementById('section-' + name);
   if (target) target.classList.remove('hidden');
@@ -6952,7 +6946,6 @@ function stickyBoardHtml(l, bare){
     + grid + '</div>';
 }
 function openSticky(id){
-  if (!snOwnerOnly()) return showToast('🧩 الستيكي نوتس للمالك بس.');
   const d = getData();
   const l = (d.lectures || []).find(function(x){ return x.id === id; });
   if (!l) return;
@@ -6981,7 +6974,6 @@ function stickyRefresh(id){
   openLecture(id);
 }
 function addStickyNote(id){
-  if (!snOwnerOnly()) return showToast('🧩 الستيكي نوتس للمالك بس.');
   if (!requireOwner()) return;
   const data = getData();
   const l = data.lectures.find(function(x){ return x.id === id; });
@@ -6998,7 +6990,6 @@ function addStickyNote(id){
   showToast('✅ النوتة اتضافت');
 }
 function delStickyNote(id, i){
-  if (!snOwnerOnly()) return showToast('🧩 الستيكي نوتس للمالك بس.');
   if (!requireOwner()) return;
   const data = getData();
   const l = data.lectures.find(function(x){ return x.id === id; });
@@ -7010,7 +7001,6 @@ function delStickyNote(id, i){
   showToast('🗑️ النوتة اتشالت');
 }
 function renderSticky(){
-  if (!snOwnerOnly()) { const gr = document.getElementById('stickyGrid'); if (gr) gr.innerHTML = ''; return; }
   const grid = document.getElementById('stickyGrid');
   const empty = document.getElementById('stickyEmpty');
   if (!grid) return;
@@ -7088,7 +7078,7 @@ function openLecture(id){
         </span>
       </button>` : ''}
       ${l.desc ? '<p class="text-white/70 mb-4 pt">' + esc(l.desc) + '</p>' : ''}
-      ${(snOwnerOnly() && stickyNotesFor(l).length) ? `<button type="button" onclick="openSticky('${l.id}')" class="sw-entry mb-4"><span>🧩 ستيكي نوتس — بورد المحاضرة</span><span class="text-xs" style="opacity:.75">${stickyNotesFor(l).length} نوتة · افتح ↗</span></button>` : ''}
+      ${stickyNotesFor(l).length ? `<button type="button" onclick="openSticky('${l.id}')" class="sw-entry mb-4"><span>🧩 ستيكي نوتس — بورد المحاضرة</span><span class="text-xs" style="opacity:.75">${stickyNotesFor(l).length} نوتة · افتح ↗</span></button>` : ''}
       ${l.videoUrl ? `
         <div class="mb-4">
           <h4 class="font-bold mb-2">🎥 الفيديو</h4>
