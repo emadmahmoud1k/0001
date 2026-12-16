@@ -2347,7 +2347,7 @@ var SH_CHIP_LABEL = {
   home: '🏠 الرئيسية',
   summaries: '📝 الملخصات',
   solutions: '✅ الحل',
-  sticky: '🧩 الستيكي نوتس',
+  sticky: '🧩 الستيكي نوتس 🔒',
   links: '🔗 لنكات الحل',
   mistakes: '⚠️ الغلطات',
   lectures: '📚 المحاضرات',
@@ -2371,7 +2371,7 @@ function shRenderSubnav(active) {
     return;
   }
   el.innerHTML = SH_GROUPS[g].filter(function (x) { return x !== 'sticky' || snOwnerOnly(); }).map(function (x) {
-    return '<button class="subchip' + (x === active ? ' on' : '') + '" onclick="showSection(\'' + x + '\')">' + SH_CHIP_LABEL[x] + '</button>';
+    return '<button class="subchip' + (x === active ? ' on' : '') + '"' + (x === 'sticky' ? ' title="للمالك فقط" aria-label="الستيكي نوتس — للمالك فقط"' : '') + ' onclick="showSection(\'' + x + '\')">' + SH_CHIP_LABEL[x] + '</button>';
   }).join('');
   el.classList.remove('hidden');
 }
