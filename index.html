@@ -6940,9 +6940,16 @@ const STICKY_SEED = {
 STICKY_SEED['3 - lecture 3'] = STICKY_SEED['2 - health and human behaviors'];
 const SN_SPECIAL_KEY = '11 - pre-analytics'; // البورد الوحيد اللي عليه الطابع الخاص دلوقتي (تجربة)
 const SN_MERGE_KEY = ''; // مفتاح بورد واحد (فاضي = حسب قايمة المواد)
-const SN_MERGE_GROUPS = ['mxanalxrfld4d']; // المواد المدمجة دلوقتي: General Medicine الأول. قايمة فاضية = كل المواد
+const SN_MERGE_GROUPS = []; // قايمة فاضية = كل المواد
+const SN_SKIP_MERGE = ['introduction and cell injury','2 - cell death','3 - circulatory','4 - inflammation i']; // باثولوجي 1-4 مش في الفاينل
 const SN_ROT = [-1.8,1.4,-1.1,2.1,-1.5,0.9,-2.2,1.7,-0.8,2.3,-1.3,1.1,-1.9,1.6,-1.0,2.0];
-function snIsMerged(l){ if (!l) return false; if (!SN_MERGE_GROUPS.length) return true; return SN_MERGE_GROUPS.indexOf(l.groupId) !== -1; }
+function snIsMerged(l){
+  if (!l) return false;
+  const t = String(l.title || '').toLowerCase();
+  for (let i = 0; i < SN_SKIP_MERGE.length; i++) { if (t.indexOf(SN_SKIP_MERGE[i]) !== -1) return false; }
+  if (!SN_MERGE_GROUPS.length) return true;
+  return SN_MERGE_GROUPS.indexOf(l.groupId) !== -1;
+}
 function snIsSpecial(l){ return !!l && String(l.title || '').toLowerCase().indexOf(SN_SPECIAL_KEY) !== -1; }
 const SN_PINS = ['radial-gradient(circle at 35% 30%,#F87171,#B91C1C)','radial-gradient(circle at 35% 30%,#FBBF24,#B45309)','radial-gradient(circle at 35% 30%,#34D399,#047857)','radial-gradient(circle at 35% 30%,#60A5FA,#1D4ED8)','radial-gradient(circle at 35% 30%,#A78BFA,#5B21B6)','radial-gradient(circle at 35% 30%,#F472B6,#9D174D)'];
 function stickyNotesFor(l){
