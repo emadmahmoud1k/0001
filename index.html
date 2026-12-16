@@ -9539,7 +9539,7 @@ if (auth) {
     var orig = window.__hub.setUser;
     window.__hub.setUser = function(u, o){
       var r = orig.apply(this, arguments);
-      try { if (u) setTimeout(function(){ window.shPushAfterLogin(); }, 900); } catch (e) {}
+      try { setTimeout(function(){ render(); }, 300); if (u) setTimeout(function(){ window.shPushAfterLogin(); }, 900); } catch (e) {}
       return r;
     };
     window.__hub.setUser.__pushWrapped = true;
@@ -9552,6 +9552,8 @@ if (auth) {
     startForeground();
     noticeRender();
     window.shPushState = render;
+    setTimeout(render, 1200);
+    setTimeout(render, 3500);
     var bEl = document.getElementById('pushBuild');
     if (bEl) bEl.textContent = BUILD + ' · ' + (IS_STANDALONE ? 'home screen app' : 'browser tab');
     // Every launch mints a token in the context the page is running in and upserts the row,
