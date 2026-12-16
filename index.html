@@ -2370,7 +2370,7 @@ function shRenderSubnav(active) {
     el.innerHTML = '';
     return;
   }
-  el.innerHTML = SH_GROUPS[g].filter(function (x) { return x !== 'sticky' || snOwnerOnly(); }).map(function (x) {
+  el.innerHTML = SH_GROUPS[g].map(function (x) {
     return '<button class="subchip' + (x === active ? ' on' : '') + '"' + (x === 'sticky' ? ' title="للمالك فقط" aria-label="الستيكي نوتس — للمالك فقط"' : '') + ' onclick="showSection(\'' + x + '\')">' + SH_CHIP_LABEL[x] + '</button>';
   }).join('');
   el.classList.remove('hidden');
