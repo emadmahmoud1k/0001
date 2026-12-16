@@ -1083,6 +1083,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     <div class="hidden md:flex items-center gap-6 text-sm">
       <button onclick="showGroup('home')" class="nav-item active" data-nav="home">الرئيسية</button>
       <button onclick="showGroup('lectures')" class="nav-item" data-nav="g-lectures">المحاضرات</button>
+      <button onclick="showGroup('sticky')" class="nav-item" data-nav="g-sticky">الستيكي نوتس</button>
       <button onclick="showGroup('plan')" class="nav-item" data-nav="g-plan">الخطة</button>
       <button onclick="showGroup('ai')" class="nav-item" data-nav="g-ai">المساعد</button>
     </div>
@@ -1102,6 +1103,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
   <div class="md:hidden flex overflow-x-auto gap-2 px-4 pb-3 scrollbar">
     <button onclick="showGroup('home')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="home">الرئيسية</button>
     <button onclick="showGroup('lectures')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-lectures">المحاضرات</button>
+    <button onclick="showGroup('sticky')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-sticky">الستيكي نوتس</button>
     <button onclick="showGroup('plan')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-plan">الخطة</button>
     <button onclick="showGroup('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-ai">المساعد</button>
   </div>
@@ -2390,7 +2392,8 @@ var SH_GROUPS = {
   home: ['home'],
   lectures: ['lectures', 'summaries', 'solutions', 'sticky', 'links', 'mistakes', 'files'],
   plan: ['schedule', 'finals', 'progress'],
-  ai: ['ai']
+  ai: ['ai'],
+  sticky: ['sticky']
 };
 var SH_CHIP_LABEL = {
   home: '🏠 الرئيسية',
