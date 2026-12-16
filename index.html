@@ -6978,15 +6978,35 @@ function renderSticky(){
   (data.lectures || []).forEach(function(l){ const n = stickyNotesFor(l); if (n && n.length) items.push({ l: l, n: n }); });
   if (!items.length) { grid.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
   if (empty) empty.classList.add('hidden');
-  grid.innerHTML = items.map(function(it){
-    const g = (data.groups || []).find(function(x){ return x.id === it.l.groupId; });
-    return '<button onclick="openSticky(\'' + it.l.id + '\')" class="glass rounded-2xl p-4 text-right transition hover:opacity-90">'
-      + '<div class="text-sm font-bold mb-1 pt">' + esc(it.l.title) + '</div>'
-      + '<div class="flex items-center gap-2 text-xs" style="color:var(--muted)">'
-      + (g ? '<span>📁 ' + esc(g.name) + '</span>' : '') + '<span>🧩 ' + it.n.length + ' نوتة</span></div>'
-      + '<div class="sn-mini">' + it.n.slice(0, 8).map(function(x){ return '<span class="sn-mini-note" style="background:' + (x.bg || '#FDF3C7') + '">' + (x.ic || '📌') + '</span>'; }).join('') + '</div>'
-      + '</button>';
-  }).join('');
+  grid.className = 'flex flex-col gap-8';
+  const groups = (data.groups || []).slice();
+  const known = {};
+  groups.forEach(function(g){ known[g.id] = true; });
+  const extra = [];
+  items.forEach(function(it){ if (!known[it.l.groupId]) { if (extra.indexOf(it.l.groupId) === -1) extra.push(it.l.groupId); } });
+  const order = groups.map(function(g){ return { id: g.id, name: g.name }; });
+  extra.forEach(function(gid){ const it = items.find(function(x){ return x.l.groupId === gid; }); order.push({ id: gid, name: (it && it.l.groupName) || 'مواد تانية' }); });
+  let html = '';
+  order.forEach(function(g){
+    const mine = items.filter(function(it){ return it.l.groupId === g.id; });
+    if (!mine.length) return;
+    const notesCount = mine.reduce(function(a, it){ return a + it.n.length; }, 0);
+    html += '<section class="sn-group">'
+      + '<div class="flex items-center justify-between gap-3 mb-3 pb-2" style="border-bottom:1px solid rgba(255,255,255,.08)">'
+      + '<h3 class="text-lg font-bold">📁 ' + esc(g.name) + '</h3>'
+      + '<span class="text-xs" style="color:var(--muted)">' + mine.length + ' محاضرة · 🧩 ' + notesCount + ' نوتة</span>'
+      + '</div>'
+      + '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">'
+      + mine.map(function(it){
+          return '<button onclick="openSticky(\'' + it.l.id + '\')" class="glass rounded-2xl p-4 text-right transition hover:opacity-90">'
+            + '<div class="text-sm font-bold mb-1 pt">' + esc(it.l.title) + '</div>'
+            + '<div class="flex items-center gap-2 text-xs" style="color:var(--muted)"><span>🧩 ' + it.n.length + ' نوتة</span></div>'
+            + '<div class="sn-mini">' + it.n.slice(0, 8).map(function(x){ return '<span class="sn-mini-note" style="background:' + (x.bg || '#FDF3C7') + '">' + (x.ic || '📌') + '</span>'; }).join('') + '</div>'
+            + '</button>';
+        }).join('')
+      + '</div></section>';
+  });
+  grid.innerHTML = html;
 }
 
 function openLecture(id){
