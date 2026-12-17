@@ -93,6 +93,9 @@ function parseSummary(text, title){
     if(i===0 && raw.length<130 && !/^[■•\-–◆▪►]/.test(raw)) return;
     const isHead=/^[■◆▪▫►]/.test(raw);
     const isLeaf=/^([•·‣]\s*|[-–—]\s+)/.test(raw);
+    const next=lines[i+1]||"";
+    const nextIsLeaf=/^([•·‣]\s*|[-–—]\s+)/.test(next);
+    if(!isHead && !isLeaf && nextIsLeaf){ cur={t:clean(raw), c:[]}; root.c.push(cur); return; }
     if(isHead){ cur={t:clean(raw.replace(/^[■◆▪▫►]\s*/,"")), c:[]}; root.c.push(cur); return; }
     if(isLeaf){
       if(!cur){ cur={t:(LANG==="ar"?"نقاط أساسية":"Key points"), c:[]}; root.c.push(cur); }
