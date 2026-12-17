@@ -3,26 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خريطة ذهنية — علم الأمراض وإصابة الخلية</title>
+<title>خريطة ذهنية — Study Hub</title>
 <style>
   :root{--bg:#0B0B0F;--ink:#F4F4F5;--muted:#8A8A93;--gold:#E8C257}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(232,194,87,.10),transparent 60%),var(--bg);color:var(--ink);
        font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;min-height:100vh}
-  header{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.08);
-         position:sticky;top:0;background:rgba(11,11,15,.88);backdrop-filter:blur(8px);z-index:5}
-  header h1{font-size:18px;margin:0;font-weight:800}
+  header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid rgba(255,255,255,.08);
+         position:sticky;top:0;background:rgba(11,11,15,.9);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:800}
   header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-  .tools{margin-inline-start:auto;display:flex;gap:8px}
-  .tools button{background:rgba(232,194,87,.14);border:1px solid rgba(232,194,87,.35);color:var(--gold);font-weight:800;
-    font-size:13px;border-radius:12px;padding:8px 14px;cursor:pointer}
+  .tools{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+  .tools button,.seg button{background:rgba(232,194,87,.14);border:1px solid rgba(232,194,87,.35);color:var(--gold);font-weight:800;
+    font-size:13px;border-radius:12px;padding:7px 13px;cursor:pointer;font-family:inherit}
+  .seg{display:inline-flex;border:1px solid rgba(255,255,255,.14);border-radius:12px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:7px 14px}
+  .seg button.on{background:rgba(232,194,87,.18);color:var(--gold)}
   .hint{padding:10px 22px 0;color:var(--muted);font-size:12px}
-  #wrap{padding:18px 22px 70px}
+  #wrap{padding:16px 22px 80px}
   .tree{display:flex;flex-direction:column;align-items:flex-start}
   .n{position:relative;display:flex;flex-direction:column;align-items:flex-start}
   .box{display:inline-flex;align-items:center;gap:9px;border-radius:14px;padding:9px 14px;font:inherit;font-weight:700;
        font-size:14px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.045);color:#E6E6EA;
-       text-align:right;margin:4px 0}
+       text-align:right;margin:4px 0;max-width:min(760px,86vw)}
   .box:hover{background:rgba(255,255,255,.08)}
   .d0 > .box{background:rgba(232,194,87,.16);border-color:var(--gold);color:#FDE68A;font-size:17px;font-weight:800;padding:12px 18px}
   .d1 > .box{background:rgba(99,102,241,.18);border-color:rgba(129,140,248,.65);color:#C7D2FE;font-size:15px}
@@ -33,95 +36,110 @@
   .chev{font-size:11px;opacity:.6;transition:transform .15s}
   .closed > .box .chev{transform:rotate(-90deg)}
   .closed > .kids{display:none}
-  .kids{display:flex;flex-direction:column;align-items:flex-start;margin-inline-start:26px;padding-inline-start:16px;
-        border-inline-start:2px solid rgba(232,194,87,.22);position:relative}
+  .kids{display:flex;flex-direction:column;align-items:flex-start;margin-inline-start:24px;padding-inline-start:14px;
+        border-inline-start:2px solid rgba(232,194,87,.22)}
   .d1 > .kids{border-inline-start-color:rgba(129,140,248,.35)}
   .kids > .n{position:relative}
-  .kids > .n::before{content:"";position:absolute;inset-inline-start:-16px;top:22px;width:14px;height:2px;background:rgba(232,194,87,.22)}
+  .kids > .n::before{content:"";position:absolute;inset-inline-start:-14px;top:22px;width:12px;height:2px;background:rgba(232,194,87,.22)}
   .d1 > .kids > .n::before{background:rgba(129,140,248,.35)}
+  .msg{padding:40px 22px;color:var(--muted)}
+  .hidden{display:none}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>خريطة ذهنية — علم الأمراض وإصابة الخلية</h1>
-    <p>محاضرة 1 · باثولوجي · مولّدة من ملخص المحاضرة نفسه</p>
+    <h1 id="hTitle">خريطة ذهنية</h1>
+    <p id="hSub">بتتولّد من ملخص المحاضرة</p>
   </div>
   <div class="tools">
-    <button onclick="document.querySelectorAll('.n').forEach(n=>n.classList.remove('closed'))">افتح الكل</button>
-    <button onclick="document.querySelectorAll('.d1 > .kids, .d2 > .kids').forEach(k=>k.parentElement.classList.add('closed'))">اقفل الفروع</button>
+    <span class="seg" id="langSeg">
+      <button data-lang="ar" onclick="setLang('ar')">عربي</button>
+      <button data-lang="en" onclick="setLang('en')">EN</button>
+    </span>
+    <button onclick="expandAll()">افتح الكل</button>
+    <button onclick="collapseAll()">اقفل الفروع</button>
   </div>
 </header>
 <div class="hint">دوس على أي عقدة عشان تطوي أو تفتح تفاصيلها.</div>
-<div id="wrap"><div id="tree" class="tree"></div></div>
+<div id="wrap"><div id="tree" class="tree"></div><div id="msg" class="msg hidden"></div></div>
 <script>
-const DATA = {
-  t: "إصابة الخلية وعلم الأمراض",
-  c: [
-    { t: "المصطلحات", c: [
-      {t:"pathology: دراسة المرض على أساس علمي"},
-      {t:"disease: فشل التكيّف مع البيئة"},
-      {t:"aetiology: عوامل حدوث المرض"},
-      {t:"signs موضوعية / symptoms ذاتية"},
-      {t:"reversible / irreversible"}
-    ]},
-    { t: "أسباب المرض", c: [
-      {t:"خِلقية: داء المقوسات والزهري"},
-      {t:"وراثية: السكري وارتفاع الدهون"},
-      {t:"مكتسبة: صدمة، حرارة، إشعاع"},
-      {t:"كيميائية وعدوى ونقص غذائي"},
-      {t:"تفاعل مناعي ذاتي"}
-    ]},
-    { t: "تصنيف الأمراض", c: [
-      {t:"التهابي: غير نوعي أو نوعي"},
-      {t:"ورمي (neoplastic)"},
-      {t:"تنكّسي / أيضي"},
-      {t:"دوري وعائي"},
-      {t:"تحسّسي / مناعي ذاتي"},
-      {t:"غدّي (endocrinal)"}
-    ]},
-    { t: "طرق دراسة المرض", c: [
-      {t:"كيميائي حيوي: دم وبول وسائل"},
-      {t:"مناعي: اختبارات مصلية"},
-      {t:"تشريحي: عياني ومجهري"},
-      {t:"autopsy و biopsy و cytology"},
-      {t:"FNAC وسحب الإبرة الدقيقة"},
-      {t:"immunohistochemistry للتشخيص"}
-    ]},
-    { t: "مصير المرض", c: [
-      {t:"الشفاء (recovery)"},
-      {t:"المزمن (chronicity)"},
-      {t:"المضاعفات (complications)"},
-      {t:"الوفاة"}
-    ]},
-    { t: "أسباب إصابة الخلية", c: [
-      {t:"نقص الأكسجين (hypoxia)"},
-      {t:"العدوى"},
-      {t:"عوامل فيزيائية"},
-      {t:"عوامل كيميائية"},
-      {t:"تفاعلات مناعية"}
-    ]}
-  ]
-};
-const tree=document.getElementById("tree");
+const FS="https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/";
+const qs=new URLSearchParams(location.search);
+const LID=qs.get("l")||"";
+let LANG=qs.get("lang")==="en"?"en":"ar";
+let LECT=null, SUBJ="", SUMS={};
+async function jget(n){ const r=await fetch(FS+n); if(!r.ok) return null; const j=await r.json(); try{ return JSON.parse(j.fields.data.stringValue); }catch(e){ return null; } }
+function setLang(l){ LANG=l; qs.set("lang",l); history.replaceState(null,"","?"+qs.toString()); paint(); }
+function paint(){
+  document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on", b.dataset.lang===LANG));
+  document.documentElement.dir = LANG==="ar"?"rtl":"ltr";
+  const t=document.getElementById("tree"), m=document.getElementById("msg");
+  t.innerHTML="";
+  if(!LECT){ m.className="msg"; m.textContent="المحاضرة مش موجودة."; return; }
+  const sum=SUMS[LANG]||SUMS.ar||SUMS.en;
+  if(!sum || !String(sum.text||"").trim()){ m.className="msg"; m.textContent = LANG==="ar" ? "المحاضرة دي ملهاش ملخص لسه، فالخريطة مش هتتولّد." : "This lecture has no summary yet."; return; }
+  m.className="msg hidden";
+  build(parseSummary(sum.text, LECT.title),0,t);
+  document.getElementById("hTitle").textContent = (LANG==="ar"?"خريطة ذهنية — ":"Mind map — ") + LECT.title;
+  document.getElementById("hSub").textContent = SUBJ + " · " + (LANG==="ar"?"مولّدة من ملخص المحاضرة نفسه":"generated from this lecture's own summary");
+}
+function clean(s){ return String(s||"").replace(/\*\*/g,"").replace(/^[\s\-–—]+/,"").trim(); }
+function parseSummary(text, title){
+  const lines=String(text).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const root={t:title, c:[]};
+  let cur=null;
+  lines.forEach((raw,i)=>{
+    if(i===0 && raw.length<130 && !/^[■•\-–◆▪►]/.test(raw)) return;
+    const isHead=/^[■◆▪▫►]/.test(raw);
+    const isLeaf=/^([•·‣]\s*|[-–—]\s+)/.test(raw);
+    if(isHead){ cur={t:clean(raw.replace(/^[■◆▪▫►]\s*/,"")), c:[]}; root.c.push(cur); return; }
+    if(isLeaf){
+      if(!cur){ cur={t:(LANG==="ar"?"نقاط أساسية":"Key points"), c:[]}; root.c.push(cur); }
+      cur.c.push({t:clean(raw.replace(/^[•·‣]\s*/,"").replace(/^[-–—]\s+/,""))});
+      return;
+    }
+    if(cur) cur.c.push({t:clean(raw)});
+    else { cur={t:(LANG==="ar"?"مقدمة":"Intro"), c:[]}; root.c.push(cur); cur.c.push({t:clean(raw)}); }
+  });
+  if(!root.c.length) root.c.push({t:clean(lines.join(" ")).slice(0,300)});
+  root.c.forEach(b=>{ if(b.c && b.c.length>12) b.c=b.c.slice(0,12); });
+  return root;
+}
 function build(node, depth, parentEl){
   const wrap=document.createElement("div");
-  wrap.className = "n d"+depth;
+  wrap.className="n d"+depth;
   const box=document.createElement("button");
-  box.type="button";
-  box.className="box";
-  box.innerHTML = '<span class="dot"></span><span class="lbl">'+node.t+'</span>' + (node.c&&node.c.length?'<span class="chev">▾</span>':'');
+  box.type="button"; box.className="box";
+  box.innerHTML='<span class="dot"></span><span class="lbl"></span>'+(node.c&&node.c.length?'<span class="chev">▾</span>':'');
+  box.querySelector(".lbl").textContent=node.t;
   wrap.appendChild(box);
   if(node.c && node.c.length){
-    const kids=document.createElement("div");
-    kids.className="kids";
-    node.c.forEach(c=>build(c, depth+1, kids));
+    const kids=document.createElement("div"); kids.className="kids";
+    node.c.forEach(c=>build(c, Math.min(depth+1,2), kids));
     wrap.appendChild(kids);
-    box.addEventListener("click", function(){ wrap.classList.toggle("closed"); });
+    box.addEventListener("click", ()=>wrap.classList.toggle("closed"));
   }
   parentEl.appendChild(wrap);
 }
-build(DATA,0,tree);
+function expandAll(){ document.querySelectorAll("#tree .n").forEach(n=>n.classList.remove("closed")); }
+function collapseAll(){ document.querySelectorAll("#tree .d1 > .kids, #tree .d2 > .kids").forEach(k=>k.parentElement.classList.add("closed")); }
+async function boot(){
+  const main=await jget("main");
+  if(!main){ const m=document.getElementById("msg"); m.className="msg"; m.textContent="مش قادر أجيب بيانات الموقع."; return; }
+  LECT=(main.lectures||[]).find(x=>x.id===LID)||null;
+  const g=(main.groups||[]).find(x=>x.id===(LECT&&LECT.groupId));
+  SUBJ=g?(g.name||g.title||""):"";
+  const found={};
+  for(let i=0;i<7;i++){
+    if(found.ar&&found.en) break;
+    const d=await jget("s"+i); if(!d||!d.summaries) continue;
+    d.summaries.forEach(s=>{ if(s.lectureId===LID){ const lg=(s.lang||"ar")==="en"?"en":"ar"; if(!found[lg]) found[lg]=s; } });
+  }
+  SUMS=found;
+  paint();
+}
+boot();
 </script>
 </body>
 </html>

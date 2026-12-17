@@ -4926,6 +4926,7 @@ function sumCardHtml(l, s, gname, gcolor){
     '</div>' +
     '<div class="text-[11px] text-white/35 mb-3">' + sumDate(s.at) + '</div>' +
     '<div class="text-sm text-white/70 leading-7 mb-4" dir="auto" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap">' + esc(preview) + '</div>' +
+    (mmAllowed(l) ? '<a href="mindmap.html?l=' + encodeURIComponent(l.id) + '&lang=ar" target="_blank" rel="noopener" class="mt-2 w-full py-2.5 rounded-xl text-center text-sm font-bold" style="display:block;background:rgba(232,194,87,.14);border:1px solid rgba(232,194,87,.38);color:#E8C257">🧠 خريطة ذهنية — عربي / EN</a>' : '') +
     '<button onclick="openSummary(\'' + l.id + '\')" class="mt-auto w-full py-3 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 text-white font-bold text-sm">افتح الملخص — صفحة واحدة ←</button>' +
     '<button onclick="openSummaryText(\'' + l.id + '\')" class="mt-1.5 w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[12px] font-bold" style="color:rgba(255,255,255,.62)">الملخص كامل من هنا</button>' +
     '<div class="flex gap-2 mt-2">' +
@@ -5337,6 +5338,16 @@ function sumRenderModal(){
   probe.src = imgUrl;
   if (probe.complete && probe.naturalWidth) { swap(); return; }
   box.innerHTML = head + topBar + loadingHtml;
+}
+function mmAllowed(l){
+  if (!l) return false;
+  if (l.groupId === '261208205249no7h8z') return false;
+  if (l.groupId === 'mxd9dd69zdhh6') return false;
+  if (l.groupId === 'mxamni7xlyfk4') {
+    var m = /^\s*(\d+)/.exec(String(l.title || ''));
+    if (m && Number(m[1]) <= 4) return false;
+  }
+  return true;
 }
 function openSummary(lectureId){
   loadSheets();
