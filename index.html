@@ -659,8 +659,8 @@ html[data-theme="dark"] .qz-again{background:rgba(255,255,255,.10)!important;col
 /* ===== desktop: one-page sheet viewer (readable, centered, dimmed) ===== */
 body:has(#sumModal:not(.hidden)){overflow:hidden!important}
 @media(min-width:1024px){
- #sumModal:has(.sheet-box){padding:28px!important;background:rgba(10,10,14,.66)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
- #sumModal:has(.sheet-box) > div{max-width:1060px!important;width:min(1060px,94vw)!important;max-height:92vh!important;height:auto!important;border-radius:22px!important;padding:16px 20px 18px!important;overflow:auto!important}
+ #sumModal:has(.sheet-box){padding:28px!important;background:rgba(8,8,12,.82)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ #sumModal:has(.sheet-box) > div{max-width:1060px!important;width:min(1060px,94vw)!important;max-height:92vh!important;height:auto!important;border-radius:22px!important;padding:16px 20px 18px!important;overflow:auto!important;overscroll-behavior:contain!important;contain:paint!important;scroll-behavior:auto!important}
  #sumModalContent:has(.sheet-box){display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:16px!important;row-gap:10px!important}
  #sumModalContent:has(.sheet-box) > div:first-child{flex:1 1 auto!important;min-width:0!important;margin:0!important;text-align:start}
  #sumModalContent:has(.sheet-box) > div:first-child .text-lg{font-size:19px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important}
