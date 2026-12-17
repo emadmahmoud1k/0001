@@ -660,16 +660,20 @@ html[data-theme="dark"] .qz-again{background:rgba(255,255,255,.10)!important;col
 body:has(#sumModal:not(.hidden)){overflow:hidden!important}
 @media(min-width:1024px){
  #sumModal:has(.sheet-box){padding:28px!important;background:rgba(10,10,14,.66)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
- #sumModal:has(.sheet-box) > div{max-width:1060px!important;width:min(1060px,94vw)!important;max-height:92vh!important;height:auto!important;border-radius:22px!important;padding:16px 20px 18px!important;overflow:hidden!important}
+ #sumModal:has(.sheet-box) > div{max-width:1060px!important;width:min(1060px,94vw)!important;max-height:92vh!important;height:auto!important;border-radius:22px!important;padding:16px 20px 18px!important;overflow:auto!important}
  #sumModalContent:has(.sheet-box){display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:16px!important;row-gap:10px!important}
  #sumModalContent:has(.sheet-box) > div:first-child{flex:1 1 auto!important;min-width:0!important;margin:0!important;text-align:start}
  #sumModalContent:has(.sheet-box) > div:first-child .text-lg{font-size:19px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important}
  #sumModalContent:has(.sheet-box) > .sum-top{flex:0 0 auto!important;margin:0!important;justify-content:flex-end}
- #sumModalContent:has(.sheet-box) > .sheet-box{flex:1 1 100%!important;min-height:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+ #sumModalContent:has(.sheet-box) > .sheet-box{flex:1 1 100%!important;min-height:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
  #sumModalContent:has(.sheet-box) .sheet-links{width:100%!important;justify-content:center!important;margin:0 0 8px!important}
  #sumModalContent:has(.sheet-box) .sheet-open{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;background:transparent!important;border:0!important;padding:0!important}
- #sumModalContent:has(.sheet-box) img.sheet-img{max-height:calc(92vh - 190px)!important;max-width:100%!important;width:auto!important;height:auto!important;margin:0 auto!important;border-radius:12px!important;box-shadow:0 10px 34px rgba(0,0,0,.22)!important;background:#fff}
+ #sumModalContent:has(.sheet-box) img.sheet-img{max-height:none!important;max-width:940px!important;width:100%!important;height:auto!important;margin:0 auto!important;border-radius:12px!important;box-shadow:0 10px 34px rgba(0,0,0,.22)!important;background:#fff}
 }
+
+/* ===== summary sheet: explicit PDF button so the file is reachable without hunting ===== */
+a.sheet-pdf-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;font-size:13px;font-weight:800;background:rgba(232,194,87,.16);border:1px solid rgba(232,194,87,.45);color:#E8C257;text-decoration:none;line-height:1.2}
+a.sheet-pdf-btn:hover{background:rgba(232,194,87,.26)}
 
 /* ===== slide assistant: the pane is always dark navy, so its text must never inherit theme ink ===== */
 #fvAiPane{color:#E9EDF7!important}
@@ -5083,6 +5087,7 @@ function sumToggleFull(btn){
 function sheetBodyHtml(sh, s, l){
   return '<div class="sheet-box" dir="rtl">' +
     '<div class="sheet-links">' +
+      '<a class="sheet-pdf-btn" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">📄 افتح ملف الـPDF</a>' +
       '<span class="sheet-hint">اضغط على الصورة لفتحها بالحجم الكامل</span>' +
     '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
