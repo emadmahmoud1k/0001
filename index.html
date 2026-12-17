@@ -5091,7 +5091,7 @@ function sheetBodyHtml(sh, s, l){
       '<span class="sheet-hint">اضغط على الصورة لفتحها بالحجم الكامل</span>' +
     '</div>' +
     '<a class="sheet-open" href="' + esc(sh.pdf || sh.png) + '" target="_blank" rel="noopener">' +
-      '<img class="sheet-img" src="' + esc(sh.v || sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" width="1320" height="1868" decoding="async" fetchpriority="high">' +
+      '<img class="sheet-img" src="' + esc(sh.v || sh.png) + '" alt="' + esc((l && l.title) || '') + ' — صفحة واحدة" width="1320" height="1868" decoding="async" fetchpriority="high" onerror="var b=this.closest(\'.sheet-box\');if(b){var f=b.querySelector(\'.sheet-full\');if(f){f.style.display=\'block\';}var h=b.querySelector(\'.sheet-hint\');if(h){h.textContent=\'صفحة الملخص المصوّرة مش متاحة للمحاضرة دي — الملخص النصي تحت.\';}this.style.display=\'none\';}">' +
     '</a>' +
     '<div class="sum-body sheet-full" dir="auto" style="display:none">' + sumRenderTextV2(s.text) + '</div>' +
   '</div>';
