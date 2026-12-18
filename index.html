@@ -7401,7 +7401,7 @@ function renderProgress(){
             <div class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 mb-1.5">
               <div class="flex-1 text-sm font-bold truncate">${esc(l.title)}</div>
               <button onclick="openLecture('${l.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold">روح</button>
-              <button onclick="markDone('${l.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓</button>
+              <button onclick="markDone('${l.id}')" title="علّم المحاضرة كمكتملة" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">علّم كمكتمل</button>
             </div>`).join('')}
         </div>`;
     }).join('');
