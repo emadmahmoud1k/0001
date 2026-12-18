@@ -8,50 +8,68 @@
   :root{--bg:#141210;--soft:#1D1A17;--line:#332C24;--gold:#D4A72C;--goldink:#E8C257;--muted:#A79C87;--ink:#EDE7DB}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif}
-  header{position:sticky;top:0;z-index:5;background:#141210;border-bottom:1px solid var(--line);padding:10px 12px}
-  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1440px;margin:0 auto}
-  .ttl{font-size:12px;color:var(--muted);margin-inline-end:auto}
-  button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+  header{position:sticky;top:0;z-index:5;background:#141210;border-bottom:1px solid var(--line);padding:8px 12px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:1440px;margin:0 auto}
+  .row+.row{margin-top:6px}
+  .g{font-size:10.5px;color:var(--muted);min-width:74px}
+  .ttl{font-size:11.5px;color:var(--muted);margin-inline-start:auto}
+  button{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
   button.on{background:var(--gold);border-color:var(--gold);color:#1a1508}
-  .zoom{font-size:12px;font-weight:700;color:var(--goldink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .zoom{font-size:11.5px;font-weight:700;color:var(--goldink);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
   .stage{position:relative;overflow:hidden;background:var(--bg)}
   .stage.scroll{overflow-x:auto}
   iframe{position:absolute;top:0;left:0;width:1440px;border:0;display:block;background:var(--bg);transform-origin:0 0}
-  footer{color:var(--muted);font-size:11px;text-align:center;padding:14px 12px 26px}
+  footer{color:var(--muted);font-size:11px;text-align:center;padding:12px 12px 26px;line-height:1.7}
 </style>
 </head>
 <body>
 <header>
   <div class="row">
-    <span class="ttl">تصاميم الصفحة الرئيسية — معاينة</span>
+    <span class="g">الجولة الأولى</span>
     <button data-k="a" class="on">قائمة جانبية</button>
     <button data-k="b">داشبورد</button>
     <button data-k="c">متمركز</button>
+  </div>
+  <div class="row">
+    <span class="g">الجولة التانية</span>
+    <button data-k="d">التركيز</button>
+    <button data-k="e">الرف</button>
+    <button data-k="f">الغلاف</button>
+    <span class="ttl">معاينة</span>
     <button class="zoom" id="z">تكبير 100%</button>
   </div>
 </header>
-<div id="open" style="max-width:1440px;margin:0 auto;padding:0 12px 8px;text-align:left"></div>
+<div id="open" style="max-width:1440px;margin:0 auto;padding:6px 12px 6px;text-align:left"></div>
 <div class="stage" id="stage"><iframe id="fr" src="a.html" scrolling="no"></iframe></div>
 <footer>معاينة فقط — مفيش أي تغيير على الموقع. كل تصميم بعرض 1440 — قرّب بإصبعك لو عايز تشوف التفاصيل.</footer>
 <script>
-var H={a:1725,b:1955,c:1474}, cur='a', fit=true;
-var stage=document.getElementById('stage'), fr=document.getElementById('fr');
+var H={a:1725,b:1955,c:1474,d:1238,e:1185,f:1683};
+var cur='a', fit=true, realH={};
+var stage=document.getElementById('stage'), fr=document.getElementById('fr'), openBox=document.getElementById('open');
+function h(){return realH[cur]||H[cur];}
 function layout(){
-  var w=Math.min(document.documentElement.clientWidth, 1440);
-  var s=fit? Math.min(1, w/1440) : 1;
-  var h=H[cur];
+  var w=Math.min(document.documentElement.clientWidth,1440);
+  var s=fit?Math.min(1,w/1440):1, hh=h();
   fr.style.transform='scale('+s+')';
-  fr.style.height=h+'px';
-  fr.style.width='1440px';
-  stage.style.height=(fit? h*s : h)+'px';
+  fr.style.height=hh+'px';
+  stage.style.height=(fit?hh*s:hh)+'px';
   stage.classList.toggle('scroll',!fit);
-  document.getElementById('open').innerHTML=fit?'':'<a href="'+cur+'.html" style="color:#E8C257;font-size:12px;font-weight:700;text-decoration:none">افتح التصميم لوحده ←</a>';
+  openBox.innerHTML=fit?'':'<a href="'+cur+'.html" style="color:#E8C257;font-size:11.5px;font-weight:700;text-decoration:none">افتح التصميم لوحده ←</a>';
+}
+function measure(){
+  try{
+    var d=fr.contentDocument;
+    if(d&&d.documentElement){
+      var v=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+      if(v>400){realH[cur]=v;}
+    }
+  }catch(e){}
+  layout();
 }
 function pick(k){
-  cur=k;
-  fr.src=k+'.html';
+  cur=k; fr.src=k+'.html';
   Array.prototype.forEach.call(document.querySelectorAll('button[data-k]'),function(b){
-    b.classList.toggle('on', b.getAttribute('data-k')===k);
+    b.classList.toggle('on',b.getAttribute('data-k')===k);
   });
   if(location.hash!=='#'+k) history.replaceState(null,'','#'+k);
   layout();
@@ -63,9 +81,9 @@ document.getElementById('z').addEventListener('click',function(){
   fit=!fit; this.textContent=fit?'تكبير 100%':'ملاءمة العرض'; layout();
 });
 window.addEventListener('resize',layout);
-fr.addEventListener('load',layout);
+fr.addEventListener('load',measure);
 var h0=(location.hash||'').replace('#','');
-if(H[h0]){pick(h0);} else {layout();}
+if(H[h0]){pick(h0);}else{measure();}
 </script>
 </body>
 </html>
