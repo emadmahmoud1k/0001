@@ -1215,13 +1215,14 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         </div>
       </div>
     </div>
-    <div id="siteVideoModal" style="position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(5,5,7,.93);padding:16px">
-      <button type="button" onclick="closeSiteVideo()" aria-label="قفل الفيديو" style="position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:0;font-size:20px;cursor:pointer;line-height:1">✕</button>
+    <div id="siteVideoModal" onclick="if(event.target===this)closeSiteVideo()" style="position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(5,5,7,.93);padding:16px">
+      <button type="button" id="siteVideoClose" onclick="closeSiteVideo()" aria-label="إغلاق الفيديو" style="position:absolute!important;top:12px!important;right:12px!important;left:auto!important;z-index:5!important;width:52px!important;height:52px!important;min-width:52px!important;padding:0!important;margin:0!important;border-radius:999px!important;background:#14110a!important;color:#fff!important;border:2px solid rgba(255,255,255,.55)!important;font-size:24px!important;font-weight:700!important;line-height:1!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 20px rgba(0,0,0,.65)!important">✕</button>
       <video id="siteVideoPlayer" src="video/studyhub-explainer.mp4" poster="video/poster.jpg" controls playsinline preload="metadata" style="max-height:88vh;max-width:100%;border-radius:18px;background:#000"></video>
     </div>
     <script>
-    function openSiteVideo(){var m=document.getElementById('siteVideoModal');if(!m)return;m.style.display='flex';var v=document.getElementById('siteVideoPlayer');try{v.currentTime=0;v.play().catch(function(){})}catch(e){}}
-    function closeSiteVideo(){var m=document.getElementById('siteVideoModal');if(!m)return;var v=document.getElementById('siteVideoPlayer');try{v.pause()}catch(e){}m.style.display='none';}
+    (function(){var m=document.getElementById('siteVideoModal');if(m&&m.parentNode!==document.body){document.body.appendChild(m);}})();
+    function openSiteVideo(){var m=document.getElementById('siteVideoModal');if(!m)return;if(m.parentNode!==document.body)document.body.appendChild(m);m.style.display='flex';document.documentElement.style.overflow='hidden';var v=document.getElementById('siteVideoPlayer');try{v.currentTime=0;v.play().catch(function(){})}catch(e){}}
+    function closeSiteVideo(){var m=document.getElementById('siteVideoModal');if(!m)return;var v=document.getElementById('siteVideoPlayer');try{v.pause();v.currentTime=0;}catch(e){}m.style.display='none';document.documentElement.style.overflow='';}
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSiteVideo();});
     </script>
 
