@@ -3204,7 +3204,7 @@ function renderAdminCompleted(){
 }
 
 // ============ PUBLIC RENDERS ============
-const ESSAYQ=[{"subject":"Psychology","lecture":"Chapter 10 · Pain, Chronic Illness, and Quality of Life","items":[{"q":"Why is pain more than a simple measure of tissue damage?","a":"Pain is a personal experience shaped by biological, psychological, and social factors (anxiety, prior experience, sleep, attention, perceived control)."},{"q":"List five elements of a pain assessment.","a":"Location, quality, intensity, timing, and triggers (also impact on function and associated symptoms)."},{"q":"How can nurses avoid invalidating a patient with chronic pain?","a":"Take the patient's report seriously; do not assume exaggeration or that psychological support replaces medical treatment."},{"q":"Define quality of life in a person-centred way.","a":"Physical comfort, emotional well-being, relationships, independence, and meaningful activity, with goals defined by the patient's own priorities."},{"q":"Why should new or rapidly worsening pain be assessed promptly?","a":"It may indicate a serious problem and requires prompt assessment according to clinical protocols."}]}];
+const ESSAYQ=[];
 function essayTotal(){
   return ESSAYQ.reduce(function(n,g){ return n + (g.items || []).length; }, 0);
 }
