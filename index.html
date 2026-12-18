@@ -9855,6 +9855,98 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
   setTimeout(window.shRenderInstall, 4000);
 })();
 </script>
+<script>
+(function(){
+  var KEY = 'sh-quiz-resume';
+  var TTL = 12 * 60 * 60 * 1000;
+  var cur = null, restoring = false;
+
+  function qstate(qid){ return (window.__quiz || {})['stored-' + qid] || null; }
+  function save(){
+    try{
+      if(!cur) return;
+      var st = qstate(cur);
+      if(!st) return;
+      localStorage.setItem(KEY, JSON.stringify({ id: cur, picked: st.picked || {}, locked: st.locked || {}, at: Date.now() }));
+    }catch(e){}
+  }
+  function clear(){ try{ localStorage.removeItem(KEY); }catch(e){} cur = null; }
+  function read(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(!s || !s.id || !s.at || (Date.now() - s.at) > TTL) return null;
+      return s;
+    }catch(e){ return null; }
+  }
+  function catalogHas(qid){
+    try{
+      var c = window.__hub && window.__hub.current && window.__hub.current();
+      return !!(c && (c.quizzes || []).some(function(q){ return q.id === qid; }));
+    }catch(e){ return false; }
+  }
+  function install(){
+    if(window.__quizResumeInstalled) return true;
+    if(typeof window.openStoredQuiz !== 'function' || typeof window.quizPick !== 'function') return false;
+    var _open = window.openStoredQuiz, _pick = window.quizPick;
+    var _close = window.lectureQuizClose, _reset = window.quizReset;
+    window.openStoredQuiz = function(qid){
+      _open.apply(this, arguments);
+      if(qstate(qid)){ cur = qid; save(); }
+    };
+    window.quizPick = function(key, qi, oi){
+      _pick.apply(this, arguments);
+      if(cur && key === 'stored-' + cur) save();
+    };
+    if(typeof _close === 'function'){
+      window.lectureQuizClose = function(){ _close.apply(this, arguments); clear(); };
+    }
+    if(typeof _reset === 'function'){
+      window.quizReset = function(key){ _reset.apply(this, arguments); if(cur && key === 'stored-' + cur) save(); };
+    }
+    window.__quizResumeInstalled = 1;
+    return true;
+  }
+  function doRestore(){
+    var s = read();
+    if(!s || restoring) return;
+    restoring = true;
+    var tries = 0;
+    var t = setInterval(function(){
+      tries++;
+      if(!install() || !catalogHas(s.id)){
+        if(tries > 150){ clearInterval(t); restoring = false; }
+        return;
+      }
+      clearInterval(t);
+      var key = 'stored-' + s.id;
+      window.__quiz = window.__quiz || {};
+      window.__quiz[key] = { qs: [], picked: s.picked || {}, locked: s.locked || {} };
+      window.openStoredQuiz(s.id);
+      cur = s.id;
+      setTimeout(function(){
+        var body = document.getElementById('lectureQuizBody');
+        var st = qstate(s.id);
+        if(body && st && st.qs && st.qs.length){
+          var firstOpen = -1;
+          for(var i = 0; i < st.qs.length; i++){ if(!(st.locked || {})[i]){ firstOpen = i; break; } }
+          var card = firstOpen >= 0 ? document.getElementById('q-' + key + '-' + firstOpen) : null;
+          if(card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+          else if(body.scrollTo) body.scrollTo(0, 0);
+        }
+        restoring = false;
+      }, 900);
+    }, 400);
+  }
+  var boot = setInterval(function(){ if(install()) clearInterval(boot); }, 300);
+  setTimeout(function(){ clearInterval(boot); }, 60000);
+  install();
+  doRestore();
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+})();
+</script>
+
+
 </body>
 </html>
 
