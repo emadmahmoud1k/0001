@@ -2568,7 +2568,7 @@ function accSignIn(){
     else accStatus('التسجيل مش ناجح دلوقتي — اتأكد من النت وجرّب تاني.', 'err');
   }).catch(function(e){
     const c = (e && e.code) || '';
-    if (c === 'app/site-full' || c === 'app/site-closed') accStatus((e && e.userMsg) || errText(e), 'err');
+    if (c === 'app/site-closed') accStatus((e && e.userMsg) || errText(e), 'err');
     else if (c === 'auth/wrong-password') accStatus('كلمة السر غلط للحساب ده. جرّب تاني، أو دوس «نسيت كلمة السر؟».', 'err');
     else accStatus(errText(e), 'err');
   }).then(function(){
@@ -8571,7 +8571,6 @@ const ERR = {
   'auth/user-not-found': 'مفيش حساب بالإيميل ده.',
   'auth/too-many-requests': 'محاولات كتير، استنى شوية وجرّب تاني.',
   'auth/network-request-failed': 'مفيش نت دلوقتي.',
-  'app/site-full': 'الموقع وصل للحد الأقصى ومش بنقبل تسجيل جديد دلوقتي. لو عندك حساب قديم دوس دخول.',
   'app/site-closed': 'الموقع مقفول مؤقتًا للصيانة. مش بنقبل حسابات جديدة دلوقتي، جرّب تاني بعد شوية.',
   'auth/operation-not-allowed': 'الدخول بالإيميل مش مفعّل في Firebase (Authentication ← Sign-in method ← Email/Password).',
   'permission-denied': 'القواعد في Firestore مش مظبوطة. الصق ملف القواعد وانشره.',
@@ -8603,36 +8602,8 @@ function persistFor(remember){
   const p = (remember === false) ? browserSessionPersistence : browserLocalPersistence;
   return setPersistence(auth, p).catch(function(){});
 }
-// ===== حد أقصى للحسابات =====
-// catalog/limit: {cap, base, closed}. base = عدد الحسابات اللي كانت موجودة قبل ما السجل يبدأ.
-// كل حساب جديد بيسجل نفسه في signups/{uid}، والإجمالي = base + عدد مستندات signups.
-// أي مشكلة في القراءة = بنكمل عادي (fail-open).
-const SIGNUP_CAP = 80;
-let lastCap = SIGNUP_CAP;
-async function signupOpen(){
-  try {
-    const snap = await getDocFromServer(doc(db, 'catalog', 'limit'));
-    if (!snap.exists()) return true;
-    const d = snap.data() || {};
-    const cap = Number(d.cap) > 0 ? Number(d.cap) : SIGNUP_CAP;
-    lastCap = cap;
-    if (d.closed === true) return false;
-    const base = Number(d.base) >= 0 ? Number(d.base) : 0;
-    let ledger = 0;
-    try { const c = await getCountFromServer(collection(db, 'signups')); ledger = c.data().count; } catch (e) { ledger = 0; }
-    if (base + ledger >= cap) return false;
-    return true;
-  } catch (e) { return true; }
-}
-async function recordSignup(uid){
-  try { await setDoc(doc(db, 'signups', uid), {uid: uid, t: Date.now()}); } catch (e) {}
-}
-function siteFullErr(){
-  const e = new Error('site-full');
-  e.code = 'app/site-full';
-  e.userMsg = 'الموقع وصل للحد الأقصى (' + lastCap + ' حساب) ومش بنقبل تسجيل جديد دلوقتي. لو عندك حساب قديم دوس دخول.';
-  return e;
-}
+// ===== التسجيل مفتوح للكل =====
+// مفيش حد أقصى للحسابات: أي حد يقدر يعمل حساب. (الليمت القديم 80 حساب اتشال.)
 function siteClosedErr(){
   const e = new Error('site-closed');
   e.code = 'app/site-closed';
@@ -8649,24 +8620,18 @@ window.__auth = {
       const c = (e && e.code) || '';
       const noAccount = (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials');
       if (!noAccount) throw e;
-      return signupOpen().then(function(open){
-        if (siteClosed) throw siteClosedErr();
-        if (!open) throw siteFullErr();
-        return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){
-          recordSignup(cred.user.uid);
-          return cred;
-        }).catch(function(e2){
-          const c2 = (e2 && e2.code) || '';
-          if (c2 === 'auth/email-already-in-use') {
-            const wrong = new Error('wrong-password');
-            wrong.code = 'auth/wrong-password';
-            throw wrong;
-          }
-          throw e2;
-        });
+      if (siteClosed) throw siteClosedErr();
+      return createUserWithEmailAndPassword(auth, email, pass).catch(function(e2){
+        const c2 = (e2 && e2.code) || '';
+        if (c2 === 'auth/email-already-in-use') {
+          const wrong = new Error('wrong-password');
+          wrong.code = 'auth/wrong-password';
+          throw wrong;
+        }
+        throw e2;
       });
     }),
-  signUp: (email, pass, remember) => persistFor(remember).then(() => signupOpen()).then(function(open){ if (siteClosed) throw siteClosedErr(); if (!open) throw siteFullErr(); return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){ recordSignup(cred.user.uid); return cred; }); }),
+  signUp: (email, pass, remember) => persistFor(remember).then(function(){ if (siteClosed) throw siteClosedErr(); return createUserWithEmailAndPassword(auth, email, pass); }),
   reset: (email) => sendPasswordResetEmail(auth, email)
     .then(() => st('لو الإيميل ده حقيقي هتلاقي لينك تغيير كلمة السر عليه (شوف الـSpam كمان). لو الإيميل وهمي مش هيوصلك حاجة، فاحفظ كلمة السر.', 'ok'))
     .catch(e => st(errText(e), 'err')),
