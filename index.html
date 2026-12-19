@@ -8233,7 +8233,7 @@ function renderPdf(url){
   const p = fv();
   p.pages.innerHTML = '<div style="padding:34px 10px;text-align:center;color:#94a3b8;font-size:14px">بيحمّل الملف...</div>';
   return loadPdfJs().then(function(lib){
-    return lib.getDocument({ url: url, disableFontFace: false, useSystemFonts: true, standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/', cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/', cMapPacked: true }).promise;
+    return lib.getDocument({ url: url, disableFontFace: true, standardFontDataUrl: 'https://emadmahmoud1k.github.io/0001/files/standard_fonts/', cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/', cMapPacked: true }).promise;
   }).then(function(doc){
     pdfDoc = doc;
     const width = Math.max(240, Math.min(p.body.clientWidth || window.innerWidth || 360, 1200) - 28);
