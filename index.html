@@ -7863,8 +7863,7 @@ function fvHintHide(){
 // بس الخطوط جواها بدل ما تكون غير مدمجة (كانت بتطلع سلايدات فاضية في العارض) =====
 const LOCAL_PDF = {
   'mxaobj9c66xsj': ['https://emadmahmoud1k.github.io/0001/files/L01.pdf'],
-  'mxaobj9c40odn': ['https://emadmahmoud1k.github.io/0001/files/L02.pdf','https://emadmahmoud1k.github.io/0001/files/L02b.pdf'],
-  'mxaobj9cs74pn': ['https://emadmahmoud1k.github.io/0001/files/L03.pdf'],
+  'mxaobj9c40odn': ['','https://emadmahmoud1k.github.io/0001/files/L02b.pdf'],
   'mxaobj9cbwvwb': ['https://emadmahmoud1k.github.io/0001/files/L04.pdf'],
   'mxaobj9cvu4mk': ['https://emadmahmoud1k.github.io/0001/files/L05.pdf'],
   'mxaobj9co5763': ['https://emadmahmoud1k.github.io/0001/files/L06.pdf'],
@@ -8234,7 +8233,7 @@ function renderPdf(url){
   const p = fv();
   p.pages.innerHTML = '<div style="padding:34px 10px;text-align:center;color:#94a3b8;font-size:14px">بيحمّل الملف...</div>';
   return loadPdfJs().then(function(lib){
-    return lib.getDocument({ url: url, disableFontFace: true, standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/' }).promise;
+    return lib.getDocument({ url: url, disableFontFace: false, useSystemFonts: true, standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/', cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/', cMapPacked: true }).promise;
   }).then(function(doc){
     pdfDoc = doc;
     const width = Math.max(240, Math.min(p.body.clientWidth || window.innerWidth || 360, 1200) - 28);
