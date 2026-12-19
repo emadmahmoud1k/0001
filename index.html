@@ -9857,23 +9857,45 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
 </script>
 <script>
 (function(){
-  var KEY = 'sh-quiz-resume';
+  var PREFIX = 'sh-quiz-resume:';   // per-account key: sh-quiz-resume:<uid>
+  var LEGACY = 'sh-quiz-resume';    // old device-wide key: removed, never read, never migrated
   var TTL = 12 * 60 * 60 * 1000;
-  var cur = null, restoring = false;
+  var uid = null, cur = null, restoring = false;
 
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function qstate(qid){ return (window.__quiz || {})['stored-' + qid] || null; }
+
+  function uidFromToken(t){
+    try{
+      var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return p.user_id || p.sub || null;
+    }catch(e){ return null; }
+  }
+  async function resolveUid(){
+    try{
+      if(!window.__auth || typeof window.__auth.token !== 'function') return null;
+      var t = await window.__auth.token();
+      return t ? uidFromToken(t) : null;
+    }catch(e){ return null; }
+  }
+  function purgeLegacy(){ try{ localStorage.removeItem(LEGACY); }catch(e){} }
+
   function save(){
     try{
-      if(!cur) return;
+      if(!cur || !uid) return;                 // never store without a known account
       var st = qstate(cur);
       if(!st) return;
-      localStorage.setItem(KEY, JSON.stringify({ id: cur, picked: st.picked || {}, locked: st.locked || {}, at: Date.now() }));
+      localStorage.setItem(PREFIX + uid, JSON.stringify({ id: cur, picked: st.picked || {}, locked: st.locked || {}, at: Date.now() }));
     }catch(e){}
   }
-  function clear(){ try{ localStorage.removeItem(KEY); }catch(e){} cur = null; }
+  function clear(){
+    try{ if(uid) localStorage.removeItem(PREFIX + uid); }catch(e){}
+    cur = null;
+  }
   function read(){
+    if(!uid) return null;                      // restore only once the account is known
     try{
-      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var s = JSON.parse(localStorage.getItem(PREFIX + uid) || 'null');
       if(!s || !s.id || !s.at || (Date.now() - s.at) > TTL) return null;
       return s;
     }catch(e){ return null; }
@@ -9891,7 +9913,10 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
     var _close = window.lectureQuizClose, _reset = window.quizReset;
     window.openStoredQuiz = function(qid){
       _open.apply(this, arguments);
-      if(qstate(qid)){ cur = qid; save(); }
+      if(qstate(qid)){
+        cur = qid;
+        resolveUid().then(function(u){ if(u){ uid = u; save(); } });
+      }
     };
     window.quizPick = function(key, qi, oi){
       _pick.apply(this, arguments);
@@ -9937,15 +9962,23 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
       }, 900);
     }, 400);
   }
+
+  purgeLegacy();
   var boot = setInterval(function(){ if(install()) clearInterval(boot); }, 300);
   setTimeout(function(){ clearInterval(boot); }, 60000);
   install();
-  doRestore();
-  window.addEventListener('pagehide', save);
-  document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+
+  (async function(){
+    for(var i = 0; i < 60 && !uid; i++){ uid = await resolveUid(); if(!uid) await sleep(500); }
+    if(uid) doRestore();
+  })();
+
+  window.addEventListener('pagehide', function(){ resolveUid().then(function(u){ if(u){ uid = u; save(); } }); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) resolveUid().then(function(u){ if(u){ uid = u; save(); } });
+  });
 })();
 </script>
-
 
 </body>
 </html>
