@@ -7874,7 +7874,7 @@ const LOCAL_PDF = {
   'mxao5tobx8s3n': ['https://emadmahmoud1k.github.io/0001/files/L10.pdf'],
   'mxaobj9cw00v7': ['https://emadmahmoud1k.github.io/0001/files/L11.pdf']
 };
-function openFileViewer(url, name, type, isBlob){
+function openFileViewer(url, name, type, isBlob, docUrl){
   const p = fv();
   fvClear();
   if (isBlob) viewerUrl = url;
@@ -7906,7 +7906,7 @@ function openFileViewer(url, name, type, isBlob){
   }
   if (kind === 'pdf') {
     p.pages.style.display = 'block';
-    fvDocUrl = url;
+    fvDocUrl = docUrl || url;
     fvSlide = 1;
     fvHintShow();
     renderPdf(url).then(function(){ fvTrackHook(); fvTrack(); fvAiRender(); }).catch(function(){ pdfFallback(url); });
@@ -8297,7 +8297,7 @@ function openLectureFile(lectureId, fid){
   if (_locs) {
     const _pdfs = (l.files || []).filter(function(x){ return /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
     const _idx = _pdfs.findIndex(function(x){ return x.id === f.id; });
-    if (_idx >= 0 && _locs[_idx]) { openFileViewer(_locs[_idx], f.name || 'ملف', 'application/pdf', false); return; }
+    if (_idx >= 0 && _locs[_idx]) { openFileViewer(_locs[_idx], f.name || 'ملف', 'application/pdf', false, f.url || ''); return; }
   }
   if (f.url) { openFileViewer(f.url, f.name || 'ملف', f.type || '', false); return; }
   dbGet('f:' + fid).then(blob => {
