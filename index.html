@@ -1091,6 +1091,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       <button onclick="showGroup('sticky')" class="nav-item" data-nav="g-sticky">الستيكي نوتس</button>
       <button onclick="showGroup('plan')" class="nav-item" data-nav="g-plan">الخطة</button>
       <button onclick="showGroup('ai')" class="nav-item" data-nav="g-ai">المساعد</button>
+      <button onclick="showGroup('drugs')" class="nav-item" data-nav="g-drugs">الأدوية</button>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="shToggleTheme()" id="themeBtn" class="sh-theme-btn" aria-label="الوضع الليلي" title="من هنا تغيّر لون الموقع: الوضع الليلي"><span class="sh-t-ico" id="themeIco">🌙</span><span class="sh-t-lbl" id="themeLbl">دارك مود</span></button>
@@ -1115,6 +1116,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     <button onclick="showGroup('sticky')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-sticky">الستيكي نوتس</button>
     <button onclick="showGroup('plan')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-plan">الخطة</button>
     <button onclick="showGroup('ai')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-ai">المساعد</button>
+    <button onclick="showGroup('drugs')" class="nav-item whitespace-nowrap px-3 py-1 text-xs" data-nav="g-drugs">الأدوية</button>
   </div>
 </nav>
 
@@ -1763,6 +1765,112 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     </div>
   </section>
 
+  <section id="section-drugs" class="hidden fade-in">
+    <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+      <div>
+        <h2 class="text-3xl font-bold gradient-text">مرجع الأدوية</h2>
+        <p class="text-white/60 text-sm mt-1">كل دواء مذكور في محاضرات Medical Surgical: الاسم، الفئة، بيعمل إيه، بيعالج إيه، والمحاضرة ورقم السلايد</p>
+        <p id="drugCount" class="text-xs text-white/40 mt-1"></p>
+      </div>
+      <div class="drug-tools flex items-center gap-2 flex-wrap">
+        <button onclick="drugExportCSV()" class="px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--soft);border:1px solid var(--line);color:var(--ink)">⬇️ تحميل CSV</button>
+        <button onclick="drugPrint()" class="px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--soft);border:1px solid var(--line);color:var(--ink)">🖨️ تحميل PDF</button>
+      </div>
+    </div>
+    <div class="drug-tools glass rounded-2xl p-4 mb-5">
+      <div class="grid md:grid-cols-2 gap-3">
+        <input id="drugSearch" oninput="renderDrugs()" placeholder="🔍 ابحث بالاسم عربي أو إنجليزي، أو بالفئة أو الاستخدام" class="px-4 py-3 rounded-xl text-sm">
+        <select id="drugLecture" onchange="renderDrugs()" class="px-4 py-3 rounded-xl text-sm"></select>
+      </div>
+    </div>
+    <div id="drugList" class="space-y-3"></div>
+    <div id="noDrugs" class="hidden text-center py-14">
+      <div class="text-5xl mb-3">💊</div>
+      <p class="text-white/60">مفيش دواء مطابق للبحث</p>
+    </div>
+    <p class="text-[11px] text-white/40 mt-6 leading-relaxed">كل البيانات مأخوذة من سلايدات محاضرات Medical Surgical على الموقع. الخانة اللي مكتوب فيها «غير مذكور في المحاضرة» معناها إن السلايد ما ذكرتش المعلومة دي.</p>
+  </section>
+
+<style id="drugStyles">
+#section-drugs .drug-row{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+#section-drugs .drug-name{font-weight:800;color:var(--ink)}
+#section-drugs .drug-ar{color:var(--muted);font-weight:600}
+#section-drugs .drug-chip{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
+#section-drugs .drug-lbl{color:var(--muted);font-weight:600}
+#section-drugs .drug-note{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+@media (max-width:640px){
+  #section-drugs .drug-row{padding:12px;border-radius:14px}
+  #section-drugs .drug-meta{font-size:11px}
+}
+@media print{
+  body *{visibility:hidden!important}
+  #section-drugs,#section-drugs *{visibility:visible!important}
+  #section-drugs{position:absolute!important;inset:0!important;padding:0!important;background:#fff!important}
+  #section-drugs .drug-tools{display:none!important}
+  #section-drugs .drug-row{break-inside:avoid;page-break-inside:avoid;border:1px solid #bbb!important;background:#fff!important;color:#000!important;margin-bottom:8px!important;border-radius:8px!important;padding:8px!important}
+  #section-drugs .drug-name,#section-drugs .drug-ar,#section-drugs .drug-chip,#section-drugs .drug-lbl,#section-drugs .drug-note{color:#000!important;background:#fff!important;border-color:#bbb!important}
+  #section-drugs .gradient-text{color:#000!important;-webkit-text-fill-color:#000!important}
+  #section-drugs p{color:#000!important}
+}
+</style>
+<script id="drugData">
+var DRUGS = [{"n": "Nitroglycerin", "ar": "نيتروجليسرين", "c": "Nitrate vasodilator (موسع أوعية)", "a": "يوسع الأوعية الدموية", "i": "ألم الذبحة غير المستقرة وألم الصدر الذي لا يستجيب للراحة؛ وضمن التدبير الدوائي لقصور القلب؛ ويُستخدم وريدياً في نوبات ارتفاع الضغط الحادة", "l": "8 - Ischemic Heart Disease؛ 9 - Heart Failure؛ 10 - Hypertension", "s": "17، 21 (IHD)؛ 25 (HF)؛ 34 (HTN)", "nu": "أقراص تحت اللسان: يُطلب من المريض إبقاء لسانه ساكناً وعدم بلع ريقه حتى تذوب؛ يحمل الدواء معه دائماً؛ لا تُوضع قطعة قطن في زجاجة الدواء لأنها تمتص المادة الفعالة", "no": "في HTN يُذكر وريدياً مع النيتروبروسيد"}, {"n": "Morphine sulfate", "ar": "كبريتات المورفين", "c": "Opioid analgesic (مسكن أفيوني)", "a": "يسكّن الألم", "i": "يُعطى للمرضى الذين لا تزول أعراضهم بعد ثلاث أقراص نيتروغليسرين تحت اللسان متتالية أو تعود أعراضهم رغم علاج كافٍ مضاد لنقص التروية", "l": "8 - Ischemic Heart Disease", "s": "17", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Aspirin", "ar": "أسبرين", "c": "Antiplatelet / NSAID", "a": "مضاد للصفائح؛ وكمسكن/خافض حرارة ضمن مضادات الالتهاب غير الستيرويدية", "i": "يُذكر كمضاد للصفائح في الذبحة غير المستقرة؛ وكخافض حرارة في الالتهاب الرئوي؛ ويُذكر كعامل يسبب قرحة أو يهيج الربو", "l": "8 - Ischemic Heart Disease؛ 4 - Gastrointestinal Tract Disorders؛ 7 (2) - Pneumonia؛ 7 - Bronchial Asthma", "s": "23 (IHD)؛ 14، 26، 30 (GI)؛ 23 (Pneumonia)؛ 8 (Asthma)", "nu": "المريض الذي يتناوله يُوضع تحت احتياطات النزف، ومنها تجنب الحقن العضلي", "no": "في GI والربو يُذكر كعامل خطر لا كعلاج"}, {"n": "Clopidogrel", "ar": "كلوبيدوغريل", "c": "Antiplatelet", "a": "مضاد للصفائح", "i": "ضمن علاج الذبحة غير المستقرة", "l": "8 - Ischemic Heart Disease", "s": "23", "nu": "احتياطات النزف وتجنب الحقن العضلي مع مضادات الصفائح", "no": ""}, {"n": "Beta blockers (Concor, Inderal)", "ar": "حاصرات بيتا (الكونكور والإندرال)", "c": "Beta-adrenergic blocker", "a": "تقلل انقباض عضلة القلب", "i": "الذبحة غير المستقرة؛ وارتفاع ضغط الدم", "l": "8 - Ischemic Heart Disease؛ 10 - Hypertension", "s": "17 (IHD)؛ 19 (HTN)", "nu": "في HTN يُذكر التوقف المفاجئ عنها كسبب لارتداد ارتفاع الضغط", "no": ""}, {"n": "Calcium channel blockers", "ar": "حاصرات قنوات الكالسيوم", "c": "Calcium channel blocker", "a": "تقلل معدل ضربات القلب وتقلل عبء عمل القلب وتزيد التروية التاجية", "i": "الذبحة غير المستقرة؛ وارتفاع ضغط الدم", "l": "8 - Ischemic Heart Disease؛ 10 - Hypertension", "s": "17 (IHD)؛ 19 (HTN)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Anticoagulants", "ar": "مضادات التخثر", "c": "Anticoagulant", "a": "تمنع تكون الخثرات", "i": "تبدأ سريعاً في الذبحة غير المستقرة؛ وتُذكر ضمن خطة العلاج", "l": "8 - Ischemic Heart Disease", "s": "17، 32", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Lipid-lowering drugs (statins)", "ar": "الأدوية المخفضة للكوليسترول", "c": "Lipid-lowering agent", "a": "تخفض الكوليسترول", "i": "ضمن علاج الذبحة غير المستقرة", "l": "8 - Ischemic Heart Disease", "s": "17", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "ACE inhibitors", "ar": "مثبطات الإنزيم المحول للأنجيوتنسين", "c": "ACE inhibitor", "a": "تخفض ضغط الدم", "i": "التدبير الدوائي لقصور القلب؛ وارتفاع ضغط الدم (ومنها النوبات الحادة وريدياً)", "l": "9 - Heart Failure؛ 10 - Hypertension", "s": "25 (HF)؛ 19، 34 (HTN)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Angiotensin receptor blockers", "ar": "حاصرات مستقبلات الأنجيوتنسين", "c": "ARB", "a": "تخفض ضغط الدم", "i": "ضمن التدبير الدوائي لقصور القلب", "l": "9 - Heart Failure", "s": "25", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Diuretics", "ar": "مدرات البول", "c": "Diuretic", "a": "تقلل السوائل خارج الخلوية الزائدة وتقلل الوذمة", "i": "قصور القلب؛ وارتفاع ضغط الدم", "l": "9 - Heart Failure؛ 10 - Hypertension", "s": "25 (HF)؛ 19 (HTN)", "nu": "في قصور القلب يُقاس الإدرار والمدخول والمخرجات والوزن يومياً لمعرفة أثر المدرات", "no": ""}, {"n": "Spironolactone (Aldactone)", "ar": "سبيرونولاكتون (ألدوكتون)", "c": "Diuretic (مدر)", "a": "يساعد الجسم على التخلص من السوائل الزائدة", "i": "استسقاء البطن في تليف الكبد", "l": "5 - Liver Cirrhosis", "s": "37", "nu": "لا يتجاوز فقدان الوزن اليومي 1-2 كجم؛ من مضاعفات العلاج اضطرابات السوائل والكهارل (نقص حجم الدم، نقص البوتاسيوم، نقص الصوديوم)", "no": ""}, {"n": "Sodium nitroprusside", "ar": "نيتروبروسيد الصوديوم", "c": "Vasodilator (موسع أوعية)", "a": "يوسع الأوعية وريدياً", "i": "نوبات ارتفاع ضغط الدم الحادة", "l": "10 - Hypertension", "s": "34", "nu": "قياس الضغط والنبض كل 2-3 دقائق أثناء الإعطاء الأولي؛ تعديل معدل الإعطاء حسب مستوى الضغط؛ مراقبة مستمرة بـ ECG لرصد اضطرابات النظم", "no": ""}, {"n": "Clonidine", "ar": "كلونيدين", "c": "Centrally acting antihypertensive", "a": "يخفض ضغط الدم", "i": "علاج ارتفاع الضغط؛ ويُذكر التوقف المفاجئ عنه كسبب لارتداد الارتفاع", "l": "10 - Hypertension", "s": "29", "nu": "التوقف المفاجئ يسبب ارتداد ارتفاع ضغط الدم", "no": ""}, {"n": "Cocaine, amphetamines and oral contraceptives", "ar": "الكوكايين والأمفيتامينات وحبوب منع الحمل", "c": "Substances that raise blood pressure", "a": "ترفع ضغط الدم", "i": "تُذكر كأسباب لنوبات ارتفاع ضغط الدم الحادة", "l": "10 - Hypertension", "s": "29", "nu": "غير مذكور في المحاضرة", "no": "تُذكر كسبب للنوبة لا كعلاج"}, {"n": "Penicillin G", "ar": "بنسلين جي", "c": "Antibiotic (penicillin)", "a": "يقتل البكتيريا المسببة", "i": "الالتهاب الرئوي البكتيري (ما عدا العدوى الفيروسية)", "l": "7 (2) - Pneumonia", "s": "22", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Erythromycin", "ar": "إريثروميسين", "c": "Macrolide antibiotic", "a": "يقتل البكتيريا المسببة", "i": "الالتهاب الرئوي البكتيري (ما عدا العدوى الفيروسية)", "l": "7 (2) - Pneumonia", "s": "22", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Ceftriaxone", "ar": "سيفترياكسون", "c": "Third-generation cephalosporin", "a": "مضاد حيوي واسع", "i": "الحالات الشديدة من الالتهاب الرئوي أو التي لا تستجيب للعلاج", "l": "7 (2) - Pneumonia", "s": "22", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Antipyretics", "ar": "خافضات الحرارة", "c": "Antipyretic", "a": "تخفض الحرارة", "i": "الالتهاب الرئوي؛ والحمى بعد العملية", "l": "7 (2) - Pneumonia؛ 3 - Postoperative Complications", "s": "22 (Pneumonia)؛ 16 (Postop)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Expectorants", "ar": "مذيبات البلغم", "c": "Expectorant", "a": "تذيب البلغم وتسهل إخراجه", "i": "الالتهاب الرئوي؛ ورعاية ما بعد العملية", "l": "7 (2) - Pneumonia", "s": "22، 26", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Bronchodilators", "ar": "موسعات الشعب الهوائية", "c": "Bronchodilator", "a": "توسع الشعب الهوائية", "i": "الالتهاب الرئوي؛ والربو؛ والانسداد الرئوي المزمن", "l": "7 (2) - Pneumonia؛ 6 - COPD", "s": "22، 26 (Pneumonia)؛ 30 (COPD)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Corticosteroids", "ar": "كورتيكوستيرويدات", "c": "Corticosteroid", "a": "تقلل الاستجابة الالتهابية", "i": "الالتهاب الرئوي؛ والستيرويدات الوريدية في التهاب الرئة الشفطي؛ والربو والانسداد الرئوي المزمن", "l": "7 (2) - Pneumonia؛ 3 - Postoperative Complications؛ 6 - COPD؛ 7 - Bronchial Asthma", "s": "22 (Pneumonia)؛ 19 (Postop)؛ 17 (COPD)؛ 15 (Asthma)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Acetaminophen", "ar": "أسيتامينوفين", "c": "Analgesic / antipyretic", "a": "خافض للحرارة ومسكن", "i": "السيطرة على الحمى في الالتهاب الرئوي", "l": "7 (2) - Pneumonia", "s": "23", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Ibuprofen", "ar": "إيبوبروفين", "c": "NSAID", "a": "خافض حرارة ومسكن", "i": "السيطرة على الحمى في الالتهاب الرئوي", "l": "7 (2) - Pneumonia؛ 4 - Gastrointestinal Tract Disorders", "s": "23 (Pneumonia)؛ 14، 26، 30 (GI)", "nu": "في GI يُذكر كعامل يهيج المخاطية ويجب إبعاد المريض عنه", "no": ""}, {"n": "Naproxen", "ar": "نابروكسين", "c": "NSAID", "a": "خافض حرارة ومسكن", "i": "السيطرة على الحمى في الالتهاب الرئوي", "l": "7 (2) - Pneumonia؛ 4 - Gastrointestinal Tract Disorders", "s": "23 (Pneumonia)؛ 14 (GI)", "nu": "في GI يُذكر كعامل يهيج المخاطية", "no": ""}, {"n": "Albuterol (Ventolin)", "ar": "ألبوتيرول (فنتولين)", "c": "Short-acting beta-2 agonist (موسع قصبات قصير المفعول)", "a": "يرخي العضلات الملساء المحيطة بالقصبات فيوسع الممرات الهوائية", "i": "الربو؛ والتهاب القصبات المزمن والانسداد الرئوي المزمن؛ ويُعطى بالنيبولايزر في الالتهاب الرئوي", "l": "6 - COPD؛ 7 - Bronchial Asthma؛ 7 (2) - Pneumonia", "s": "16، 30 (COPD)؛ 14 (Asthma)؛ 28 (Pneumonia)", "nu": "بعد النيبولايزر يُراقب تسرع القلب والرعاش", "no": ""}, {"n": "Proventil / ProAir", "ar": "بروفنتيل وبرو إير", "c": "Short-acting beta-2 agonist (أسماء تجارية)", "a": "موسع قصبات قصير المفعول", "i": "التهاب القصبات المزمن والانسداد الرئوي المزمن", "l": "6 - COPD", "s": "30", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Formoterol (Foradil)", "ar": "فورموتيرول (فوراديل)", "c": "Long-acting beta-2 agonist", "a": "يوسع العضلات الملساء في القصيبات ويقلل تشنجها", "i": "الربو؛ والانسداد الرئوي المزمن", "l": "6 - COPD؛ 7 - Bronchial Asthma", "s": "16، 30 (COPD)؛ 15 (Asthma)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Salmeterol (Serevent)", "ar": "سالميتيرول (سيرفنت)", "c": "Long-acting beta-2 agonist", "a": "يوسع العضلات الملساء في القصيبات ويقلل تشنجها", "i": "الربو؛ والانسداد الرئوي المزمن", "l": "6 - COPD؛ 7 - Bronchial Asthma", "s": "30 (COPD)؛ 15 (Asthma)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Ipratropium (Atrovent)", "ar": "إيبراتروبيوم (أتروفنت)", "c": "Anticholinergic bronchodilator (مضاد كولين)", "a": "يقلل النغمة المبهمية في الممرات الهوائية فيؤدي إلى توسع الشعب", "i": "الربو؛ والانسداد الرئوي المزمن", "l": "7 - Bronchial Asthma؛ 6 - COPD", "s": "14 (Asthma)؛ 30 (COPD)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Prednisone", "ar": "بريدنيزون", "c": "Corticosteroid", "a": "يقلل التفاعل الالتهابي وتورم القصبات وإفرازاتها", "i": "التهاب القصبات المزمن والانسداد الرئوي المزمن؛ والالتهاب القولوني التقرحي (قصير المدى)", "l": "6 - COPD؛ 4 - Gastrointestinal Tract Disorders", "s": "17 (COPD)؛ 48 (GI)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Methylprednisolone (Medrol, Depo-Medrol)", "ar": "ميثيل بريدنيزولون (ميدرول وديبو ميدرول)", "c": "Corticosteroid", "a": "يقلل التفاعل الالتهابي وتورم القصبات وإفرازاتها", "i": "التهاب القصبات المزمن", "l": "6 - COPD", "s": "17", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Inhaled corticosteroids (Azmacort)", "ar": "كورتيكوستيرويدات مستنشقة (أزماكورت)", "c": "Inhaled corticosteroid", "a": "تقلل الاستجابة الالتهابية", "i": "الربو", "l": "7 - Bronchial Asthma", "s": "15", "nu": "بعد استنشاق بخاخ يحتوي كورتيكوستيرويد يُشطف الفم بالماء", "no": ""}, {"n": "Mast cell stabilizers (Intal)", "ar": "مثبطات الخلايا البدينة (إنتال)", "c": "Mast cell stabilizer", "a": "تمنع إطلاق منتجات الخلايا البدينة فتعزز توسع الشعب وتقلل الالتهاب", "i": "الربو", "l": "7 - Bronchial Asthma", "s": "15", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Broad-spectrum antibiotics", "ar": "مضادات حيوية واسعة الطيف", "c": "Antibiotic", "a": "تسيطر على العدوى البكتيرية", "i": "تفاقم التهاب القصبات المزمن البكتيري؛ والعدوى التنفسية المصاحبة للربو", "l": "6 - COPD؛ 7 - Bronchial Asthma", "s": "17، 42 (COPD)؛ 14، 18 (Asthma)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Alpha-1 antitrypsin replacement", "ar": "بديل ألفا-1 أنتيتريبسين", "c": "Replacement therapy", "a": "يعوض نقص البروتين الواقي", "i": "نقص ألفا-1 أنتيتريبسين الوراثي في الانتفاخ الرئوي", "l": "6 - COPD", "s": "32", "nu": "غير مذكور في المحاضرة", "no": "المحاضرة تذكره كعلاج للنقص الوراثي"}, {"n": "Amoxicillin", "ar": "أموكسيسيلين", "c": "Antibiotic (penicillin)", "a": "يستأصل بكتيريا الملتوية البوابية", "i": "قرحة المعدة والاثني عشر ضمن نظام ثلاثي لمدة 10-14 يوم", "l": "4 - Gastrointestinal Tract Disorders", "s": "21", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Clarithromycin", "ar": "كلاريثروميسين", "c": "Macrolide antibiotic", "a": "يستأصل بكتيريا الملتوية البوابية", "i": "قرحة المعدة والاثني عشر ضمن نظام ثلاثي لمدة 10-14 يوم", "l": "4 - Gastrointestinal Tract Disorders", "s": "21", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Metronidazole", "ar": "ميترونيدازول", "c": "Antibiotic", "a": "يستأصل بكتيريا الملتوية البوابية", "i": "قرحة المعدة والاثني عشر ضمن نظام ثلاثي لمدة 10-14 يوم", "l": "4 - Gastrointestinal Tract Disorders", "s": "21", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Omeprazole", "ar": "أوميبرازول", "c": "Proton pump inhibitor", "a": "يكبح إنتاج الحمض لتعزيز الشفاء", "i": "قرحة المعدة والاثني عشر", "l": "4 - Gastrointestinal Tract Disorders", "s": "21، 26، 33", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Famotidine", "ar": "فاموتيدين", "c": "H2 receptor blocker", "a": "يقلل إفراز الحمض لتخفيف الألم والتهيج", "i": "قرحة المعدة والاثني عشر", "l": "4 - Gastrointestinal Tract Disorders", "s": "21، 26", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Antacids", "ar": "مضادات الحموضة", "c": "Antacid", "a": "تعادل الحمض لتخفيف سريع قصير المدى للأعراض", "i": "قرحة المعدة والاثني عشر؛ وتُذكر قبل التخدير للوقاية من الشفط", "l": "4 - Gastrointestinal Tract Disorders؛ 3 - Postoperative Complications", "s": "21 (GI)؛ 19 (Postop)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Sucralfate", "ar": "سكرالفات", "c": "Mucosal protective agent", "a": "تغطي القرحة وتحميها من حمض المعدة", "i": "قرحة المعدة والاثني عشر", "l": "4 - Gastrointestinal Tract Disorders", "s": "21", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Mesalamine", "ar": "ميسالامين", "c": "Aminosalicylate", "a": "تهدئ الالتهاب (الخط الأول)", "i": "الالتهاب القولوني التقرحي الخفيف إلى المتوسط", "l": "4 - Gastrointestinal Tract Disorders", "s": "48، 53", "nu": "يُؤخذ فموياً أو لبوساً أو حقنة شرجية؛ التأكيد على تناوله حتى في فترات الهدوء", "no": ""}, {"n": "Sulfasalazine", "ar": "سلفاسالازين", "c": "Aminosalicylate", "a": "تهدئ الالتهاب", "i": "الالتهاب القولوني التقرحي الخفيف إلى المتوسط", "l": "4 - Gastrointestinal Tract Disorders", "s": "48", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Budesonide", "ar": "بوديسونيد", "c": "Corticosteroid", "a": "سيطرة سريعة على النوبات", "i": "النوبات المتوسطة إلى الشديدة من الالتهاب القولوني التقرحي (قصير المدى)", "l": "4 - Gastrointestinal Tract Disorders", "s": "48", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Infliximab", "ar": "إنفليكسيماب", "c": "Anti-TNF biologic", "a": "يحجب مسارات التهابية محددة", "i": "الحالات المتوسطة إلى الشديدة أو المقاومة للعلاج في الالتهاب القولوني التقرحي", "l": "4 - Gastrointestinal Tract Disorders", "s": "48", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Paracetamol", "ar": "باراسيتامول", "c": "Analgesic", "a": "يسكّن الألم", "i": "الألم في الالتهاب القولوني التقرحي مع تجنب مضادات الالتهاب غير الستيرويدية", "l": "4 - Gastrointestinal Tract Disorders", "s": "53", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Heparin (low dose, subcutaneous)", "ar": "هيبارين (جرعة منخفضة تحت الجلد)", "c": "Anticoagulant", "a": "يمنع تكون الخثرة", "i": "الوقاية من الخثار الوريدي بعد العملية", "l": "3 - Postoperative Complications", "s": "26", "nu": "تُعطى جرعة منخفضة تحت الجلد كل 12 ساعة حسب الأمر الطبي", "no": ""}, {"n": "Metoclopramide", "ar": "ميتوكلوبراميد", "c": "Antiemetic / prokinetic", "a": "يسرّع إفراغ المعدة ويقلل الغثيان", "i": "المساعدة على تجنب التهاب الرئة الشفطي قبل التخدير", "l": "3 - Postoperative Complications", "s": "19", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Vitamin K", "ar": "فيتامين ك", "c": "Vitamin", "a": "مطلوب لتخليق البروثرومبين وبعض عوامل التجلط", "i": "يُعطى كمكمل في نزيف دوالي المريء؛ ويُذكر كنقص يزيد خطر انفراق الجرح", "l": "5 - Liver Cirrhosis؛ 3 - Postoperative Complications", "s": "9، 42 (Cirrhosis)؛ 32 (Postop)", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Neomycin sulfate", "ar": "نيومايسين سلفات", "c": "Aminoglycoside antibiotic (غير ممتص من الأمعاء)", "a": "يعقّم الأمعاء فيقلل البكتيريا التي تنتج الأمونيا من البروتين", "i": "الاعتلال الدماغي الكبدي", "l": "5 - Liver Cirrhosis", "s": "49", "nu": "الجرعة 1-4 غرام كل 6 ساعات فموياً أو شرجياً؛ يُفضل اللاكتولوز عليه لأنه يسبب سمية كلوية وضعف سمع", "no": ""}, {"n": "Lactulose", "ar": "لاكتولوز", "c": "Osmotic laxative", "a": "يقلل تكوين الأمونيا من الأمعاء", "i": "الاعتلال الدماغي الكبدي", "l": "5 - Liver Cirrhosis", "s": "50", "nu": "15-30 مل كل 8 ساعات فموياً وتزداد الجرعة تدريجياً حتى يتحرك الأمعاء مرتين يومياً", "no": ""}, {"n": "Magnesium sulfate enemas", "ar": "كبريتات المغنيسيوم (حقن شرجية)", "c": "Osmotic laxative", "a": "تقلل النشاط البكتيري في الأمعاء", "i": "الاعتلال الدماغي الكبدي", "l": "5 - Liver Cirrhosis", "s": "49", "nu": "تُعطى 3 مرات في اليوم", "no": ""}, {"n": "Sedatives and opioid analgesics", "ar": "مهدئات ومسكنات أفيونية", "c": "CNS depressants", "a": "تثبط الجهاز العصبي المركزي", "i": "تُذكر كمحفزات لنوبة الاعتلال الدماغي الكبدي", "l": "5 - Liver Cirrhosis", "s": "45", "nu": "يجب الحذر منها في مريض التليف لأنها تحفز الاعتلال الدماغي", "no": ""}, {"n": "Procaine", "ar": "بروكايين", "c": "Ester local anesthetic", "a": "تخدير موضعي بمدة تأثير قصيرة", "i": "التخدير الموضعي في موضع الجراحة", "l": "2 - Perioperative Nursing (Intra-operative and Postoperative Care)", "s": "19", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Tetracaine", "ar": "تيتراكايين", "c": "Ester local anesthetic", "a": "تخدير موضعي بمدة تأثير طويلة", "i": "التخدير الموضعي في موضع الجراحة", "l": "2 - Perioperative Nursing (Intra-operative and Postoperative Care)", "s": "19", "nu": "غير مذكور في المحاضرة", "no": ""}, {"n": "Prophylactic antibiotic", "ar": "مضاد حيوي وقائي", "c": "Antibiotic prophylaxis", "a": "يقي من عدوى الموقع الجراحي", "i": "يُعطى خلال آخر 60 دقيقة قبل شق الجلد", "l": "1 - Preoperative Care", "s": "52", "nu": "غير مذكور في المحاضرة", "no": "المحاضرة تذكر التوقيت فقط بدون اسم دواء"}, {"n": "Pre-anesthetic premedication", "ar": "أدوية ما قبل التخدير", "c": "Premedication (sedatives, anxiolytics, analgesics, antiemetics)", "a": "تهدئة ومضادات قلق، تسكين ألم وفقدان ذاكرة، استقرار الدورة الدموية، الوقاية من الشفط، تقليل الغثيان والقيء بعد الجراحة", "i": "تُعطى من نصف ساعة قبل الجراحة حتى الليلة السابقة لها", "l": "1 - Preoperative Care", "s": "50، 51", "nu": "تُعطى قبل التخدير لتهيئة المريض", "no": "المحاضرة تذكر الأهداف بدون أسماء أدوية"}, {"n": "Pneumococcal and influenza vaccines (PCV13, PPSV23)", "ar": "لقاحات المكورات الرئوية والإنفلونزا", "c": "Vaccine", "a": "تحفز المناعة ضد المكورات الرئوية والإنفلونزا", "i": "الوقاية من الالتهاب الرئوي؛ PCV13 للأطفال دون الخامسة وكبار السن 65 وأكثر وبعض الحالات حتى 64؛ PPSV23 لكل من بلغ 65", "l": "7 (2) - Pneumonia", "s": "23، 29", "nu": "تشجيع أخذ لقاح الإنفلونزا السنوي", "no": "يُذكر أيضاً لقاح كوفيد-19 ضمن الوقاية"}];
+var DRUG_LECTURES = ["1 - Preoperative Care","2 - Perioperative Nursing (Intra-operative and Postoperative Care)","3 - Postoperative Complications","4 - Gastrointestinal Tract Disorders","5 - Liver Cirrhosis","6 - COPD","7 - Bronchial Asthma","7 (2) - Pneumonia","8 - Ischemic Heart Disease","9 - Heart Failure","10 - Hypertension"];
+function drugEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function drugFiltered(){
+  var q=(document.getElementById('drugSearch').value||'').trim().toLowerCase();
+  var lec=document.getElementById('drugLecture').value||'';
+  return DRUGS.filter(function(d){
+    if(lec && d.l.indexOf(lec)===-1) return false;
+    if(!q) return true;
+    var hay=(d.n+' '+d.ar+' '+d.c+' '+d.a+' '+d.i+' '+d.l+' '+d.nu).toLowerCase();
+    return hay.indexOf(q)>-1;
+  });
+}
+function renderDrugs(){
+  var box=document.getElementById('drugList'); if(!box) return;
+  var sel=document.getElementById('drugLecture');
+  if(sel && sel.options.length===0){
+    sel.innerHTML='<option value="">كل المحاضرات (11 محاضرة)</option>'+DRUG_LECTURES.map(function(l){return '<option value="'+drugEsc(l)+'">'+drugEsc(l)+'</option>';}).join('');
+  }
+  var list=drugFiltered();
+  box.innerHTML=list.map(function(d){
+    var note=(d.nu&&d.nu!=='غير مذكور في المحاضرة')?'<div class="drug-note mt-2 text-sm"><span class="drug-lbl">تمريضياً: </span>'+drugEsc(d.nu)+'</div>':'';
+    var extra=d.no?'<div class="text-[11px] mt-2" style="color:var(--muted)">'+drugEsc(d.no)+'</div>':'';
+    return '<div class="drug-row">'
+      +'<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">'
+      +'<span class="drug-name">'+drugEsc(d.n)+'</span>'
+      +'<span class="drug-ar text-sm">'+drugEsc(d.ar)+'</span>'
+      +'<span class="drug-chip">'+drugEsc(d.c)+'</span>'
+      +'</div>'
+      +'<div class="grid md:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-sm">'
+      +'<div><span class="drug-lbl">بيعمل إيه: </span>'+drugEsc(d.a)+'</div>'
+      +'<div><span class="drug-lbl">بيعالج إيه: </span>'+drugEsc(d.i)+'</div>'
+      +'</div>'
+      +note+extra
+      +'<div class="drug-meta text-[11px] mt-2" style="color:var(--muted)">المحاضرة: '+drugEsc(d.l)+' — سلايد '+drugEsc(d.s)+'</div>'
+      +'</div>';
+  }).join('');
+  var cnt=document.getElementById('drugCount');
+  if(cnt) cnt.textContent=list.length+' من '+DRUGS.length+' دواء';
+  var nd=document.getElementById('noDrugs');
+  if(nd) nd.classList.toggle('hidden', list.length>0);
+}
+function drugCSVText(){
+  var rows=[['drug','drug_ar','drug_class','action','indication','lectures','slides','nursing_note','note']];
+  drugFiltered().forEach(function(d){rows.push([d.n,d.ar,d.c,d.a,d.i,d.l,d.s,d.nu,d.no]);});
+  return rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);return '"'+s.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+}
+function drugExportCSV(){
+  var blob=new Blob(['\ufeff'+drugCSVText()],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='StudyHub-Drugs-Medical-Surgical.csv';
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+function drugPrint(){
+  if(typeof showSection==='function') showSection('drugs');
+  setTimeout(function(){window.print();},350);
+}
+</script>
 </main>
 
 <!-- OWNER FOOTER -->
@@ -2443,6 +2551,7 @@ var SH_GROUPS = {
   lectures: ['lectures', 'summaries', 'solutions', 'sticky', 'links', 'mistakes', 'files'],
   plan: ['schedule', 'finals', 'progress'],
   ai: ['ai'],
+  drugs: ['drugs'],
   sticky: ['sticky']
 };
 var SH_CHIP_LABEL = {
@@ -2457,7 +2566,8 @@ var SH_CHIP_LABEL = {
   schedule: '🗓️ الجدول',
   finals: '🎯 الفاينل',
   progress: '📈 المتراكم',
-  ai: '🤖 المساعد'
+  ai: '🤖 المساعد',
+  drugs: '💊 الأدوية'
 };
 var SH_GROUP_OF = {};
 Object.keys(SH_GROUPS).forEach(function (g) {
@@ -2501,6 +2611,7 @@ function showSection(name){
   if (name === 'summaries') renderSummaries();
   if (name === 'files') renderFiles();
   if (name === 'solutions') renderSolutions();
+  if (name === 'drugs') renderDrugs();
   if (name === 'mistakes') renderMistakes();
   if (name === 'sticky') renderSticky();
   if (name === 'essay') { showSection('finals'); return; }
