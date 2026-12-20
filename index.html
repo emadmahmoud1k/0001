@@ -1674,6 +1674,22 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         </div>
       </div>
     </div>
+    <div class="owner-only glass rounded-2xl p-4 mt-2 mb-4">
+      <h3 class="font-bold mb-3 flex items-center gap-2"><span>⬆️</span><span>ارفع ملف للفاينل</span></h3>
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <input id="finTitle" type="text" placeholder="عنوان الملف (مثال: مراجعة الفاينل — أسئلة قصيرة)" class="px-4 py-3 rounded-xl text-sm">
+        <select id="finGroup" class="px-4 py-3 rounded-xl text-sm"></select>
+        <input id="finFile" type="file" multiple accept="application/pdf,image/*" class="px-4 py-3 rounded-xl text-sm md:col-span-2">
+      </div>
+      <div id="finUpload" class="up-wrap hidden">
+        <div class="up-bar"><div class="up-fill"></div></div>
+        <div class="up-txt"></div>
+      </div>
+      <button id="btnFinUpload" onclick="finalsUpload()" class="mt-3 w-full py-3 rounded-xl bg-emerald-500/25 text-emerald-100 font-bold text-sm">+ ارفع الملف</button>
+    </div>
+    <div id="finalFilesList"></div>
+    <div id="noFinalFiles" class="hidden text-center py-10"><div class="text-5xl mb-3">🎯</div><p class="text-white/60 text-sm">مفيش ملفات فاينل مرفوعة لسه</p></div>
+
       <!-- أسئلة مقالي (انتقلت هنا من تاب لوحده) -->
     <div id="essayBlock" class="mt-8">
     <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
@@ -1890,6 +1906,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       <button onclick="showAdminTab('schedule')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="schedule">📅 الجدول</button>
       <button onclick="showAdminTab('links')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="links">🔗 اللنكات</button>
       <button onclick="showAdminTab('completed')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="completed">✅ المتراكم</button>
+      <button onclick="showAdminTab('finals')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="finals">🎯 الفاينل</button>
       <button onclick="showAdminTab('admins')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="admins">👥 المشرفين</button>
     </div>
 
@@ -1925,6 +1942,26 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         <div class="mt-6">
           <h4 class="font-bold mb-3">المحاضرات المضافة:</h4>
           <div id="adminLecturesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Finals tab -->
+      <div id="adminTab-finals" class="admin-tab-content hidden">
+        <h3 class="text-lg font-bold mb-4">إضافة ملف في خانة الفاينل</h3>
+        <div class="grid gap-3 mb-4">
+          <input type="text" id="admFinTitle" placeholder="عنوان الملف" class="px-4 py-3 rounded-xl">
+          <select id="admFinGroup" class="px-4 py-3 rounded-xl"></select>
+          <input type="file" id="admFinFile" multiple accept="application/pdf,image/*" class="px-4 py-3 rounded-xl text-sm">
+          <div id="admFinUpload" class="up-wrap hidden">
+            <div class="up-bar"><div class="up-fill"></div></div>
+            <div class="up-txt"></div>
+          </div>
+        </div>
+        <button id="btnAdmFinUpload" onclick="finalsUpload('adm')" class="btn-primary px-6 py-3 rounded-xl font-bold w-full">+ ارفع الملف للفاينل</button>
+        <p class="text-xs text-white/50 mt-2">الملف بيترفع على السحابة وبيظهر في خانة «الفاينل» عند كل الطلبة على أي جهاز.</p>
+        <div class="mt-6">
+          <h4 class="font-bold mb-3">ملفات الفاينل المضافة:</h4>
+          <div id="adminFinalsList" class="space-y-2"></div>
         </div>
       </div>
 
@@ -2305,11 +2342,11 @@ let currentEmail = '';
 let isOwner = false;
 let currentGroupFilter = 'all';
 
-function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], updatedAt: 0 }; }
+function blank(){ return { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], finals: [], updatedAt: 0 }; }
 function normalize(s){
   const d = blank();
   if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
-  ['groups','lectures','records','schedule','links','completed','summaries','solutions','quizzes','translations'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['groups','lectures','records','schedule','links','completed','summaries','solutions','quizzes','translations','finals'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   s.lectures.forEach(l => {
     if (!Array.isArray(l.links)) l.links = [];
     if (!Array.isArray(l.files)) l.files = [];
@@ -2429,6 +2466,106 @@ window.__hub = {
 
 // ============ NAVIGATION ============
 let finalSubjectExpanded = true;
+// ===== خانة الفاينل: رفع وعرض ملفات الفاينل =====
+function renderFinals(){
+  const d = getData();
+  const gsel = document.getElementById('finGroup');
+  if (gsel) {
+    const cur = gsel.value;
+    gsel.innerHTML = '<option value="">بدون مادة</option>' + (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+    if (cur) gsel.value = cur;
+  }
+  const list = document.getElementById('finalFilesList');
+  if (!list) return;
+  const rows = d.finals || [];
+  const gname = function(id){ const g = (d.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : 'بدون مادة'; };
+  const groups = {}, order = [];
+  rows.forEach(function(r){ const k = gname(r.groupId); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(r); });
+  list.innerHTML = order.map(function(k){
+    return '<div class="glass rounded-2xl mb-3 overflow-hidden">' +
+      '<div class="w-full flex items-center gap-3 px-4 py-3"><span class="text-lg shrink-0">🎯</span>' +
+      '<span class="font-bold text-sm flex-1">' + esc(k) + '</span>' +
+      '<span class="text-xs text-white/50 shrink-0">' + groups[k].length + ' ملف</span></div>' +
+      '<div class="px-4 pb-4">' + groups[k].map(function(r){
+        return '<div class="glass rounded-xl p-3 flex items-center gap-3 mb-2">' +
+          '<div class="text-xl shrink-0">' + (String(r.type || '').indexOf('pdf') >= 0 ? '📄' : '🖼️') + '</div>' +
+          '<div class="min-w-0 flex-1"><div class="font-bold text-sm truncate pt">' + esc(r.title || r.name || 'ملف') + '</div>' +
+          '<div class="text-xs text-white/45 truncate">' + esc(r.name || '') + (r.size ? ' · ' + fmtSize(r.size) : '') + '</div></div>' +
+          (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs font-bold shrink-0">فتح</a>' +
+                   '<a href="' + esc(r.url) + '" download class="px-3 py-2 rounded-lg bg-white/10 text-xs shrink-0">تحميل</a>' : '') +
+          '<button onclick="finalDelete(\'' + r.id + '\')" class="owner-only px-3 py-2 rounded-lg bg-red-500/15 text-red-200 text-xs shrink-0">🗑️</button>' +
+        '</div>';
+      }).join('') + '</div></div>';
+  }).join('');
+  const empty = document.getElementById('noFinalFiles');
+  if (empty) empty.classList.toggle('hidden', rows.length > 0);
+}
+function finalsUpload(where){
+  if (!requireOwner()) return;
+  const p = where === 'adm' ? 'admFin' : 'fin';
+  if (cloudBusy) return showToast('⏳ استنى الرفع اللي شغال يخلص');
+  const fi = document.getElementById(p + 'File');
+  const files = Array.from((fi && fi.files) || []);
+  if (!files.length) return showToast('⚠️ اختار ملف الأول');
+  const titleEl = document.getElementById(p + 'Title');
+  const baseTitle = ((titleEl && titleEl.value) || '').trim();
+  const groupId = ((document.getElementById(p + 'Group') || {}).value) || '';
+  const boxId = p + 'Upload';
+  const btn = document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1) + 'Upload');
+  const finish = function(meta){
+    const data = getData();
+    data.finals = data.finals || [];
+    meta.forEach(function(m, i){
+      data.finals.push({ id: genId(), title: (baseTitle || m.name || 'ملف فاينل') + (meta.length > 1 ? ' - ' + (i + 1) : ''), name: m.name, type: m.type, size: m.size, url: m.url || '', path: m.path || '', groupId: groupId, at: Date.now() });
+    });
+    saveData(data);
+    if (titleEl) titleEl.value = '';
+    if (fi) fi.value = '';
+    renderFinals();
+    try { renderAdminFinals(); } catch (e) {}
+    showToast('✅ الملف اترفع للفاينل');
+  };
+  if (!sb()) return showToast('❌ السحابة مش محملة، جرّب تحدّث الصفحة', true);
+  cloudBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ بيرفع...'; }
+  uploadFilesToCloud(files, boxId)
+    .then(function(meta){ upUI(boxId, 100, '✓ اترفع', 'ok'); finish(meta); })
+    .catch(function(e){ const msg = sbErrText(e); upUI(boxId, 0, '❌ ' + msg, 'err'); showToast('❌ ' + msg, true); })
+    .then(function(){ cloudBusy = false; if (btn) { btn.disabled = false; btn.textContent = '+ ارفع الملف'; } });
+}
+function finalDelete(id){
+  if (!requireOwner()) return;
+  if (!confirm('تحذف ملف الفاينل ده؟')) return;
+  const data = getData();
+  const rec = (data.finals || []).find(function(x){ return x.id === id; });
+  if (rec && rec.path) { try { sbRemove(rec.path); } catch (e) {} }
+  data.finals = (data.finals || []).filter(function(x){ return x.id !== id; });
+  saveData(data);
+  renderFinals();
+  try { renderAdminFinals(); } catch (e) {}
+  showToast('🗑️ اتمسح');
+}
+function renderAdminFinals(){
+  const d = getData();
+  const gsel = document.getElementById('admFinGroup');
+  if (gsel) {
+    const cur = gsel.value;
+    gsel.innerHTML = '<option value="">بدون مادة</option>' + (d.groups || []).map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+    if (cur) gsel.value = cur;
+  }
+  const list = document.getElementById('adminFinalsList');
+  if (!list) return;
+  const gname = function(id){ const g = (d.groups || []).find(function(x){ return x.id === id; }); return g ? g.name : 'بدون مادة'; };
+  const rows = d.finals || [];
+  list.innerHTML = rows.length ? rows.map(function(r){
+    return '<div class="glass rounded-xl p-3 flex items-center gap-2">' +
+      '<div class="min-w-0 flex-1"><div class="text-sm font-bold truncate">' + esc(r.title || r.name) + '</div>' +
+      '<div class="text-xs text-white/45 truncate">' + esc(gname(r.groupId)) + ' · ' + esc(r.name || '') + '</div></div>' +
+      (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-indigo-500/25 text-indigo-100 text-xs">فتح</a>' : '') +
+      '<button onclick="finalDelete(\'' + r.id + '\')" class="px-3 py-2 rounded-lg bg-red-500/15 text-red-200 text-xs">🗑️</button></div>';
+  }).join('') : '<p class="text-xs text-white/40">مفيش ملفات فاينل مضافة لسه.</p>';
+}
+
 function toggleFinalSubject(){
   finalSubjectExpanded = !finalSubjectExpanded;
   const files = document.getElementById('finalSubjectFiles');
@@ -2504,7 +2641,7 @@ function showSection(name){
   if (name === 'mistakes') renderMistakes();
   if (name === 'sticky') renderSticky();
   if (name === 'essay') { showSection('finals'); return; }
-  if (name === 'finals') { renderEssay(); }
+  if (name === 'finals') { renderEssay(); renderFinals(); }
   if (name === 'home') { updateStats(); renderExam(); }
   if (name === 'cards') { showSection('lectures'); return; }
 }
@@ -2536,6 +2673,7 @@ function refreshActive(){
   else if (id === 'files') renderFiles();
   else if (id === 'solutions') renderSolutions();
   else if (id === 'sticky') renderSticky();
+  else if (id === 'finals') renderFinals();
 }
 
 // ============ ACCOUNT UI ============
@@ -2669,6 +2807,7 @@ function refreshAdminData(){
   renderAdminSchedule();
   renderAdminLinks();
   renderAdminCompleted();
+  renderAdminFinals();
   renderAdminAdmins();
 }
 
@@ -7341,7 +7480,7 @@ window.__siteGate = {
   }
 };
 
-const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations'];
+const CAT_KEYS = ['groups','lectures','records','schedule','links','summaries','solutions','quizzes','translations','finals'];
 const SHARD_KEYS = ['quizzes','translations','summaries'];
 const SUM_SHARD_CHARS = 160000;
 const SHARD_BYTES = 320000;
@@ -7442,7 +7581,7 @@ function mineOf(s){
   return { doneIds: (s.lectures || []).filter(l => l.done).map(l => l.id), completed: s.completed || [] };
 }
 function merge(cat, mine){
-  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], updatedAt: 0 };
+  const s = { groups: [], lectures: [], records: [], schedule: [], links: [], completed: [], summaries: [], solutions: [], quizzes: [], translations: [], finals: [], updatedAt: 0 };
   if (cat) CAT_KEYS.forEach(k => { if (Array.isArray(cat[k])) s[k] = JSON.parse(JSON.stringify(cat[k])); });
   const ids = new Set((mine && mine.doneIds) || []);
   s.lectures.forEach(l => { l.done = ids.has(l.id); });
@@ -7550,6 +7689,16 @@ function push(){
           if (freshAt && syncCatAt && freshAt !== syncCatAt) {
             const e = new Error('stale'); e.code = 'stale'; throw e;
           }
+          /* السيرفر زي آخر مزامنة للجهاز ده: مش محتاجين ننزّل كل الأجزاء تاني */
+          const baseNow = syncBaseOf();
+          if (baseNow && syncCatAt && freshAt === syncCatAt) {
+            return {
+              core: catCore(baseNow),
+              quizzes: baseNow.quizzes || [],
+              translations: baseNow.translations || [],
+              summaries: baseNow.summaries || []
+            };
+          }
           return loadShards(meta, r, true).then(function(full){
             if (lastShardAt && syncCatAt && lastShardAt > syncCatAt) {
               const e = new Error('stale'); e.code = 'stale'; throw e;
@@ -7576,14 +7725,20 @@ function push(){
           const tp = splitArr(merged.translations);
           const sp = splitByLecture(merged.summaries);
           const jobs = [];
-          qp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at2, owner: uid })); });
-          tp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at2, owner: uid })); });
-          sp.forEach(function(part, i){ jobs.push(setDoc(doc(db, 'catalog', 's' + i), { data: JSON.stringify({ summaries: part }), updatedAt: at2, owner: uid })); });
+          /* بنكتب بس الأجزاء اللي اتغيرت فعلاً — قبل كده كان كل حفظ بيرفع 4 ميجا من الأول */
+          const rq = splitArr(remote.quizzes || []);
+          const rt = splitArr(remote.translations || []);
+          const rs = splitByLecture(remote.summaries || []);
+          const samePart = function(a, b){ try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
+          qp.forEach(function(part, i){ if (samePart(part, rq[i])) return; jobs.push(setDoc(doc(db, 'catalog', 'q' + i), { data: JSON.stringify({ quizzes: part }), updatedAt: at2, owner: uid })); });
+          tp.forEach(function(part, i){ if (samePart(part, rt[i])) return; jobs.push(setDoc(doc(db, 'catalog', 't' + i), { data: JSON.stringify({ translations: part }), updatedAt: at2, owner: uid })); });
+          sp.forEach(function(part, i){ if (samePart(part, rs[i])) return; jobs.push(setDoc(doc(db, 'catalog', 's' + i), { data: JSON.stringify({ summaries: part }), updatedAt: at2, owner: uid })); });
           return Promise.all(jobs)
             .then(function(){
               return setDoc(cref, { data: JSON.stringify(catCore(merged)), schema: 3, qN: qp.length, tN: tp.length, sN: sp.length, updatedAt: at2, owner: uid });
             })
             .then(function(){
+              syncCatAt = at2; lastShardAt = at2;
               const live = window.__hub.current();
               const doneIds = new Set((live.lectures || []).filter(function(l){ return l.done; }).map(function(l){ return l.id; }));
               if (Array.isArray(merged.lectures)) {
@@ -7610,7 +7765,7 @@ function push(){
         p.then(function(v){ clearTimeout(t); resolve(v); }, function(e){ clearTimeout(t); reject(e); });
       });
     };
-    withDeadline(Promise.all([pushMine, pushCat]), 15000).then(function(){
+    withDeadline(Promise.all([pushMine, pushCat]), 60000).then(function(){
       if (catBlocked) { pushDone(); return; }
       syncTxt('اتحفظ ✓', 'ok');
       pushDone();
