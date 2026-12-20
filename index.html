@@ -4803,6 +4803,7 @@ function solDelete(id, kind){
 // ===== تبويب الملفات: كل الملفات المرفوعة في مكان واحد =====
 function fmtSize(b){
   if (!b) return '';
+  if (b < 1024) return b + ' بايت';
   const kb = b / 1024;
   if (kb < 1024) return Math.round(kb) + ' كيلو';
   return (kb / 1024).toFixed(1) + ' ميجا';
