@@ -3519,26 +3519,7 @@ function renderLectures(){
   }
   document.getElementById('noLectures').classList.add('hidden');
 
-  /* لينكات على مستوى المادة نفسها (زي كويز إنجليزي شامل لكل محاضرات المادة) */
-  const glinks = (data.links || []).filter(function(k){
-    if (k.lectureId || !k.groupId) return false;
-    if (currentGroupFilter !== 'all' && k.groupId !== currentGroupFilter) return false;
-    if (search) return ((k.title || '') + ' ' + (k.url || '')).toLowerCase().indexOf(search) >= 0;
-    return true;
-  });
-  const glHtml = glinks.map(function(k){
-    const g = data.groups.find(x => x.id === k.groupId);
-    return `<a href="${esc(k.url || '#')}" target="_blank" rel="noopener" class="glass rounded-2xl p-5 card-hover block">
-        <div class="flex items-start justify-between mb-3">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background:${g ? esc(g.color) + '33' : 'rgba(255,255,255,0.1)'}">🔗</div>
-          ${g ? '<span class="text-xs px-2 py-1 rounded-lg" style="background:' + esc(g.color) + '33;color:' + esc(g.color) + '">' + esc(g.name) + '</span>' : ''}
-        </div>
-        <h3 class="font-bold text-lg mb-2 pt">${esc(k.title || 'لينك')}</h3>
-        <div class="text-xs text-white/60">🔗 كويز تفاعلي — يفتح في تاب جديد</div>
-      </a>`;
-  }).join('');
-
-  grid.innerHTML = glHtml + lectures.map(l => {
+  grid.innerHTML = lectures.map(l => {
     const group = data.groups.find(g => g.id === l.groupId);
     const recs = data.records.filter(r => r.lectureId === l.id).length;
     return `
