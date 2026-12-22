@@ -1,0 +1,2365 @@
+[
+ {
+  "code": "L01-01",
+  "lecture": "Perioperative Nursing — Preoperative Phase",
+  "n": 1,
+  "q": "A surgery which Is done to repair physical deformity",
+  "opts": {
+   "A": "Reconstructive",
+   "B": "Curative",
+   "C": "Transplantation",
+   "D": "Palliative"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الجراحة الترقيعية تعمل لتصحيح تشوّه جسدي أو تحسين المظهر (رأب الأنف ،الترقيع الجلدي ،جراحات التجميل)."
+ },
+ {
+  "code": "L01-02",
+  "lecture": "Perioperative Nursing — Preoperative Phase",
+  "n": 2,
+  "q": "Preserves function of body parts or life of the patient",
+  "opts": {
+   "A": "Urgent",
+   "B": "Emergency",
+   "C": "Required",
+   "D": "Elective"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "جراحة الطوارئ هي اللي تحافظ على وظائف الأعضاء أو حياة المريض ،أولوية أولى «حياة أو موت» .أما  Urgentفبتتعمل خالل ٤٨–٢٤ ساعة."
+ },
+ {
+  "code": "L01-03",
+  "lecture": "Perioperative Nursing — Preoperative Phase",
+  "n": 3,
+  "q": "List 3 phases of Perioperative nursing care: Preoperative Phase Intraoperative Phase Postoperative phase",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": ". وبعدها، أثناءها، قبل العملية:الثالث مراحل مكتوبة على نفس الساليد"
+ },
+ {
+  "code": "L01-04",
+  "lecture": "Perioperative Nursing — Preoperative Phase",
+  "n": 4,
+  "q": "List 5 immediate preoperative nursing intervention on day of surgery",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "فيها  ١٤بند بالترتيب من  ١إلى ١٤؛ أي خمسة منهم يعتبروا إجابة كاملة."
+ },
+ {
+  "code": "L02-01",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 1,
+  "q": "The period of time from where the decision of surgical intervention is made until transferring patient to operating room table is:",
+  "opts": {
+   "A": "Preoperative phase",
+   "B": "Intraoperative phase",
+   "C": "Postoperative phase"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من قرار التدخل الجراحي لحد نقل المريض على ترابيزة العمليات = مرحلة ما قبل الجراحة."
+ },
+ {
+  "code": "L02-02",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 2,
+  "q": "The period of time that begins with the admission of the patient to post anesthesia care and ends with the follow up is:",
+  "opts": {
+   "A": "Postoperative phase",
+   "B": "Preoperative phase",
+   "C": "Intraoperative phase",
+   "D": "Perioperative phase"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من دخول المريض الـ  PACUلحد المتابعة بعد كده = مرحلة ما بعد الجراحة."
+ },
+ {
+  "code": "L02-03",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 3,
+  "q": "The period of time from transfer the patient to operating room OR) until admission to post anesthesia care unit is:",
+  "opts": {
+   "A": "Intraoperative phase",
+   "B": "Postoperative phase",
+   "C": "Preoperative phase",
+   "D": "Perioperative phase"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من نقل المريض لغرفة العمليات لحد دخوله الـ  = PACUالمرحلة أثناء الجراحة."
+ },
+ {
+  "code": "L02-04",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 4,
+  "q": "Which stage of an esthetic that occurs when too much an esthetic agent is given and ends with death:",
+  "opts": {
+   "A": "Stage one",
+   "B": "Stage two",
+   "C": "Stage three",
+   "D": "Stage four"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "مرحلة الخطر :جرعة مخدر أكبر من الالزم ،تبدأ بتوقف التنفس وتنتهي بالموت."
+ },
+ {
+  "code": "L02-05",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 5,
+  "q": "Stage of anesthesia that starts from onset of irregular respiration to cessation of spontaneous breathing is:",
+  "opts": {
+   "A": "Analgesia",
+   "B": "Delirium",
+   "C": "Surgical anesthesia",
+   "D": "Danger"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "دي مرحلة التخدير الجراحي ( :)Stage 3من بداية التنفس غير المنتظم لحد توقف التنفس التلقائي."
+ },
+ {
+  "code": "L02-06",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 6,
+  "q": "The first priority during early postoperative patient assessment is:",
+  "opts": {
+   "A": "Respiratory assessment",
+   "B": "Mobility",
+   "C": "Psychological assessment",
+   "D": "Drainage system"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "أول حاجة تتقيّم بعد العملية :مجرى الهواء وعمق وسرعة التنفس وأصوات الصدر."
+ },
+ {
+  "code": "L02-07",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 7,
+  "q": "Nursing care to maintain patent air way include:",
+  "opts": {
+   "A": "Encourage deep breathing and coughing exercise",
+   "B": "Encourage bed exercise",
+   "C": "Encourage leg exercise",
+   "D": "Encourage abdominal exercise"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "حة هما اللي بيفتحوا مجرى الهواء ويطلعوا الإفرازات. التنفس العميق والك ّ"
+ },
+ {
+  "code": "L02-08",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 8,
+  "q": "Postoperative nursing care to maintain circulation include",
+  "opts": {
+   "A": "Encourage early ambulation",
+   "B": "Avoid early ambulation",
+   "C": "Decrease fluids intake",
+   "D": "Decrease intake of food"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "سن الدورة؛ المحاضرة بتقول bed exercises :و ambulationومنع تدليك الساق. الحركة المبكرة بتمنع الجلطات وتح ّ"
+ },
+ {
+  "code": "L02-09",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 9,
+  "q": "Scrub nurse is considered from non sterile team",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".)sterile team( السكراب نيرس جزء من الفريق المعقّم"
+ },
+ {
+  "code": "L02-10",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 10,
+  "q": "Circulating nurse is considered from sterile team",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "السيركوليتينج نيرس من الفريق غير المعقّم."
+ },
+ {
+  "code": "L02-11",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 11,
+  "q": "One role of circulating nurse is passing sterile instrument to the surgeon during surgery",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "تمرير الأدوات المعقّمة شغل السكراب نيرس مش السيركوليتينج."
+ },
+ {
+  "code": "L02-12",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 12,
+  "q": "One role of scrub nurse is arranging sterile instrument in manner prescribed surgery_",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من أدوار السكراب نيرس ترتيب الأدوات المعقّمة بالطريقة المطلوبة للعملية."
+ },
+ {
+  "code": "L02-13",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 13,
+  "q": "The immediate postoperative period covers the first 72 hours after surgery",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الفترة الجراحية المباشرة أول  ٢٤ساعة بس (وفيها وقت الـ .)PACU"
+ },
+ {
+  "code": "L02-14",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 14,
+  "q": "List five early postoperative nursing assessment:",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": ". بنود؛ خمسة منهم كفاية١٠ قائمة المحاضرة فيها"
+ },
+ {
+  "code": "L02-15",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 15,
+  "q": "List five postoperative nursing diagnosis",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": ". تشخيص؛ خمسة كفاية١٣ قائمة المحاضرة فيها"
+ },
+ {
+  "code": "L02-16",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 16,
+  "q": "List five postoperative nursing care",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": ". كل واحد فيهم فيه تفاصيل،ستة محاور في المحاضرة"
+ },
+ {
+  "code": "L02-17",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 17,
+  "q": "List five role for scrub nurse",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "كلهم مذكورين في ساليد أدوار السكراب نيرس."
+ },
+ {
+  "code": "L02-18",
+  "lecture": "Intra-operative and Postoperative Care",
+  "n": 18,
+  "q": "List three role for circulating nurse",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "من ساليد أدوار السيركوليتينج نيرس."
+ },
+ {
+  "code": "L03-01",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 1,
+  "q": "Malignant hyperthermia occurs as response to some anesthetic agents",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "ارتفاع الحرارة الخبيث رد فعل لبعض أدوية التخدير."
+ },
+ {
+  "code": "L03-02",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 2,
+  "q": "The most common type of shock that occur during the post operative phase is:",
+  "opts": {
+   "A": "Hypovolemic shock",
+   "B": "Cardiogenic shock",
+   "C": "Neurogenic shock",
+   "D": "Septic shock"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".أشهر نوع صدمة بعد العملية هو فقد السوائل والدم"
+ },
+ {
+  "code": "L03-03",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 3,
+  "q": "To prevent pulmonary compilations the nurse teach the patient",
+  "opts": {
+   "A": "Leg exercise",
+   "B": "Abdominal exercise",
+   "C": "Breathing and coughing exercise",
+   "D": "Limit intake of fluid"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "حة  +تغيير الوضع  +الحركة المبكرة = منع مضاعفات الرئة. التنفس العميق والك ّ"
+ },
+ {
+  "code": "L03-04",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 4,
+  "q": "Thrombophlebitis is a thrombosis in an inflamed vein",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".التهاب الوريد المصحوب بجلطة"
+ },
+ {
+  "code": "L03-05",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 5,
+  "q": "Phlebothrombosis is a thrombosis in an inflamed vein",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". من غير التهابphlebothrombosis  والـ، فيها التهابthrombophlebitis الفرق بينهم إن الـ"
+ },
+ {
+  "code": "L03-06",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 6,
+  "q": "Prevention of thrombus formation include",
+  "opts": {
+   "A": "Decrease intake of fluid after operation",
+   "B": "Late ampulation post operatively",
+   "C": "Bed rest for three days post operatively",
+   "D": "Karly ambulation and leg exercise"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": ". الجوارب الضاغطة = منع الجلطات+ الحركة المبكرة وتمارين الساق"
+ },
+ {
+  "code": "L03-07",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 7,
+  "q": "Wound dehiscence occurs when the wound completely separates and organs protrude",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "ده تعريف الـ evisceration؛ الـ  dehiscenceانفصال جزئي أو كامل في حواف الجرح من غير بروز أحشاء."
+ },
+ {
+  "code": "L03-08",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 8,
+  "q": "Wound evisceration is the sepation of wound edges without the protrusion of organs",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". مش انفصال بدون بروز، هو بروز الأحشاء من الفتحةevisceration الـ"
+ },
+ {
+  "code": "L03-09",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 9,
+  "q": "Wound evisceration is the complete separation of wound with protrusion of organs",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".ده التعريف الصح في المحاضرة"
+ },
+ {
+  "code": "L03-10",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 10,
+  "q": "Paralytic ileus refers to the increase movement of the smooth muscles in the intestine",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". مش زيادتها، نقص أو توقف حركة الأمعاءparalytic ileus الـ"
+ },
+ {
+  "code": "L03-11",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 11,
+  "q": "Causes of paralytic ileus include:",
+  "opts": {
+   "A": "Trauma to the intestine",
+   "B": "Reaction of anesthesia",
+   "C": "Electrolyte imbalance especially potassium",
+   "D": "All of the above"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "إصابة الأمعاء  +التخدير  +اختالل البوتاسيوم ،كلهم أسباب."
+ },
+ {
+  "code": "L03-12",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 12,
+  "q": "Risk factors for wound dehiscence include:",
+  "opts": {
+   "A": "Good body mechanics",
+   "B": "Good nutrition",
+   "C": "Wound complications as infections",
+   "D": "Healthy young age person"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "من عوامل الخطر :السن أكبر من  ،٦٥سوء التغذية ،زيادة الضغط داخل البطن ،والعدوى."
+ },
+ {
+  "code": "L03-13",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 13,
+  "q": "Prevention of wound complications include:",
+  "opts": {
+   "A": "Correction of nutritional deficiencies",
+   "B": "Use good body mechanics",
+   "C": "Teach the patient how to support the wound",
+   "D": "All of the above"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "تصحيح نقص التغذية  +ميكانيكا جسم سليمة  +تعليم المريض يدعم الجرح."
+ },
+ {
+  "code": "L03-14",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 14,
+  "q": "List five roles of the nurse to prevent respiratory complication",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "من ساليد أدوار التمريض لمنع مضاعفات الجهاز التنفسي."
+ },
+ {
+  "code": "L03-15",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 15,
+  "q": "List five roles of the nurse to prevent circulatory complication",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "من ساليد إرشادات الحفاظ على الدورة الدموية."
+ },
+ {
+  "code": "L03-16",
+  "lecture": "Intra-operative and Postoperative Complications",
+  "n": 16,
+  "q": "List three roles of the nurse to prevent wound complication",
+  "opts": {},
+  "ans": null,
+  "slide": null,
+  "why": "عند الك ّ"
+ },
+ {
+  "code": "L04-01",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 1,
+  "q": "What is a peptic ulcer?",
+  "opts": {
+   "A": "Inflammation of the liver",
+   "B": "An excavation in the mucosal wall of the upper digestive tract",
+   "C": "An infection of the colon",
+   "D": "A blockage of the esophagus"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". (حفرة) في جدار الغشاء المخاطي للمعدة أو الاثنا عشر أو المريءexcavation  القرحة الهضمية:المحاضرة"
+ },
+ {
+  "code": "L04-02",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 2,
+  "q": "Which bacterium is a major cause of peptic ulcer disease?",
+  "opts": {
+   "A": "E. coli",
+   "B": "Staphylococcus aureus",
+   "C": "Helicobacter pylori",
+   "D": "Salmonella"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": ". هي البكتيريا اللي بتسبب التهاب مزمن وتكسر طبقة المخاط الحامية للمعدةH. pylori :المحاضرة"
+ },
+ {
+  "code": "L04-03",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 3,
+  "q": "Which investigation allows direct visualization of the stomach and duodenum?",
+  "opts": {
+   "A": "Abdominal ultrasound only",
+   "B": "Upper GI endoscopy",
+   "C": "Urinalysis",
+   "D": "Chest X-ray"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".H. pylori  تشوف المعدة والاثنا عشر مباشرة وبتاخد عينة لتحليلUpper GI endoscopy الـ:المحاضرة"
+ },
+ {
+  "code": "L04-04",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 4,
+  "q": "Which medication class suppresses gastric acid production most effectively among these options?",
+  "opts": {
+   "A": "Omeprazole",
+   "B": "Ibuprofen",
+   "C": "Aspirin",
+   "D": "Amoxicillin alone"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ". الإيبوبروفين والأسبرين مضادات التهاب وقد تسبب قرحة.) بتقلل إفراز الحمضomeprazole  مثبطات مضخة البروتون (زي:المحاضرة"
+ },
+ {
+  "code": "L04-05",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 5,
+  "q": "Inflammatory bowel disease (IBD) includes:",
+  "opts": {
+   "A": "Gastritis and pancreatitis",
+   "B": "Crohn's disease and ulcerative colitis",
+   "C": "Hepatitis and cholecystitis",
+   "D": "Appendicitis and gastritis"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". التهاب القولون التقرحي+  = مرض كرونIBD :المحاضرة"
+ },
+ {
+  "code": "L04-06",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 6,
+  "q": "Ulcerative colitis primarily affects the:",
+  "opts": {
+   "A": "Stomach",
+   "B": "Esophagus",
+   "C": "Colon and rectum",
+   "D": "Liver"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": ". التهاب القولون التقرحي بيصيب القولون والمستقيم:المحاضرة"
+ },
+ {
+  "code": "L04-07",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 7,
+  "q": "What is tenesmus?",
+  "opts": {
+   "A": "Difficulty swallowing",
+   "B": "A persistent feeling of needing to defecate",
+   "C": "Vomiting blood",
+   "D": "Painful urination"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".)false urge(  = إحساس مستمر إنه محتاج يتبرزtenesmus :المحاضرة"
+ },
+ {
+  "code": "L04-08",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 8,
+  "q": "Which type of ulcerative colitis affects only the rectum?",
+  "opts": {
+   "A": "Pancolitis",
+   "B": "Left-sided colitis",
+   "C": "Ulcerative proctitis",
+   "D": "Fulminant colitis"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": ". أخف نوع ومحدود في المستقيم بسulcerative proctitis الـ:المحاضرة"
+ },
+ {
+  "code": "L04-09",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 9,
+  "q": "Which type of ulcerative colitis affects the all colon?",
+  "opts": {
+   "A": "Proctitis",
+   "B": "Proctosigmoiditis",
+   "C": "Left-sided colitis",
+   "D": "Pancolitis"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": ". بيصيب القولون كلهpancolitis الـ:المحاضرة"
+ },
+ {
+  "code": "L04-10",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 10,
+  "q": "What is the main purpose of corticosteroids in ulcerative colitis?",
+  "opts": {
+   "A": "To cure the disease permanently",
+   "B": "To control active inflammation during flare-ups",
+   "C": "To increase intestinal bleeding",
+   "D": "To treat every intestinal infection"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". مش عالج نهائي، الكورتيزون استخدام قصير المدى للسيطرة على الهجمات المتوسطة والشديدة:المحاضرة"
+ },
+ {
+  "code": "L04-11",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 11,
+  "q": "All patients with gastric ulcers produce excessive gastric acid",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".NSAIDs والـH. pylori مش كل مرضى قرحة المعدة عندهم حمض زيادة؛ القرحة أسبابها متعددة زي"
+ },
+ {
+  "code": "L04-12",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 12,
+  "q": "The urea breath test can help detect active H. pylori infection",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".H. pylori بيكشف العدوى النشطة بـurea breath اختبار الـ:المحاضرة"
+ },
+ {
+  "code": "L04-13",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 13,
+  "q": "Vomiting blood may be a sign of a serious peptic ulcer complication",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ". وهي من المضاعفات الخطيرة، القيء الدموي (أو زي حبيبات القهوة) من عالمات النزيف:المحاضرة"
+ },
+ {
+  "code": "L04-14",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 14,
+  "q": "Black, tarry stools may indicate gastrointestinal bleeding",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".) معناه نزيف في الجهاز الهضميmelena(  البراز الأسود اللزج:المحاضرة"
+ },
+ {
+  "code": "L04-15",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 15,
+  "q": "A proton pump inhibitor increases gastric acid secretion",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". مثبطات مضخة البروتون بتقلل إفراز الحمض:بالعكس"
+ },
+ {
+  "code": "L04-16",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 16,
+  "q": "Ulcerative colitis can be associated with joint, skin, eye, and liver disorders",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ". والتهاب العين، في الجلدerythema nodosum ، التهاب المفاصل: من المضاعفات خارج الأمعاء:المحاضرة"
+ },
+ {
+  "code": "L04-17",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 17,
+  "q": "Severe ulcerative colitis may cause colon perforation",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ". انثقاب القولون من مضاعفات الحالات الشديدة:المحاضرة"
+ },
+ {
+  "code": "L04-18",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 18,
+  "q": "Patients should stop their maintenance medication when symptoms disappear",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".إيقاف العالج الوقائي بيؤدي لرجوع المرض؛ الدواء بيستمر تحت إشراف الطبيب"
+ },
+ {
+  "code": "L04-19",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 19,
+  "q": "All patients with ulcerative colitis require a permanent external ileostomy",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". مش لكل المرضى، للحالات الشديدة أو اللي مابتستجيبش للعالجileostomyالجراحة والـ"
+ },
+ {
+  "code": "L04-20",
+  "lecture": "Gastrointestinal Tract Disorders",
+  "n": 20,
+  "q": "Long-standing extensive ulcerative colitis may increase colorectal cancer risk",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ". الالتهاب المزمن طويل المدى بيرفع خطر سرطان القولون والمستقيم:المحاضرة"
+ },
+ {
+  "code": "L05-01",
+  "lecture": "Liver Cirrhosis",
+  "n": 1,
+  "q": "Which of the following is a common cause of liver cirrhosis?",
+  "opts": {
+   "A": "Chronic hepatitis B or C infection",
+   "B": "Common cold",
+   "C": "Asthma",
+   "D": "Migraine"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الالتهاب الكبدي المزمن  Bأو  Cمن أشهر أسباب التليّف الكبدي."
+ },
+ {
+  "code": "L05-02",
+  "lecture": "Liver Cirrhosis",
+  "n": 2,
+  "q": "Which of the following can cause liver cirrhosis?",
+  "opts": {
+   "A": "Long-term excessive alcohol use",
+   "B": "Drinking enough water",
+   "C": "Regular walking",
+   "D": "Eating fresh fruits"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "تعاطي الكحول بكميات كبيرة لفترة طويلة سبب رئيسي للتليّف."
+ },
+ {
+  "code": "L05-03",
+  "lecture": "Liver Cirrhosis",
+  "n": 3,
+  "q": "Which sign may indicate liver cirrhosis?",
+  "opts": {
+   "A": "Jaundice",
+   "B": "Improved vision",
+   "C": "Earache",
+   "D": "Toothache"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الصفراء (اليرقان) عالمة كالسيكية لتليّف الكبد."
+ },
+ {
+  "code": "L05-04",
+  "lecture": "Liver Cirrhosis",
+  "n": 4,
+  "q": "What is ascites?",
+  "opts": {
+   "A": "Accumulation of fluid in the abdominal cavity",
+   "B": "Accumulation of air in the lungs",
+   "C": "Inflammation of the joints",
+   "D": "Bleeding from the nose"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".مع سوائل في تجويف البطن ّ الاستسقاء = تج"
+ },
+ {
+  "code": "L05-05",
+  "lecture": "Liver Cirrhosis",
+  "n": 5,
+  "q": "Which symptom may occur in a patient with liver cirrhosis?",
+  "opts": {
+   "A": "Fatigue",
+   "B": "Increased energy in every case",
+   "C": "Improved appetite in every case",
+   "D": "Better muscle strength"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الإرهاق من الأعراض الشائعة."
+ },
+ {
+  "code": "L05-06",
+  "lecture": "Liver Cirrhosis",
+  "n": 6,
+  "q": "Which organ is primarily affected by liver cirrhosis?",
+  "opts": {
+   "A": "Liver",
+   "B": "Heart",
+   "C": "Pancreas"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "المريض الأساسي هو الكبد طب ًعا."
+ },
+ {
+  "code": "L05-07",
+  "lecture": "Liver Cirrhosis",
+  "n": 7,
+  "q": "Which of the following may occur due to liver cirrhosis?",
+  "opts": {
+   "A": "Easy bruising and bleeding",
+   "B": "Stronger blood clotting in every case",
+   "C": "Improved liver function",
+   "D": "Increased bone length"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "نقص عوامل التجلّط بيعمل كدمات ونزيف سهل."
+ },
+ {
+  "code": "L05-08",
+  "lecture": "Liver Cirrhosis",
+  "n": 8,
+  "q": "Which condition may develop when toxins accumulate because of impaired liver function?",
+  "opts": {
+   "A": "Hepatic encephalopathy",
+   "B": "Asthma",
+   "C": "Otitis media",
+   "D": "Appendicitis"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "مع السموم (زي الأمونيا) بيوصل لالعتالل الدماغي الكبدي. تج ّ"
+ },
+ {
+  "code": "L05-09",
+  "lecture": "Liver Cirrhosis",
+  "n": 9,
+  "q": "Which dietary instruction may be recommended for a patient with cirrhosis and ascites?",
+  "opts": {
+   "A": "Follow the prescribed sodium restriction",
+   "B": "Eat unlimited salty foods",
+   "C": "Stop eating protein without medical advice",
+   "D": "Drink alcohol daily"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "تقليل الصوديوم للسيطرة على الاستسقاء."
+ },
+ {
+  "code": "L05-10",
+  "lecture": "Liver Cirrhosis",
+  "n": 10,
+  "q": "Which substance should a patient with liver cirrhosis avoid?",
+  "opts": {
+   "A": "Alcohol",
+   "B": "Water",
+   "C": "Fresh vegetables",
+   "D": "Whole grains"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "ما. الكحول ممنوع تما ً"
+ },
+ {
+  "code": "L05-11",
+  "lecture": "Liver Cirrhosis",
+  "n": 11,
+  "q": "Which of the following may indicate bleeding from esophageal varices?",
+  "opts": {
+   "A": "Vomiting blood",
+   "B": "Mild hunger",
+   "C": "Sneezing",
+   "D": "Increased appetite"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "قيء الدم عالمة نزيف من دوالي المريء."
+ },
+ {
+  "code": "L05-12",
+  "lecture": "Liver Cirrhosis",
+  "n": 12,
+  "q": "What is a common cause of portal hypertension in liver cirrhosis?",
+  "opts": {
+   "A": "Increased resistance to blood flow through the scarred liver",
+   "B": "Increased airflow through the lungs",
+   "C": "Reduced stomach acid",
+   "D": "Increased kidney filtration"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".التليّف بيزوّد مقاومة تدفق الدم في الوريد البابي"
+ },
+ {
+  "code": "L05-13",
+  "lecture": "Liver Cirrhosis",
+  "n": 13,
+  "q": "Which nursing assessment is important for a patient with liver cirrhosis and ascites?",
+  "opts": {
+   "A": "Daily body weight and abdominal girth",
+   "B": "Hair length only",
+   "C": "Shoe size only",
+   "D": "Visual acuity only"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "مع السوائل. الوزن اليومي ومحيط البطن أفضل مؤشرين لتج ّ"
+ },
+ {
+  "code": "L05-14",
+  "lecture": "Liver Cirrhosis",
+  "n": 14,
+  "q": "Which finding requires urgent medical attention in a patient with liver cirrhosis?",
+  "opts": {
+   "A": "Vomiting blood",
+   "B": "Mild tiredness after activity",
+   "C": "Normal appetite",
+   "D": "Occasional thirst"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "قيء الدم حالة طارئة الزم تدخل فوري."
+ },
+ {
+  "code": "L06-01",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 1,
+  "q": "When providing discharge health teaching to a patient who is newly diagnosed with asthma, the nurse should emphasize on: Measure and record your peak flow meter readings every month",
+  "opts": {
+   "A": "Measure and record your peak flow meter readings every month.",
+   "B": "Eliminate or reduce exposure to known asthma triggers.",
+   "C": "When you feel an attack is imminent, use your inhaled corticosteroid.",
+   "D": "Take a nonsteroidal anti-inflammatory agent daily as part of your treatment.”"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "وقت الهجمة ،والـ NSAIDsممنوعة في الربو."
+ },
+ {
+  "code": "L06-02",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 2,
+  "q": "On performing nursing Assessment for patients with COPD the nurse can observe all of the following except: Pallor Dyspnea on exertion Hypercapnia Use of Accessory Muscles",
+  "opts": {
+   "A": "Pallor",
+   "B": "Dyspnea on exertion",
+   "C": "Hypercapnia",
+   "D": "Use of Accessory Muscles"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": null
+ },
+ {
+  "code": "L06-03",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 3,
+  "q": "The most likely symptom will be seen by an Asthma patient is: Productive cough. Mucus plugs in bronchioles. Wheezing. Loss of cilia",
+  "opts": {
+   "A": "Productive cough.",
+   "B": "Mucus plugs in bronchioles.",
+   "C": "Wheezing.",
+   "D": "Loss of cilia."
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "الـwheezing (صفير) أشهر أعراض الربو، بسبب انسداد جزئي في الشعب."
+ },
+ {
+  "code": "L06-04",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 4,
+  "q": "One of Bronchodilators side effect is: Moon face appearance",
+  "opts": {
+   "A": "Moon face appearance.",
+   "B": "Tachycardia",
+   "C": "Tachypnea.",
+   "D": "Fever"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الـbronchodilators بتعمل tachycardia؛ الـmoon face دي من الكورتيزون مش من موسعات الشعب."
+ },
+ {
+  "code": "L06-05",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 5,
+  "q": "The nurse is assigned to care for a patient with EMPHYSEMA exacerbation. The patient has received B-adrenergic bronchodilator and oxygen. If the patient's condition does not improve, the most likely next step in treatment is: IV fluids Biofeedback therapy",
+  "opts": {
+   "A": "IV fluids",
+   "B": "Biofeedback therapy",
+   "C": "Systemic corticosteroids",
+   "D": "Pulmonary function testing"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "مع موسعات الشعب يتم استخدام الكورتيزون (combined therapy) لتقليل الالتهاب."
+ },
+ {
+  "code": "L06-06",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 6,
+  "q": "Corpulmonale (right sided heart failure) is one of COPD complication",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من مضاعفات  COPDالـ( cor pulmonaleتضخم وضعف البطين الأيمن بسبب مرض الرئة)."
+ },
+ {
+  "code": "L06-07",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 7,
+  "q": "A client is prescribed theophylline for COPD. One of the nursing discharge instructions is monitoring pulse rate",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "متابعة مستوى الثيوفيلين في الدم لمنع الـ ،toxicityومن عالماتها  ،tachycardiaفمتابعة النبض مطلوبة."
+ },
+ {
+  "code": "L06-08",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 8,
+  "q": "One of pathophysiological obstruction initiating the development of Bronchial Asthma is contraction of muscles surrounding the bronchi",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "انقباض العضلات الملساء حوالين الشعب  +الالتهاب  +المخاط = انسداد مجرى الهوا في الربو."
+ },
+ {
+  "code": "L06-09",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 9,
+  "q": "One of the main nursing care for patients with Bronchial asthma is management of green sticky sputum",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "بلغم الربو لزج وشحيح ومش أخضر .البلغم الأخضر معناه عدوى بكتيرية (زي اللي في .)COPD"
+ },
+ {
+  "code": "L06-10",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 10,
+  "q": "One of the nursing home teaching priorities for COPD patients is directed toward inhaler treatment use",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "تعليم استخدام الـ inhalerوالـ nebulizerمن أهم أولويات التعليم للمريض."
+ },
+ {
+  "code": "L06-11",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 11,
+  "q": "The nurse should monitor tachycardia throughout the administration of bronchodilator",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "موسعات الشعب بسرعة القلب من أشهر آثارها الجانبية ،فالزم متابعة النبض أثناء الإعطاء."
+ },
+ {
+  "code": "L06-12",
+  "lecture": "Chronic Obstructive Pulmonary Disease",
+  "n": 12,
+  "q": "COPD starts in childhood and worsen with age",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "COPDمرض تدخين/تلوث بيبدأ في الكبار ويتدهور مع الوقت .اللي بيبدأ في الطفولة هو الربو."
+ },
+ {
+  "code": "L07-01",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 1,
+  "q": "Pneumonia is an inflammatory condition that primarily affects which part of the lungs?",
+  "opts": {
+   "A": "Alveoli",
+   "B": "Pleura",
+   "C": "Trachea",
+   "D": "Diaphragm"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "سا. الالتهاب الرئوي بيصيب الحويصلات الهوائية أسا ً"
+ },
+ {
+  "code": "L07-02",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 2,
+  "q": "Which stage of pneumonia occurs during the first 24 hours?",
+  "opts": {
+   "A": "Red hepatization",
+   "B": "Stage of congestion",
+   "C": "Grey hepatization",
+   "D": "Stage of resolution"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". ساعة٢٤ مرحلة الاحتقان أول"
+ },
+ {
+  "code": "L07-03",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 3,
+  "q": "Which of the following is a common symptom of pneumonia?",
+  "opts": {
+   "A": "Fever",
+   "B": "Increased height",
+   "C": "Improved vision",
+   "D": "Hair growth"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الحمى من أشهر الأعراض."
+ },
+ {
+  "code": "L07-04",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 4,
+  "q": "Which investigation is commonly used to diagnose pneumonia?",
+  "opts": {
+   "A": "Chest X-ray",
+   "B": "Eye examination",
+   "C": "Hearing test",
+   "D": "Dental examination"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "أشعة الصدر هي الفحص الأساسي."
+ },
+ {
+  "code": "L07-05",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 5,
+  "q": "Which of the following is a possible complication of pneumonia?",
+  "opts": {
+   "A": "Lung abscess",
+   "B": "Hypertension",
+   "C": "Peptic ulcer",
+   "D": "Ashma"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "خراج الرئة من مضاعفات الالتهاب الرئوي. ّ"
+ },
+ {
+  "code": "L07-06",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 6,
+  "q": "Which of the following are risk factors for pneumonia?",
+  "opts": {
+   "A": "Smoking",
+   "B": "Weakened immune system",
+   "C": "COPD",
+   "D": "All of the above"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "التدخين  +ضعف المناعة  COPD +كلهم عوامل خطر."
+ },
+ {
+  "code": "L07-07",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 7,
+  "q": "Hospital-acquired pneumonia (HAP) occurs after 24 hours of hospital admission",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "بتقول :الالتهاب الرئوي المكتسب من المستشفى بيحصل بعد يومين ( ٤٨ساعة) من الدخول ،مش  ٢٤ساعة."
+ },
+ {
+  "code": "L07-08",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 8,
+  "q": "Ventilator-associated pneumonia (VAP) occurs 48—72 hours after endotracheal intubation",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "بالظبط زي المحاضرة ٧٢–٤٨ :ساعة بعد التنبيب."
+ },
+ {
+  "code": "L07-09",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 9,
+  "q": "Which type of diet is recommended for a patient with pneumonia according to the lecture?",
+  "opts": {
+   "A": "Low-calorie diet.",
+   "B": "High-calorie, high-protein diet.",
+   "C": "Fat-free diet.",
+   "D": "Clear liquid diet only."
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "نظام عالي السعرات والبروتين لمساعدة الشفاء."
+ },
+ {
+  "code": "L07-10",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 10,
+  "q": "How can the nurse help prevent aspiration during nasogastric tube feeding?",
+  "opts": {
+   "A": "Give feeding rapidly.",
+   "B": "Check tube position and administer feeding slowly.",
+   "C": "Keep the patient flat.",
+   "D": "Increase feeding volume suddenly."
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "التأكد من مكان الأنبوب والتغذية ببطء يمنعوا الشفط الرئوي."
+ },
+ {
+  "code": "L07-11",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 11,
+  "q": "Which of the following help to prevent pneumonia?",
+  "opts": {
+   "A": "Smoking cigarettes.",
+   "B": "Receiving recommended vaccines.",
+   "C": "Avoiding handwashing.",
+   "D": "Staying in crowded places."
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".التطعيمات من أهم طرق الوقاية"
+ },
+ {
+  "code": "L07-12",
+  "lecture": "Pneumonia + Asthma — Pneumonia",
+  "n": 12,
+  "q": "Which lifestyle habit increases the risk of pneumonia?",
+  "opts": {
+   "A": "Regular exercise.",
+   "B": "Healthy nutrition.",
+   "C": "Smoking.",
+   "D": "Adequate rest."
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "التدخين بيزود خطر الإصابة."
+ },
+ {
+  "code": "L07-13",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 13,
+  "q": "Which sound may be heard during an asthma attack?",
+  "opts": {
+   "A": "Wheezing",
+   "B": "Snoring only",
+   "C": "Hiccups",
+   "D": "Normal speech"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الأزيز ( )wheezingهو الصوت المميز."
+ },
+ {
+  "code": "L07-14",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 14,
+  "q": "Which medication is commonly used for quick relief of asthma symptoms?",
+  "opts": {
+   "A": "Inhaler",
+   "B": "Antibiotics in every case",
+   "C": "Antacids",
+   "D": "Insulin"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "البخّاخة ( )inhalerلإلنقاذ السريع."
+ },
+ {
+  "code": "L07-15",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 15,
+  "q": "Which of the following is a common asthma trigger?",
+  "opts": {
+   "A": "Cigarette smoke",
+   "B": "Fresh air in every situation",
+   "C": "Drinking water",
+   "D": "Adequate sleep"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "دخان السجائر من أشهر المحفّزات."
+ },
+ {
+  "code": "L07-16",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 16,
+  "q": "What is the main purpose of a bronchodilator?",
+  "opts": {
+   "A": "To widen the airways",
+   "B": "To increase airway inflammation",
+   "C": "To stop digestion",
+   "D": "To reduce urine production"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "سع الشعب بيفتح مجرى الهواء. مو ّ"
+ },
+ {
+  "code": "L07-17",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 17,
+  "q": "Which symptom may occur at night in a patient with asthma?",
+  "opts": {
+   "A": "Coughing",
+   "B": "Improved hearing",
+   "C": "Tooth growth",
+   "D": "Joint deformity Which medication is commonly used for long-term control of persistent asthma?"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "حة الليلية عرض شائع. الك ّ"
+ },
+ {
+  "code": "L07-18",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 18,
+  "q": "",
+  "opts": {
+   "A": "Inhaled corticosteroids",
+   "B": "Antacids",
+   "C": "Painkillers only",
+   "D": "Antibiotics for every patient"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الكورتيزون بالاستنشاق للسيطرة طويلة المدى."
+ },
+ {
+  "code": "L07-19",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 19,
+  "q": "Which position may help a patient breathe more comfortably during an asthma attack?",
+  "opts": {
+   "A": "Sitting upright",
+   "B": "Lying flat",
+   "C": "Standing on one leg",
+   "D": "Bending the head down between the knees in every case"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الجلوس منتصب بيسهّل التنفس."
+ },
+ {
+  "code": "L07-20",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 20,
+  "q": "Which statement about asthma is correct?",
+  "opts": {
+   "A": "Asthma can cause recurrent episodes of wheezing and breathlessness",
+   "B": "Asthma is always caused by bacteria",
+   "C": "Asthma affects only the stomach",
+   "D": "Asthma is always cured by antibiotics"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".الأزمة = نوبات متكررة من الأزيز وضيق النفس"
+ },
+ {
+  "code": "L07-21",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 21,
+  "q": "The main characteristic of bronchial asthma is:",
+  "opts": {
+   "A": "Irreversible airway obstruction",
+   "B": "Reversible airflow obstruction",
+   "C": "Permanent lung fibrosis",
+   "D": "Decreased pulmonary blood supply"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "بيفرقه عن .COPD انسداد مجرى الهواء قابل للرجوع ،وده اللي ّ"
+ },
+ {
+  "code": "L07-22",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 22,
+  "q": "Which of the following is a non-modifiable risk factor for asthma?",
+  "opts": {
+   "A": "Smoking",
+   "B": "Obesity",
+   "C": "Genetic predisposition",
+   "D": "Air pollution"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "الاستعداد الوراثي ما يتغيرش؛ التدخين والسمنة وتلوث الهواء كلهم قابلين للتعديل."
+ },
+ {
+  "code": "L07-23",
+  "lecture": "Pneumonia + Asthma — Asthma",
+  "n": 23,
+  "q": "Which of the following is a common trigger of asthma?",
+  "opts": {
+   "A": "Pollen",
+   "B": "Drinking water",
+   "C": "Adequate sleep",
+   "D": "Fresh air"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "حبوب اللقاح من المحفّزات الشائعة."
+ },
+ {
+  "code": "L08-01",
+  "lecture": "Ischemic Heart Disease",
+  "n": 1,
+  "q": "The most common cause of ischemic heart disease is:",
+  "opts": {
+   "A": "Atherosclerosis of coronary arteries",
+   "B": "Hypertension",
+   "C": "Heart failure",
+   "D": "Anemia"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".تصلّب الشرايين التاجية هو السبب الأشهر"
+ },
+ {
+  "code": "L08-02",
+  "lecture": "Ischemic Heart Disease",
+  "n": 2,
+  "q": "Which of the following is a non-modifiable risk factor for IHD?",
+  "opts": {
+   "A": "Smoking",
+   "B": "Obesity",
+   "C": "Family history",
+   "D": "Physical inactivity"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "التاريخ العائلي ما يتغيرش."
+ },
+ {
+  "code": "L08-03",
+  "lecture": "Ischemic Heart Disease",
+  "n": 3,
+  "q": "Which of the following increases the risk of coronary artery disease?",
+  "opts": {
+   "A": "High HDL level",
+   "B": "Regular exercise",
+   "C": "Smoking",
+   "D": "Healthy diet"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "التدخين عامل خطر قوي."
+ },
+ {
+  "code": "L08-04",
+  "lecture": "Ischemic Heart Disease",
+  "n": 4,
+  "q": "HDL cholesterol is known as:",
+  "opts": {
+   "A": "Bad cholesterol",
+   "B": "Good cholesterol",
+   "C": "Triglyceride",
+   "D": "Blood sugar"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الكوليسترول النافع."
+ },
+ {
+  "code": "L08-05",
+  "lecture": "Ischemic Heart Disease",
+  "n": 5,
+  "q": "Stable angina usually occurs:",
+  "opts": {
+   "A": "During rest",
+   "B": "During physical exertion or emotional stress",
+   "C": "Only during sleep",
+   "D": "After myocardial necrosis"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الذبحة المستقرة بتيجي مع المجهود أو الانفعال وتروح بالراحة."
+ },
+ {
+  "code": "L08-06",
+  "lecture": "Ischemic Heart Disease",
+  "n": 6,
+  "q": "Unstable angina is characterized by:",
+  "opts": {
+   "A": "Chest pain only during exercise",
+   "B": "Chest pain that occurs at rest or becomes more frequent",
+   "C": "Pain relieved permanently by exercise",
+   "D": "Absence of chest pain"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "تكرارا. الذبحة غير المستقرة بتيجي وقت الراحة أو بتزيد ً"
+ },
+ {
+  "code": "L08-07",
+  "lecture": "Ischemic Heart Disease",
+  "n": 7,
+  "q": "Myocardial infarction occurs due to:",
+  "opts": {
+   "A": "Temporary reduction in blood supply without cell death",
+   "B": "Prolonged ischemia causing myocardial cell death",
+   "C": "Increased coronary blood flow",
+   "D": "Infection of the heart valves"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".نقص تروية طويل بيسبب موت خاليا عضلة القلب"
+ },
+ {
+  "code": "L08-08",
+  "lecture": "Ischemic Heart Disease",
+  "n": 8,
+  "q": "The two main types of acute myocardial infarction are:",
+  "opts": {
+   "A": "Stable and unstable",
+   "B": "STEMI and NSTEMI",
+   "C": "Acute and chronic angina",
+   "D": "Left and right angina"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "النوعين الأساسيين حسب الـ .ECG"
+ },
+ {
+  "code": "L08-09",
+  "lecture": "Ischemic Heart Disease",
+  "n": 9,
+  "q": "The most characteristic symptom of myocardial infarction is:",
+  "opts": {
+   "A": "Mild headache",
+   "B": "Severe chest pain more than 20 min. not relieved by Analgetic",
+   "C": "Abdominal itching",
+   "D": "Joint pain"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "ألم صدري شديد أكثر من ٢٠ دقيقة وما بيتراحش بالمسكنات. السلايد فيها الخيار A مكتوب «Mild headache» من غير حرف A — ده خطأ تنسيق في السلايد، والخيار نفسه هو A."
+ },
+ {
+  "code": "L08-10",
+  "lecture": "Ischemic Heart Disease",
+  "n": 10,
+  "q": "Nitroglycerin is administered in angina mainly to:",
+  "opts": {
+   "A": "Increase blood glucose",
+   "B": "Reduce myocardial oxygen demand and relieve chest pain",
+   "C": "Increase heart rate",
+   "D": "Increase blood pressure"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "النيتروجليسرين بيقلل احتياج القلب لألكسجين ويريّح الألم."
+ },
+ {
+  "code": "L09-01",
+  "lecture": "Hypertension",
+  "n": 1,
+  "q": "A patient has a blood pressure reading of 150/85 mmHg. This condition is classified as:",
+  "opts": {
+   "A": "Normal blood pressure",
+   "B": "Elevated blood pressure",
+   "C": "Stage 1 hypertension",
+   "D": "Stage 2 hypertension"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "حسب جدول المحاضرة ( Stage 2 :)AHA/ACCلو الضغط الانقباضي  ١٤٠أو أكثر أو الانبساطي  ٩٠أو أكثر .عندنا  ١٥٠انقباضي ⇒ Stage 1( .Stage 2 هي  ١٣٩–١٣٠أو .)٨٩–٨٠ ح ح على جدول المحاضرة نفسه؛ في نسخة سابقة كان مكتوب  Stage 1ودـه غلط. الجواب هنا مص َّ"
+ },
+ {
+  "code": "L09-02",
+  "lecture": "Hypertension",
+  "n": 2,
+  "q": "Hypertensive emergency is characterized by:",
+  "opts": {
+   "A": "Severe BP elevation without organ damage",
+   "B": "Mild elevation in blood pressure",
+   "C": "Severe BP elevation with acute target-organ damage",
+   "D": "Elevated systolic BP with normal diastolic BP"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "ارتفاع شديد (أكبر من  ١٨٠و/أو  )١٢٠مع تلف حاد في عضو مستهدف."
+ },
+ {
+  "code": "L09-03",
+  "lecture": "Hypertension",
+  "n": 3,
+  "q": "Which of the following indicates acute target-organ damage in a patient with hypertensive emergency?",
+  "opts": {
+   "A": "Mild anxiety",
+   "B": "Acute kidney injury",
+   "C": "Occasional fatigue",
+   "D": "Mild dizziness without organ injury"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "إصابة الكلى الحادة من أشهر صور تلف الأعضاء المستهدفة."
+ },
+ {
+  "code": "L09-04",
+  "lecture": "Hypertension",
+  "n": 4,
+  "q": "A patient presents with BP of 190/125 mmHg without evidence of acute target-organ damage. This condition is Classified as:",
+  "opts": {
+   "A": "Hypertensive emergency",
+   "B": "Severe hypertension",
+   "C": "Isolated systolic hypertension",
+   "D": "Normal blood pressure"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".)hypertensive urgency  (كانت اسمهاSevere hypertension = ارتفاع شديد بدون تلف أعضاء"
+ },
+ {
+  "code": "L09-05",
+  "lecture": "Hypertension",
+  "n": 5,
+  "q": "Isolated systolic hypertension is characterized By SBP ≥140 mmHg",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الضغط الانقباضي  ١٤٠أو أكثر مع انبساطي طبيعي."
+ },
+ {
+  "code": "L09-06",
+  "lecture": "Hypertension",
+  "n": 6,
+  "q": "A patient develops hypertension due to an adrenal gland tumor. This condition is classified as",
+  "opts": {
+   "A": "Primary hypertension",
+   "B": "Isolated systolic hypertension",
+   "C": "Secondary hypertension",
+   "D": "Essential hypertension"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "سبب معروف (ورم الغدة الكظرية) ⇒ ثانوي."
+ },
+ {
+  "code": "L09-07",
+  "lecture": "Hypertension",
+  "n": 7,
+  "q": "Which statement best describes primary (essential) hypertension?",
+  "opts": {
+   "A": "It results from a known kidney disorder.",
+   "B": "It is caused by an adrenal gland tumor.",
+   "C": "It develops due to a congenital defect of the aorta.",
+   "D": "It is chronic elevation of blood pressure without an identifiable specific cause."
+  },
+  "ans": "D",
+  "slide": null,
+  "why": ".الأساسي مفيش له سبب محدد"
+ },
+ {
+  "code": "L09-08",
+  "lecture": "Hypertension",
+  "n": 8,
+  "q": "Which of the following is considered a non-modifiable risk factor for hypertension?",
+  "opts": {
+   "A": "Obesity",
+   "B": "High salt intake",
+   "C": "Family history of hypertension",
+   "D": "Physical inactivity"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "التاريخ العائلي ما يتعدلش."
+ },
+ {
+  "code": "L09-09",
+  "lecture": "Hypertension",
+  "n": 9,
+  "q": "A patient with obesity, high LDL cholesterol, and a sedentary lifestyle is at increased risk of developing hypertension. These factors are classified as:",
+  "opts": {
+   "A": "Non-modifiable risk factors",
+   "B": "Modifiable risk factors",
+   "C": "Genetic factors",
+   "D": "Age-related factors"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "كلهم قابلين للتعديل."
+ },
+ {
+  "code": "L09-10",
+  "lecture": "Hypertension",
+  "n": 10,
+  "q": "Which dietary habit may contribute to the development of hypertension?",
+  "opts": {
+   "A": "Increased potassium intake",
+   "B": "Reduced sodium intake",
+   "C": "High salt consumption",
+   "D": "Increased fruit and vegetable consumption"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "زيادة الملح من عوامل الخطر."
+ },
+ {
+  "code": "L10-01",
+  "lecture": "Heart Failure",
+  "n": 1,
+  "q": "Which position is most appropriate for a patient with heart failure experiencing severe dyspnea?",
+  "opts": {
+   "A": "Supine position",
+   "B": "Trendelenburg position",
+   "C": "High Fowler's position",
+   "D": "Prone position"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "الجلوس العالي بيريّح التنفس ويقلل الاحتقان."
+ },
+ {
+  "code": "L10-02",
+  "lecture": "Heart Failure",
+  "n": 2,
+  "q": "Which nursing intervention is most effective for detecting early fluid retention in patients with heart failure?",
+  "opts": {
+   "A": "Monitoring body temperature daily",
+   "B": "Measuring body weight daily",
+   "C": "Assessing pupil reaction",
+   "D": "Monitoring bowel movements"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "مع السوائل. الوزن اليومي أبكر مؤشر على تج ّ"
+ },
+ {
+  "code": "L10-03",
+  "lecture": "Heart Failure",
+  "n": 3,
+  "q": "A nurse administering furosemide to a patient with heart failure should closely monitor which laboratory value?",
+  "opts": {
+   "A": "Serum potassium level",
+   "B": "Hemoglobin level",
+   "C": "Serum calcium level",
+   "D": "White blood cell count"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "مدرات البول بتفقد البوتاسيوم ⇒ الزم متابعته."
+ },
+ {
+  "code": "L10-04",
+  "lecture": "Heart Failure",
+  "n": 4,
+  "q": "Pink, frothy sputum may indicate acute pulmonary edema in patients with heart failure",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "البلغم الوردي الرغوي عالمة وذمة رئة حادة."
+ },
+ {
+  "code": "L10-05",
+  "lecture": "Heart Failure",
+  "n": 5,
+  "q": "Patients taking digoxin should be monitored for signs of toxicity, including nausea, vomiting, and visual disturbances",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "غثيان وقيء واضطرابات بصرية من عالمات التسمم بالديجوكسين."
+ },
+ {
+  "code": "L10-06",
+  "lecture": "Heart Failure",
+  "n": 6,
+  "q": "A patient with advanced heart failure experiences severe symptoms at rest despite optimal medical treatment. According to the ACC/AHA classification, this patient is classified as:",
+  "opts": {
+   "A": "Stage A",
+   "B": "Stage B",
+   "C": "Stage C",
+   "D": "Stage D"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "Stage Dهي المرحلة الأخيرة :أعراض شديدة في الراحة رغم العالج الأمثل."
+ },
+ {
+  "code": "L10-07",
+  "lecture": "Heart Failure",
+  "n": 7,
+  "q": "All of the following are signs and symptoms of digitalis toxicity Except A-Tachycardia B-Blurred, yellow or green vision C-Weakness, drowsiness D-Mental depression",
+  "opts": {
+   "A": "Tachycardia",
+   "B": "Blurred, yellow or green vision",
+   "C": "Weakness, drowsiness",
+   "D": "Mental depression"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "علامات التسمم في المحاضرة: بطء القلب، رؤية مشوشة صفراء/خضراء، ضعف ونعاس واكتئاب. فالتسارع هو الاستثناء (المفروض بطء)."
+ },
+ {
+  "code": "L10-08",
+  "lecture": "Heart Failure",
+  "n": 8,
+  "q": "In caring for patients with heart failure, the nurse should monitor intake and output every which of the following?",
+  "opts": {
+   "A": "Daily",
+   "B": "every 2 days",
+   "C": "Every 3 days",
+   "D": "Every week"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "متابعة يومية للسوائل."
+ },
+ {
+  "code": "L10-09",
+  "lecture": "Heart Failure",
+  "n": 9,
+  "q": "Before giving digitalis medication to a patient with congestive heart failure, the nurse should assess which of the following?",
+  "opts": {
+   "A": "Apical pulse",
+   "B": "Respiration rate",
+   "C": "Blood pressure",
+   "D": "Temperature"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "مي قبل الجرعة ،ولو أقل من /٦٠دقيقة تتوقف وتُبلّغ. النبض الق ّ"
+ },
+ {
+  "code": "L10-10",
+  "lecture": "Heart Failure",
+  "n": 10,
+  "q": "Which of the following conditions is commonly associated with high- output heart failure?",
+  "opts": {
+   "A": "Severe hypertension",
+   "B": "Hyperthyroidism",
+   "C": "Myocardial infarction",
+   "D": "Cardiomyopathy"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "فرط نشاط الغدة الدرقية من أسباب  high-output HFفي المحاضرة (مع الأنيميا و.)beriberi"
+ },
+ {
+  "code": "L10-11",
+  "lecture": "Heart Failure",
+  "n": 11,
+  "q": "A patient with heart failure develops pulmonary congestion due to impaired left ventricular function. This condition is classified as:",
+  "opts": {
+   "A": "Right-sided heart failure",
+   "B": "Left-sided heart failure",
+   "C": "Biventricular heart failure",
+   "D": "High-output heart failure"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "قصور البطين الأيسر بيسبب احتقان رئوي."
+ },
+ {
+  "code": "Q1-01",
+  "lecture": "Quiz 1",
+  "n": 1,
+  "q": "Stage of anesthesia that start from beginning of anesthesia administration and last up to loss of consciousness, feel as a dreamlike state is:",
+  "opts": {
+   "A": "Stage I",
+   "B": "Stage II",
+   "C": "Stage III",
+   "D": "Stage IV"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ":Stage I = Analgesiaمن بداية التخدير لحد فقدان الوعي ،المنعكسات والتنفس طبيعيين. cل مcن10 — Quiz 1سccؤا1 c"
+ },
+ {
+  "code": "Q1-02",
+  "lecture": "Quiz 1",
+  "n": 2,
+  "q": "The first priority during early postoperative patient assessment is:",
+  "opts": {
+   "A": "Respiratory assessment",
+   "B": "Mobility",
+   "C": "Psychological assessment",
+   "D": "Drainage system"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "مجرى الهواء والتنفس أول حاجة. cل مcن10 — Quiz 1سccؤا2 c"
+ },
+ {
+  "code": "Q1-03",
+  "lecture": "Quiz 1",
+  "n": 3,
+  "q": "A surgery which is done to repair physical deformity",
+  "opts": {
+   "A": "Reconstructive",
+   "B": "Curative",
+   "C": "Transplantation",
+   "D": "Palliative"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "إصالح تشوّه جسدي أو تحسين المظهر. cل مcن10 — Quiz 1سccؤا3 c"
+ },
+ {
+  "code": "Q1-04",
+  "lecture": "Quiz 1",
+  "n": 4,
+  "q": "A surgery must performed within 24-48 hours",
+  "opts": {
+   "A": "Urgent",
+   "B": "Emergency",
+   "C": "Required",
+   "D": "Elective"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الـ  Urgentخالل  ٤٨–٢٤ساعة؛ والـ  Emergencyحياة أو موت. cل مcن10 — Quiz 1سccؤا4 c"
+ },
+ {
+  "code": "Q1-05",
+  "lecture": "Quiz 1",
+  "n": 5,
+  "q": "Nursing care to maintain patent air way include:",
+  "opts": {
+   "A": "Encourage bed exercise",
+   "B": "Encourage leg exercise",
+   "C": "Encourage abdominal exercise",
+   "D": "Encourage deep breathing and coughing exercise"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": ".حة ّ التنفس العميق والك"
+ },
+ {
+  "code": "Q1-06",
+  "lecture": "Quiz 1",
+  "n": 6,
+  "q": "Postoperative nursing care to maintain circulation include",
+  "opts": {
+   "A": "Avoid early ambulation",
+   "B": "Decrease fluids intake",
+   "C": "Encourage early ambulation",
+   "D": "Decrease intake of food"
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "الحركة المبكرة تمنع الجلطات."
+ },
+ {
+  "code": "Q1-07",
+  "lecture": "Quiz 1",
+  "n": 7,
+  "q": "Prevention of wound complications include:",
+  "opts": {
+   "A": "Use aseptic technique during dressing",
+   "B": "Use good body mechanics",
+   "C": "Teach the patient how to support the wound",
+   "D": "All of the above"
+  },
+  "ans": "D",
+  "slide": null,
+  "why": "تقنية معقّمة  +ميكانيكا جسم سليمة  +دعم الجرح. cل مcن10 — Quiz 1سccؤا7 c"
+ },
+ {
+  "code": "Q1-08",
+  "lecture": "Quiz 1",
+  "n": 8,
+  "q": "The period of time that begins with the admission of the patient to post anesthesia care and ends with the follow up is:",
+  "opts": {
+   "A": "Preoperative phase",
+   "B": "Postoperative phase",
+   "C": "Intraoperative phase",
+   "D": "Perioperative phase"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "من الـ  PACUلحد المتابعة. cل مcن10 — Quiz 1سccؤا8 c"
+ },
+ {
+  "code": "Q1-09",
+  "lecture": "Quiz 1",
+  "n": 9,
+  "q": "The period of time from where the patient transfer to the operating room table until transferring to post anesthesia care unit table is:",
+  "opts": {
+   "A": "Intraoperative phase",
+   "B": "Postoperative phase",
+   "C": "Preoperative phase",
+   "D": "Perioperative phase"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "المرحلة أثناء الجراحة. cل مcن10 — Quiz 1سccؤا9 c"
+ },
+ {
+  "code": "Q1-10",
+  "lecture": "Quiz 1",
+  "n": 10,
+  "q": "One role of scrub nurse is arranging sterile instrument in manner prescribed surgery",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "من أدوار السكراب نيرس. 10مcن10 — Quiz 1سccؤاccل"
+ },
+ {
+  "code": "Q2-01",
+  "lecture": "Quiz 2",
+  "n": 1,
+  "q": "Which instruction should the nurse give patient with liver cirrhosis",
+  "opts": {
+   "A": "Drink alcohol in moderation",
+   "B": "Avoid alcohol completely",
+   "C": "Increase fatty food intake",
+   "D": "Stop prescribed medications"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "ما. الكحول ممنوع تما ً cل مcن18 — Quiz 2سccؤا1 c"
+ },
+ {
+  "code": "Q2-02",
+  "lecture": "Quiz 2",
+  "n": 2,
+  "q": "The main purpose of paracentesis in a patient with severe ascites is to",
+  "opts": {
+   "A": "Remove excess abdominal fluid",
+   "B": "Increase blood pressure",
+   "C": "Improve liver function directly",
+   "D": "Remove intestinal contents"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "سحب السائل الزائد من البطن. cل مcن18 — Quiz 2سccؤا2 c"
+ },
+ {
+  "code": "Q2-03",
+  "lecture": "Quiz 2",
+  "n": 3,
+  "q": "What is a common cause of portal hypertension in liver cirrhosis?",
+  "opts": {
+   "A": "Increased resistance to blood flow through the scarred liver",
+   "B": "Increased airflow through the lungs",
+   "C": "Reduced stomach acid",
+   "D": "Increased kidney filtration"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": ".التليّف بيزوّد مقاومة تدفق الدم"
+ },
+ {
+  "code": "Q2-04",
+  "lecture": "Quiz 2",
+  "n": 4,
+  "q": "Which of the following help to prevent",
+  "opts": {
+   "A": "Smoking cigarettes",
+   "B": "Receiving recommended vaccines",
+   "C": "Avoiding handwashing",
+   "D": "Staying in crowded places"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".التطعيمات وقاية"
+ },
+ {
+  "code": "Q2-05",
+  "lecture": "Quiz 2",
+  "n": 5,
+  "q": "Which lifestyle habit increases the risk of pneumonia?",
+  "opts": {
+   "A": "Regular exercise.",
+   "B": "Healthy nutrition.",
+   "C": "Smoking.",
+   "D": "Adequate rest."
+  },
+  "ans": "C",
+  "slide": null,
+  "why": "التدخين عامل خطر. cل مcن18 — Quiz 2سccؤا5 c"
+ },
+ {
+  "code": "Q2-06",
+  "lecture": "Quiz 2",
+  "n": 6,
+  "q": "Which position may help a patient breathe more comfortably during an asthma attack?",
+  "opts": {
+   "A": "Sitting upright",
+   "B": "Lying flat",
+   "C": "Standing on one leg",
+   "D": "Bending the head down between the knees in every case"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الجلوس منتصب. موجود في نسختين من كويز  .٢آخر خيار ( )Dفي الصورة بيتقطع شوية تحت أزرار الموبايل. cل مcن18 — Quiz 2سccؤا6 c"
+ },
+ {
+  "code": "Q2-07",
+  "lecture": "Quiz 2",
+  "n": 7,
+  "q": "Which environmental factor should a patient with asthma avoid?",
+  "opts": {
+   "A": "Clean air",
+   "B": "Cigarette smoke",
+   "C": "Fresh air",
+   "D": "Adequate ventilation"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "دخان السجائر من المحفّزات. cل مcن18 — Quiz 2سccؤا7 c"
+ },
+ {
+  "code": "Q2-08",
+  "lecture": "Quiz 2",
+  "n": 8,
+  "q": "Chronic bronchitis is clinically defined as a productive cough lasting at least",
+  "opts": {
+   "A": "One month for one year",
+   "B": "Three months in each of two consecutive years",
+   "C": "Six months in one year",
+   "D": "Two weeks in two consecutive years"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ". شهور في سنتين متتاليتين٣"
+ },
+ {
+  "code": "Q2-09",
+  "lecture": "Quiz 2",
+  "n": 9,
+  "q": "Which structure is mainly affected in emphysema?",
+  "opts": {
+   "A": "Bronchi",
+   "B": "Alveoli",
+   "C": "Trachea",
+   "D": "Larynx"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الحويصلات الهوائية."
+ },
+ {
+  "code": "Q2-10",
+  "lecture": "Quiz 2",
+  "n": 10,
+  "q": "Ventilator-associated pneumonia (VAP) occurs 48–72 hours after endotracheal intubation",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "زي المحاضرة بالظبط."
+ },
+ {
+  "code": "Q2-11",
+  "lecture": "Quiz 2",
+  "n": 11,
+  "q": "Which is the most common cause of alcoholic cirrhosis?",
+  "opts": {
+   "A": "Chronic alcohol consumption",
+   "B": "Excessive water intake",
+   "C": "Physical inactivity alone",
+   "D": "Vitamin deficiency"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الاستهالك المزمن للكحول. 11مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-12",
+  "lecture": "Quiz 2",
+  "n": 12,
+  "q": "A patient with cirrhosis and ascites should be advised to:",
+  "opts": {
+   "A": "Increase salt intake.",
+   "B": "Restrict sodium intake.",
+   "C": "Eat canned foods regularly.",
+   "D": "Add extra salt to meals."
+  },
+  "ans": "B",
+  "slide": null,
+  "why": ".تقليل الصوديوم"
+ },
+ {
+  "code": "Q2-13",
+  "lecture": "Quiz 2",
+  "n": 13,
+  "q": "Which condition may develop when toxins accumulate because of impaired liver function?",
+  "opts": {
+   "A": "Hepatic encephalopathy",
+   "B": "Asthma",
+   "C": "Otitis media"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "الاعتالل الدماغي الكبدي. الخيار ) D (Appendicitisمختفي تحت أزرار الموبايل في الصورة؛ الإجابة  Aوهي ظاهرة. 13مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-14",
+  "lecture": "Quiz 2",
+  "n": 14,
+  "q": "Which of the following is a major risk factor for pneumonia?",
+  "opts": {
+   "A": "Regular exercise",
+   "B": "Smoking",
+   "C": "Drinking sufficient water",
+   "D": "Healthy diet"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "التدخين. 14مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-15",
+  "lecture": "Quiz 2",
+  "n": 15,
+  "q": "Which of the following may trigger asthma symptoms?",
+  "opts": {
+   "A": "Strong perfumes",
+   "B": "Clean surroundings",
+   "C": "Prescribed medications",
+   "D": "Adequate sleep"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "العطور القوية من المهيّجات في المحاضرة (vapors or 15مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-16",
+  "lecture": "Quiz 2",
+  "n": 16,
+  "q": "Which of the following is the major risk factor for chronic obstructive pulmonary disease?",
+  "opts": {
+   "A": "Cigarette smoking",
+   "B": "Regular exercise",
+   "C": "Drinking water",
+   "D": "Healthy diet"
+  },
+  "ans": "A",
+  "slide": null,
+  "why": "التدخين هو السبب الرئيسي لـ .COPD 16مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-17",
+  "lecture": "Quiz 2",
+  "n": 17,
+  "q": "Which chest shape may develop in advanced emphysema?",
+  "opts": {
+   "A": "Funnel chest",
+   "B": "Barrel chest",
+   "C": "Flat chest",
+   "D": "Pigeon chest"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "الصدر البرميلي بسبب احتباس الهواء. 17مcن18 — Quiz 2سccؤاccل"
+ },
+ {
+  "code": "Q2-18",
+  "lecture": "Quiz 2",
+  "n": 18,
+  "q": "Hospital-acquired pneumonia (HAP) occurs after 24 hours of hospital admission",
+  "opts": {
+   "A": "True",
+   "B": "False"
+  },
+  "ans": "B",
+  "slide": null,
+  "why": "بعد يومين ( ٤٨ساعة) من الدخول ،فالجملة غلط. 18مcن18 — Quiz 2سccؤاccل"
+ }
+]
