@@ -2848,15 +2848,6 @@ async function toggleSiteGate(){
 function closedLogout(){
   if (window.__auth && window.__auth.signOut) window.__auth.signOut();
 }
-/* دخول وقت القفل: الرابط #login بيفتح خانة الدخول، ومفيش أي حاجة بتظهر للزوار */
-function closedLoginByHash(){
-  if (String(location.hash || '').toLowerCase().indexOf('#login') !== 0) return;
-  const s = document.getElementById('closedScreen');
-  if (!s || s.classList.contains('hidden')) return;
-  closedLogin();
-}
-window.addEventListener('hashchange', closedLoginByHash);
-setTimeout(closedLoginByHash, 1500);
 function closedLogin(){
   const el = document.getElementById('closedScreen');
   if (el) el.classList.add('hidden');
