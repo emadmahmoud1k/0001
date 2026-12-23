@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحان شامل ٣ — ميدكل (١٠٠ سؤال)</title>
+<meta name="theme-color" content="#0B0C0F">
+<meta name="description" content="١٠٠ سؤال اختيار من متعدد على الـ١١ محاضرة ميديكال، بوقت ونتيجة ومراجعة.">
+<style>
+
+:root{
+  color-scheme:dark;
+  --ink:#F2EFE9; --mute:#9A968D; --line:#2A2E35; --cream:#0B0C0F; --cream2:#111318;
+  --card:#14161A; --opt:#1A1D22; --opt-hover:#20242A; --btn-active:#262B32;
+  --ok-bg:rgba(24,150,90,.18); --ok-line:#34D399; --ok-ink:#A7F3D0;
+  --bad-bg:rgba(220,70,60,.18); --bad-line:#F87171; --bad-ink:#FECACA;
+  --accent:#D9B65E; --accent-ink:#12130F;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --ink:#181410; --mute:#6B6355; --line:#E3DACA; --cream:#F6F2E8; --cream2:#F0EBDE;
+  --card:#FFFDF7; --opt:#FBF8F0; --opt-hover:#F5EFE1; --btn-active:#EDE6D6;
+  --ok-bg:#E3F4E8; --ok-line:#1E7A48; --ok-ink:#14512F;
+  --bad-bg:#FBE4E2; --bad-line:#B3261E; --bad-ink:#7F1D1A;
+  --accent:#B98A2E; --accent-ink:#FFFFFF;
+}
+html{background:var(--cream)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+     font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+     -webkit-text-size-adjust:100%}
+body.locked{overflow:hidden}
+header#siteHead{position:sticky;top:0;z-index:20;background:var(--cream2);border-bottom:1px solid var(--line);
+        padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;unicode-bidi:plaintext}
+.brand span{color:var(--accent)}
+.stats{display:flex;gap:12px;font-size:13px;color:var(--mute);margin-inline-start:auto;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+     padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{background:var(--btn-active)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.big{display:block;width:100%;padding:14px;font-size:15px;border-radius:12px;margin-top:8px}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
+     color:var(--mute);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 70px}
+
+/* ---- start screen ---- */
+.intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.intro h1{font-size:19px;margin:0 0 8px}
+.lede{font-size:14px;margin:0 0 12px;line-height:1.6;color:var(--ink)}
+.rules{margin:0 0 14px;padding-inline-start:20px;color:var(--mute);font-size:13.5px;line-height:1.75}
+.rules b{color:var(--ink)}
+.lecList{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:0 0 14px;background:var(--opt)}
+.lecRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:7px 0;
+        border-bottom:1px dashed var(--line);font-size:13.5px}
+.lecRow:last-child{border-bottom:0}
+.lecName{unicode-bidi:plaintext}
+.lecN{color:var(--accent);font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.lecN em{font-style:normal;color:var(--mute);font-weight:600}
+
+/* ---- exam header ---- */
+header#xhead{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:1px solid var(--line);
+             padding:10px 14px 8px}
+.xtop{display:flex;align-items:baseline;gap:12px}
+.xtitle{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.xclock{margin-inline-start:auto;font-size:26px;font-weight:800;color:var(--accent);
+        font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1.1}
+.xclock.low{color:var(--bad-line)}
+.xstatRow{display:flex;align-items:center;gap:10px;margin-top:5px}
+.xstat{font-size:13px;color:var(--mute)}
+.xtheme{margin-inline-start:auto;border:1px solid var(--line);background:transparent;color:var(--mute);
+        font-size:13px;cursor:pointer;padding:3px 8px;border-radius:8px;line-height:1;font-family:inherit}
+
+/* ---- exam body ---- */
+.xcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+       border-radius:18px;padding:14px 16px;margin:14px 0 18px}
+.xmeta{flex:1;text-align:right}
+.xname{font-size:17px;font-weight:800;color:var(--ink)}
+.xsub{font-size:12.5px;color:var(--mute);margin-top:3px}
+.xbadge{width:64px;height:64px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);
+        display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex:0 0 auto}
+.xq{font-size:19px;line-height:1.55;font-weight:700;color:var(--ink);margin:0 0 16px;
+    direction:ltr;text-align:left}
+.xopts{display:flex;flex-direction:column;gap:10px}
+.xopt{display:flex;align-items:center;gap:12px;width:100%;background:var(--opt);border:1px solid var(--line);
+      color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;
+      cursor:pointer;font-family:inherit;direction:ltr;text-align:left}
+.xopt:hover{background:var(--opt-hover)}
+.xopt .xk{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;
+          align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mute);flex:0 0 auto}
+.xopt .xo{flex:1}
+.xopt.sel{background:var(--btn-active);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.xopt.sel .xk{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.xrow{display:flex;gap:10px;margin-top:18px}
+.xbtn{border-radius:12px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer;
+      font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.xbtn.primary{flex:2;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.xbtn.ghost{flex:1;background:transparent;color:var(--ink)}
+.xbtn.ghost.on{border-color:var(--accent);color:var(--accent)}
+.xbtn.wide{width:100%;margin-top:14px;display:block}
+.xfoot{display:flex;align-items:center;gap:12px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.xall{background:transparent;border:0;color:var(--mute);font-size:13px;font-weight:700;cursor:pointer;
+      font-family:inherit;margin-inline-start:auto}
+.xall:hover{color:var(--accent)}
+.xprev{background:transparent;border:0;color:var(--mute);font-size:13px;font-weight:700;cursor:pointer;
+        font-family:inherit;padding:0}
+.xprev[disabled]{opacity:.35;cursor:default}
+
+/* ---- question list sheet ---- */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:none;overflow:auto}
+.sheet.open{display:block}
+.sheetInner{max-width:820px;margin:0 auto;background:var(--cream);min-height:100%;
+            border-inline:1px solid var(--line);padding:14px 14px 40px}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;
+           margin-bottom:8px}
+.xclose{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;
+        width:34px;height:34px;font-size:15px;cursor:pointer;font-family:inherit}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.dot.solved{background:var(--accent);border-color:var(--accent)}
+.dot.flagged{border-color:var(--accent);background:transparent}
+.dot.empty{background:var(--opt)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cell{border:1px solid var(--line);background:var(--opt);color:var(--mute);border-radius:10px;
+      padding:11px 0;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.cell.solved{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cell.flagged{box-shadow:inset 0 0 0 2px var(--accent)}
+.cell.now{outline:2px solid var(--ink);outline-offset:1px}
+
+/* ---- result ---- */
+.final{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;text-align:center}
+.final h2{margin:0 0 8px;font-size:20px}
+.final .big{font-size:34px;font-weight:800;color:var(--accent);margin:6px 0;
+            direction:ltr;unicode-bidi:isolate}
+.final p{color:var(--mute);font-size:13.5px;margin:6px 0 4px;line-height:1.6}
+.secH{font-size:16px;margin:26px 0 10px}
+.byLec{border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--opt)}
+.revNote{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.6}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.lecTag{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--accent);margin-bottom:6px;
+        direction:ltr;text-align:left}
+.rev .qt{font-weight:700;font-size:14.5px;line-height:1.55;margin-bottom:8px;direction:ltr;text-align:left}
+.yours,.correct{font-size:13.5px;line-height:1.55;margin-bottom:4px;direction:ltr;text-align:left}
+.yours{color:var(--bad-ink)}
+.correct{color:var(--ok-ink)}
+.why{font-size:13px;color:var(--mute);line-height:1.6;margin-top:6px;direction:ltr;text-align:left}
+.slide{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--accent);
+       border:1px solid var(--accent);border-radius:999px;padding:2px 9px;direction:rtl;unicode-bidi:isolate}
+.endBtns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.endBtns .btn{flex:1;min-width:140px;padding:12px}
+footer{max-width:860px;margin:0 auto;padding:0 14px 40px;color:var(--mute);font-size:12px;text-align:center}
+@media (max-width:520px){
+  .xq{font-size:17.5px}
+  .xclock{font-size:24px}
+  .grid{grid-template-columns:repeat(5,1fr);gap:7px}
+  .cell{padding:10px 0;font-size:12.5px}
+  .xcard{padding:12px 14px}
+  .xbadge{width:56px;height:56px;font-size:21px}
+}
+
+</style>
+<script>(function(){var t='dark';try{var s=localStorage.getItem('msmock-theme');if(s==='light'||s==='dark')t=s;}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body>
+
+<!-- site header: start and result screens -->
+<header id="siteHead">
+  <div class="brand">Study Hub <span>·</span> امتحان شامل</div>
+  <div class="stats">
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع"><span class="ico" id="themeIco">☀️</span><span id="themeLbl">فاتح</span></button>
+  </div>
+</header>
+
+<!-- exam header: inside the paper -->
+<header id="xhead" style="display:none">
+  <div class="xtop">
+    <div class="xtitle">شامل ٣ — ميدكل</div>
+    <div class="xclock" id="clock">1:40:00</div>
+  </div>
+  <div class="xstatRow">
+    <div class="xstat" id="xstat"></div>
+    <button class="xtheme" id="themeBtn2" type="button" aria-label="تبديل الوضع"><span id="themeIco2">☀️</span></button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="start">
+    <div class="intro">
+      <h1>Medical-Surgical Nursing — امتحان شامل ٣</h1>
+      <p class="lede">١٠٠ سؤال على الـ١١ محاضرة ميديكال: إكمال، وحكم صح أو خطأ، وحالات قصيرة، وإجابة واحدة صحيحة لكل سؤال.</p>
+      <ul class="rules">
+        <li><b>الوقت:</b> ١٠٠ دقيقة. الساعة تبدأ مع «ابدأ الامتحان»، والامتحان يتسلّم لوحده لما الوقت يخلص.</li>
+        <li><b>مفيش تصحيح أثناء الحل.</b> مفيش أي درجة تظهر غير بعد التسليم.</li>
+        <li><b>تنقّل حر:</b> ترجع وتقدّم، تغيّر أي إجابة، وتفتح قائمة الأسئلة كلها في أي وقت، وتعلّم أي سؤال ترجع له.</li>
+        <li><b>في الآخر:</b> الدرجة، وتفصيل كل محاضرة لوحدها، ومراجعة كل سؤال غلط مع الإجابة الصح والشرح ورقم السلايد.</li>
+      </ul>
+      <div class="lecList" id="lecList"></div>
+      <button class="btn primary big" id="startBtn" type="button">ابدأ الامتحان</button>
+    </div>
+  </section>
+
+  <section id="exam" style="display:none">
+    <div class="xcard">
+      <div class="xbadge">ش</div>
+      <div class="xmeta">
+        <div class="xname">ميدكل</div>
+        <div class="xsub">امتحان شامل ٣</div>
+      </div>
+    </div>
+    <div class="xq" id="qt"></div>
+    <div class="xopts" id="opts"></div>
+    <div class="xrow">
+      <button class="xbtn ghost" id="flagBtn" type="button">علّم السؤال</button>
+      <button class="xbtn primary" id="nextBtn" type="button">التالي</button>
+    </div>
+    <div class="xfoot">
+      <button class="xall" id="gridBtn" type="button"><span id="allTxt">كل الأسئلة</span> ◂</button>
+      <button class="xprev" id="prevBtn" type="button">السابق</button>
+    </div>
+  </section>
+
+  <section id="result" style="display:none">
+    <div class="final">
+      <h2>نتيجتك</h2>
+      <div class="big" id="fScore">0 / 100</div>
+      <p id="fMsg"></p>
+    </div>
+    <h2 class="secH">بالمحاضرة</h2>
+    <div class="byLec" id="byLec"></div>
+    <h2 class="secH" id="revH">المراجعة</h2>
+    <p class="revNote" id="revNote"></p>
+    <div id="review"></div>
+    <div class="endBtns">
+      <button class="btn" id="retakeBtn" type="button">أعد الامتحان</button>
+      <button class="btn" id="topBtn" type="button">أعلى الصفحة</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheetInner">
+    <div class="sheetHead">
+      <span>كل الأسئلة</span>
+      <button class="xclose" id="sheetClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot solved"></i>محلول</span>
+      <span><i class="dot flagged"></i>معلّم</span>
+      <span><i class="dot empty"></i>فاضي</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="xbtn primary wide" id="submitBtn" type="button">تسليم الامتحان</button>
+  </div>
+</div>
+
+<footer>مبني من ملفات محاضرات الأستاذة الدكتورة آمنة يحيى سعد وزملائها. أرقام الشرائح تشير إلى ملف المحاضرة.</footer>
+
+<script>
+const DATA = [{"lec":5,"t":"mcq","s":10,"q":"Ketone bodies produced by the liver provide what?","o":["Urea for excretion","Energy for tissues","Bile for digestion","Protein for muscle"],"a":1,"why":"Ketone bodies are an energy source for muscles and other tissues."},{"lec":1,"t":"mcq","s":23,"q":"What blood loss defines high-risk surgery?","o":["More than 1500 cc","No measurable loss","100 to 300 cc","500 to 1500 cc"],"a":0,"why":"High-risk surgery carries a blood loss greater than 1500 cc."},{"lec":4,"t":"mcq","s":5,"q":"How is food moved from the esophagus into the stomach?","o":["By gravity","By diffusion","By osmosis","By peristalsis"],"a":3,"why":"Wave-like muscular movements called peristalsis move food onward."},{"lec":5,"t":"mcq","s":20,"q":"Cardiac cirrhosis is linked to which condition?","o":["Mitral stenosis","Right heart failure","Aortic aneurysm","Left heart failure"],"a":1,"why":"Cardiac cirrhosis is associated with severe long-term right-sided heart failure."},{"lec":1,"t":"mcq","s":18,"q":"Removal of the gallbladder is classified as which surgery?","o":["Urgent","Emergency","Required","Elective"],"a":2,"why":"Cholecystectomy is required surgery: it is necessary for the patient's health."},{"lec":4,"t":"mcq","s":4,"q":"Which of these is a function of the GI tract?","o":["Produce insulin","Filter the blood","Store bile","Absorb nutrients"],"a":3,"why":"The GI tract receives food, breaks it down, absorbs nutrients and eliminates waste."},{"lec":11,"t":"mcq","s":7,"q":"Why does acute heart failure need urgent assessment?","o":["Renal stones","Anemia alone","Pulmonary edema","Liver failure"],"a":2,"why":"Pulmonary edema, severe hypoxemia, hypotension or cardiogenic shock may follow."},{"lec":5,"t":"mcq","s":13,"q":"What is the role of bile in digestion?","o":["Break down protein","Emulsify fats","Neutralize acid","Absorb glucose"],"a":1,"why":"Bile aids digestion by emulsifying fats through bile salts."},{"lec":1,"t":"mcq","s":12,"q":"Which type of surgery repairs physical deformity or improves appearance?","o":["Reconstructive","Explorative","Curative","Palliative"],"a":0,"why":"Reconstructive surgery repairs physical deformity or improves appearance."},{"lec":9,"t":"mcq","s":16,"q":"What is the aim of medical management in angina?","o":["Raise the heart rate","Increase clotting","Reduce oxygen demand","Raise blood pressure"],"a":2,"why":"Management decreases myocardial oxygen demand, increases supply and relieves symptoms."},{"lec":2,"t":"mcq","s":8,"q":"Which team member belongs to the sterile team?","o":["Scrub person","Ward nurse","Circulating nurse","Anesthetist"],"a":0,"why":"The scrub person is sterile; the circulating nurse is a member of the non-sterile team."},{"lec":6,"t":"mcq","s":8,"q":"Which workers are at risk of COPD from occupational dust?","o":["Divers","Office workers","Coal miners","Teachers"],"a":2,"why":"Coal miners, construction, metal and cotton workers are at risk from occupational pollutants."},{"lec":5,"t":"mcq","s":4,"q":"What does the hepatic artery bring to the liver?","o":["Glucose","Ammonia","Bile","Oxygen"],"a":3,"why":"The hepatic artery carries oxygen-rich blood, about 25% of the liver's supply."},{"lec":4,"t":"mcq","s":32,"q":"Which ulcer type causes pain that wakes the patient at 1 to 3 AM?","o":["Duodenal ulcer","Stress ulcer","Esophageal ulcer","Gastric ulcer"],"a":0,"why":"Night pain around 1 to 3 AM is common in duodenal ulcer."},{"lec":9,"t":"mcq","s":11,"q":"What may trigger variant angina?","o":["Food and drink","Cocaine and smoking","Cold and infection","Exercise and stress"],"a":1,"why":"Variant angina is triggered by cocaine, alcohol and smoking."},{"lec":10,"t":"mcq","s":7,"q":"Which guidelines does the lecture use to classify blood pressure?","o":["2025 AHA/ACC","2017 ACC only","ESC 2013","WHO 2010"],"a":0,"why":"The lecture follows the 2025 American Heart Association and American College of Cardiology guidelines."},{"lec":5,"t":"mcq","s":21,"q":"Which cytokines are released by Kupffer cells in cirrhosis?","o":["Insulin and glucagon","Renin and aldosterone","Histamine and serotonin","TGF-beta and TNF-alpha"],"a":3,"why":"Injured Kupffer cells release inflammatory cytokines such as TGF-beta and TNF-alpha."},{"lec":2,"t":"mcq","s":5,"q":"Which instrument is used for cutting tissue and sutures?","o":["The retractor","The scalpel","Surgical scissors","The forceps"],"a":2,"why":"Scissors cut tissue and sutures, while the scalpel makes the incision."},{"lec":11,"t":"mcq","s":14,"q":"What does reduced renal perfusion in heart failure release?","o":["Aldosterone only","Renin","Insulin","ADH only"],"a":1,"why":"Decreased renal perfusion leads the kidney to release renin."},{"lec":6,"t":"mcq","s":3,"q":"What type of condition is COPD?","o":["Intermittent and mild","Acute and reversible","Progressive and irreversible","Sudden and curable"],"a":2,"why":"COPD is progressive and irreversible, with dyspnea on exertion and reduced airflow."},{"lec":1,"t":"mcq","s":33,"q":"Which nursing diagnosis relates to preoperative procedures and postoperative expectations?","o":["Risk for falls","Knowledge deficit","Impaired swallowing","Disturbed body image"],"a":1,"why":"Knowledge deficit is related to procedures, protocols and postoperative expectations."},{"lec":3,"t":"mcq","s":9,"q":"Which finding suggests hemorrhage after surgery?","o":["Flushed warm skin","Fever with chills","Falling BP, rising pulse","Rising BP, slow pulse"],"a":2,"why":"Hemorrhage gives a fall in blood pressure with a rise in pulse rate."},{"lec":11,"t":"mcq","s":13,"q":"Where does sympathetic stimulation cause vasoconstriction in heart failure?","o":["Lungs and liver","Muscle and bone","Brain and heart","Skin and kidneys"],"a":3,"why":"Sympathetic stimulation constricts the skin, gastrointestinal tract and kidneys."},{"lec":4,"t":"mcq","s":10,"q":"Hemorrhoids and colon polyps are examples of which disorder type?","o":["Structural disorders","Infectious disorders","Functional disorders","Inflammatory disorders"],"a":0,"why":"Hemorrhoids, polyps and structural ulcers are structural disorders."},{"lec":10,"t":"mcq","s":5,"q":"What is primary hypertension?","o":["Drug induced","Adrenal tumour","Renal cause","Unknown cause"],"a":3,"why":"Primary hypertension is chronic elevation of blood pressure from an unknown cause."},{"lec":6,"t":"mcq","s":10,"q":"What does bronchitis mean?","o":["Fibrosis of the pleura","Collapse of the alveoli","Inflammation of the bronchi","Spasm of the diaphragm"],"a":2,"why":"Bronchitis is inflammation of the bronchial tubes with excessive mucus secretion."},{"lec":5,"t":"mcq","s":11,"q":"Which vitamins are stored in large amounts in the liver?","o":["A, B, D","B12 only","C and E","K only"],"a":0,"why":"The liver stores vitamins A, B, D and several B-complex vitamins."},{"lec":3,"t":"mcq","s":11,"q":"How does arterial hemorrhage appear?","o":["Coffee-ground vomit","Bright red spurts","Dark steady ooze","Clear watery fluid"],"a":1,"why":"Arterial bleeding is bright red and spurts with each heartbeat."},{"lec":9,"t":"mcq","s":9,"q":"Which ECG finding is seen in stable angina?","o":["ST elevation","Prolonged QT","ST depression","Tall T waves"],"a":2,"why":"Stable angina is diagnosed with ST segment depression."},{"lec":2,"t":"mcq","s":13,"q":"What is the goal of selecting and adjusting a surgical position?","o":["Warmth and comfort","Safety and access","Speed of surgery","Less anesthesia"],"a":1,"why":"The position keeps the patient safe while giving access to the surgical site."},{"lec":4,"t":"tf","s":6,"q":"The rectum triggers the body's signal that stool or gas is present.","o":["True","False"],"a":0,"why":"The rectum triggers brain signals that alert the body to stool or gas."},{"lec":9,"t":"mcq","s":6,"q":"Which risk factor for ischemic heart disease is modifiable?","o":["Male sex","Age","Hypertension","Family history"],"a":2,"why":"Hypertension is modifiable; family history, age and sex are not."},{"lec":4,"t":"mcq","s":16,"q":"Why do peptic ulcers form in the gastroduodenal mucosa?","o":["It lacks mucus cells","It secretes bile","No blood supply","It cannot resist acid"],"a":3,"why":"That mucosa cannot withstand the digestive action of gastric acid and pepsin."},{"lec":11,"t":"mcq","s":12,"q":"In NYHA class III, what causes symptoms?","o":["Ordinary activity only","Less than ordinary","No activity","Rest only"],"a":1,"why":"In class III, less than ordinary activity causes fatigue, palpitation or dyspnea."},{"lec":6,"t":"mcq","s":16,"q":"How do bronchodilators such as Ventolin work?","o":["Kill bacteria","Reduce inflammation","Relax bronchial muscle","Thin the mucus"],"a":2,"why":"They relax the smooth muscle around the bronchi so the airways expand."},{"lec":2,"t":"mcq","s":7,"q":"How should a drape be placed during draping?","o":["Press onto the skin","Let fall by gravity","Slide into position","Lift and adjust it"],"a":1,"why":"A drape is carefully unfolded and allowed to fall gently into position by gravity."},{"lec":3,"t":"mcq","s":10,"q":"How does the nurse detect bleeding after surgery?","o":["Check dressings and bedding","Auscultate the chest","Count the radial pulse","Weigh the patient daily"],"a":0,"why":"The nurse inspects the dressings often and checks the bedding under the patient."},{"lec":5,"t":"mcq","s":19,"q":"Post-necrotic cirrhosis follows what?","o":["Alcohol use","Heart failure","Biliary obstruction","Viral hepatitis"],"a":3,"why":"It is a late result of a previous infection of acute viral hepatitis."},{"lec":2,"t":"mcq","s":9,"q":"Which task belongs to the circulating nurse?","o":["Handling specimens","Counting sponges","Reviewing assessments","Surgical hand scrub"],"a":2,"why":"The circulating nurse reviews assessments before the operation; the scrub nurse does the sterile tasks."},{"lec":7,"t":"mcq","s":8,"q":"Which pneumonia affects the interstitial walls?","o":["Interstitial pneumonia","Lobar pneumonia","Aspiration pneumonia","Bronchopneumonia"],"a":0,"why":"Interstitial pneumonia has its inflammatory process within the interstitial walls."},{"lec":10,"t":"tf","s":12,"q":"Age raises the risk of hypertension because the heart muscle weakens.","o":["True","False"],"a":1,"why":"Age raises the risk because plaque builds up and vessels become stiffer and less elastic."},{"lec":1,"t":"mcq","s":15,"q":"Gastrostomy tube insertion is an example of which type of surgery?","o":["Palliative","Reconstructive","Curative","Required"],"a":0,"why":"A gastrostomy relieves symptoms and improves nutrition without curing, so it is palliative."},{"lec":3,"t":"mcq","s":16,"q":"When are antibiotics given for a postoperative infection?","o":["Before cultures","Only at discharge","After cultures","Only if afebrile"],"a":2,"why":"Antibiotics are started after appropriate cultures are taken."},{"lec":2,"t":"mcq","s":16,"q":"What does akinesia mean in the Four A's of anesthesia?","o":["Loss of muscle tone","Lack of movement","Loss of memory","Loss of pain"],"a":1,"why":"Akinesia is the lack of overt movement among the Four A's."},{"lec":1,"t":"mcq","s":17,"q":"Incision and drainage of a wound infection is an example of which surgery?","o":["Emergency","Elective","Palliative","Urgent"],"a":3,"why":"Urgent surgery needs prompt attention within 24 to 48 hours, as with wound drainage."},{"lec":10,"t":"mcq","s":8,"q":"How is blood pressure classified?","o":["Average of two visits","Best of three readings","A single reading","Reading after exercise"],"a":0,"why":"Classification uses the average of two or more readings on two or more visits."},{"lec":8,"t":"mcq","s":11,"q":"Which mediator increases mucus production in asthma?","o":["Eosinophils","Prostaglandins","Leukotrienes","Histamine"],"a":3,"why":"Histamine increases mucus production, while leukotrienes constrict airway muscle."},{"lec":11,"t":"mcq","s":5,"q":"Heart failure impairs the ventricles' ability to do what?","o":["Store blood","Slow the rate","Fill or eject","Conduct impulses"],"a":2,"why":"Structural or functional disorders impair the ability to fill or eject blood."},{"lec":9,"t":"mcq","s":15,"q":"What may blood chemistry show in angina?","o":["Low potassium","High LDL","Low albumin","High calcium"],"a":1,"why":"Blood chemistry may show increased cholesterol and LDL, low HDL and high triglycerides."},{"lec":11,"t":"tf","s":12,"q":"In NYHA class I, ordinary activity causes no limitation.","o":["True","False"],"a":0,"why":"Class I means no limitation: ordinary activity does not cause undue fatigue or dyspnea."},{"lec":6,"t":"tf","s":13,"q":"Fever in chronic bronchitis usually means carbon dioxide retention.","o":["True","False"],"a":1,"why":"Fever points to a secondary viral or bacterial lung infection, not CO2 retention."},{"lec":1,"t":"mcq","s":4,"q":"When does the intraoperative phase end?","o":["Signing of consent","Leaving the ward","Closure of the wound","Admission to the PACU"],"a":3,"why":"It ends when the patient is admitted to the post-anesthesia care unit."},{"lec":7,"t":"mcq","s":5,"q":"Why are children under 2 years at high risk of pneumonia?","o":["Poor nutrition","Immature immunity","Fewer alveoli","Smaller airways"],"a":1,"why":"Their immune systems are still developing, which raises the risk."},{"lec":5,"t":"mcq","s":18,"q":"Hemochromatosis causes cirrhosis by the toxic accumulation of what?","o":["Iron","Bilirubin","Ammonia","Copper"],"a":0,"why":"Hemochromatosis deposits iron and Wilson's disease deposits copper, both damaging the liver."},{"lec":4,"t":"mcq","s":13,"q":"How deep can a peptic ulcer erode through the muscle layer?","o":["To the skin","To the mucosa","To the peritoneum","To the pleura"],"a":2,"why":"Erosion may extend through the muscle to the peritoneum."},{"lec":3,"t":"mcq","s":10,"q":"What does bright red blood on the dressing signify?","o":["Fresh bleeding","Wound infection","Old bleeding","Serous oozing"],"a":0,"why":"On the chart, bright red blood signifies fresh bleeding."},{"lec":5,"t":"mcq","s":3,"q":"How much does the liver weigh?","o":["About 800 gm","About 2500 gm","About 1500 gm","About 500 gm"],"a":2,"why":"The lecture gives a weight of about 1,500 gm."},{"lec":6,"t":"mcq","s":9,"q":"Which symptom is typical of COPD?","o":["Sudden fever","Bloody sputum","Sharp chest pain","Chronic cough"],"a":3,"why":"A chronic cough, shortness of breath and frequent respiratory infections are typical."},{"lec":2,"t":"mcq","s":19,"q":"Procaine belongs to which group of local anesthetics?","o":["Ester group","Opioid group","Amide group","Barbiturate group"],"a":0,"why":"Procaine is an ester-group local anesthetic with a short duration of action."},{"lec":10,"t":"mcq","s":8,"q":"Stage 1 hypertension is classified as what?","o":["140-159 over 90-99","130-139 over 80-89","120-129 over under 80","160 and above"],"a":1,"why":"Stage 1 is systolic 130 to 139 or diastolic 80 to 89."},{"lec":1,"t":"mcq","s":32,"q":"Which source of stress is identified in the preoperative psychosocial assessment?","o":["Fear of eating","Fear of noise","Fear of exercise","Fear of unknown"],"a":3,"why":"The lecture lists fear and anxiety of the unknown, death, anesthesia and pain."},{"lec":11,"t":"mcq","s":11,"q":"Which systemic disorder can cause heart failure?","o":["Severe anemia","Gallstones","Asthma only","Peptic ulcer"],"a":0,"why":"Renal dysfunction, diabetes, severe anemia, thyrotoxicosis and others can cause heart failure."},{"lec":9,"t":"mcq","s":10,"q":"Which term is used for unstable angina?","o":["Silent angina","Variant angina","Stable angina","Preinfarction angina"],"a":3,"why":"Unstable angina is also called preinfarction angina."},{"lec":7,"t":"mcq","s":4,"q":"Which structure does pneumonia mainly affect?","o":["The pleura","The bronchi","The alveoli","The trachea"],"a":2,"why":"Pneumonia is inflammation of the lung affecting mainly the alveoli."},{"lec":4,"t":"mcq","s":22,"q":"How does a Graham patch repair a perforated ulcer?","o":["Omentum seals the hole","Leave a drain","Mesh covers the hole","Staples close the hole"],"a":0,"why":"The hole is sewn shut using a piece of fatty omental tissue to seal the leak."},{"lec":11,"t":"mcq","s":9,"q":"What does left-sided heart failure impair?","o":["Flow to the liver","Ejection into the aorta","Return from the legs","Right atrial filling"],"a":1,"why":"Left-sided failure impairs the left ventricle's ability to eject blood into the aorta."},{"lec":6,"t":"mcq","s":7,"q":"How does cigarette smoke damage lung tissue?","o":["Thickens the pleura","Narrows the trachea","Releases elastase","Blocks surfactant"],"a":2,"why":"Smoke stimulates inflammatory cells to release elastase, which breaks down elastic fibers."},{"lec":9,"t":"mcq","s":8,"q":"Angina pectoris occurs when the heart muscle does not receive enough of what?","o":["Glucose","Oxygen","Calcium","Protein"],"a":1,"why":"Angina is chest pain when the myocardium does not receive enough blood and oxygen."},{"lec":5,"t":"tf","s":14,"q":"Bilirubin is formed from the breakdown of hemoglobin.","o":["True","False"],"a":0,"why":"Bilirubin comes from hemoglobin broken down by the reticuloendothelial system."},{"lec":3,"t":"mcq","s":11,"q":"Bleeding that occurs during the operation is called what?","o":["Internal hemorrhage","Primary hemorrhage","Reactionary hemorrhage","Secondary hemorrhage"],"a":1,"why":"Hemorrhage at the time of surgery is primary hemorrhage."},{"lec":8,"t":"mcq","s":5,"q":"What is bronchial asthma?","o":["Chronic airway inflammation","Pleural inflammation","Permanent airway scarring","Acute lung infection"],"a":0,"why":"Asthma is a chronic inflammatory disorder of the airways."},{"lec":10,"t":"mcq","s":13,"q":"What is dyslipidemia in hypertension?","o":["High potassium","Low LDL, high HDL","High LDL, low HDL","Low triglycerides"],"a":2,"why":"It means high total cholesterol, LDL and triglycerides with low HDL."},{"lec":8,"t":"mcq","s":6,"q":"What happens to the chest between asthma attacks?","o":["It stays wheezy","It is free","It stays barrel-shaped","It stays hyperinflated"],"a":1,"why":"Between attacks the chest is free."},{"lec":1,"t":"tf","s":5,"q":"The postoperative phase begins when the patient is admitted to the PACU.","o":["True","False"],"a":0,"why":"The postoperative phase starts with admission to the PACU."},{"lec":2,"t":"mcq","s":4,"q":"Which equipment continuously monitors heart rate, blood pressure and oxygen saturation?","o":["Anesthesia machine","Cautery unit","Suction apparatus","Patient monitor"],"a":3,"why":"The patient monitor continuously displays vital signs, oxygen saturation and ECG."},{"lec":4,"t":"mcq","s":7,"q":"Which organ releases enzymes into the small intestine and secretes insulin?","o":["The liver","The gallbladder","The pancreas","The spleen"],"a":2,"why":"The pancreas releases digestive enzymes and secretes insulin to regulate blood sugar."},{"lec":9,"t":"mcq","s":9,"q":"What relieves stable angina?","o":["Rest or nitroglycerin","Oxygen alone","Lying flat","Food or antacids"],"a":0,"why":"Stable exertional angina is relieved by rest or nitroglycerin."},{"lec":8,"t":"mcq","s":8,"q":"Which medicines can trigger an asthma attack?","o":["Insulin and metformin","Antacids and laxatives","Aspirin and NSAIDs","Steroids and antibiotics"],"a":2,"why":"Aspirin and NSAIDs are listed as medicines that can trigger asthma."},{"lec":1,"t":"mcq","s":13,"q":"Fixation of a fracture is classified as which type of surgery?","o":["Curative","Palliative","Elective","Explorative"],"a":0,"why":"Fracture fixation is curative surgery: it treats the condition."},{"lec":6,"t":"mcq","s":6,"q":"Why does air flow poorly in and out of the lungs in COPD?","o":["Alveoli fill with fluid","The pleura thickens","The ribs become fixed","Airways lose elasticity"],"a":3,"why":"The airways and air sacs lose elastic quality and the airway walls thicken."},{"lec":10,"t":"mcq","s":9,"q":"What does the lecture say about the genetics of hypertension?","o":["Only maternal","Inherited tendency","Not inherited","Single gene cause"],"a":1,"why":"The tendency is inherited, but the genetic profile alone cannot predict who develops it."},{"lec":5,"t":"mcq","s":17,"q":"Which substance is a leading cause of cirrhosis?","o":["Caffeine","Salt","Alcohol","Antibiotics"],"a":2,"why":"Long-term heavy alcohol use is a cause of liver cirrhosis."},{"lec":3,"t":"mcq","s":4,"q":"What is it called when a non-sterile object touches the surgical field?","o":["Aseptic break","Sterile technique","Cross matching","Wound sepsis"],"a":0,"why":"Touching a sterile instrument or field with a non-sterile object breaks aseptic technique."},{"lec":2,"t":"mcq","s":4,"q":"What is the purpose of the suction apparatus in the operating room?","o":["Monitor vital signs","Cut tissue","Clear operative field","Deliver anesthetic gases"],"a":2,"why":"It removes blood, fluids and secretions to keep the operative field clear."},{"lec":4,"t":"mcq","s":27,"q":"How long before lying down should an ulcer patient stop eating?","o":["6 hours","30 minutes","1 hour","3 hours"],"a":3,"why":"Avoiding food within 3 hours of lying down prevents nighttime acid surges."},{"lec":11,"t":"mcq","s":6,"q":"What does congestive heart failure describe?","o":["Fluid accumulation","Muscle inflammation","Valve narrowing","Rhythm loss"],"a":0,"why":"CHF is the accumulation of blood and fluid in organs and tissues from impaired circulation."},{"lec":7,"t":"mcq","s":11,"q":"Aspiration pneumonia belongs to which classification?","o":["Anatomical classification","Microbial classification","Clinical classification","Radiological classification"],"a":2,"why":"Aspiration pneumonia is grouped in the clinical classification of pneumonia."},{"lec":8,"t":"mcq","s":7,"q":"Which risk factor for asthma is inherited?","o":["Genetic predisposition","Obesity","Tobacco smoke","Air pollution"],"a":0,"why":"Genetic predisposition is the non-modifiable risk factor for asthma."},{"lec":2,"t":"mcq","s":11,"q":"Who identifies and handles surgical specimens correctly?","o":["Circulating nurse","Scrub nurse","Recovery nurse","Ward nurse"],"a":1,"why":"Identifying and handling specimens correctly is a role of the scrub nurse."},{"lec":3,"t":"mcq","s":13,"q":"Which action is part of the nurse's role in shock?","o":["Sit the patient upright","Withhold all fluids","Delay vital signs","Give oxygen and warmth"],"a":3,"why":"The nurse gives oxygen and keeps the patient warm during shock."},{"lec":5,"t":"mcq","s":7,"q":"What happens to glucose taken up by the liver after a meal?","o":["Stored as glycogen","Excreted in bile","Converted to urea","Turned into ketones"],"a":0,"why":"The liver converts glucose into glycogen, stored in the hepatocytes."},{"lec":10,"t":"mcq","s":6,"q":"What is isolated systolic hypertension?","o":["Both pressures elevated","Both pressures low","Systolic high, diastolic normal","Diastolic high, systolic normal"],"a":2,"why":"It is a systolic pressure of 140 mmHg or more with a normal diastolic pressure."},{"lec":4,"t":"mcq","s":19,"q":"What is the main limitation of the blood test for H. pylori?","o":["Past exposure","High cost","Needs fasting","Slow results"],"a":0,"why":"The blood test shows past exposure and cannot tell active from past infection."},{"lec":1,"t":"mcq","s":29,"q":"Which test is part of the cardiovascular assessment before surgery?","o":["Urinalysis","ECG","INR","Sputum culture"],"a":1,"why":"The cardiovascular assessment covers heart rate, rhythm, blood pressure and ECG."},{"lec":7,"t":"mcq","s":6,"q":"Which chronic diseases raise the risk of pneumonia?","o":["Gout and arthritis","Migraine and eczema","Asthma and COPD","Cataract and glaucoma"],"a":2,"why":"Asthma, COPD and heart disease are chronic diseases that increase the risk."},{"lec":11,"t":"mcq","s":9,"q":"When does biventricular heart failure occur?","o":["Both ventricles affected","Only the left ventricle","Only the right ventricle","Only the atria"],"a":0,"why":"It occurs when both ventricles are significantly affected, giving pulmonary and systemic congestion."},{"lec":9,"t":"mcq","s":13,"q":"Where may angina pain radiate?","o":["Knees and ankles","Eyes and ears","Abdomen and groin","Neck and jaw"],"a":3,"why":"Anginal pain may radiate to the neck, jaw, shoulder, back or arm."},{"lec":6,"t":"mcq","s":14,"q":"What is often heard on chest examination in chronic bronchitis?","o":["A friction rub","Crackles","Wheezes","Absent breath sounds"],"a":2,"why":"Wheezes and prolonged expiration are common in chronic bronchitis."},{"lec":4,"t":"mcq","s":15,"q":"Zollinger-Ellison syndrome causes what?","o":["Severe anemia","Bile reflux","Chronic diarrhea","Severe hyperacidity"],"a":3,"why":"It is a rare condition that causes severe hyperacidity."},{"lec":7,"t":"mcq","s":10,"q":"When is pneumonia classed as hospital-acquired?","o":["After 24 hours","After 2 days","After 7 days","After one month"],"a":1,"why":"Hospital-acquired pneumonia occurs after 2 days of admission and was not incubating at admission."}];
+const LEC = {"1": "Preoperative Care", "2": "Intra-operative and Postoperative Care", "3": "Postoperative Complications", "4": "Gastrointestinal Tract Disorders", "5": "Liver Cirrhosis", "6": "Chronic Obstructive Pulmonary Disease (COPD)", "7": "Pneumonia", "8": "Bronchial Asthma", "9": "Ischemic Heart Disease", "10": "Hypertension", "11": "Heart Failure"};
+const TOTAL = DATA.length;
+const LIMIT = 100 * 60;
+const NLEG = 3;
+
+var ans = new Array(TOTAL).fill(null);
+var flags = new Array(TOTAL).fill(false);
+var cur = 0, left = LIMIT, timer = null, running = false, finished = false;
+var $ = function(id){ return document.getElementById(id); };
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function ar(n){ return String(n); }
+
+/* ---------- theme ---------- */
+function syncTheme(){
+  var dark = document.documentElement.getAttribute('data-theme')==='dark';
+  ['themeIco','themeIco2'].forEach(function(id){ var e=$(id); if(e) e.textContent = dark ? '☀️' : '🌙'; });
+  var l=$('themeLbl'); if(l) l.textContent = dark ? 'فاتح' : 'غامق';
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', dark ? '#0B0C0F' : '#F6F2E8');
+}
+function toggleTheme(){
+  var dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  try{ localStorage.setItem('msmock-theme', dark ? 'light' : 'dark'); }catch(e){}
+  syncTheme();
+}
+['themeBtn','themeBtn2'].forEach(function(id){ var b=$(id); if(b) b.addEventListener('click', toggleTheme); });
+syncTheme();
+
+/* ---------- start screen ---------- */
+(function(){
+  var counts={}; DATA.forEach(function(q){ counts[q.lec]=(counts[q.lec]||0)+1; });
+  var html='';
+  Object.keys(LEC).forEach(function(k){
+    html += '<div class="lecRow"><span class="lecName">'+k+'. '+LEC[k]+'</span><span class="lecN">'+ar(counts[k]||0)+'</span></div>';
+  });
+  $('lecList').innerHTML = html;
+})();
+$('startBtn').addEventListener('click', startExam);
+
+function startExam(){
+  $('start').style.display='none';
+  $('result').style.display='none';
+  $('siteHead').style.display='none';
+  $('xhead').style.display='block';
+  $('exam').style.display='block';
+  document.querySelector('footer').style.display='none';
+  ans = new Array(TOTAL).fill(null);
+  flags = new Array(TOTAL).fill(false);
+  cur = 0; left = LIMIT; finished = false; running = true;
+  buildGrid();
+  render();
+  updateClock();
+  clearInterval(timer);
+  timer = setInterval(tick, 1000);
+  window.scrollTo(0,0);
+}
+
+function tick(){ if(!running) return; left--; updateClock(); if(left<=0) submit(true); }
+
+function fmt(sec){
+  if(sec<0) sec=0;
+  var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  var out = (h>0 ? h+':'+(m<10?'0':'')+m : m) + ':' + (s<10?'0':'')+s;
+  return ar(out);
+}
+function updateClock(){
+  $('clock').textContent = fmt(left);
+  $('clock').classList.toggle('low', left<=300);
+}
+
+/* ---------- question ---------- */
+function render(){
+  var q = DATA[cur];
+  var solved = ans.filter(function(a){ return a!==null; }).length;
+  var marked = flags.filter(Boolean).length;
+  $('xstat').textContent = 'سؤال '+ar(cur+1)+' من '+ar(TOTAL)+' · محلول '+ar(solved)+' · فاضي '+ar(TOTAL-solved)+' · معلّم '+ar(marked);
+  $('qt').textContent = q.q;
+  var letters=['A','B','C','D'], html='';
+  for(var i=0;i<q.o.length;i++){
+    var sel = ans[cur]===i ? ' sel' : '';
+    html += '<button class="xopt'+sel+'" type="button" data-i="'+i+'"><span class="xk">'+letters[i]+'</span><span class="xo">'+esc(q.o[i])+'</span></button>';
+  }
+  $('opts').innerHTML = html;
+  Array.prototype.forEach.call($('opts').querySelectorAll('.xopt'), function(b){
+    b.addEventListener('click', function(){ pick(parseInt(b.getAttribute('data-i'),10)); });
+  });
+  $('flagBtn').textContent = flags[cur] ? 'إلغاء التعليم' : 'علّم السؤال';
+  $('flagBtn').classList.toggle('on', !!flags[cur]);
+  $('nextBtn').textContent = cur===TOTAL-1 ? 'تسليم الامتحان' : 'التالي';
+  $('prevBtn').disabled = cur===0;
+  $('allTxt').textContent = 'كل الأسئلة ('+ar(solved)+' محلول من '+ar(TOTAL)+')';
+  markGrid();
+}
+function pick(i){ if(finished) return; ans[cur] = (ans[cur]===i) ? null : i; render(); }
+function go(d){ var n=cur+d; if(n<0||n>=TOTAL) return; cur=n; render(); window.scrollTo(0,0); }
+
+$('prevBtn').addEventListener('click', function(){ go(-1); });
+$('nextBtn').addEventListener('click', function(){ if(cur===TOTAL-1) submit(false); else go(1); });
+$('flagBtn').addEventListener('click', function(){ flags[cur]=!flags[cur]; render(); });
+
+/* ---------- question list ---------- */
+function buildGrid(){
+  var html='';
+  for(var i=0;i<TOTAL;i++) html += '<button class="cell" type="button" data-i="'+i+'">'+ar(i+1)+'</button>';
+  $('grid').innerHTML = html;
+  Array.prototype.forEach.call($('grid').querySelectorAll('.cell'), function(b){
+    b.addEventListener('click', function(){
+      cur = parseInt(b.getAttribute('data-i'),10);
+      render(); closeSheet(); window.scrollTo(0,0);
+    });
+  });
+}
+function markGrid(){
+  Array.prototype.forEach.call($('grid').querySelectorAll('.cell'), function(b){
+    var i = parseInt(b.getAttribute('data-i'),10);
+    b.classList.toggle('solved', ans[i]!==null);
+    b.classList.toggle('flagged', !!flags[i]);
+    b.classList.toggle('now', i===cur);
+  });
+}
+function openSheet(){ $('sheet').classList.add('open'); document.body.classList.add('locked'); }
+function closeSheet(){ $('sheet').classList.remove('open'); document.body.classList.remove('locked'); }
+$('gridBtn').addEventListener('click', openSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+$('submitBtn').addEventListener('click', function(){ closeSheet(); submit(false); });
+
+/* ---------- submit / result ---------- */
+function submit(auto){
+  if(finished) return;
+  var blank = ans.filter(function(a){ return a===null; }).length;
+  if(!auto){
+    var msg = blank>0
+      ? 'لسه فيه '+blank+' سؤال من غير إجابة، وهيتحسبوا غلط. تسلّم الامتحان؟'
+      : 'تسلّم الامتحان وتشوف النتيجة؟';
+    if(!confirm(msg)) return;
+  }
+  finished = true; running = false; clearInterval(timer);
+  showResult(auto);
+}
+
+function showResult(auto){
+  var right=0, byLec={};
+  DATA.forEach(function(q,i){
+    if(!byLec[q.lec]) byLec[q.lec]={ok:0,tot:0};
+    byLec[q.lec].tot++;
+    if(ans[i]===q.a){ right++; byLec[q.lec].ok++; }
+  });
+  var pct = Math.round(right*100/TOTAL);
+  $('fScore').textContent = ar(right)+' / '+ar(TOTAL)+'  ·  '+ar(pct)+'%';
+  var msg;
+  if(pct>=85) msg='ممتاز، ده مستوى الامتحان.';
+  else if(pct>=70) msg='كويس. بص على الأسئلة الغلط تحت وبعدين أعده تاني.';
+  else if(pct>=50) msg='مقبول. الأسئلة الغلط تحت بتقولك ترجع تقرا إيه.';
+  else msg='ضعيف. ارجع للمحاضرات تاني وبعدين أعده.';
+  if(auto) msg = 'الوقت خلص، فالامتحان اتسلّم لوحده. '+msg;
+  $('fMsg').textContent = msg;
+
+  var h='';
+  Object.keys(LEC).forEach(function(k){
+    var r=byLec[k]; if(!r) return;
+    h+='<div class="lecRow"><span class="lecName">'+k+'. '+LEC[k]+'</span><span class="lecN">'+ar(r.ok)+' / '+ar(r.tot)+' <em>('+ar(Math.round(r.ok*100/r.tot))+'%)</em></span></div>';
+  });
+  $('byLec').innerHTML = h;
+
+  var letters=['A','B','C','D'], rev='', missed=0;
+  DATA.forEach(function(q,i){
+    if(ans[i]===q.a) return;
+    missed++;
+    var yours = ans[i]===null ? 'من غير إجابة' : letters[ans[i]]+'. '+esc(q.o[ans[i]]);
+    rev += '<div class="q rev">'
+      + '<div class="lecTag"><span dir="ltr">'+q.lec+'. '+LEC[q.lec]+'</span> · <bdi>سؤال '+ar(i+1)+'</bdi></div>'
+      + '<div class="qt">'+esc(q.q)+'</div>'
+      + '<div class="yours"><b><bdi>إجابتك</bdi>:</b> '+yours+'</div>'
+      + '<div class="correct"><b><bdi>الإجابة الصح</bdi>:</b> '+letters[q.a]+'. '+esc(q.o[q.a])+'</div>'
+      + '<div class="why"><span class="whyTxt">'+esc(q.why)+'</span> <span class="slide">سلايد '+ar(q.s)+'</span></div>'
+      + '</div>';
+  });
+  if(missed===0){
+    $('revH').textContent='المراجعة';
+    $('revNote').textContent='مفيش حاجة تراجعها: كل الأسئلة صح.';
+    $('review').innerHTML='';
+  }else{
+    $('revH').textContent='مراجعة '+ar(missed)+' سؤال غلط';
+    $('revNote').textContent='كل سؤال فيه إجابتك، والإجابة الصح، والسبب، ورقم السلايد.';
+    $('review').innerHTML=rev;
+  }
+
+  $('exam').style.display='none';
+  $('xhead').style.display='none';
+  $('siteHead').style.display='flex';
+  $('result').style.display='block';
+  document.querySelector('footer').style.display='block';
+  window.scrollTo(0,0);
+}
+
+$('retakeBtn').addEventListener('click', startExam);
+$('topBtn').addEventListener('click', function(){ window.scrollTo(0,0); });
+</script>
+</body>
+</html>
