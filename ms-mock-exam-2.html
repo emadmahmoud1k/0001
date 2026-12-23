@@ -32,7 +32,7 @@ body{margin:0;background:var(--cream);color:var(--ink);
 body.locked{overflow:hidden}
 header#siteHead{position:sticky;top:0;z-index:20;background:var(--cream2);border-bottom:1px solid var(--line);
         padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:15px}
+.brand{font-weight:800;font-size:15px;unicode-bidi:plaintext}
 .brand span{color:var(--accent)}
 .stats{display:flex;gap:12px;font-size:13px;color:var(--mute);margin-inline-start:auto;align-items:center}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
@@ -55,7 +55,8 @@ header#siteHead{position:sticky;top:0;z-index:20;background:var(--cream2);border
 .lecRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:7px 0;
         border-bottom:1px dashed var(--line);font-size:13.5px}
 .lecRow:last-child{border-bottom:0}
-.lecN{color:var(--accent);font-weight:800;white-space:nowrap}
+.lecName{unicode-bidi:plaintext}
+.lecN{color:var(--accent);font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .lecN em{font-style:normal;color:var(--mute);font-weight:600}
 
 /* ---- exam header ---- */
@@ -131,20 +132,22 @@ header#xhead{position:sticky;top:0;z-index:20;background:var(--cream);border-bot
 /* ---- result ---- */
 .final{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;text-align:center}
 .final h2{margin:0 0 8px;font-size:20px}
-.final .big{font-size:34px;font-weight:800;color:var(--accent);margin:6px 0}
+.final .big{font-size:34px;font-weight:800;color:var(--accent);margin:6px 0;
+            direction:ltr;unicode-bidi:isolate}
 .final p{color:var(--mute);font-size:13.5px;margin:6px 0 4px;line-height:1.6}
 .secH{font-size:16px;margin:26px 0 10px}
 .byLec{border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--opt)}
 .revNote{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.6}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-.lecTag{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--accent);margin-bottom:6px}
+.lecTag{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--accent);margin-bottom:6px;
+        direction:ltr;text-align:left}
 .rev .qt{font-weight:700;font-size:14.5px;line-height:1.55;margin-bottom:8px;direction:ltr;text-align:left}
 .yours,.correct{font-size:13.5px;line-height:1.55;margin-bottom:4px;direction:ltr;text-align:left}
 .yours{color:var(--bad-ink)}
 .correct{color:var(--ok-ink)}
 .why{font-size:13px;color:var(--mute);line-height:1.6;margin-top:6px;direction:ltr;text-align:left}
 .slide{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--accent);
-       border:1px solid var(--accent);border-radius:999px;padding:2px 9px}
+       border:1px solid var(--accent);border-radius:999px;padding:2px 9px;direction:rtl;unicode-bidi:isolate}
 .endBtns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
 .endBtns .btn{flex:1;min-width:140px;padding:12px}
 footer{max-width:860px;margin:0 auto;padding:0 14px 40px;color:var(--mute);font-size:12px;text-align:center}
@@ -269,7 +272,7 @@ var cur = 0, left = LIMIT, timer = null, running = false, finished = false;
 var $ = function(id){ return document.getElementById(id); };
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+function ar(n){ return String(n); }
 
 /* ---------- theme ---------- */
 function syncTheme(){
@@ -429,10 +432,10 @@ function showResult(auto){
     missed++;
     var yours = ans[i]===null ? 'من غير إجابة' : letters[ans[i]]+'. '+esc(q.o[ans[i]]);
     rev += '<div class="q rev">'
-      + '<div class="lecTag">'+q.lec+'. '+LEC[q.lec]+' · سؤال '+ar(i+1)+'</div>'
+      + '<div class="lecTag"><span dir="ltr">'+q.lec+'. '+LEC[q.lec]+'</span> · <bdi>سؤال '+ar(i+1)+'</bdi></div>'
       + '<div class="qt">'+esc(q.q)+'</div>'
-      + '<div class="yours"><b>إجابتك:</b> '+yours+'</div>'
-      + '<div class="correct"><b>الإجابة الصح:</b> '+letters[q.a]+'. '+esc(q.o[q.a])+'</div>'
+      + '<div class="yours"><b><bdi>إجابتك</bdi>:</b> '+yours+'</div>'
+      + '<div class="correct"><b><bdi>الإجابة الصح</bdi>:</b> '+letters[q.a]+'. '+esc(q.o[q.a])+'</div>'
       + '<div class="why"><span class="whyTxt">'+esc(q.why)+'</span> <span class="slide">سلايد '+ar(q.s)+'</span></div>'
       + '</div>';
   });
