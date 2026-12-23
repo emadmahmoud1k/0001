@@ -4,13 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medical-Surgical Nursing — Question Bank (Lectures 6-11, 390 MCQs)</title>
+<meta name="theme-color" content="#F6F2E8">
 <meta name="description" content="390 MCQs from Medical-Surgical Nursing lectures 6 to 11, with answers and slide references.">
 <style>
   :root{
+    color-scheme:light;
     --ink:#181410; --mute:#6B6355; --line:#E3DACA; --cream:#F6F2E8; --cream2:#F0EBDE;
-    --card:#FFFDF7; --ok-bg:#E3F4E8; --ok-line:#1E7A48; --ok-ink:#14512F;
+    --card:#FFFDF7; --opt:#FBF8F0; --opt-hover:#F5EFE1; --btn-active:#EDE6D6;
+    --ok-bg:#E3F4E8; --ok-line:#1E7A48; --ok-ink:#14512F;
     --bad-bg:#FBE4E2; --bad-line:#B3261E; --bad-ink:#7F1D1A; --accent:#B98A2E;
   }
+  /* Study Hub dark theme - same palette as the main site */
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#F4F4F5; --mute:#A3A3AC; --line:#2A2A32; --cream:#0B0B0F; --cream2:#121216;
+    --card:#16161C; --opt:#1C1C23; --opt-hover:#24242C; --btn-active:#2A2A32;
+    --ok-bg:rgba(16,185,129,.18); --ok-line:#34D399; --ok-ink:#A7F3D0;
+    --bad-bg:rgba(239,68,68,.18); --bad-line:#F87171; --bad-ink:#FECACA; --accent:#2DD4BF;
+  }
+  html{background:var(--cream)}
   *{box-sizing:border-box}
   body{margin:0;background:var(--cream);color:var(--ink);
        font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
@@ -23,7 +35,12 @@
   .stats b{color:var(--ink)}
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
        padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
-  .btn:active{background:#EDE6D6}
+  .btn:active{background:var(--btn-active)}
+  .theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);
+       background:var(--card);color:var(--mute);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;
+       cursor:pointer;font-family:inherit;line-height:1}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .theme-btn .ico{font-size:14px;line-height:1}
   .wrap{max-width:900px;margin:0 auto;padding:18px 14px 80px}
   .intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
   .intro h1{font-size:19px;margin:0 0 6px}
@@ -35,10 +52,10 @@
   .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
   .qt{font-weight:700;font-size:14.5px;line-height:1.55;margin-bottom:9px;direction:ltr;text-align:left}
   .qn{color:var(--accent);font-weight:800;margin-inline-end:6px}
-  .opt{display:block;width:100%;text-align:left;direction:ltr;background:#FBF8F0;border:1px solid var(--line);
+  .opt{display:block;width:100%;text-align:left;direction:ltr;background:var(--opt);border:1px solid var(--line);
        color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px;line-height:1.5;
        cursor:pointer;font-family:inherit}
-  .opt:hover{background:#F5EFE1}
+  .opt:hover{background:var(--opt-hover)}
   .opt:disabled{cursor:default}
   .opt .k{font-weight:800;color:var(--accent);margin-inline-end:7px}
   .opt.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
@@ -56,8 +73,10 @@
   .final .big{font-size:34px;font-weight:800;color:var(--accent);margin:6px 0}
   .final p{color:var(--mute);font-size:13.5px;margin:6px 0 14px}
   footer{max-width:900px;margin:0 auto;padding:0 14px 40px;color:var(--mute);font-size:12px;text-align:center}
-  @media (max-width:520px){ .brand{font-size:13.5px} .stats{font-size:12px;gap:10px} .qt{font-size:14px} }
+  @media (max-width:520px){ .brand{font-size:13.5px} .stats{font-size:12px;gap:10px} .qt{font-size:14px}
+    .theme-btn #themeLbl{display:none} .theme-btn{padding:7px 9px} }
 </style>
+<script>(function(){var t='light';try{if(localStorage.getItem('msqbank2-theme')==='dark')t='dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
 <header>
@@ -65,6 +84,7 @@
   <div class="stats">
     <span>Answered <b id="cAns">0</b>/<b id="cTot">0</b></span>
     <span>Correct <b id="cOk">0</b></span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode"><span class="ico" id="themeIco">🌙</span><span id="themeLbl">Dark</span></button>
     <button class="btn" id="reset">Retake</button>
   </div>
 </header>
@@ -172,6 +192,25 @@ $('#reset2').addEventListener('click', reset);
 
 DATA.forEach((q, i) => paint(i));
 stats();
+
+/* dark mode: light by default, choice remembered on this device */
+const TKEY = 'msqbank2-theme';
+function applyTheme(t){
+  const dark = (t === 'dark');
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const ico = document.getElementById('themeIco'), lbl = document.getElementById('themeLbl'), btn = document.getElementById('themeBtn');
+  if (ico) ico.textContent = dark ? '☀️' : '🌙';
+  if (lbl) lbl.textContent = dark ? 'Light' : 'Dark';
+  if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', dark ? '#0B0B0F' : '#F6F2E8');
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(TKEY, next); } catch(e) {}
+  applyTheme(next);
+});
+applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 </script>
 </body>
 </html>
