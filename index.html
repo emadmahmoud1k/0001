@@ -6808,7 +6808,7 @@ function aiAnswerLines(d, n){
   parts.forEach(function(p){
     const clean = p.replace(/^(?:\u0633\u0644\u0627\u064a\u062f\s*\d+\s*[:\uff1a\-\u2013]\s*)/, '').trim();
     if (!clean) return;
-    const sents = clean.split(/(?<=[.!\u061f])\s+/).filter(Boolean);
+    const sents = clean.replace(/([.!\u061f])\s+/g, '$1\u0001').split('\u0001').filter(Boolean);
     if (sents.length <= 1) { out.push(clean); return; }
     let buf = '';
     sents.forEach(function(sn){
@@ -8447,7 +8447,7 @@ function annFingerprint(t) {
 </div>
 
 <!-- شاشة القفل: شاشة سودا فاضية بدون أي رسالة، بتظهر لما الموقع يبقى مقفول على حساب مش مسموح -->
-<div id="closedScreen" dir="rtl" aria-hidden="true"></div>
+<div id="closedScreen" dir="rtl" aria-hidden="true" class="hidden"></div>
 <script>
 function shApplyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
