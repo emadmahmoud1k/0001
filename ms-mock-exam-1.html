@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical-Surgical Nursing — Comprehensive Mock Exam 1 (100 MCQs)</title>
+<meta name="theme-color" content="#F6F2E8">
+<meta name="description" content="100 MCQs across the 11 Medical-Surgical lectures, timed, with a score and a review of the missed questions.">
+<style>
+  :root{
+    color-scheme:light;
+    --ink:#181410; --mute:#6B6355; --line:#E3DACA; --cream:#F6F2E8; --cream2:#F0EBDE;
+    --card:#FFFDF7; --opt:#FBF8F0; --opt-hover:#F5EFE1; --btn-active:#EDE6D6;
+    --ok-bg:#E3F4E8; --ok-line:#1E7A48; --ok-ink:#14512F;
+    --bad-bg:#FBE4E2; --bad-line:#B3261E; --bad-ink:#7F1D1A; --accent:#B98A2E;
+  }
+  /* Study Hub dark theme - same palette as the main site */
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#F4F4F5; --mute:#A3A3AC; --line:#2A2A32; --cream:#0B0B0F; --cream2:#121216;
+    --card:#16161C; --opt:#1C1C23; --opt-hover:#24242C; --btn-active:#2A2A32;
+    --ok-bg:rgba(16,185,129,.18); --ok-line:#34D399; --ok-ink:#A7F3D0;
+    --bad-bg:rgba(239,68,68,.18); --bad-line:#F87171; --bad-ink:#FECACA; --accent:#2DD4BF;
+  }
+  html{background:var(--cream)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+       font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+       -webkit-text-size-adjust:100%;}
+  header{position:sticky;top:0;z-index:20;background:var(--cream2);border-bottom:1px solid var(--line);
+         padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:15px;letter-spacing:.2px}
+  .brand span{color:var(--accent)}
+  .stats{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-inline-start:auto;align-items:center}
+  .stats b{color:var(--ink)}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+       padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn:active{background:var(--btn-active)}
+  .theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);
+       background:var(--card);color:var(--mute);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;
+       cursor:pointer;font-family:inherit;line-height:1}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .theme-btn .ico{font-size:14px;line-height:1}
+  .wrap{max-width:900px;margin:0 auto;padding:18px 14px 80px}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+  .intro h1{font-size:19px;margin:0 0 6px}
+  .intro p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+  .lecbar{position:sticky;top:56px;z-index:10;background:var(--cream);padding:10px 0 6px;margin-top:6px}
+  .lecbar h2{font-size:16px;margin:0;padding:10px 14px;background:var(--cream2);border:1px solid var(--line);
+             border-radius:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .lecbar h2 em{font-style:normal;color:var(--mute);font-size:12.5px;font-weight:600}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+  .qt{font-weight:700;font-size:14.5px;line-height:1.55;margin-bottom:9px;direction:ltr;text-align:left}
+  .qn{color:var(--accent);font-weight:800;margin-inline-end:6px}
+  .opt{display:block;width:100%;text-align:left;direction:ltr;background:var(--opt);border:1px solid var(--line);
+       color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px;line-height:1.5;
+       cursor:pointer;font-family:inherit}
+  .opt:hover{background:var(--opt-hover)}
+  .opt:disabled{cursor:default}
+  .opt .k{font-weight:800;color:var(--accent);margin-inline-end:7px}
+  .opt.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+  .opt.ok .k{color:var(--ok-ink)}
+  .opt.bad{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-ink)}
+  .opt.bad .k{color:var(--bad-ink)}
+  .opt.dim{opacity:.55}
+  .res{margin-top:4px;font-size:13px;font-weight:700;display:none}
+  .res.show{display:block}
+  .res.ok{color:var(--ok-ink)}
+  .res.bad{color:var(--bad-ink)}
+  .res .why{display:block;font-weight:600;color:var(--mute);margin-top:3px;direction:ltr;text-align:left}
+  .final{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:22px;text-align:center}
+  .final h2{margin:0 0 8px;font-size:20px}
+  .final .big{font-size:34px;font-weight:800;color:var(--accent);margin:6px 0}
+  .final p{color:var(--mute);font-size:13.5px;margin:6px 0 14px}
+  footer{max-width:900px;margin:0 auto;padding:0 14px 40px;color:var(--mute);font-size:12px;text-align:center}
+  @media (max-width:520px){ .brand{font-size:13.5px} .stats{font-size:12px;gap:10px} .qt{font-size:14px}
+    .theme-btn #themeLbl{display:none} .theme-btn{padding:7px 9px} }
+/* ---- mock exam additions ---- */
+.lede{font-size:14px;color:var(--ink);margin:0 0 12px;line-height:1.6}
+.rules{margin:0 0 14px;padding-inline-start:20px;color:var(--mute);font-size:13.5px;line-height:1.7}
+.rules b{color:var(--ink)}
+.lecList{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:0 0 16px;background:var(--opt)}
+.lecRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+        padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.lecRow:last-child{border-bottom:0}
+.lecName{color:var(--ink)}
+.lecN{color:var(--accent);font-weight:800;white-space:nowrap}
+.lecN em{font-style:normal;color:var(--mute);font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#0B0B0F}
+.btn.primary:active{opacity:.85}
+.btn.big{display:block;width:100%;padding:13px 14px;font-size:15px;border-radius:12px;margin-top:6px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;cursor:default}
+.qbar{position:sticky;top:52px;z-index:9;background:var(--cream);display:flex;align-items:center;
+      gap:10px;padding:10px 0 8px}
+.qbar .pos{margin:0 auto;font-size:13px;font-weight:800;color:var(--ink)}
+.clockwrap.low b{color:var(--bad-line)}
+html[data-theme="dark"] .clockwrap.low b{color:#F87171}
+.lecTag{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+        color:var(--accent);margin-bottom:6px}
+.opt{display:flex;gap:8px;align-items:flex-start}
+.opt .ot{flex:1}
+.opt.sel{background:var(--btn-active);border-color:var(--accent);color:var(--ink);
+         box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel .k{color:var(--accent)}
+.jump{margin:14px 0 0}
+.grid{display:none;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.grid.open{display:grid}
+.cell{border:1px solid var(--line);background:var(--opt);color:var(--mute);border-radius:8px;
+      padding:8px 0;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.cell.done{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.cell.now{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink)}
+.submitRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px}
+.hint{font-size:12.5px;color:var(--mute)}
+.secH{font-size:16px;margin:26px 0 10px}
+.revNote{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.6}
+.rev .qt{margin-bottom:8px}
+.yours,.correct{font-size:13.5px;line-height:1.55;margin-bottom:4px}
+.yours{color:var(--bad-ink)}
+html[data-theme="dark"] .yours{color:#FECACA}
+.correct{color:var(--ok-ink)}
+html[data-theme="dark"] .correct{color:#A7F3D0}
+.why{font-size:13px;color:var(--mute);line-height:1.6;margin-top:6px}
+.slide{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--accent);
+       border:1px solid var(--accent);border-radius:999px;padding:2px 9px}
+.endBtns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.endBtns .btn{flex:1;min-width:140px;padding:11px}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(8,1fr);gap:5px}
+  .cell{padding:7px 0;font-size:11.5px}
+  .qbar{top:48px}
+  .rules{font-size:13px}
+}
+
+</style>
+<script>(function(){var t='light';try{if(localStorage.getItem('msqbank2-theme')==='dark')t='dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body>
+<header>
+  <div class="brand">Study Hub <span>·</span> Med-Surg Mock Exam 1</div>
+  <div class="stats">
+    <span class="clockwrap" id="clockWrap" style="display:none">⏱ <b id="clock">--:--</b></span>
+    <span id="progWrap" style="display:none">Answered <b id="cAns">0</b>/100</span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode"><span class="ico" id="themeIco">🌙</span><span id="themeLbl">Dark</span></button>
+  </div>
+</header>
+<div class="wrap">
+
+  <section id="start">
+    <div class="intro">
+      <h1>Medical-Surgical Nursing — Comprehensive Mock Exam 1</h1>
+      <p class="lede">100 multiple-choice questions covering the 11 Medical-Surgical lectures. One best answer each.</p>
+      <ul class="rules">
+        <li><b>Time:</b> 100 minutes. The clock starts when you press Start and the exam submits itself when the time runs out.</li>
+        <li><b>No feedback while you work.</b> Nothing is marked until you submit.</li>
+        <li><b>Move freely.</b> Go back and forward, change any answer, and jump to any question from the grid.</li>
+        <li><b>At the end:</b> your score, a breakdown by lecture, and every question you missed with the correct answer, a short explanation and the slide it comes from.</li>
+      </ul>
+      <div class="lecList" id="lecList"></div>
+      <button class="btn primary big" id="startBtn" type="button">Start the exam</button>
+    </div>
+  </section>
+
+  <section id="exam" style="display:none">
+    <div class="qbar">
+      <button class="btn" id="prevBtn" type="button">← Prev</button>
+      <span class="pos" id="pos">Question 1 of 100</span>
+      <button class="btn" id="nextBtn" type="button">Next →</button>
+    </div>
+    <div class="q">
+      <div class="lecTag" id="lecTag"></div>
+      <div class="qt" id="qt"></div>
+      <div id="opts"></div>
+    </div>
+    <div class="jump">
+      <button class="btn wide" id="gridBtn" type="button">Jump to a question ▾</button>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="submitRow">
+      <button class="btn primary" id="submitBtn" type="button">Submit the exam</button>
+      <span class="hint" id="hint">Unanswered questions count as wrong.</span>
+    </div>
+  </section>
+
+  <section id="result" style="display:none">
+    <div class="final">
+      <h2>Your score</h2>
+      <div class="big" id="fScore">0 / 100</div>
+      <p id="fMsg"></p>
+    </div>
+    <h2 class="secH">By lecture</h2>
+    <div class="byLec" id="byLec"></div>
+    <h2 class="secH" id="revH">Review: the questions you missed</h2>
+    <p class="revNote" id="revNote"></p>
+    <div id="review"></div>
+    <div class="endBtns">
+      <button class="btn" id="retakeBtn" type="button">Retake the exam</button>
+      <button class="btn" id="topBtn" type="button">Back to the top</button>
+    </div>
+  </section>
+
+</div>
+<footer>Built from the lecture PDFs of Prof. Dr. Amna Yehia Saad and colleagues. Slide numbers refer to the lecture file.</footer>
+<script>
+const DATA = [{"lec":1,"s":3,"q":"Perioperative care is divided into three phases. Which of the following is NOT one of them?","o":["Preoperative","Intraoperative","Rehabilitation","Postoperative"],"a":2,"why":"The three phases are the preoperative, intraoperative and postoperative phases."},{"lec":1,"s":7,"q":"Which statement best describes informed consent?","o":["The patient's autonomous decision about whether to undergo a procedure, based on the condition, the treatment options and the risks and benefits","The family's agreement to the operation in place of the patient","The surgeon's note in the file that the operation is needed","A form that protects the hospital from legal claims"],"a":0,"why":"Informed consent is the patient's autonomous decision, based on the nature of the condition, the treatment options and the risks and benefits involved."},{"lec":1,"s":12,"q":"Surgery that repairs a physical deformity or improves appearance is called:","o":["Reconstructive surgery","Curative surgery","Palliative surgery","Explorative surgery"],"a":0,"why":"Reconstructive surgery repairs deformity or improves appearance, for example mammoplasty."},{"lec":1,"s":17,"q":"Which type of surgery has the highest priority?","o":["Elective surgery","Required surgery","Urgent surgery","Emergency surgery"],"a":3,"why":"Emergency surgery preserves function or life and is a top priority; emergent surgery comes before urgent surgery."},{"lec":1,"s":19,"q":"A cosmetic operation that the patient chooses but that is not needed to preserve life or function is:","o":["Required surgery","Elective surgery","Urgent surgery","Palliative surgery"],"a":1,"why":"Elective surgery satisfies the patient's desire but is not needed to preserve life or function; cosmetic surgery is the example given."},{"lec":1,"s":22,"q":"Moderate-risk surgery is associated with a blood loss of:","o":["Less than 100 cc","100 to 500 cc","500 to 1500 cc","More than 1500 cc"],"a":2,"why":"The lecture gives moderate-risk surgery a blood loss of 500 cc to 1500 cc."},{"lec":1,"s":25,"q":"The main purpose of the preoperative assessment is to:","o":["Choose the anesthetic agent for the patient","Identify patients at higher predicted risk of complications from surgery","Obtain the family's consent for the operation","Arrange the patient's discharge date"],"a":1,"why":"The goal of the preoperative assessment is to identify patients at predicted higher risk of complications from surgery."},{"lec":1,"s":28,"q":"Patients who smoke are urged to stop smoking how long before surgery?","o":["24 hours","1 week","1 month","2 months"],"a":3,"why":"The lecture states that patients who smoke are urged to stop 2 months before surgery."},{"lec":1,"s":35,"q":"Which of the following is a goal of preoperative bowel preparation?","o":["Reducing postoperative pain","Preventing contamination of the peritoneum by feces and allowing visualization of the surgical site","Preventing postoperative urinary retention","Speeding up the return of bowel sounds"],"a":1,"why":"Bowel preparation allows satisfactory visualization of the surgical site and prevents trauma to the intestine or contamination of the peritoneum by feces."},{"lec":1,"s":43,"q":"The preoperative fasting period is intended mainly to minimize the risk of:","o":["Dehydration","Regurgitation, vomiting and aspiration during anesthesia","Hypoglycemia","Delayed wound healing"],"a":1,"why":"Fasting minimizes the risk of regurgitation, vomiting, aspiration and complications during anesthesia or surgery."},{"lec":1,"s":51,"q":"Which of the following is a goal of preanesthetic medication?","o":["Muscle relaxation only","Sedation and anxiolytics, analgesia and amnesia","Raising the blood pressure","Preventing wound infection"],"a":1,"why":"Premedication aims at sedation and anxiolytics, analgesia and amnesia, and it decreases postoperative nausea and vomiting."},{"lec":2,"s":4,"q":"In the operating room, the anesthesia machine is used to:","o":["Monitor the ECG only","Deliver anesthetic gases and maintain the patient's airway and ventilation","Suction blood and secretions from the operative field","Keep the sterile field dry"],"a":1,"why":"The anesthesia machine delivers anesthetic gases and maintains the airway and ventilation."},{"lec":2,"s":7,"q":"If the lower part of a sterile drape falls below the safe working level, the nurse should:","o":["Lift it back carefully by its edge","Ask the surgeon to replace it","Never raise or lift it back onto the sterile area","Spray it with antiseptic and continue"],"a":2,"why":"A drape that falls below the safe working level must never be raised back onto the sterile area."},{"lec":2,"s":8,"q":"Which team member belongs to the non-sterile team?","o":["Scrub person","Surgeon","Circulating nurse","First assistant"],"a":2,"why":"The circulating nurse is a member of the non-sterile team; the scrub person is part of the sterile team."},{"lec":2,"s":10,"q":"Who counts sponges, needles and instruments together with the circulating nurse?","o":["The anesthetist","The scrub nurse","The ward nurse","The surgeon"],"a":1,"why":"The scrub nurse counts sponges, needles and instruments together with the circulating nurse."},{"lec":2,"s":13,"q":"Which of the following is a complication of improper positioning during surgery?","o":["Nerve damage","Hyperkalemia","Hypoglycemia","Delayed wound healing"],"a":0,"why":"Improper positioning can cause nerve damage; the goal of positioning is safety with access to the surgical site."},{"lec":2,"s":19,"q":"Which local anesthetic has a long duration of action?","o":["Procaine","Bupivacaine","Nitrous oxide","Pentothal"],"a":1,"why":"Bupivacaine has a long duration of action; procaine is an ester of short duration."},{"lec":2,"s":23,"q":"General anesthesia is best defined as:","o":["Loss of sensation in one region of the body","A pharmacologically induced, reversible state of unconsciousness maintained despite noxious stimuli","A state of deep sedation with preserved consciousness","Blockade of the nerve supply to the surgical site"],"a":1,"why":"General anesthesia is a pharmacologically induced, reversible state of unconsciousness maintained despite the presence of noxious stimuli."},{"lec":2,"s":26,"q":"Stage IV of general anesthesia (the stage of danger) occurs when:","o":["The patient first loses consciousness","Respiration becomes irregular","Too much anesthetic agent is given relative to the amount of surgical stimulation","The patient begins to wake up"],"a":2,"why":"Stage IV occurs when too much anesthetic agent is given relative to the surgical stimulation."},{"lec":2,"s":30,"q":"The National Early Warning Score (NEWS) uses how many physiological parameters?","o":["Three","Four","Six","Ten"],"a":2,"why":"NEWS uses six physiological parameters."},{"lec":2,"s":38,"q":"To maintain a patent airway after surgery, the nurse should:","o":["Keep the head flat and midline","Place the head on one side to prevent aspiration","Raise the foot of the bed","Give oral fluids immediately"],"a":1,"why":"Placing the head on one side prevents aspiration and helps keep the airway patent."},{"lec":3,"s":4,"q":"Intraoperative infection is caused by:","o":["Contamination of the surgical wound, instruments or operative environment","The patient's own normal flora only","A fault in the anesthesia machine","Prolonged bed rest after surgery"],"a":0,"why":"Intraoperative infection is acquired during surgery from contamination of the wound, instruments or the operative environment."},{"lec":3,"s":8,"q":"Malignant hyperthermia is:","o":["A simple fever caused by a wound infection","An inherited disorder in which temperature, muscle metabolism and heat production rise rapidly and uncontrollably in response to stress and some anesthetic agents","A reaction to a blood transfusion","A form of septic shock"],"a":1,"why":"It is an inherited disorder with a rapid, uncontrolled rise in body temperature, muscle metabolism and heat production in response to stress and some anesthetic agents."},{"lec":3,"s":9,"q":"Which set of findings suggests hemorrhage after surgery?","o":["Rising blood pressure with a falling pulse","Falling blood pressure with a rising pulse rate","Rising blood pressure with a rising pulse rate","Falling temperature with flushing"],"a":1,"why":"Hemorrhage shows a fall in blood pressure with a rise in pulse rate, with cold, moist, pale skin."},{"lec":3,"s":12,"q":"The most common type of shock in the postoperative phase is:","o":["Cardiogenic shock","Septic shock","Hypovolemic shock","Anaphylactic shock"],"a":2,"why":"Hypovolemic shock is the most common type of shock postoperatively."},{"lec":3,"s":14,"q":"Postoperative fever is defined as a body temperature of at least:","o":["37.0 degrees C","37.5 degrees C","38 degrees C (100.4 F)","39 degrees C"],"a":2,"why":"Postoperative fever is a temperature of at least 38 degrees C (100.4 F)."},{"lec":3,"s":18,"q":"Atelectasis is defined as:","o":["Alveolar collapse","Fluid in the pleural space","Inflammation of the bronchi","Overinflation of the alveoli"],"a":0,"why":"Atelectasis is alveolar collapse; it gives decreased breath sounds and diminished chest expansion on the affected side."},{"lec":3,"s":27,"q":"Which finding suggests pulmonary embolism after surgery?","o":["Gradual productive cough with fever","Sudden shortness of breath with stabbing chest pain","Calf pain with swelling and warmth","Absent bowel sounds"],"a":1,"why":"Sudden shortness of breath with stabbing chest pain is a clinical finding of pulmonary embolism."},{"lec":3,"s":33,"q":"When a patient's wound eviscerates, the nurse should first:","o":["Push the viscera back into the abdomen","Notify the surgeon at once","Give the patient oral fluids","Wait for the next dressing round"],"a":1,"why":"The first action is to notify the surgeon at once; evisceration is protrusion of the abdominal viscera through the incision."},{"lec":4,"s":4,"q":"How long is the GI tract described in the lecture?","o":["10 to 12 feet","15 to 18 feet","23 to 26 feet","30 to 35 feet"],"a":2,"why":"The lecture describes the GI tract as 23 to 26 feet long."},{"lec":4,"s":5,"q":"The small intestine handles what percentage of digestion and nutrient absorption?","o":["25%","50%","75%","90%"],"a":3,"why":"The small intestine handles about 90% of digestion and nutrient absorption."},{"lec":4,"s":10,"q":"Which of the following is a functional GI disorder?","o":["Colon polyps","Hemorrhoids","Irritable bowel syndrome","Structural ulcers"],"a":2,"why":"Irritable bowel syndrome, constipation, gas and diarrhea are functional disorders; polyps, hemorrhoids and structural ulcers are structural."},{"lec":4,"s":12,"q":"A peptic ulcer is defined as:","o":["A growth of tissue in the stomach wall","An excavation that forms in the mucosal wall of the stomach, pylorus, duodenum or esophagus","A narrowing of the esophagus","An inflammation of the gallbladder"],"a":1,"why":"A peptic ulcer is an excavation (hollowed-out area) in the mucosal wall of the stomach, pylorus, duodenum or esophagus."},{"lec":4,"s":14,"q":"Regular use of NSAIDs such as ibuprofen and aspirin causes ulcers because NSAIDs:","o":["Increase gastric acid secretion directly","Inhibit prostaglandin synthesis and weaken mucosal defense","Delay gastric emptying","Damage the liver"],"a":1,"why":"NSAIDs inhibit prostaglandin synthesis, which weakens mucosal defense."},{"lec":4,"s":16,"q":"Patients with duodenal ulcer disease tend to secrete:","o":["Less acid than normal","More acid than normal","Normal amounts of acid","No acid at all"],"a":1,"why":"Patients with duodenal ulcer disease tend to secrete more acid than normal."},{"lec":4,"s":17,"q":"Gastric ulcer pain typically:","o":["Is relieved by food","Worsens with food","Occurs only at night","Is unrelated to meals"],"a":1,"why":"Gastric ulcer pain worsens with food, while duodenal ulcer pain is relieved temporarily by food or antacids."},{"lec":4,"s":19,"q":"A limitation of the blood test for H. pylori is that it:","o":["Cannot be done in adults","Shows only active infection","Cannot distinguish active from past infection","Needs a fasting sample"],"a":2,"why":"The blood test indicates past exposure and cannot distinguish active from past infection; the urea breath test detects active infection."},{"lec":4,"s":25,"q":"Which finding may signal hidden bleeding in a patient with peptic ulcer?","o":["Weight gain","A drop in blood pressure or a fast heart rate","Increased appetite","A slow pulse"],"a":1,"why":"A drop in blood pressure or a fast heart rate may signal hidden bleeding, along with melena."},{"lec":4,"s":31,"q":"Gastric ulcer pain typically occurs:","o":["Immediately before meals","30 to 60 minutes after eating","1 to 3 AM","Only on an empty stomach in the morning"],"a":1,"why":"Gastric ulcer pain typically occurs 30 to 60 minutes after eating."},{"lec":4,"s":41,"q":"Erythema nodosum and pyoderma gangrenosum in ulcerative colitis affect the:","o":["Joints","Skin","Eyes","Liver"],"a":1,"why":"They are extraintestinal manifestations of ulcerative colitis affecting the skin."},{"lec":4,"s":48,"q":"Which drugs are first-line for mild-to-moderate ulcerative colitis?","o":["Corticosteroids","Aminosalicylates such as mesalamine and sulfasalazine","Antibiotics","Immunosuppressants"],"a":1,"why":"Aminosalicylates such as mesalamine and sulfasalazine are first-line; corticosteroids are used short term for flare-ups."},{"lec":5,"s":3,"q":"Where is the liver located?","o":["Behind the ribs in the upper right portion of the abdominal cavity","In the left upper quadrant behind the stomach","In the right lower quadrant of the abdomen","Behind the sternum in the mediastinum"],"a":0,"why":"The liver sits behind the ribs in the upper right portion of the abdominal cavity."},{"lec":5,"s":4,"q":"About what percentage of the liver's blood supply comes from the portal vein?","o":["25%","50%","75%","90%"],"a":2,"why":"About 75% of the liver's blood supply comes from the portal vein; the rest comes by the hepatic artery, which is rich in oxygen."},{"lec":5,"s":9,"q":"Which vitamin does the liver need for the synthesis of prothrombin and some other clotting factors?","o":["Vitamin A","Vitamin C","Vitamin K","Vitamin D"],"a":2,"why":"Vitamin K is required by the liver to synthesize prothrombin and some other clotting factors."},{"lec":5,"s":13,"q":"Bile salts are synthesized by the hepatocytes from:","o":["Cholesterol","Glucose","Amino acids","Bilirubin"],"a":0,"why":"Bile salts are synthesized by the hepatocytes from cholesterol; bile aids digestion by emulsifying fats."},{"lec":5,"s":16,"q":"Cirrhosis is:","o":["A sudden inflammation of the liver that heals completely","A chronic disease in which normal liver tissue is replaced by diffuse fibrosis that disrupts the structure and function of the liver","A benign tumour of the liver","A blockage of the bile duct only"],"a":1,"why":"Cirrhosis is a chronic disease characterized by replacement of normal liver tissue with diffuse fibrosis that disrupts structure and function."},{"lec":5,"s":19,"q":"Which is the most common type of cirrhosis?","o":["Post-necrotic cirrhosis","Biliary cirrhosis","Alcoholic cirrhosis","Cardiac cirrhosis"],"a":2,"why":"Alcoholic cirrhosis is the most common type."},{"lec":5,"s":22,"q":"Fibrogenesis (scarring) in cirrhosis occurs when:","o":["Hepatocytes multiply faster than they die","Hepatic stellate cells convert into active myofibroblasts and overproduce collagen","Kupffer cells are destroyed","Bile ducts multiply in the portal areas"],"a":1,"why":"Hepatic stellate cells convert into active myofibroblasts and overproduce collagen, producing scarring."},{"lec":5,"s":26,"q":"Spiderlike blood vessels on the skin of a patient with cirrhosis are called:","o":["Spider angiomas","Ecchymoses","Xanthomas","Clubbing"],"a":0,"why":"Spiderlike blood vessels on the skin are spider angiomas, a clinical manifestation of cirrhosis."},{"lec":5,"s":28,"q":"Which coagulation finding is expected in cirrhosis?","o":["A shortened prothrombin time","A prolonged prothrombin time","A normal prothrombin time with high platelets","A raised platelet count"],"a":1,"why":"Cirrhosis gives a prolonged prothrombin time, with increased bilirubin and SGOT/SGPT and low serum albumin."},{"lec":5,"s":36,"q":"The goal of dietary treatment for a patient with ascites is:","o":["A positive sodium balance","A negative sodium balance to reduce fluid retention","A high-protein diet with added salt","Fluid restriction alone"],"a":1,"why":"Dietary treatment aims at a negative sodium balance to reduce fluid retention."},{"lec":5,"s":41,"q":"Esophageal varices are:","o":["Enlarged, swollen veins in the lower part of the esophagus that develop from backup pressure","Small ulcers in the esophagus","A narrowing of the esophagus","Pouches in the esophageal wall"],"a":0,"why":"Varices are enlarged, swollen veins in the lower esophagus that develop because of backup pressure."},{"lec":5,"s":49,"q":"Neomycin sulfate is used in hepatic encephalopathy to:","o":["Increase urine output","Sterilize the intestines and reduce the bacterial flora that produce ammonia","Relieve abdominal pain","Prevent bleeding from varices"],"a":1,"why":"Neomycin sterilizes the intestines and reduces the bacterial flora that produce ammonia."},{"lec":6,"s":3,"q":"Why is asthma not considered part of COPD?","o":["Because it affects only children","Because of its reversibility","Because it never causes dyspnea","Because it is not an inflammatory condition"],"a":1,"why":"Asthma is not part of COPD because of its reversibility; COPD is progressive and irreversible."},{"lec":6,"s":7,"q":"Smoking is responsible for what percentage of COPD in the United States?","o":["30%","50%","70%","90%"],"a":3,"why":"Smoking is responsible for 90% of COPD in the United States."},{"lec":6,"s":10,"q":"Chronic bronchitis is defined as a daily cough with sputum production for at least:","o":["2 weeks","1 month","3 months a year for 2 consecutive years","6 months a year for 1 year"],"a":2,"why":"The definition is a daily cough with sputum production that lasts at least 3 months for 2 consecutive years."},{"lec":6,"s":13,"q":"Cyanosis in a patient with chronic bronchitis usually indicates:","o":["A mild exacerbation","Advanced COPD","Anemia","Hyperventilation"],"a":1,"why":"Cyanosis may develop in patients with advanced COPD."},{"lec":6,"s":18,"q":"Cor pulmonale is:","o":["Enlargement of the left ventricle from hypertension","Enlargement and weakness of the right heart ventricle due to lung disease","Inflammation of the pericardium","A collection of air in the pleural cavity"],"a":1,"why":"Cor pulmonale is enlargement and weakness of the right ventricle due to lung disease."},{"lec":6,"s":21,"q":"Air trapping in emphysema causes:","o":["Collapse of the whole lung","Hyperinflation of the lungs with reduced air intake on the next breath","Increased elastic recoil of the lung","Fibrosis of the alveolar walls"],"a":1,"why":"Air trapping causes hyperinflation of the lungs and reduces air intake on the next breath."},{"lec":6,"s":23,"q":"Which chest finding is characteristic of emphysema?","o":["Pectus excavatum","Increased anteroposterior diameter of the chest (barrel chest)","Flail chest","Asymmetric expansion only"],"a":1,"why":"Emphysema gives an increased anteroposterior diameter, the barrel chest."},{"lec":6,"s":30,"q":"Which of the following is a short-acting bronchodilator named in the lecture?","o":["Spiriva","Serevent","Ventolin","Azmacort"],"a":2,"why":"Ventolin is a short-acting bronchodilator; Spiriva is long-acting."},{"lec":6,"s":36,"q":"Pursed-lip and diaphragmatic breathing should be practiced:","o":["For 5 breaths twice daily","For 10 breaths four times daily before meals and before sleep","For 20 breaths every hour","Only during an exacerbation"],"a":1,"why":"The lecture recommends 10 breaths four times daily, before meals and before sleep."},{"lec":7,"s":5,"q":"Which two groups are at highest risk of pneumonia?","o":["Teenagers and athletes","Infants and children younger than 2 years, and people older than 65 years","Adults between 20 and 40 years","Pregnant women only"],"a":1,"why":"Infants and children younger than 2 years and people older than 65 are at highest risk."},{"lec":7,"s":9,"q":"Community-acquired pneumonia is diagnosed in:","o":["Patients who have been in hospital more than 48 hours","Non-hospitalized patients, or a previously ambulatory patient within 48 hours after hospital admission","Only patients on a ventilator","Only patients in nursing homes"],"a":1,"why":"CAP is diagnosed in non-hospitalized patients or in a previously ambulatory patient within 48 hours after admission."},{"lec":7,"s":10,"q":"Ventilator-associated pneumonia occurs:","o":["Within 24 hours of admission","48 to 72 hours after endotracheal intubation","After 7 days of ventilation","Only after extubation"],"a":1,"why":"VAP occurs 48 to 72 hours after endotracheal intubation."},{"lec":7,"s":12,"q":"The stage of congestion in pneumonia occurs in:","o":["The first 24 hours","2 to 3 days","4 to 8 days","After the eighth day"],"a":0,"why":"The stage of congestion occurs in the first 24 hours, with capillary leak, edema and exudate."},{"lec":7,"s":13,"q":"Grey hepatization is characterized by:","o":["Capillary leak and edema","Red blood cells and fibrin filling the alveoli","Fibrinopurulent exudate, progressive disintegration of red blood cells and hemosiderin","Absorption of the exudate by macrophages"],"a":2,"why":"Grey hepatization shows fibrinopurulent exudate, progressive disintegration of red cells and hemosiderin."},{"lec":7,"s":22,"q":"In pneumonia, antibiotics are used:","o":["In every case","Except in viral infection","Only in hospital-acquired pneumonia","Only when there is fever"],"a":1,"why":"Antibiotics are used except in viral infection."},{"lec":8,"s":5,"q":"The airflow obstruction in bronchial asthma is described as:","o":["Fixed and progressive","Widespread but variable, and usually reversible either spontaneously or with treatment","Limited to one lobe","Caused by destruction of the alveoli"],"a":1,"why":"The obstruction is widespread but variable and usually reversible spontaneously or with treatment."},{"lec":8,"s":9,"q":"Non-allergic (intrinsic) asthma is associated with:","o":["Pollen, dust, spores and animal dander","Upper respiratory infection, emotional upsets and exercise","Only food allergy","Only occupational dusts"],"a":1,"why":"Non-allergic asthma is associated with upper respiratory infection, emotional upsets and exercise."},{"lec":8,"s":11,"q":"Leukotrienes released in asthma cause:","o":["Increased mucus production","Airway muscle constriction","Mast cell destruction","Alveolar collapse"],"a":1,"why":"Leukotrienes cause airway muscle constriction; histamine increases mucus production."},{"lec":8,"s":16,"q":"Which of the following is listed as a complication of asthma?","o":["Spontaneous pneumothorax","Liver failure","Renal failure","Peptic ulcer"],"a":0,"why":"Spontaneous pneumothorax is a complication of asthma, along with atelectasis and pneumonia."},{"lec":8,"s":21,"q":"After inhaling from a metered-dose inhaler, the patient should hold the breath:","o":["For 1 second","While counting slowly to 5","While counting slowly to 10","For 30 seconds"],"a":2,"why":"The breath is held while counting slowly to 10."},{"lec":9,"s":5,"q":"Ischemic heart disease is characterized by:","o":["Reduced blood flow and oxygen delivery to the heart muscle due to narrowing or blockage of the coronary arteries","Inflammation of the heart valves","An abnormal heart rhythm without structural disease","Failure of the right ventricle due to lung disease"],"a":0,"why":"Ischemic heart disease is reduced blood flow and oxygen delivery to the myocardium from narrowed or blocked coronary arteries."},{"lec":9,"s":6,"q":"Which of the following is a non-modifiable risk factor for ischemic heart disease?","o":["Hypertension","Smoking","Family history","Diabetes"],"a":2,"why":"Family history is non-modifiable; hypertension, smoking and diabetes are modifiable."},{"lec":9,"s":9,"q":"Stable angina is usually caused by atherosclerosis with an occlusion of about:","o":["30%","50%","70%","95%"],"a":2,"why":"Stable angina is usually caused by atherosclerosis with about 70% occlusion."},{"lec":9,"s":11,"q":"Variant angina characteristically occurs:","o":["With exertion","At rest, unrelated to physical activity","Only after meals","Only during sleep with fever"],"a":1,"why":"Variant angina occurs at rest, unrelated to activity, and may be triggered by cocaine, alcohol and smoking."},{"lec":9,"s":12,"q":"Silent ischemia is:","o":["Chest pain that wakes the patient at night","Reduced blood flow and oxygen delivery to the heart muscle without any symptoms","Angina that is always relieved by nitroglycerin","A normal ECG during chest pain"],"a":1,"why":"Silent ischemia is reduced blood flow and oxygen delivery to the heart muscle without symptoms."},{"lec":9,"s":18,"q":"An atherectomy is performed to:","o":["Remove the plaque from the artery","Bypass the blocked artery with a vein","Widen a narrowed heart valve","Insert a pacemaker"],"a":0,"why":"Atherectomy removes the plaque from the artery."},{"lec":9,"s":25,"q":"Myocardial infarction is defined as:","o":["Temporary chest pain relieved by rest","Irreversible myocardial damage or death due to sudden complete blockage of a coronary artery","Inflammation of the pericardium","A reversible spasm of a coronary artery"],"a":1,"why":"MI is irreversible myocardial damage or death from sudden complete blockage of a coronary artery, causing lack of oxygen and nutrients."},{"lec":9,"s":29,"q":"MI chest pain typically lasts:","o":["Less than 5 minutes","5 to 10 minutes","More than 15 to 20 minutes","A few seconds"],"a":2,"why":"MI chest pain typically lasts more than 15 to 20 minutes."},{"lec":9,"s":32,"q":"In the immediate treatment of MI, oxygen is given by nasal cannula at:","o":["1 to 2 L/min","2 to 4 L/min","6 to 8 L/min","10 to 15 L/min"],"a":1,"why":"Oxygen is given by nasal cannula at 2 to 4 L/min."},{"lec":10,"s":4,"q":"Hypertension is defined as a chronic condition with a blood pressure of:","o":["Systolic 120 mmHg or higher and/or diastolic 70 mmHg or higher","Systolic 130 mmHg or higher and/or diastolic 80 mmHg or higher","Systolic 140 mmHg or higher and/or diastolic 100 mmHg or higher","Systolic 160 mmHg or higher and/or diastolic 100 mmHg or higher"],"a":1,"why":"Hypertension is systolic 130 mmHg or higher and/or diastolic 80 mmHg or higher."},{"lec":10,"s":6,"q":"Isolated systolic hypertension is defined as:","o":["A systolic pressure of 140 mmHg or more with a normal diastolic pressure","A diastolic pressure of 90 mmHg or more with a normal systolic pressure","Both systolic and diastolic pressures raised equally","A normal blood pressure with a raised pulse"],"a":0,"why":"Isolated systolic hypertension is systolic 140 mmHg or more with a normal diastolic pressure, mainly in elderly people."},{"lec":10,"s":8,"q":"Stage 2 hypertension is classified as:","o":["Systolic 130 to 139 mmHg or diastolic 80 to 89 mmHg","Systolic 140 mmHg or more or diastolic 90 mmHg or more","Systolic 120 to 129 mmHg with diastolic below 80 mmHg","Systolic 180 mmHg or more with diastolic 120 mmHg or more"],"a":1,"why":"Stage 2 is systolic 140 mmHg or more or diastolic 90 mmHg or more."},{"lec":10,"s":14,"q":"Hypertension is called the silent killer because:","o":["It causes sudden death without any warning","It has no signs or symptoms other than elevated blood pressure readings","It is always painless but visible on the skin","Patients hide their diagnosis"],"a":1,"why":"It has no signs or symptoms other than elevated readings; symptoms come from long-term effects on target organs."},{"lec":10,"s":18,"q":"The goal of hypertension treatment for most adults, including those with diabetes or chronic kidney disease, is a blood pressure of:","o":["Less than 150/90 mmHg","Less than 140/90 mmHg","Less than 130/80 mmHg, if tolerated","Less than 120/70 mmHg in every patient"],"a":2,"why":"The goal is less than 130/80 mmHg if tolerated."},{"lec":10,"s":24,"q":"The DASH eating plan recommends:","o":["More red meat and fewer vegetables","More fruits, vegetables, low-fat dairy, whole grains, fish, poultry and nuts, and fewer sweets, sugary drinks and red meats","A high-protein diet with added salt","Only one large meal a day"],"a":1,"why":"DASH recommends more fruits, vegetables, low-fat dairy, whole grains, fish, poultry and nuts and fewer sweets, sugary drinks and red meats."},{"lec":10,"s":34,"q":"Mean arterial pressure (MAP) is calculated as:","o":["SBP + 1/3 pulse pressure","DBP + 1/3 pulse pressure (SBP - DBP)","(SBP + DBP) / 3","SBP - DBP"],"a":1,"why":"MAP = DBP + 1/3 pulse pressure, where pulse pressure is SBP - DBP."},{"lec":10,"s":37,"q":"Severe hypertension (previously called hypertensive urgency) is:","o":["A severe elevation in blood pressure with acute target-organ damage","A severe elevation in blood pressure without evidence of acute target-organ damage","A mild rise in blood pressure after exercise","A fall in blood pressure with fainting"],"a":1,"why":"Severe hypertension is a severe elevation without acute target-organ damage; it may come with headache, nosebleeds or anxiety."},{"lec":11,"s":5,"q":"Heart failure is a clinical syndrome resulting from structural or functional cardiac disorders that impair the ability of the ventricles to:","o":["Fill (diastolic dysfunction) or eject blood (systolic dysfunction)","Conduct electrical impulses","Open the heart valves","Produce red blood cells"],"a":0,"why":"Heart failure impairs the ability of the ventricles to fill (diastolic dysfunction) or eject blood (systolic dysfunction)."},{"lec":11,"s":6,"q":"Heart failure is defined as:","o":["Inflammation of the heart muscle","The inability of the heart to pump sufficient blood to meet the body's metabolic needs","A narrowing of the coronary arteries","An abnormal heart rhythm"],"a":1,"why":"Heart failure is the inability of the heart to pump sufficient blood to meet the body's metabolic needs."},{"lec":11,"s":8,"q":"Which of the following is associated with high-output heart failure?","o":["Severe systemic hypertension","Hyperthyroidism","Myocardial infarction","Valvular stenosis"],"a":1,"why":"Hyperthyroidism is associated with high-output heart failure; severe systemic hypertension is not."},{"lec":11,"s":10,"q":"Systolic heart failure means:","o":["Decreased filling","Decreased contractility","Increased contractility","Normal contractility with high output"],"a":1,"why":"Systolic heart failure means decreased contractility; diastolic heart failure means decreased filling."},{"lec":11,"s":12,"q":"In NYHA Class III heart failure:","o":["Ordinary activity causes no limitation","The patient is comfortable at rest but ordinary activity causes symptoms","Less than ordinary activity causes fatigue, palpitation or dyspnea","The patient has symptoms of cardiac insufficiency at rest"],"a":2,"why":"In Class III, less than ordinary activity causes fatigue, palpitation or dyspnea."},{"lec":11,"s":16,"q":"A cough with pink frothy sputum in heart failure indicates:","o":["Left-sided heart failure","Right-sided heart failure","A respiratory infection only","Pulmonary embolism"],"a":0,"why":"A cough with pink frothy sputum indicates left-sided heart failure."},{"lec":11,"s":18,"q":"Jugular vein distension is a sign of:","o":["Left-sided heart failure","Right-sided heart failure","Aortic stenosis","Pericarditis"],"a":1,"why":"JVD is a sign of right-sided heart failure, with edema, hepatomegaly and ascites."},{"lec":11,"s":25,"q":"Digoxin (Lanoxin) is a positive inotropic agent that:","o":["Increases the force of myocardial contraction and slows the heart rate","Dilates the systemic arteries","Removes excess extracellular fluid","Blocks the effects of aldosterone"],"a":0,"why":"Digoxin increases the force of myocardial contraction and slows the heart rate."},{"lec":11,"s":26,"q":"Before administering digitalis, the nurse must assess:","o":["The radial pulse for 15 seconds","The apical heart rate","Blood glucose","Urine output"],"a":1,"why":"The nurse must assess the apical heart rate before giving digitalis; it is withheld when the rate is 60 or less or the rhythm changes."},{"lec":11,"s":38,"q":"Pulmonary edema in heart failure is characterized by:","o":["Severe dyspnea, crackles and pink frothy sputum","A dry cough with no other signs","Wheezing that clears with rest","Slow, deep breathing"],"a":0,"why":"Pulmonary edema gives severe dyspnea, crackles and pink frothy sputum."}];
+const LEC = {"1": "Preoperative Care", "2": "Intra-operative and Postoperative Care", "3": "Postoperative Complications", "4": "Gastrointestinal Tract Disorders", "5": "Liver Cirrhosis", "6": "Chronic Obstructive Pulmonary Disease (COPD)", "7": "Pneumonia", "8": "Bronchial Asthma", "9": "Ischemic Heart Disease", "10": "Hypertension", "11": "Heart Failure"};
+const TOTAL = DATA.length;
+const LIMIT = 100 * 60; /* seconds */
+const KEY = 'msmock1';
+
+/* ---------- theme ---------- */
+(function(){
+  var btn=document.getElementById('themeBtn'), ico=document.getElementById('themeIco'), lbl=document.getElementById('themeLbl');
+  function sync(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    ico.textContent = dark ? '☀️' : '🌙';
+    lbl.textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  btn.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+    try{localStorage.setItem('msqbank2-theme', dark?'light':'dark');}catch(e){}
+    sync();
+  });
+  sync();
+})();
+
+/* ---------- state ---------- */
+var ans = new Array(TOTAL).fill(null);
+var cur = 0;
+var left = LIMIT;
+var timer = null;
+var running = false;
+var finished = false;
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- start screen ---------- */
+(function(){
+  var counts = {};
+  DATA.forEach(function(q){ counts[q.lec]=(counts[q.lec]||0)+1; });
+  var html='';
+  Object.keys(LEC).forEach(function(k){
+    var n=counts[k]||0;
+    html += '<div class="lecRow"><span class="lecName">'+k+'. '+LEC[k]+'</span><span class="lecN">'+n+'</span></div>';
+  });
+  $('lecList').innerHTML = html;
+})();
+
+$('startBtn').addEventListener('click', startExam);
+
+function startExam(){
+  $('start').style.display='none';
+  $('result').style.display='none';
+  $('exam').style.display='block';
+  $('clockWrap').style.display='';
+  $('progWrap').style.display='';
+  ans = new Array(TOTAL).fill(null);
+  cur = 0;
+  left = LIMIT;
+  finished = false;
+  running = true;
+  buildGrid();
+  render();
+  updateClock();
+  clearInterval(timer);
+  timer = setInterval(tick, 1000);
+  window.scrollTo(0,0);
+}
+
+function tick(){
+  if(!running) return;
+  left--;
+  updateClock();
+  if(left<=0){ submit(true); }
+}
+
+function fmt(sec){
+  if(sec<0) sec=0;
+  var m=Math.floor(sec/60), s=sec%60;
+  return m+':'+(s<10?'0':'')+s;
+}
+
+function updateClock(){
+  var el=$('clock');
+  el.textContent = fmt(left);
+  $('clockWrap').classList.toggle('low', left<=300);
+}
+
+/* ---------- question rendering ---------- */
+function render(){
+  var q = DATA[cur];
+  $('pos').textContent = 'Question '+(cur+1)+' of '+TOTAL;
+  $('lecTag').textContent = q.lec+'. '+LEC[q.lec];
+  $('qt').textContent = (cur+1)+'. '+q.q;
+  var letters=['A','B','C','D'];
+  var html='';
+  for(var i=0;i<4;i++){
+    var sel = ans[cur]===i ? ' sel' : '';
+    html += '<button class="opt'+sel+'" type="button" data-i="'+i+'"><span class="k">'+letters[i]+'</span><span class="ot">'+esc(q.o[i])+'</span></button>';
+  }
+  $('opts').innerHTML = html;
+  Array.prototype.forEach.call($('opts').querySelectorAll('.opt'), function(b){
+    b.addEventListener('click', function(){ pick(parseInt(b.getAttribute('data-i'),10)); });
+  });
+  $('prevBtn').disabled = cur===0;
+  $('nextBtn').disabled = cur===TOTAL-1;
+  updateProgress();
+  markGrid();
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function pick(i){
+  if(finished) return;
+  ans[cur] = (ans[cur]===i) ? null : i;
+  render();
+}
+
+function updateProgress(){
+  var n = ans.filter(function(a){ return a!==null; }).length;
+  $('cAns').textContent = n;
+}
+
+$('prevBtn').addEventListener('click', function(){ if(cur>0){ cur--; render(); window.scrollTo(0,0); } });
+$('nextBtn').addEventListener('click', function(){ if(cur<TOTAL-1){ cur++; render(); window.scrollTo(0,0); } });
+
+/* ---------- question grid ---------- */
+function buildGrid(){
+  var html='';
+  for(var i=0;i<TOTAL;i++){
+    html += '<button class="cell" type="button" data-i="'+i+'">'+(i+1)+'</button>';
+  }
+  $('grid').innerHTML = html;
+  Array.prototype.forEach.call($('grid').querySelectorAll('.cell'), function(b){
+    b.addEventListener('click', function(){
+      cur = parseInt(b.getAttribute('data-i'),10);
+      render();
+      window.scrollTo(0,0);
+      $('grid').classList.remove('open');
+      $('gridBtn').textContent = 'Jump to a question ▾';
+    });
+  });
+}
+
+function markGrid(){
+  Array.prototype.forEach.call($('grid').querySelectorAll('.cell'), function(b){
+    var i = parseInt(b.getAttribute('data-i'),10);
+    b.classList.toggle('done', ans[i]!==null);
+    b.classList.toggle('now', i===cur);
+  });
+}
+
+$('gridBtn').addEventListener('click', function(){
+  var g=$('grid');
+  g.classList.toggle('open');
+  this.textContent = g.classList.contains('open') ? 'Hide the question list ▴' : 'Jump to a question ▾';
+});
+
+/* ---------- submit and result ---------- */
+$('submitBtn').addEventListener('click', function(){ submit(false); });
+
+function submit(auto){
+  if(finished) return;
+  var unanswered = ans.filter(function(a){ return a===null; }).length;
+  if(!auto){
+    var msg = unanswered>0
+      ? 'You still have '+unanswered+' question'+(unanswered===1?'':'s')+' without an answer. They will be marked wrong. Submit now?'
+      : 'Submit the exam and see your score?';
+    if(!confirm(msg)) return;
+  }
+  finished = true;
+  running = false;
+  clearInterval(timer);
+  showResult(auto);
+}
+
+function showResult(auto){
+  var right=0;
+  var byLec={};
+  DATA.forEach(function(q,i){
+    if(!byLec[q.lec]) byLec[q.lec]={ok:0,tot:0};
+    byLec[q.lec].tot++;
+    if(ans[i]===q.a){ right++; byLec[q.lec].ok++; }
+  });
+  var pct = Math.round(right*100/TOTAL);
+  $('fScore').textContent = right+' / '+TOTAL+'  ·  '+pct+'%';
+  var msg;
+  if(pct>=85) msg='Excellent. That is exam level.';
+  else if(pct>=70) msg='Good. Look at the missed questions below, then take it again.';
+  else if(pct>=50) msg='Passable. The missed questions below show what to read again.';
+  else msg='Weak. Go back over the lectures, then take the exam again.';
+  if(auto) msg = 'The time ran out, so the exam was submitted automatically. '+msg;
+  $('fMsg').textContent = msg;
+
+  var h='';
+  Object.keys(LEC).forEach(function(k){
+    var r=byLec[k]; if(!r) return;
+    var p=Math.round(r.ok*100/r.tot);
+    h+='<div class="lecRow"><span class="lecName">'+k+'. '+LEC[k]+'</span><span class="lecN">'+r.ok+' / '+r.tot+' <em>('+p+'%)</em></span></div>';
+  });
+  $('byLec').innerHTML = h;
+
+  var letters=['A','B','C','D'];
+  var rev='';
+  var missed=0;
+  DATA.forEach(function(q,i){
+    if(ans[i]===q.a) return;
+    missed++;
+    var yours = ans[i]===null ? 'Not answered' : letters[ans[i]]+'. '+esc(q.o[ans[i]]);
+    rev += '<div class="q rev">'
+      + '<div class="lecTag">'+q.lec+'. '+LEC[q.lec]+' · question '+(i+1)+'</div>'
+      + '<div class="qt">'+esc(q.q)+'</div>'
+      + '<div class="yours"><b>Your answer:</b> '+yours+'</div>'
+      + '<div class="correct"><b>Correct answer:</b> '+letters[q.a]+'. '+esc(q.o[q.a])+'</div>'
+      + '<div class="why"><span class="whyTxt">'+esc(q.why)+'</span> <span class="slide">Slide '+q.s+'</span></div>'
+      + '</div>';
+  });
+  if(missed===0){
+    $('revH').textContent = 'Review';
+    $('revNote').textContent = 'Nothing to review: every question is correct.';
+    $('review').innerHTML='';
+  }else{
+    $('revH').textContent = 'Review: the '+missed+' question'+(missed===1?'':'s')+' you missed';
+    $('revNote').textContent = 'Each one shows your answer, the correct answer, why it is correct, and the slide it comes from.';
+    $('review').innerHTML = rev;
+  }
+
+  $('exam').style.display='none';
+  $('clockWrap').style.display='none';
+  $('progWrap').style.display='none';
+  $('result').style.display='block';
+  window.scrollTo(0,0);
+}
+
+$('retakeBtn').addEventListener('click', function(){ startExam(); });
+$('topBtn').addEventListener('click', function(){ window.scrollTo(0,0); });
+</script>
+</body>
+</html>
