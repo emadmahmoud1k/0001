@@ -1043,24 +1043,25 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 .sw-body{padding:18px;overflow-y:auto;background:#F6F2E8}
 .sw-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:rgba(212,167,44,.16);border:1px solid rgba(212,167,44,.38);color:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:right}
 .sw-entry:hover{background:rgba(212,167,44,.26)}
-/* ===== sticky notes: one-page sheet look (test on Communication lecture 1) ===== */
-.sn-sheet{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;direction:ltr}
-@media(min-width:760px){.sn-sheet{grid-template-columns:1fr 1fr}}
-.sn-sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#0F6B5C;color:#fff;font-weight:800;font-size:15px;margin-bottom:12px;direction:ltr}
-.sn-sheet-top span{font-weight:600;font-size:11px;opacity:.9}
-.sn-sec{background:#fff;border:1px solid #E3DACA;border-radius:12px;overflow:hidden}
-.sn-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-weight:800;font-size:14px;color:#181410;border-bottom:1px solid rgba(0,0,0,.07);direction:ltr}
-.sn-sec-n{font-weight:800;font-size:12px;color:#6B6355;margin-right:6px}
-.sn-badge{font-size:9px;letter-spacing:.06em;font-weight:800;color:#4A4238;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.12);border-radius:6px;padding:2px 6px;white-space:nowrap;flex:0 0 auto}
-.sn-sec-b{padding:10px 12px;font-size:13px;line-height:1.55;color:#241E14;text-align:left}
+/* ===== sticky notes: compressed sheet (test on Communication lecture 1) ===== */
+.sn-sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;direction:ltr}
+@media(min-width:760px){.sn-sheet{grid-template-columns:repeat(3,1fr);gap:8px}}
+.sn-sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#0F6B5C;color:#fff;font-weight:800;font-size:13px;margin-bottom:8px;direction:ltr}
+.sn-sheet-top span{font-weight:600;font-size:10px;opacity:.9}
+.sn-sec{background:#fff;border:1px solid #E3DACA;border-radius:10px;overflow:hidden}
+.sn-sec-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;font-weight:800;font-size:11.5px;line-height:1.25;color:#181410;border-bottom:1px solid rgba(0,0,0,.07);direction:ltr}
+.sn-sec-n{font-weight:800;font-size:10px;color:#6B6355;margin-right:4px}
+.sn-badge{font-size:7.5px;letter-spacing:.04em;font-weight:800;color:#4A4238;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.12);border-radius:5px;padding:1px 4px;white-space:nowrap;flex:0 0 auto}
+.sn-sec-b{padding:5px 7px;font-size:11px;line-height:1.35;color:#241E14;text-align:left}
 .sn-sec-b ul{margin:0;padding:0;list-style:none}
-.sn-sec-b li{position:relative;padding-left:12px;margin:0 0 6px}
+.sn-sec-b li{position:relative;padding-left:9px;margin:0 0 2px}
 .sn-sec-b li:before{content:'\2022';position:absolute;left:0;color:#8A7A4A;font-weight:800}
 .sn-sec-b li:last-child{margin-bottom:0}
 .sn-sec-b b{color:#141009}
 .sn-sec-b[dir=rtl]{text-align:right}
-.sn-sec-b[dir=rtl] li{padding-left:0;padding-right:12px}
+.sn-sec-b[dir=rtl] li{padding-left:0;padding-right:9px}
 .sn-sec-b[dir=rtl] li:before{left:auto;right:0}
+@media(min-width:760px){.sn-sec-b{font-size:11.5px;padding:6px 8px}.sn-sec-h{font-size:12px;padding:5px 8px}}
 </style>
 <style id="sn-special-css">
 /* ---- طابع خاص لبورد واحد (تجربة) ---- */
