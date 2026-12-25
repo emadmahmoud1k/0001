@@ -1043,6 +1043,24 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 .sw-body{padding:18px;overflow-y:auto;background:#F6F2E8}
 .sw-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:rgba(212,167,44,.16);border:1px solid rgba(212,167,44,.38);color:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:right}
 .sw-entry:hover{background:rgba(212,167,44,.26)}
+/* ===== sticky notes: one-page sheet look (test on Communication lecture 1) ===== */
+.sn-sheet{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;direction:ltr}
+@media(min-width:760px){.sn-sheet{grid-template-columns:1fr 1fr}}
+.sn-sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#0F6B5C;color:#fff;font-weight:800;font-size:15px;margin-bottom:12px;direction:ltr}
+.sn-sheet-top span{font-weight:600;font-size:11px;opacity:.9}
+.sn-sec{background:#fff;border:1px solid #E3DACA;border-radius:12px;overflow:hidden}
+.sn-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-weight:800;font-size:14px;color:#181410;border-bottom:1px solid rgba(0,0,0,.07);direction:ltr}
+.sn-sec-n{font-weight:800;font-size:12px;color:#6B6355;margin-right:6px}
+.sn-badge{font-size:9px;letter-spacing:.06em;font-weight:800;color:#4A4238;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.12);border-radius:6px;padding:2px 6px;white-space:nowrap;flex:0 0 auto}
+.sn-sec-b{padding:10px 12px;font-size:13px;line-height:1.55;color:#241E14;text-align:left}
+.sn-sec-b ul{margin:0;padding:0;list-style:none}
+.sn-sec-b li{position:relative;padding-left:12px;margin:0 0 6px}
+.sn-sec-b li:before{content:'\2022';position:absolute;left:0;color:#8A7A4A;font-weight:800}
+.sn-sec-b li:last-child{margin-bottom:0}
+.sn-sec-b b{color:#141009}
+.sn-sec-b[dir=rtl]{text-align:right}
+.sn-sec-b[dir=rtl] li{padding-left:0;padding-right:12px}
+.sn-sec-b[dir=rtl] li:before{left:auto;right:0}
 </style>
 <style id="sn-special-css">
 /* ---- طابع خاص لبورد واحد (تجربة) ---- */
@@ -5784,9 +5802,46 @@ function snSyncLangBtn(){
   const b = document.getElementById('stickyLangBtn');
   if (b) b.textContent = (stickyLang === 'ar') ? '🌐 English' : '🌐 عربي';
 }
+/* ===== sticky notes as one-page sections: numbered blocks in two columns + small badges ===== */
+var SN_SHEET_LECTURES = { lmxaoz0jn1: ['CORE','PARTS','FEEDBACK','TYPES','VERBAL','WHY','LOOK','BODY','SPACE','VOICE','LINK','SUCCESS','BENEFITS','NURSING','SKILLS','TAKEAWAY'] };
+function snSheetHtml(l, bare){
+  const notes = stickyNotesFor(l);
+  if (!notes.length) return '';
+  const wantAr = (stickyLang === 'ar');
+  const badges = SN_SHEET_LECTURES[l.id] || [];
+  const secs = notes.map(function(n, i){
+    const hasAr = !!(wantAr && n.ar && n.ar.length);
+    const lines = hasAr ? n.ar : (n.items || []);
+    const head = hasAr ? (n.h_ar || n.h || '') : (n.h || '');
+    const tint = n.bg || '#FDF3C7';
+    const badge = badges[i] || '';
+    return '<section class="sn-sec">'
+      + '<div class="sn-sec-h" style="background:' + tint + '">'
+      + '<div><span class="sn-sec-n">' + (i + 1) + '.</span>' + esc(head) + '</div>'
+      + (badge ? '<span class="sn-badge">' + badge + '</span>' : '')
+      + '</div>'
+      + '<div class="sn-sec-b" dir="' + (hasAr ? 'rtl' : 'ltr') + '"><ul>'
+      + lines.map(function(x){ return '<li>' + x + '</li>'; }).join('')
+      + '</ul></div></section>';
+  }).join('');
+  const g = (getData().groups || []).find(function(x){ return x.id === l.groupId; });
+  const top = '<div class="sn-sheet-top"><div>' + esc(l.title) + '</div><span>' + esc(g ? g.name : '') + ' · ' + notes.length + ' sections</span></div>';
+  const form = (isOwner && bare) ? ('<div class="mt-3">'
+    + '<div class="flex gap-2">'
+    + '<input id="snI-' + l.id + '" maxlength="4" placeholder="📌" class="w-14 px-2 py-2 rounded-xl text-sm text-center">'
+    + '<input id="snT-' + l.id + '" placeholder="عنوان النوتة" class="flex-1 px-3 py-2 rounded-xl text-sm">'
+    + '</div>'
+    + '<textarea id="snB-' + l.id + '" rows="2" placeholder="النقط، كل سطر نقطة" class="px-3 py-2 rounded-xl text-sm w-full mt-2"></textarea>'
+    + '<button onclick="addStickyNote(\'' + l.id + '\')" class="py-2 rounded-xl bg-amber-500/20 text-amber-200 text-sm font-bold w-full mt-2">+ ضيف نوتة</button>'
+    + '</div>') : '';
+  const html = top + '<div class="sn-sheet">' + secs + '</div>' + form;
+  if (bare) return html;
+  return '<div class="mb-4">' + html + '</div>';
+}
 function stickyBoardHtml(l, bare){
   const notes = stickyNotesFor(l);
   if (!notes.length) return '';
+  if (SN_SHEET_LECTURES[l.id]) return snSheetHtml(l, bare);
   const wantAr = (stickyLang === 'ar');
   const special = snIsSpecial(l);
   const cards = notes.map(function(n, i){
