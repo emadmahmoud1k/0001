@@ -555,6 +555,14 @@ html[data-theme="dark"] .qz-again{background:rgba(255,255,255,.10)!important;col
   /* شاشة قفل الموقع (catalog/site) */
   #closedScreen { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; background: #000; }
   #closedScreen.hidden { display: none !important; }
+  /* شريط حالة الحفظ: بيظهر على الصفحة نفسها وقت أي تعديل */
+  #savePill { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 2147483001;
+    padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; line-height: 1.6;
+    max-width: 92vw; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.35); pointer-events: none; }
+  #savePill.hidden { display: none !important; }
+  #savePill.ok { background: #12855b; color: #fff; }
+  #savePill.err { background: #b3261e; color: #fff; }
+  #savePill.busy { background: #26231f; color: #EDE7DB; border: 1px solid rgba(212,167,44,.45); }
   .closed-card { max-width: 420px; width: 100%; text-align: center; background: #1c1a17; border: 1px solid rgba(212,167,44,.35); border-radius: 22px; padding: 32px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
   .closed-ico { font-size: 40px; line-height: 1; margin-bottom: 14px; }
   .closed-title { color: #F2E8D5; font-weight: 800; font-size: 22px; margin: 0 0 10px; }
@@ -7372,10 +7380,22 @@ const ERR = {
 };
 function errText(e){ return ERR[e && e.code] || ('حصلت مشكلة: ' + ((e && e.code) || 'غير معروفة')); }
 function st(msg, kind){ if (window.accStatus) window.accStatus(msg, kind); }
+/* حالة الحفظ لازم تبان على الصفحة، مش جوه بوب أب الحساب بس */
+let savePillTimer = null;
+function savePill(msg, kind){
+  const el = document.getElementById('savePill');
+  if (!el) return;
+  if (!msg || msg === '—') { el.className = 'hidden'; return; }
+  el.textContent = msg;
+  el.className = (kind === 'err') ? 'err' : (kind === 'ok' ? 'ok' : 'busy');
+  clearTimeout(savePillTimer);
+  savePillTimer = setTimeout(function(){ el.className = 'hidden'; }, kind === 'err' ? 9000 : 3200);
+}
 function syncTxt(msg, kind){
   const t = document.getElementById('syncTxt');
   if (t) t.textContent = msg || '';
   st(msg, kind);
+  try { savePill(msg, kind); } catch (e) {}
 }
 
 let app, auth, db;
@@ -7676,6 +7696,7 @@ function push(){
       return;
     }
     if (pushBusy) { if (Date.now() - pushBusySince < 30000) { pushAgain = true; return; } }
+    try { savePill('بيتحفظ...', 'busy'); } catch (e) {}
     pushBusy = true; pushBusySince = Date.now();
     let pushDoneOnce = false;
     const pushDone = function(){
@@ -7692,12 +7713,12 @@ function push(){
     lastPushed = at;
     const pushMine = setDoc(uref, { data: JSON.stringify(mine), updatedAt: at });
     let pushCat = Promise.resolve();
-    let catBlocked = false;
+    /* لو أجزاء المحتوى (الكويزات/الملخصات/الترجمة) مش متحمّلة، بنحفظ تعديله برضه:
+       الدمج بياخد الأجزاء من نسخة السيرفر، فمفيش خطر إن حاجة تتمسح. قبل كده كان الحفظ بيتقفل خالص. */
     if (isOwner && cref && !shardsOk) {
-      catBlocked = true;
-      syncTxt('مش هينفع نحفظ دلوقتي: المحتوى مش اتحمل كامل، جرّب تعمل تحديث للصفحة.', 'err');
+      try { savePill('المحتوى مش متحمّل كامل — بنحفظ تعديلك. اعمل تحديث للصفحة لو حصل حاجة غريبة.', 'err'); } catch (e) {}
     }
-    if (isOwner && cref && shardsOk) {
+    if (isOwner && cref) {
       const curCat = catOf(cur);
       const sig = CAT_KEYS.map(function(k){
         let body = '';
@@ -7712,9 +7733,8 @@ function push(){
           const r = meta ? parseDoc(meta) : null;
           if (!(meta && meta.schema >= 2 && r)) throw new Error('محتوى الموقع مش مقروء دلوقتي');
           const freshAt = meta.updatedAt || 0;
-          if (freshAt && syncCatAt && freshAt !== syncCatAt) {
-            const e = new Error('stale'); e.code = 'stale'; throw e;
-          }
+          /* لو حد تاني عدّل المحتوى بعد ما الصفحة دي فتحت، بنكمّل عادي:
+             الدمج تحت بيحط تعديله فوق نسخة السيرفر الجديدة. قبل كده كان الحفظ بيتلغى كله. */
           /* السيرفر زي آخر مزامنة للجهاز ده: مش محتاجين ننزّل كل الأجزاء تاني */
           const baseNow = syncBaseOf();
           if (baseNow && syncCatAt && freshAt === syncCatAt) {
@@ -7726,9 +7746,6 @@ function push(){
             };
           }
           return loadShards(meta, r, true).then(function(full){
-            if (lastShardAt && syncCatAt && lastShardAt > syncCatAt) {
-              const e = new Error('stale'); e.code = 'stale'; throw e;
-            }
             return {
               core: r,
               quizzes: full.quizzes || [],
@@ -7792,7 +7809,6 @@ function push(){
       });
     };
     withDeadline(Promise.all([pushMine, pushCat]), 60000).then(function(){
-      if (catBlocked) { pushDone(); return; }
       syncTxt('اتحفظ ✓', 'ok');
       pushDone();
     }).catch(function(e){
@@ -8448,6 +8464,7 @@ function annFingerprint(t) {
 
 <!-- شاشة القفل: شاشة سودا فاضية بدون أي رسالة، بتظهر لما الموقع يبقى مقفول على حساب مش مسموح -->
 <div id="closedScreen" dir="rtl" aria-hidden="true" class="hidden"></div>
+<div id="savePill" dir="rtl" class="hidden" role="status" aria-live="polite"></div>
 <script>
 function shApplyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
