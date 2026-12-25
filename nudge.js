@@ -1,5 +1,6 @@
 (function(){
-  var LINES = [
+  /* الستة الأساسيين: بيفضلوا هنا كنسخة احتياطية لو السيرفر مش راضي يرد */
+  var FALLBACK = [
     'المحاضرة مش هتذاكر نفسها. للأسف.',
     '٥ دقايق راحة؟ آخر مرة قلت كدا وقعدت ساعة.',
     'فاتح الموقع يعني ناوي تذاكر... ولا بس بتتمنى؟',
@@ -7,8 +8,30 @@
     'الامتحان مش هيأجل عشانك.',
     'اللي ذاكر النهاردة هيرتاح بكرة. اللي لأ... ربنا يعينه.'
   ];
-  var HOUR = 60 * 60 * 1000, VISIBLE_MS = 12000;
+  var DOC = 'https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/nudge';
+  var CAP = 30, HOUR = 60 * 60 * 1000, VISIBLE_MS = 12000;
+  var LINES = FALLBACK.slice();
   var queue = [], last = -1, box = null, hideT = null, loopT = null;
+
+  function loadLines(){
+    try {
+      fetch(DOC + '?cb=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        var vals = (d && d.fields && d.fields.lines && d.fields.lines.arrayValue && d.fields.lines.arrayValue.values) || [];
+        var arr = vals.map(function(v){
+          var f = (v && v.mapValue && v.mapValue.fields) || {};
+          return {
+            text: (f.text && f.text.stringValue) || '',
+            at: parseInt((f.at && f.at.integerValue) || '0', 10) || 0
+          };
+        }).filter(function(x){ return x.text; });
+        if(!arr.length) return;
+        arr.sort(function(a, b){ return a.at - b.at; });
+        if(arr.length > CAP) arr = arr.slice(arr.length - CAP);
+        LINES = arr.map(function(x){ return x.text; });
+        queue = [];
+      }).catch(function(){});
+    } catch (e) {}
+  }
 
   function nextLine(){
     if(!queue.length){
@@ -65,7 +88,7 @@
     clearTimeout(loopT);
     loopT = setTimeout(function(){ showNudge(); loop(); }, HOUR);
   }
-  function start(){ if(!loopT) loop(); }
+  function start(){ loadLines(); if(!loopT) loop(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
