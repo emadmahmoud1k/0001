@@ -7389,6 +7389,8 @@ function savePill(msg, kind){
   el.textContent = msg;
   el.className = (kind === 'err') ? 'err' : (kind === 'ok' ? 'ok' : 'busy');
   clearTimeout(savePillTimer);
+  /* شريط «بيتحفظ...» بيفضل ظاهر لحد ما نتيجة الحفظ تيجي، عشان الحفظ البطيء ما يبانش كأنه مفيش حاجة */
+  if (kind === 'busy') return;
   savePillTimer = setTimeout(function(){ el.className = 'hidden'; }, kind === 'err' ? 9000 : 3200);
 }
 function syncTxt(msg, kind){
