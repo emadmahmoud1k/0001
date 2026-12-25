@@ -5598,6 +5598,13 @@ function mmAllowed(l){
   }
   return true;
 }
+/* هل المحاضرة دي ليها ملخص محفوظ؟ بيحدد إذا كان سطر الملخص يظهر في كارت المحاضرة */
+function lectureHasSummary(id){
+  try {
+    const arr = sumRecordsOf(id) || [];
+    return arr.some(function(x){ return x && x.text; });
+  } catch (e) { return false; }
+}
 function openSummary(lectureId){
   loadSheets();
   sumMode = 'sheet';
@@ -5959,6 +5966,7 @@ function openLectureNow(id){
       </button>` : ''}
       ${l.desc ? '<p class="text-white/70 mb-4 pt">' + esc(l.desc) + '</p>' : ''}
       ${stickyNotesFor(l).length ? `<button type="button" onclick="openSticky('${l.id}')" class="sw-entry mb-4"><span>🧩 ستيكي نوتس — بورد المحاضرة</span><span class="text-xs" style="opacity:.75">${stickyNotesFor(l).length} نوتة · افتح ↗</span></button>` : ''}
+      ${lectureHasSummary(l.id) ? `<button type="button" onclick="openSummary('${l.id}')" class="sw-entry mb-4"><span>📝 الملخص — ملخص المحاضرة</span><span class="text-xs" style="opacity:.75">افتح ↗</span></button>` : ''}
       ${l.videoUrl ? `
         <div class="mb-4">
           <h4 class="font-bold mb-2">🎥 الفيديو</h4>
