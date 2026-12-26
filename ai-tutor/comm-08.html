@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>8 - Group Dynamics</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html" selected>8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 40</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["ديناميكيات الجماعة.", "المحاضرون: أ.د/ أمل صبرة، ومساعد الأستاذ."], "2": ["المحتويات:", "مقدمة.", "تعريف الجماعة.", "أنواع الجماعات.", "تعريف ديناميكيات الجماعة.", "أغراض ديناميكيات الجماعة.", "مراحل ديناميكيات الجماعة.", "عناصر ديناميكيات الجماعة.", "مبادئ تطور ديناميكيات الجماعة.", "دور مدير التمريض في تحسين ديناميكيات الجماعة."], "3": ["جميع المنظمات لها أهداف، ويمكن تحقيق هذه الأهداف من خلال أنشطة وقرارات الجماعات التي تدير المنظمة.", "الخدمة في المستشفى منظمة من هذا النوع، ومسؤولية مدير التمريض التأثير في عمليات الجماعة لتحقيق أهداف المنظمة.", "طبيعة التمريض تجعل معظم الممرضات يعملن في جماعات ويتفاعلن باستمرار مع الزملاء أو المرضى أو أفراد المجتمع."], "4": ["تعريف الجماعة:", "قد تُعرَّف الجماعة بأنها عدد من الأفراد الذين ينضمون معاً لتحقيق هدف.", "ينضم الناس إلى الجماعات لتحقيق أهداف لا يمكنهم تحقيقها بمفردهم."], "5": ["أنواع الجماعات."], "6": ["معظم الأفراد ينتمون إلى أنواع مختلفة من الجماعات، ويمكن تصنيف هذه الجماعات بشكل عام إلى نوعين."], "7": ["الجماعات الرسمية: جماعات تُنشئها المنظمة بوعي بهدف إنجاز أهدافها، ويمكن تقسيم الجماعات الرسمية إلى أنواع مختلفة."], "8": ["جماعة القيادة: جماعة يحددها الارتباط بين الأفراد الذين يشكلون جزءاً رسمياً من المنظمة، مثل مدير التمريض وبقية طاقم التمريض."], "9": ["جماعة المهمة: جماعة تُنشئها الإدارة لإنجاز مهام معينة، وتُنشأ تحديداً لحل مشكلة أو أداء مهمة محددة، مثال: معرفة من كان مسؤولاً عن إعطاء أمر دواء خاطئ."], "10": ["الجماعة الوظيفية: تُنشئها المنظمة لإنجاز أهداف محددة في إطار زمني غير محدد."], "11": ["الجماعات غير الرسمية: جماعات تنشأ تلقائياً بمجرد تفاعل الأفراد مع بعضهم دون توجيه من المنظمة التي يعملون فيها، وتقوم على علاقات شخصية أو اهتمامات محددة مثل الرياضة."], "12": ["مصطلح ديناميكيات الجماعة يشير إلى دراسة سلوك الإنسان داخل الجماعة.", "تتضمن ديناميكيات الجماعة تحليل كيفية تفاعل الناس وتواصلهم مع بعضهم في جماعات صغيرة تواجه بعضها وجهاً لوجه.", "تتعلق ديناميكيات الجماعة بكيفية تشكل الجماعات، وكيفية اتخاذ القرارات داخلها، وكيفية إنجاز العمل، وكيفية إشباع احتياجات الأعضاء."], "13": ["أغراض ديناميكيات الجماعة:", "يمكن للأفراد أن يتعلموا وينموا ويتغيروا أكثر داخل الجماعات بسبب فرص التغذية الراجعة.", "حصر نقاط القوة والضعف الشخصية.", "تطوير طريقة شخصية للتعامل مع المخاوف والقلق والغضب والحزن.", "تطوير المهارات الاجتماعية.", "إظهار القدرة على التعبير اللفظي عن المشاعر الشخصية في إطار الجماعة.", "تعزيز العلاقات الشخصية ومهارات التواصل."], "14": ["أغراض ديناميكيات الجماعة (تابع): يقيّم مدير التمريض التقدم، وهو ما لا يتحقق دون مساعدة ودعم أعضاء الجماعة الآخرين.", "لذلك يستخدم مدير التمريض الجماعة في اتخاذ القرارات."], "15": ["أغراض ديناميكيات الجماعة (تابع):", "التأثير في السلوك الصحي للمريض في المستشفى أو العملاء في المجتمع.", "مجال التمريض النفسي بحث تحديداً استخدام الجماعات كأسلوب تعليمي وأداة علاجية وشكل من أشكال الإشراف بين الأقران.", "المساعدة في توضيح الشكوك.", "زيادة التنشئة الاجتماعية."], "16": ["مراحل تكوين الجماعة:", "التكوين: يتبادل الأعضاء المعلومات الشخصية ويحاولون معرفة المزيد عن المهام المطلوب أداؤها.", "العصف: يقبل الأعضاء وجود الجماعة لكنهم ما زالوا يقاومون، ويحدث صراع حول من يتحكم في الجماعة.", "التقنين: تكون العلاقة بين الأعضاء وثيقة وتُظهر الجماعة تماسكاً.", "الأداء: يعمل أعضاء الجماعة بفعالية وكفاءة نحو تحقيق الهدف.", "الانصراف: تستعد الجماعة للتفكك."], "17": ["مزايا العمل في الجماعات."], "18": ["ينضم الناس إلى الجماعات لأسباب متنوعة:", "الانتماء والتعريف.", "الدعم العاطفي.", "المساعدة.", "الاهتمام المشترك.", "الأهداف المشتركة.", "القرب المكاني."], "19": ["تحويل الجماعات إلى فرق فعالة:", "كل الفرق جماعات، لكن ليست كل الجماعات فرقاً.", "غالباً ما يكون تكوين الفرق صعباً لأنه يستغرق وقتاً حتى يتعلم الأعضاء العمل معاً.", "يتحدث الناس في كل مكان عمل عن بناء الفريق والعمل كفريق وفريقي، لكن قليلين يفهمون كيفية خلق تجربة العمل الجماعي أو تطوير فريق فعال."], "20": ["في بيئة موجهة نحو الفريق يسهم الفرد في النجاح الكلي للمنظمة، ويعمل مع بقية أعضائها لإنتاج هذه النتائج.", "حتى مع وجود وظيفة محددة وقسم محدد، يتحد الفرد مع بقية أعضاء المنظمة لتحقيق الأهداف الكلية.", "الصورة الأكبر توجه الأفعال، ووظيفتك موجودة لخدمة الصورة الأكبر."], "21": ["جدول يقارن بين المجموعة والفريق في أربع نقاط: المعنى، وعدد القادة، والمسؤولية، والصراع.", "فالمجموعة أفراد ينسقون جهودهم الفردية وله قائد واحد عادة، والفريق له هدف مشترك وقد يكون له أكثر من قائد.", "وأعضاء المجموعة مستقلون ومسؤولياتهم غير مشتركة، وأعضاء الفريق مترابطون ويتشاركون المسؤولية.", "ويختلف الاثنان كذلك في أسلوب حل الصراع وفي حرية التواصل وتبادل وجهات النظر."], "22": ["بناء الفريق بالثمانية:", "بناء الفريق الناجح الذي ينشئ فرق عمل فعالة ومركزة يتطلب الانتباه إلى كل مما يلي."], "23": ["التوقعات الواضحة: يجب على المديرين إبلاغ أعضاء الفريق بوضوح بالأداء المتوقع، ويجب أن يفهم الأعضاء سبب إنشاء الفريق."], "24": ["الالتزام: يجب أن يشارك أعضاء الفريق في الفريق، ويشعروا بأن رسالة الفريق مهمة، ويظهروا التزاماً بإنجاز رسالة الفريق والنتائج المتوقعة."], "25": ["الكفاءة: يجب أن يمتلك أعضاء الفريق المعرفة والمهارة والقدرات والموارد والاستراتيجيات والدعم اللازم لإنجاز رسالته."], "26": ["التحكم: يجب أن يحصل الفريق على قدر كاف من الحرية والتمكين ليشعر بالملكية اللازمة لإنجاز عقده، وكذلك المساءلة."], "27": ["التعاون: يجب أن يفهم الفريق عمليات الجماعة وأن يعمل بفعالية وتعاون مع بقية أعضائه، ولهذا عليه فهم أدوار ومسؤوليات أعضاء الفريق وقادته ومدونيه."], "28": ["التواصل: لكي يكون أعضاء الفريق واضحين بشأن أولوية مهامهم ويحصلوا على تغذية راجعة منتظمة، يجب أن يتواصلوا بوضوح وصدق، وأن تُرحَّب الآراء المتنوعة وأن يُتعامل مع الصراعات بشكل إيجابي."], "29": ["الإبداع: يجب أن يقدّر الفريق التفكير الإبداعي والحلول الفريدة والأفكار الجديدة، وأن يكافئ الأعضاء الذين يتحملون مخاطر معقولة لإجراء تحسينات.", "التطوير الإبداعي لمنتجات أو تقنيات أو خدمات أو هياكل تنظيمية جديدة ممكن لأن الفرق قد تمتلك تنوع المهارات اللازم للابتكار الناجح."], "30": ["التنسيق: تحتاج جهود الفريق إلى تنسيق من فريق قيادة مركزي يساعد الجماعات على الحصول على ما تحتاجه للنجاح."], "31": ["العوامل المؤثرة في أداء الجماعة."], "32": ["موارد أعضاء الجماعة: معرفة الأعضاء وقدراتهم ومهاراتهم وسماتهم الشخصية هي الموارد التي يجلبها الأعضاء معهم."], "33": ["هيكل الجماعة.", "حجم الجماعة يمكن أن يتراوح من شخصين إلى عدد كبير جدا من الأفراد.", "والجماعات الصغيرة التي تتكون من شخصين إلى عشرة أفراد أكثر فعالية، لأن كل عضو يحصل على فرصة كافية للمشاركة والانخراط النشط في الجماعة.", "أما الجماعات الكبيرة فقد تضيع الوقت في الاتفاق على الإجراءات وفي محاولة تحديد من يشارك بعد ذلك."], "34": ["أدوار الجماعة: في الجماعات الرسمية تكون الأدوار محددة مسبقاً ومسندة إلى الأعضاء، ولكل دور مسؤوليات وواجبات محددة.", "توجد أيضاً أدوار ناشئة تتطور تلقائياً لتلبية احتياجات الجماعة.", "تنشأ صراعات الأدوار عند وجود غموض بين الدور المرسل والدور المستلم، بسبب الارتباك في التفويض وعدم وجود وصف وظيفي محدد، مما يؤدي إلى الإحباط وعدم الرضا ثم إلى ترك العمل."], "35": ["معايير الجماعة: تحدد المعايير المعيار المقبول أو حدود السلوك المقبول وغير المقبول المشتركة بين أعضاء الجماعة.", "إذا لم يلتزم معظم الأعضاء بالمعايير فإنها ستتغير في النهاية ولن تبقى معياراً لتقييم السلوك.", "الأعضاء الذين لا يمتثلون للمعايير يُعاقبون بالاستبعاد أو التجاهل أو مطالبتهم بترك الجماعة."], "36": ["تماسك الجماعة: يشير التماسك إلى ترابط أعضاء الجماعة ووحدتهم ومشاعر الجذب المتبادل والرغبة في البقاء جزءاً من الجماعة.", "تؤثر عوامل كثيرة في مقدار تماسك الجماعة: الاتفاق على أهداف الجماعة، وتكرار التفاعل، والجاذبية الشخصية، والتنافس بين الجماعات."], "37": ["للتماسك في جماعات العمل آثار إيجابية كثيرة منها رضا العاملين وانخفاض معدل ترك العمل والغياب وارتفاع الإنتاجية.", "لكن الجماعات شديدة التماسك قد تضر بأداء المنظمة إذا كانت أهدافها غير متوافقة مع أهداف المنظمة."], "38": ["عمليات الجماعة:", "اتخاذ القرار من قبل الجماعة أفضل لأنه يولد معلومات ومعرفة أكثر، وينتج بدائل متنوعة، ويزيد قبول الحل، ويزيد المشروعية.", "قد يعيق التزام الجماعة الإنتاجية."], "39": ["يبدأ أعضاء الجماعة في تحدي القائد والاختلاف حول الأدوار والمسؤوليات، وهذا السلوك سمة مرحلة:", "أ. التكوين.", "ب. العصف.", "ج. التقنين.", "د. الأداء.", "تستطيع الجماعة العمل باستقلال وحل المشكلات بشكل بناء وتركيز معظم طاقتها على تحقيق أهدافها، والجماعة على الأرجح في مرحلة:", "أ. التكوين.", "ب. العصف.", "ج. التقنين.", "د. الأداء.", "يشكل مستشفى لجنة لمدة ثلاثة أشهر لتطوير بروتوكول جديد لسلامة المرضى، ويوصف هذا على الأفضل بأنه:", "أ. جماعة غير رسمية.", "ب. جماعة وظيفية.", "ج. جماعة مهمة.", "د. جماعة مساعدة ذاتية."], "40": ["شكراً، هل هناك أي أسئلة؟"]}, "translate": {"1": ["مجموعة", "ديناميكيات", "أستاذ دكتور أمل صبرا أستاذ مساعد"], "2": ["مقدمة", "تعريف المجموعة", "أنواع المجموعات", "تعريف ديناميكيات المجموعة", "ملامح أغراض ديناميكيات المجموعة", "مراحل ديناميكيات المجموعة"], "3": ["طبيعة التمريض هي أن معظم الممرضين", "يعملون في مجموعات ويتفاعلون باستمرار مع", "الزملاء، المرضى، أو أفراد المجتمع"], "4": ["تعريف المجموعة", "تُعرف المجموعة على أنها عدد من الأفراد", "ينضمون معاً لتحقيق هدف", "ينضم الناس إلى المجموعات", "لتحقيق أهداف", "لا يمكن تحقيقها بمجردهم وحدهم"], "5": ["أنواع المجموعات."], "6": ["ينتمي معظم الأفراد إلى أنواع مختلفة من المجموعات.", "يمكن تصنيف هذه المجموعات المختلفة بشكل عام إلى نوعين."], "7": ["الجماعات الرسمية: جماعات تُنشئها المنظمة بوعي بهدف إنجاز أهدافها، ويمكن تقسيم الجماعات الرسمية إلى أنواع مختلفة."], "8": ["مجموعة الأوامر", "وهي مجموعة تتحدد من خلال الاتصال بين الأفراد", "الأفراد الذين هم جزء رسمى من المنظمة", "مديرة التمريض", "وباقي طاقم التمريض"], "9": ["تُنشأ مجموعة المهام بمعرفة الإدارة لتنفيذ مهام محددة.", "وهي مخصصة لحل مشكلة أو أداء مهمة معينة.", "مثال: معرفة المسؤول عن إعطاء أمر دواء خاطئ."], "10": ["تُنشأ مجموعة العمل الوظيفية بواسطة منظمة لإنجاز أهداف محددة وفي وقت غير محدد."], "11": ["تتطور بشكل تلقائي بمجرد تفاعل الأفراد", "بدون أي توجيه من المؤسسة التي يعملون بها", "تعتمد على العلاقات الشخصية أو الاهتمامات الخاصة مثل الرياضة"], "12": ["يشير مصطلح ديناميكيات الجماعة إلى دراسة السلوك البشري داخل الجماعة.", "تتضمن ديناميكيات الجماعة تحليل كيفية تفاعل الناس وتواصلهم مع بعضهم في جماعات صغيرة وجهاً لوجه.", "تتعلق ديناميكيات الجماعة بكيفية تشكل الجماعات، وكيفية اتخاذ القرارات فيها، وكيفية إنجاز العمل، وكيفية إشباع احتياجات الأعضاء."], "13": ["أغراض الديناميكا الجماعية", "الديناميكا الجماعية", "الأفراد يتعلمون وينمون ويتغيرون بشكل أكبر في المجموعات بسبب", "الحزن", "تطوير المهارات الاجتماعية", "إظهار القدرة على التعبير اللفظي عن مشاعرك الشخصية", "الإعداد الجماعي", "يعزز العلاقات الشخصية ومهارات التواصل"], "14": ["يقيّم مدير التمريض التقدم، وهو ما لا يتحقق دون مساعدة ودعم أعضاء الجماعة الآخرين.", "لذلك يستخدم مدير التمريض الجماعة في اتخاذ القرارات."], "15": ["تؤثر ديناميكا الجماعة على سلوك المريض الصحي سواء في المستشفى أو في المجتمع.", "في التمريض النفسي تُستخدم المجموعات للتعليم والعلاج والإشراف المتبادل.", "تساعد المجموعات على حل الشكوك وزيادة التفاعل الاجتماعي."], "16": ["في مرحلة التكوين: الأعضاء يتبادلون معلومات شخصية ويحاولون فهم المهام المطلوبة.", "في مرحلة العاصفة: الأعضاء يقبلون وجود المجموعة لكنهم ما زالوا يقاومون، ويحدث صراع حول من يتحكم في المجموعة.", "في مرحلة التنظيم: تتشكل علاقات وثيقة بين الأعضاء وتظهر تماسك المجموعة.", "في مرحلة الأداء: يعمل الأعضاء بفعالية وكفاءة نحو تحقيق الهدف.", "في مرحلة التفكك: تستعد المجموعة للتحلل أو التوقف عن العمل."], "17": ["مزايا العمل في مجموعات"], "18": ["الناس بيشتركوا في المجموعات لأسباب متنوعة", "التعريف بالنفس", "الدعم العاطفي", "المساعدة", "الاهتمام المشترك", "الأهداف المشتركة", "القرب الجغرافي"], "19": ["العنوان: تحويل الفرق إلى فرق عمل فعّالة", "كل فرق عمل هي فرق، لكن ليس كل الفرق فرق عمل", "تكوين الفرق غالبًا يكون صعبًا لأن الأعضاء يحتاجون وقتًا ليتعلموا كيفية العمل معًا", "الناس في كل مكان عمل تتحدث عن بناء الفريق والعمل كفريق وفريقي", "قليلون فقط يفهمون كيفية إنشاء تجربة العمل الجماعي أو تطوير فريق فعّال"], "20": ["القسم المحدد، أنت موحد مع أعضاء المنظمة الآخرين لتحقيق", "تحقيق الأهداف العامة. الصورة الأكبر تدفع أفعالك؛ عملك", "وظيفتك موجودة لخدمة الصورة الأكبر."], "21": ["يقارن الجدول بين المجموعة والفريق في عدة نقاط: المعنى، وعدد القادة، والمسؤولية، والصراع.", "يوضح أن المجموعة أفراد ينسقون جهودهم الفردية وعادة لهم قائد واحد، بينما الفريق له هدف مشترك ويمكن أن يكون له أكثر من قائد.", "يوضح أن أعضاء المجموعة مستقلون ومسؤولياتهم غير مشتركة، بينما أعضاء الفريق مترابطون ويتشاركون المسؤولية.", "يوضح الفرق في طريقة حل الصراع والحرية في التواصل ووجهات النظر بين المجموعة والفريق."], "22": ["ثمانية معايير لبناء الفريق.", "بناء الفريق الناجح.", "الذي ينشئ فرق عمل فعالة ومركزة.", "يتطلب الانتباه إلى كل مما يلي."], "23": ["العنوان الرئيسي: توقعات واضحة", "المسؤولية الأولى: المديرين يجب أن يخبروا أعضاء الفريق بوضوح", "موضوع الإخبار: الأداء المتوقع", "المسؤولية الثانية: أعضاء الفريق يجب أن يفهموا", "موضوع الفهم: سبب إنشائه"], "24": ["الالتزام", "يجب على أعضاء الفريق أن يشاركوا في الفريق", "ويشعروا بأن مهمة الفريق مهمة", "ويظهروا التزاماً بإنجاز مهمة الفريق", "والنتائج المتوقعة"], "25": ["الكفاءة تتطلب توفر المعرفة والمهارة والقدرات لدى أعضاء الفريق.", "تشمل الكفاءة أيضاً توفر الموارد والاستراتيجيات والدعم اللازم.", "الهدف النهائي من هذه المتطلبات هو إنجاز مهمة الفريق."], "26": ["السيطرة.", "يجب أن يتمتع الفريق ليس فقط بحرية كافية وتمكين لإشعاره بالملكية اللازمة لإنجاز عقده، ولكن أيضاً بالمساءلة."], "27": ["التعاون.", "يجب أن يفهم الفريق عمليات الجماعة وأن يعمل بفعالية وتعاون مع بقية أعضائه.", "ولهذا يجب أن يفهم أدوار ومسؤوليات أعضاء الفريق وقادته ومدونيه."], "28": ["التواصل.", "لكي يكون أعضاء الفريق واضحين بشأن أولوية مهامهم ويحصلوا على تغذية راجعة منتظمة، يجب أن يتواصلوا بوضوح وصدق.", "يجب الترحيب بالآراء المتنوعة، والتعامل مع الصراعات بشكل إيجابي."], "29": ["الإبداع.", "يجب أن يقدّر الفريق التفكير الإبداعي والحلول الفريدة والأفكار الجديدة، وأن يكافئ الأعضاء الذين يتحملون مخاطر معقولة لإجراء تحسينات.", "التطوير الإبداعي لمنتجات أو تقنيات أو خدمات أو هياكل تنظيمية جديدة ممكن لأن الفرق قد تمتلك تنوع المهارات اللازم للابتكار الناجح."], "30": ["التنسيق.", "تحتاج جهود الفريق إلى تنسيق من فريق قيادة مركزي يساعد المجموعات على الحصول على ما تحتاجه للنجاح."], "31": ["العوامل المؤثرة على أداء المجموعة."], "32": ["الموارد تشمل المعرفة، القدرات، المهارات، والخصائص الشخصية"], "33": ["هيكل الجماعة.", "حجم الجماعة: يمكن أن يتراوح حجم الجماعة من شخصين إلى عدد كبير جدا من الأفراد، فلا يوجد حجم واحد ثابت.", "والجماعات الصغيرة المكونة من شخصين إلى عشرة أفراد أكثر فعالية، والسبب أن كل عضو فيها يجد فرصة كافية للمشاركة والانخراط النشط في عمل الجماعة، فيتكلم ويشارك بدلا من أن يبقى متفرجا.", "أما الجماعات الكبيرة فقد تضيع وقتها في الاتفاق على الإجراءات التي ستعمل بها، وفي محاولة تحديد من يشارك بعد ذلك، فينصرف جزء من وقت الجماعة إلى التنظيم بدلا من العمل نفسه."], "34": ["هيكل الجماعة: أدوار الجماعة: في الجماعات الرسمية تكون الأدوار محددة مسبقاً ومسندة إلى الأعضاء، ولكل دور مسؤوليات وواجبات محددة.", "توجد أدوار ناشئة تتطور تلقائياً لتلبية احتياجات الجماعة.", "تنشأ صراعات الأدوار عند الغموض بين الدور المرسل والدور المستلم بسبب الارتباك في التفويض وعدم وجود وصف وظيفي محدد، مما يؤدي إلى الإحباط وعدم الرضا ثم إلى ترك العمل."], "35": ["معايير الجماعة: تحدد المعايير المعيار المقبول أو حدود السلوك المقبول وغير المقبول المشتركة بين أعضاء الجماعة.", "إذا لم يلتزم معظم الأعضاء بالمعايير فإنها ستتغير في النهاية ولن تبقى معياراً لتقييم السلوك.", "الأعضاء الذين لا يمتثلون للمعايير يُعاقبون بالاستبعاد أو التجاهل أو مطالبتهم بترك الجماعة."], "36": ["تماسك الجماعة: يشير التماسك إلى ترابط أعضاء الجماعة ووحدتهم ومشاعر الجذب المتبادل والرغبة في البقاء جزءاً من الجماعة.", "تؤثر عوامل كثيرة في مقدار التماسك: الاتفاق على أهداف الجماعة، وتكرار التفاعل، والجاذبية الشخصية، والتنافس بين الجماعات."], "37": ["للتماسك في جماعات العمل آثار إيجابية كثيرة منها رضا العاملين وانخفاض معدل ترك العمل والغياب وارتفاع الإنتاجية.", "لكن الجماعات شديدة التماسك قد تضر بأداء المنظمة إذا كانت أهدافها غير متوافقة مع أهداف المنظمة."], "38": ["عمليات الجماعة:", "اتخاذ القرار من قبل الجماعة أفضل لأنه يولد معلومات ومعرفة أكثر، وينتج بدائل متنوعة، ويزيد قبول الحل، ويزيد المشروعية.", "قد يعيق التزام الجماعة الإنتاجية."], "39": ["يبدأ أعضاء الجماعة في تحدي القائد والاختلاف حول الأدوار والمسؤوليات، وهذا السلوك سمة مرحلة:", "أ. التكوين.", "ب. العصف.", "ج. التقنين.", "د. الأداء.", "تستطيع الجماعة العمل باستقلال وحل المشكلات بشكل بناء وتركيز معظم طاقتها على تحقيق أهدافها، والجماعة على الأرجح في مرحلة:", "أ. التكوين.", "ب. العصف.", "ج. التقنين.", "د. الأداء.", "يشكل مستشفى لجنة لمدة ثلاثة أشهر لتطوير بروتوكول جديد لسلامة المرضى، ويوصف هذا على الأفضل بأنه:", "أ. جماعة غير رسمية.", "ب. جماعة وظيفية.", "ج. جماعة مهمة.", "د. جماعة مساعدة ذاتية."], "40": ["شكرًا", "أي أسئلة؟"]}, "slide": {"1": ["Group", "Dynamics", "Prof.dr/ Amal Sabra     Assisst.Prof/"], "2": ["Introduction", "Definition of group", "Types of groups", "Definition of group dynamics", "Out lines      Purposes of group dynamics", "Stages of group dynamics", "Elements of group dynamics", "Principles of development of the group dynamics", "Role of nurse manager in improving group dynamics"], "3": ["All the organizations have objectives, and these", "objectives can be attained by activities and decision", "of the groups that administer the organization", "A hospital service is such an organization, and it is the", "Introduction       responsibility of nurse manager to influence group", "processes to attain the organization‘s objectives", "The nature of nursing is such that most nurses", "work in groups and are continually interacting with", "colleagues, patients, or members of the community"], "4": ["Definition of Group", "•        A group may be defined as a number of", "individuals who join together to achieve", "a goal", "•        People join groups to achieve goals that", "cannot be achieved by them alone"], "5": ["Types of", "groups"], "6": ["Most      individuals     belong      to", "various types of groups. These", "different groups can be broadly", "classified into   two types"], "7": ["Formal         groups :     these      groups    are", "consciously created by the organization", "with     the     intent    to       accomplish   its", "objective. Formal groups can be further", "divided into different types"], "8": ["Command          group :    It    is   a       group", "determine by the connection between", "individual who are a formal part of the", "organization. ,the nurse manager and", "other nursing staff"], "9": ["Task group           : A task group is created by the", "management to accomplish certain tasks. It is", "specifically created to solve the problem or", "perform a defined task.        E.g.     for finding out who", "was responsible for causing wrong medication", "order"], "10": ["Functional group       : created by an", "organization to accomplish", "specific goals within an", "unspecified    time frame"], "11": ["Informal groups:               Informal groups are groups that develop spontaneously as soon", "as the individuals interact with each other, without any direction from the", "organization within they operate. They are based on personal relationships or", "specific interests such as sports"], "12": ["The term ―group dynamics refers", "to the study of human behaviors in", "a group", "Group dynamics involve analysis of", "Group         how people interact and communicate", "with each other in face-to-face small", "Dynamics   groups", "Group dynamics concern how", "groups form, how decisions are", "made in the group, how work gets", "done, and how member‘s needs are", "satisfied"], "13": ["Purposes of group", "dynamics", "•             Individuals can learn, grow, and change more in groups due to", "opportunities for feedback", "•       List personal strengths and weaknesses", "•              Develop a personal method to deal with fears, anxieties, anger and", "sadness", "•     Development of social skills", "•             Demonstrate the ability to verbalize your personal feelings in a", "group setting", "•             Enhances interpersonal relations and communication skills"], "14": ["•       A nurse manager evaluates the", "progress, which cannot be achieved", "Purposes of", "without the assistance and support of", "group", "other group members.", "dynamics", "So       the nurse manager use group in", "making decisions"], "15": ["Influence on the health behavior of patient in the", "hospital or clients in the community", "Psychiatric nursing field, specifically explored the", "Purposes of       use of groups as a teaching method, a therapeutic", "group         tool, and a form of peer supervision", "dynamics.     Helps clarifying doubts", "Increase socialization"], "16": ["Stages of group formation", "Forming                 : the members share personal information and try to know more about the tasks to", "be performed", "Storming                 : The members accept the existence of the group, but they are still resisting (There", "is conflict as to who will control the group).", "Norming                : This is the one in which there is a close relationship between the members and the", "group demonstrates cohesiveness", "Performing              : During this stage, the group members work effectively and efficiently", "towards achieving the goal", "Adjourning             : In this stage the group prepares for disbandment"], "17": ["Advantages of", "working in", "Groups"], "18": ["People join groups for a", "variety of reasons", "•   Identification", "•    Emotional Support", "•   Assistance", "•    Common Interest", "•   Common Goals", "•    Physical Proximity"], "19": ["Turning Groups into Effective Teams", "•          All teams are groups but not all groups are teams. Teams", "often are difficult to form because it takes time for members", "to learn how to work together. People in every workplace talk", "about building the team, working as a team, and my team, but", "few understand how to create the experience of team work or", "how to develop an effective team."], "20": ["•           In a team-oriented environment, one contributes to the overall success of the", "organization. One works with fellow members of the organization to produce", "these results. Even though you have a specific job function and you belong to a", "specific department, you are unified with other organization members to", "accomplish the overall objectives. The bigger picture drives your actions; your", "function exists to serve the bigger picture."], "22": ["Eight Cs   •        Successful team building, that creates", "effective,      focused        work         teams,", "for Team", "requires attention to each of the", "Building       following:"], "23": ["Clear Expectations", "•           The managers must clearly tell", "the       team        members       of   the", "expected performance and the", "team members must understand", "the reason for its creation"], "24": ["Commitment", "•       Team members must participate in the", "team, feel that the team mission is", "important, and show commitment to", "accomplishing the team mission and", "expected outcomes"], "25": ["Competence", "•      Team members must have the", "knowledge,              skill          and", "capabilities,     the           resources,", "strategies and support needed", "to accomplish its mission"], "26": ["•   The team must have not only enough", "freedom and empowerment to feel the", "Control", "ownership necessary to accomplish its", "contract, but also the accountability"], "27": ["Collaboration", "The team should understand group processes and work", "effectively and cooperatively with other members of the", "team. For it they have to understand the roles and", "responsibilities of team members, team leaders, and team", "recorders."], "28": ["Communication:", "To make team members clear about the priority of", "their tasks, and receive regular feedback, team", "members must clearly and honestly communicate", "with each other. Diverse opinions be welcome and", "conflicts be taken up positively."], "29": ["Creativity:", "•          The team should value creative thinking, unique", "solutions, and new ideas; and reward members who", "take reasonable risks to make improvements.", "•          The creative development of new products, new", "technologies, new services, or new organizational", "structures is possible because teams may have variety", "of skills needed for successful innovation"], "30": ["Coordination", "•        Team efforts need to be coordinated by a", "central leadership team that assists the", "groups to obtain what they need for", "success."], "31": ["Factors Affecting", "Group Performance"], "32": ["Group Member", "Resources", "•      The members‘ knowledge, abilities,", "skills; and personality characteristics are", "the resources the group members bring", "in with them"], "33": ["Group", "Structure", "•   Group Size:                   Group size can vary from 2 people to a very", "large number of people. Small groups of two to ten are thought to", "be more effective because each member has ample opportunity to", "take part and engage actively in the group. Large groups may", "waste time by deciding on processes and trying to decide who", "should participate next."], "34": ["Group Roles               :      In formal groups, roles are", "Group            always pre-determined and assigned to members.", "Each role shall have specific responsibilities and", "Structure             duties. There are, however, emergent roles that", "develop naturally to meet the needs of the", "groups.", "Role conflicts arise when there is ambiguity", "(confusion about delegation and no specific job", "descriptions) between the sent role and the", "received role which leads to frustration and", "dissatisfaction,ultimately leading to turnover."], "35": ["Group Structure", "Group Norms:                   Norms       define    the     acceptable       standard   or", "boundaries of acceptable and unacceptable behavior, shared by group", "members.", "If the majority of members do not adhere to the norms, then they will", "eventually change and will no longer serve as a standard for evaluating", "behavior.", "Group members who do not conform to the norms will be punished by", "being excluded, ignored, or askedto leave the group."], "36": ["Group Structure", "Group Cohesiveness :                          Cohesiveness refers to the", "bonding of group members of unity, feelings of attraction for", "each other and desire to remainpart of the group.", "Many              factors influence the amount of group cohesiveness              –", "agreement on group goals, frequency of interaction, personal", "attractiveness, inter-group competition."], "37": ["•             Cohesiveness in work groups has many              positive", "effects           , including worker satisfaction, low turnover", "and         absenteeism,        and       higher       productivity.", "However,          highly       cohesive       groups       may     be", "detrimental to organizational performance if their", "goals are misaligned with organizational goals."], "38": ["Group Processes:", "•               Decision-making by a group is superior,", "because group generates more information", "and knowledge, generates diverse alternatives,", "increases       acceptance      of   a     solution,   and", "increases legitimacy.", "             group commitment might hinder productivity."], "39": [" Group members begin challenging the leader and disagreeing about roles and responsibilities. This", "behavior is characteristic of:", "A. Forming", "B. Storming", "C. Norming", "D. Performing", " A group can work independently, solve problems constructively, and focus most of its energy on", "achieving its goals. The group is most likely in the:", "A. Forming stage", "B. Storming stage", "C. Norming stage", "D. Performing stage", " A hospital forms a committee for three months to develop a new patient-safety protocol. This is best", "described as a:", "A. Informal group", "B. functional group", "C. Task group", "D. Self-help group"], "40": ["Thanks", "any questions?"]}};
+const QUIZ = [["What is the primary definition of a group?", ["A group of people working without any specific objective", "People who share an unspecified timeframe", "A collection of individuals who join together to achieve a goal", "Individuals who interact only in personal relationships"], 2, "A group is defined as a number of individuals who join together to achieve a goal."], ["Which type of group is consciously created by the organization to accomplish its objective?", ["Formal group", "Spontaneous group", "Social group", "Informal group"], 0, "Formal groups are consciously created by the organization with the intent to accomplish its objective."], ["What is a command group determined by?", ["Unspecified timeframes", "Spontaneous personal relationships", "The connection between individuals who are a formal part of the organization", "Temporary problem-solving needs"], 2, "A command group is determined by the connection between individuals who are a formal part of the organization."], ["Which type of group is specifically created by management to solve a problem or perform a defined task, such as investigating a wrong medication order?", ["Task group", "Informal group", "Command group", "Functional group"], 0, "A task group is created by management to accomplish certain tasks and solve specific problems."], ["How is a functional group characterized regarding its timeframe?", ["Created within a strict three-month limit", "Created to accomplish specific goals within an unspecified time frame", "Based entirely on personal sports interests", "Spontaneous and short-lived"], 1, "A functional group is created by an organization to accomplish specific goals within an unspecified time frame."], ["How do informal groups develop?", ["Assigned by nurse managers", "Consciously created by the organization", "Through strict command structures", "Spontaneously as individuals interact without organization direction"], 3, "Informal groups develop spontaneously as soon as individuals interact with each other without organization direction."], ["What does the term 'group dynamics' primarily refer to?", ["The creation of informal sports clubs", "The financial budgeting of an organization", "The study of human behaviors in a group", "The physical layout of a hospital ward"], 2, "Group dynamics refers to the study of human behaviors in a group."], ["In which nursing field was the use of groups especially explored as a teaching method and therapeutic tool?", ["Psychiatric nursing", "Surgical nursing", "Pediatric intensive care", "Emergency nursing"], 0, "The psychiatric nursing field specifically explored the use of groups as a teaching method, therapeutic tool, and peer supervision."], ["During which stage of group formation do members share personal information and try to know more about the tasks?", ["Norming", "Performing", "Forming", "Storming"], 2, "In the forming stage, members share personal information and try to know more about the tasks to be performed."], ["In which stage of group formation is there conflict as to who will control the group?", ["Forming", "Performing", "Adjourning", "Storming"], 3, "Storming is marked by resistance and conflict regarding who will control the group."], ["What characterizes the norming stage of group formation?", ["Preparation for disbandment", "High conflict over leadership control", "Close relationship between members and demonstrated cohesiveness", "Initial sharing of personal information"], 2, "Norming is the stage where there is a close relationship between members and the group demonstrates cohesiveness."], ["What happens during the performing stage of group formation?", ["Members prepare for disbandment", "Members work effectively and efficiently towards achieving the goal", "Members define their roles and suffer role conflicts", "Members resist organizational control"], 1, "During the performing stage, group members work effectively and efficiently towards achieving the goal."], ["What occurs during the adjourning stage?", ["The group establishes formal norms", "The group prepares for disbandment", "The group resolves role ambiguity", "The group engages in intense brainstorming"], 1, "In the adjourning stage, the group prepares for disbandment."], ["Why do individuals join groups according to the reasons listed in the presentation?", ["To bypass organizational quality standards", "To avoid all social contact permanently", "To maximize personal isolation in the workplace", "For identification, emotional support, assistance, and common interests"], 3, "People join groups for identification, emotional support, assistance, common interest, goals, and proximity."], ["What is a key difference in leadership between a formal group and a team?", ["A group must have multiple co-leaders at all times", "A team is strictly forbidden from having any leadership", "A formal group has zero leaders assigned", "A group typically has only one leader, whereas a team can have more than one"], 3, "A group has only one leader, while a team can have more than one leader."], ["What is the relationship among members in a team compared to a group?", ["Group members are interdependent", "Team members are independent", "Both groups and teams have completely isolated members", "Team members are interdependent"], 3, "In a team, members are interdependent, whereas in a group, members are independent."], ["Which of the following is true regarding conflict in a team versus a group?", ["Team members see conflict as part of problem solving", "Group members welcome diverse perspectives on conflict", "Teams avoid all forms of conflict", "Groups have a formal process for conflict resolution"], 0, "Members of a team see conflict as part of problem solving, whereas group members are bothered by conflict."], ["What characterizes the freedom of communication within a high-performing team?", ["Extreme caution and fear of asking questions", "Formal written memos as the sole communication channel", "Open communication where diverse perspectives are welcomed", "Strict prohibition of verbal feedback"], 2, "Teams feature open communication and welcome diverse perspectives, unlike cautious groups."], ["What is meant by 'Clear Expectations' in team building?", ["Managers should keep goals hidden to foster creativity", "Team members must work with unspecified timeframes", "Managers must clearly tell team members of expected performance and the reason for its creation", "Members should have complete freedom without leadership guidance"], 2, "Clear expectations require managers to clearly tell team members about expected performance and the reason for creation."], ["What does 'Competence' require of team members?", ["Only emotional support and empathy", "Strict adherence to informal social gatherings", "Knowledge, skills, capabilities, resources, strategies, and support needed to accomplish its mission", "Independence from any organizational resources"], 2, "Competence means team members must have the knowledge, skills, capabilities, resources, strategies, and support needed to accomplish its mission."], ["What does the 'Control' element in team building entail?", ["Absence of any responsibility or rules", "Strict micromanagement by the nurse manager", "Complete avoidance of evaluation", "Enough freedom and empowerment to feel ownership, along with accountability"], 3, "Control means the team must have enough freedom and empowerment to feel ownership, as well as accountability."], ["What does the 'Collaboration' element entail for a team?", ["Delegating all work to external departments", "Avoiding any interaction with team leaders", "Understanding group processes and working effectively and cooperatively with others", "Competing aggressively against teammates for individual rewards"], 2, "Collaboration involves understanding group processes and working cooperatively while knowing roles."], ["What is encouraged under the 'Creativity' element of team building?", ["Discouraging new ideas to maintain operational speed", "Punishing any deviation from standard operating procedures", "Strict adherence to outdated bureaucratic protocols", "Valuing creative thinking, unique solutions, and rewarding reasonable risk-taking"], 3, "Creativity involves valuing creative thinking, unique solutions, and rewarding members who take reasonable risks."], ["What is the primary function of 'Coordination' in team efforts?", ["Coordinating team efforts through a central leadership team that assists with needed resources", "Preventing any communication between departments", "Eliminating the need for leadership altogether", "Ensuring every member works in complete isolation"], 0, "Team efforts need to be coordinated by central leadership assisting groups to obtain what they need for success."], ["Which factor affecting group performance is noted for stating that small groups of two to ten are more effective?", ["Group Roles", "Group Cohesiveness", "Group Norms", "Group Size"], 3, "Group size specifies that small groups of two to ten are more effective because each member has ample opportunity to participate."], ["When do role conflicts arise in a group?", ["When there is ambiguity between the sent role and the received role", "During the adjourning stage when disbanding", "When there is complete agreement on goals", "When informal groups merge with task groups"], 0, "Role conflicts arise when there is ambiguity between the sent role and the received role, leading to frustration and turnover."], ["How are group norms defined?", ["The physical proximity of workers in a unit", "The formal job description assigned by nurse managers", "Acceptable standards or boundaries of behavior shared by group members", "The official financial budget of the hospital"], 2, "Norms define the acceptable standard or boundaries of acceptable and unacceptable behavior shared by group members."], ["How does a group typically react to members who do not conform to group norms?", ["They promote them to leadership positions", "They punish them by exclusion, ignoring, or asking them to leave", "They ignore the non-conformance entirely", "They reward them with extra clinical responsibilities"], 1, "Members who do not conform to norms are punished by being excluded, ignored, or asked to leave."], ["Which factor is listed as an influence on the amount of group cohesiveness?", ["Agreement on group goals and frequency of interaction", "Mandatory isolation of members", "Random assignment of unrelated tasks", "Complete absence of communication"], 0, "Agreement on group goals and frequency of interaction are key factors influencing group cohesiveness."], ["What is a primary positive effect of high cohesiveness in work groups?", ["Permanent suspension of team meetings", "Total elimination of organizational accountability", "Higher productivity, worker satisfaction, and low turnover", "Immediate restructuring of hospital management"], 2, "Cohesiveness in work groups has positive effects including worker satisfaction, low turnover, and higher productivity."]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796583279242-1-file-0d440de9-72f6ba26.pdf";
+const TOTAL = 40;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
