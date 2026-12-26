@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>5 - Phases of Helping Relationship</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html" selected>5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 21</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["مراحل علاقة المساعدة.", "ويظهر عليها اسم المحاضرتين: أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["أن علاقة الممرض بالعميل تتقدم عبر مراحل متمايزة.", "وأن معرفة الممرض بكل مرحلة وتعرّفه عليها يسهّل التقدم العلاجي للعميل."], "3": ["مراحل علاقة المساعدة بين الممرض والمريض."], "4": ["المرحلة السابقة للتوجيه: المهام التي ينجزها الممرض قبل أن يلتقي بالعميل أصلًا.", "فالمهمة الأولى: أن يكون لدى الممرض مفهوم ذات مستقر إلى حد معقول، وقدر كافٍ من تقدير الذات، ليكون فعّالًا.", "والمهمة الثانية: جمع بيانات عن العميل، أي حالته والموقف الحالي."], "5": ["مهام المرحلة السابقة للتوجيه.", "تُؤخذ المعلومات من كل المصادر المتاحة: العميل، وملفه، وتقرير الطاقم، وتقرير الطبيب، ومدخلات الأسرة، أو مصادر موثوقة أخرى مثل ضابط الشرطة ومسعف الإسعاف.", "المهمة الثالثة: تهيئة المكان ليكون مريحًا وآمنًا.", "المهمة الرابعة: توقع العقبات والصعوبات.", "المهمة الخامسة: مراعاة توقيت تفاعلات الممرض مع المريض."], "6": ["مرحلة التوجيه أو البدء.", "تبدأ عندما يلتقي الممرض بالعميل، وتنتهي عندما يبدأ العميل في تحديد المشكلات التي ستُفحص.", "وفي هذه المرحلة يبدأ الممرض في بناء الثقة مع العميل.", "وعلى الممرض أن يشارك في هذا الوقت معلومات مناسبة عن نفسه، وتشمل: الاسم، وسبب وجوده في الوحدة، ومستوى دراسته."], "7": ["أهداف مرحلة البدء.", "الهدف الأول: إقامة العقد.", "الهدف الثاني: جمع المعلومات.", "الهدف الثالث: الحفاظ على العلاقة والود.", "الهدف الرابع: كسب قبول المريض."], "8": ["خصائص هذه المرحلة.", "نقص المعرفة.", "نقص الثقة.", "مستوى عالٍ من القلق.", "مستوى عالٍ من الاعتماد على الآخر.", "أن نقص المعرفة ونقص الثقة والمستوى العالي من القلق موجودة عند طرفي العلاقة: المريض والممرض."], "9": ["الخاصية الأولى: التوقعات المتبادلة.", "في البداية يكون الممرض والمريض غريبين، فتُبنى هذه المرحلة على محاولات متبادلة لمعرفة كل منهما الآخر.", "فكلاهما يراقب الآخر ويضع لنفسه فرضيات عنه، ويستكشف ما ينبغي أن يقدمه الآخر."], "10": ["الخاصية الثانية: سلوك الاختبار.", "عادةً ما يختبر المريض الممرض بطرق مختلفة وهو يبحث عن الثقة في العلاقة.", "وقد يتصرف بطريقة تهدف إلى اختبار الممرض أو منع تطور علاقة علاجية.", "أن اتجاه الممرض واستجابته للمريض في هذه المرحلة مهمان للغاية، وينتقلان إلى المريض بوضوح."], "11": ["الخاصية الثالثة: التوجيه.", "فعلى الممرض أن يساعد المريض على التوجه بتعريفه بنفسها وبالعاملين في المستشفى، وبذكر مرافق المستشفى وروتينه.", "وهي تراقبه وتستمع إليه بانتباه، وتلاحظ استجابته وطريقة كلامه ومشاعره.", "وبهذا يتعرّف المريض على المكان والأشخاص المحيطين به.", "وهذا التوجيه جزء من بناء الثقة في المرحلة الأولية.", "ويسبق التوجيه إقامة العقد."], "12": ["الخاصية الرابعة: العقد.", "العقد مهم في إقامة علاقة علاجية.", "والعقد اتفاق بين الممرض والعميل على إنجاز هدف محدد بوضوح."], "13": ["ما ينبغي أن يذكره العقد.", "الوقت والمكان.", "من سيكون مشاركًا: فرد من الأسرة أو عضو من الفريق الصحي.", "متى تنتهي الجلسة.", "مدة الجلسة للعميل.", "المسؤوليات في خطة العلاج.", "نوع النشاط، وسلوك الممرض ومسؤولياته."], "14": ["قبل الانتقال إلى المرحلة التالية من العلاقة، يقوّم الممرض والعميل ما إذا كانا قد حققا أهداف المرحلة التمهيدية.", "أن تكون الثقة قد أقيمت، وأن يدرك الطرفان أن العلاقة آمنة.", "أن يستطيع العملاء التعبير اللفظي عن أفكارهم ومشاعرهم.", "أن يكون الطرفان قد حددا مشكلة محورية أو غرضًا للعلاقة واتفقا عليه.", "أن تصبح نقاط قوة العميل وضعفه وأولويات التدخل واضحة، وأن يكون الممرض قد شرح دوره."], "15": ["المهام المحددة لمرحلة العمل.", "الحفاظ على العلاقة.", "جمع البيانات.", "تطوير مفهوم ذات إيجابي.", "تشجيع التعبير اللفظي عن المشاعر.", "تيسير تغيير السلوك.", "تعزيز الاستقلالية."], "16": ["ما تتميز به هذه المرحلة.", "انخفاض القلق بسبب شعور الثقة الذي يدركه المريض، ومع ذلك يستمر بعض المرضى في اختبار ثقة الممرض.", "تعرّف الممرض والمريض كل منهما على الآخر.", "يصبح كل منهما مشاركًا فعّالًا، ويعملان معًا على مشكلات المريض واحتياجاته.", "ويصبح الممرض أكثر وضوحًا بشأن الأهداف التمريضية والأنشطة والخطة."], "17": ["مرحلة الإنهاء.", "وهي الوصول بعلاقة الممرض والمريض العلاجية إلى نهايتها.", "وفي الحقيقة ينبغي أن يكون المريض قد هُيئ للمرحلة النهائية من بداية العلاقة.", "وخلال هذه الفترة تقلل الممرضة زياراتها تدريجيًا، وتشجع المريض على التواصل والتفاعل الاجتماعي مع أفراد ومجموعات آخرين."], "18": ["المشكلات التي تنشأ في هذه المرحلة.", "قد تحاول الممرضة إبقاء المريض عاجزًا معتمدًا عليها.", "وفي الطرف المقابل، قد تدفع الممرضة المريض نحو الخروج السريع.", "وقد يشعر المريض بمشاعر الانفصال، وعدم القدرة على المتابعة في الحياة الطبيعية مرة أخرى."], "19": ["في مرحلة التوجيه من علاقة المساعدة، ينبغي أن يقوم الممرض أولًا بـ:", "أ. استكشاف أعمق مشاعر المريض.", "ب. إقامة الثقة وتوضيح الأدوار.", "ج. تقييم تحقيق الأهداف.", "د. تهيئة المريض للإنهاء.", "مرحلة العمل من علاقة المساعدة تشمل أساسًا:", "أ. إقامة الثقة الأولية.", "ب. تحديد توقعات الممرض.", "ج. استكشاف المشكلات والعمل نحو الأهداف.", "د. إنهاء التواصل مع المريض."], "20": ["رسم لثلاث فقاعات حوار معلّقة بداخلها علامات استفهام، وبينها مصباح فكرة مضيء."], "21": ["نهاية المحاضرة."]}, "translate": {"1": ["مراحل علاقة المساعدة", "أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["علاقة الممرض بالعميل تتقدم عبر مراحل متمايزة.", "ومعرفة الممرض بكل مرحلة وتعرّفه عليها تسهّل التقدم العلاجي للعميل."], "3": ["مراحل علاقة المساعدة", "بين الممرض والمريض."], "4": ["في المرحلة الأولية قبل أن يلتقي الممرض والعميل أصلًا، ينجز الممرض عدة مهام.", "المرحلة السابقة للتوجيه: ليكون الممرض فعّالًا، ينبغي أن يكون لديه مفهوم ذات مستقر إلى حد معقول وقدر كافٍ من تقدير الذات.", "والمهمة الأولى هي جمع بيانات عن العميل: حالته والموقف الحالي."], "5": ["تُؤخذ المعلومات من كل المصادر المتاحة: العميل، وملف العميل، وتقرير الطاقم، وتقرير الطبيب، ومدخلات الأسرة،", "أو مصادر موثوقة أخرى مثل ضابط الشرطة ومسعف الإسعاف.", "3. تهيئة المكان بحيث يكون مريحًا وآمنًا.", "4. توقع العقبات والصعوبات.", "5. مراعاة توقيت تفاعلات الممرض مع المريض."], "6": ["مرحلة التوجيه أو البدء", "تبدأ عندما يلتقي الممرض والعميل، وتنتهي عندما يبدأ العميل في تحديد المشكلات التي ستُفحص.", "وفي هذه المرحلة يبدأ الممرض في بناء الثقة مع العميل.", "وعلى الممرض أن يشارك معلومات مناسبة عن نفسه في هذا الوقت، وتشمل: الاسم، وسبب وجوده في الوحدة، ومستوى دراسته."], "7": ["هدف مرحلة البدء", "1- إقامة العقد.", "2- جمع المعلومات.", "3- الحفاظ على العلاقة والود.", "4- كسب قبول المريض."], "8": ["خصائص هذه المرحلة", "نقص المعرفة.", "نقص الثقة.", "مستوى عالٍ من القلق.", "مستوى عالٍ من الاعتماد على الغير.", "ونقص المعرفة ونقص الثقة والمستوى العالي من القلق", "موجودة عند طرفي العلاقة: المريض والممرض."], "9": ["أ- التوقعات المتبادلة", "في البداية، يكون الممرض والمريض غريبين.", "لذلك تتمحور هذه المرحلة حول محاولات متبادلة لمعرفة كل منهما الآخر.", "فكلاهما يراقب الآخر، ويضع فرضيات خاصة عنه."], "10": ["ب- سلوك الاختبار", "عادةً ما يختبر المريض الممرض بطرق مختلفة وهو يبحث عن الثقة في العلاقة.", "وقد يتصرف بطريقة تهدف إلى اختبار الممرض أو منع تطور علاقة علاجية.", "واتجاه الممرض واستجابته للمريض في هذه المرحلة مهمان للغاية، وينتقلان إلى المريض بوضوح."], "11": ["ج- التوجيه", "على الممرض أن يساعد المريض على التوجه بتعريفه بنفسها وبالعاملين في المستشفى، وبذكر مرافق المستشفى وروتينه.", "وهي تراقبه وتستمع إليه بانتباه، وتلاحظ استجابته وطريقة كلامه ومشاعره."], "12": ["د- العقد", "العقد مهم في إقامة علاقة علاجية.", "والعقد اتفاق بين الممرض والعميل على إنجاز هدف محدد بوضوح."], "13": ["ينبغي أن يذكر العقد ما يلي:", "الوقت والمكان.", "ومن سيكون مشاركًا: فرد من الأسرة أو عضو من الفريق الصحي.", "ومتى تنتهي الجلسة.", "ومدة الجلسة للعميل.", "والمسؤوليات في خطة العلاج.", "ونوع النشاط، وسلوك الممرض ومسؤولياته."], "14": ["قبل الانتقال إلى المرحلة التالية من العلاقة، يقوّم الممرض والعميل ما إذا كانا قد حققا أهداف المرحلة التمهيدية:", "الثقة قائمة، ويدرك الطرفان أن العلاقة آمنة.", "يستطيع العملاء التعبير اللفظي عن أفكارهم ومشاعرهم.", "حدد الطرفان مشكلة محورية أو غرضًا للعلاقة واتفقا عليه.", "نقاط قوة العميل وضعفه وأولويات التدخل تصبح واضحة.", "ويكون الممرض قد شرح دوره."], "15": ["المهام المحددة لمرحلة العمل تشمل ما يلي:", "الحفاظ على العلاقة.", "جمع البيانات.", "تطوير مفهوم ذات إيجابي.", "تشجيع التعبير اللفظي عن المشاعر.", "تيسير تغيير السلوك.", "تعزيز الاستقلالية."], "16": ["تتميز هذه المرحلة بما يلي:", "انخفاض القلق بسبب شعور الثقة الذي يدركه المريض،", "ومع ذلك يستمر بعض المرضى في اختبار ثقة الممرض.", "تعرّف الممرض والمريض كل منهما على الآخر.", "يصبح كل منهما مشاركًا فعّالًا، ويعملان معًا على مشكلات المريض واحتياجاته.", "ويصبح الممرض أكثر وضوحًا بشأن الأهداف التمريضية والأنشطة والخطة."], "17": ["3- مرحلة الإنهاء", "هي الوصول بعلاقة الممرض والمريض العلاجية إلى نهايتها.", "وفي الحقيقة ينبغي أن يكون المريض قد هُيئ للمرحلة النهائية من بداية العلاقة.", "وخلال هذه الفترة تقلل الممرضة زياراتها تدريجيًا، وتشجع المريض على التواصل والتفاعل الاجتماعي مع أفراد ومجموعات آخرين."], "18": ["تنشأ مشكلات في هذه المرحلة:", "قد تحاول الممرضة إبقاء المريض عاجزًا ومعتمدًا عليها.", "وفي الطرف المقابل، قد تدفع الممرضة المريض نحو الخروج.", "وقد يشعر المريض بمشاعر الانفصال، وعدم القدرة على المتابعة في الحياة الطبيعية مرة أخرى."], "19": ["في مرحلة التوجيه من علاقة المساعدة، ينبغي أن يقوم الممرض أولًا بـ:", "أ. استكشاف أعمق مشاعر المريض.", "ب. إقامة الثقة وتوضيح الأدوار.", "ج. تقييم تحقيق الأهداف.", "د. تهيئة المريض للإنهاء.", "مرحلة العمل من علاقة المساعدة تشمل أساسًا:", "أ. إقامة الثقة الأولية.", "ب. تحديد توقعات الممرض.", "ج. استكشاف المشكلات والعمل نحو الأهداف.", "د. إنهاء التواصل مع المريض."], "20": ["رسم لثلاث فقاعات حوار معلّقة بداخلها علامات استفهام، وبينها مصباح فكرة مضيء."], "21": ["شكرًا لكم."]}, "slide": {"1": ["Phases of Helping", "relationship"], "2": ["• The nurse-client relationship", "progresses through distinct stages.", "Establishing", "helping          The nurse's knowledge and", "relationship", "recognition of each stage facilitates", "the client's therapeutic progress."], "3": ["Phases of a helping", "nurse patient relationship"], "4": ["During the initial phase before the", "nurse and clients ever meet, the", "nurse will accomplish several tasks.", "pre orientation   1. To be effective, nurses should have", "a reasonably stable self-concept and", "stage:-        an adequate amount of self-esteem", "2. The first is to gather data about the", "client (his or her condition, and the", "present situation)."], "5": ["• Information is taken from all available sources (client, client's chart,", "staff report, physician's report, input from family) or other reliable", "sources such as police & ambulance attendants).", "3. Create the setting – comfortable, safe", "4. Anticipate obstacles, difficulties", "5. Consider the timing of nurse/patient interactions"], "6": ["Orientation/ Initiating Stage", "• Begins when the nurse & client meet and ends when client begins to", "identify problems to examine.", "• During this phase the nurse begin to build trust with the client.", "• The nurse should share appropriate information about himself or", "herself at this time including: (Name, reason far being on the unit and", "level of schooling),"], "7": ["Goal of the initiating phase", "1-To establish contract.", "2-To collect information.", "3-To maintain rapport.", "4-To gain patient's acceptance."], "8": ["Lack    Lack of Knowledge.", "Lack    Lack of trust.", "Characteristics", "Level   High level of Anxiety.                                       of this phase", "Level   High level of dependence.", "Lack of knowledge, lack of trust and a high level of", "Lack    anxiety are present in sides of the patient and the nurse."], "9": ["A-Mutual expectation", "• At the start, the nurse and the patient are strangers. Therefore, this phase is", "centered upon mutual attempts to know each other. Both observe each", "other; hypothesize privately about the meaning of actions. These", "expectations include how often, and when the client expects the nurse to be", "available to him."], "10": ["B-Testing behavior", "• The patient will usually test the nurse in various ways as he seeks trust in the", "relationship. He may behave in a manner aimed at testing the nurse or", "preventing the development of a therapeutic relationship by demonstrating", "aggressiveness.", "• The attitude and the response of the nurse to the patient in this phase are", "extremely important and are readily communicated To the patient."], "11": ["C-Orientation", "• The nurse should help the patient become oriented by introducing", "herself and hospital personal, mentioning hospital facilities and", "routine.", "• She observes him and listens carefully, noting his response, the", "way he talks, and his feelings."], "12": ["D- Contract", "• It is important in the establishment of a therapeutic relationship.", "• Contract is an agreement between the nurse and the client to", "accomplish a clearly stated goal."], "13": ["The contract should state the following", "Time, place, and                       Who will be involved", "When session        in treatment plan        Client", "length of", "will terminate.      (family member,     responsibilities.", "session.                           health team member).", "Type of               activity", "Nurses", "behavior", "responsibilities", "changed              involved"], "14": ["Before moving to the next phase of the relationship, the nurse and client", "evaluate whether they have met the following goals of the introductory", "stage:-", " Trust is established, and both parties perceive the relationship as safe.", " The clients can verbalize thoughts and feelings.", " Both the nurse and client have identified and agreed upon a focal problem or", "purpose for the relationship.", " The client's strengths, weakness, and priorities for intervention are becoming clear.", " The nurse has explained his or her role."], "15": ["The specific tasks of working phase", "include the following:-", "- Maintain relationship.", " - Gathering of data", " - Developing positive self- Concept", " - Encouraging verbalization of feelings", " - Facilitate behavior change", " - promoting independence."], "16": ["This phase characterized by:", " There is lowering of anxiety.", " Owing to feeling of trust perceived by the patient. However, some patients continue to", "test the nurse's trust. ‘", " The nurse and the patient get to know each other.", " Both become an active participant, both are working with the patient's problems and", "needs.", " The nurse becomes clearer about the nursing goals, activities and plan."], "17": ["3- termination phase", " It is bringing the therapeutic nurse -patient", "relationship to a close", "   Actually, the patient should have been", "prepared for final stage during the", "beginning of the relation", " During this period the nurse gradually", "reduces her visits and encourages the", "patient to relate and socialize with other", "individuals and group's."], "18": ["Problems arise in this stage", " the nurse tries to keep the patient helpless and dependent upon her", " The other extreme, is the nurse who tends to push the patient toward", "dismissal", " The patient feeling of separation, inability to processed in normal life", "again"], "19": ["• During the orientation phase of the helping relationship, the nurse", "should first:", "A. Explore the patient’s deepest feelings", "B. Establish trust and clarify roles", "C. Evaluate achievement of goals", "D. Prepare the patient for termination", "• The working phase of the helping relationship primarily involves:", "A. Establishing initial trust", "B. Identifying the nurse’s expectations", "C. Exploring problems and working toward goals", "D. Ending contact with the patient"]}};
+const QUIZ = [["What is the primary purpose of a nurse recognizing each stage of the nurse-client relationship?", ["To facilitate the client's therapeutic progress", "To reduce the nurse's workload", "To eliminate all patient anxiety instantly", "To shorten the hospital stay duration"], 0, "Recognition of each stage directly facilitates the client's therapeutic progress."], ["Which personal attribute should a nurse possess during the pre-orientation stage to be effective?", ["A rigid defense mechanism", "A reasonably stable self-concept and adequate self-esteem", "Extensive personal therapy history", "An authoritarian leadership style"], 1, "Effective nurses need a reasonably stable self-concept and adequate self-esteem."], ["What is one of the key initial tasks accomplished by the nurse during the pre-orientation stage?", ["Establishing a legal financial contract", "Gathering data about the client and their condition", "Conducting formal psychological testing", "Discharging the patient from care"], 1, "The nurse gathers data about the client's condition and present situation before meeting."], ["From which of the following sources can information be gathered during the pre-orientation phase?", ["Social media profiles", "Client's chart, staff reports, and family input", "Anonymous online forums", "Local community gossip"], 1, "Information is taken from reliable sources like charts, staff reports, and family input."], ["When does the orientation (initiating) stage officially begin?", ["When the nurse reviews the chart before meeting", "When the nurse and client meet", "When the patient is discharged", "When the treatment plan is completed"], 1, "The orientation stage begins when the nurse and client meet."], ["When does the orientation (initiating) stage end?", ["When the client begins to identify problems to examine", "When the patient first feels anxious", "When the nurse introduces their name", "When the hospital routine is explained"], 0, "The stage ends when the client begins to identify problems to examine."], ["What specific information should the nurse share about themselves during the initial phase?", ["Personal financial status", "Name, reason for being on the unit, and level of schooling", "Home address and phone number", "Political and religious affiliations"], 1, "The nurse shares appropriate information including name, unit role, and level of schooling."], ["What is considered one of the primary goals of the initiating phase?", ["To establish a contract", "To perform surgical interventions", "To resolve chronic illnesses completely", "To finalize patient discharge paperwork"], 0, "Establishing a contract is a stated goal of the initiating phase."], ["Which characteristic is typically present in both the patient and the nurse during the orientation phase?", ["Complete certainty and total relaxation", "Lack of knowledge, lack of trust, and high level of anxiety", "Absolute independence and expertise", "Zero emotional engagement"], 1, "Lack of knowledge, lack of trust, and high anxiety are present on both sides."], ["During the orientation phase, what characterizes 'Mutual expectation'?", ["Both parties are strangers attempting to know each other and observing actions", "The nurse dictates all rules without patient input", "The patient fully understands psychiatric treatment instantly", "No communication occurs between nurse and patient"], 0, "Since they are strangers, it is centered upon mutual attempts to know each other."], ["How might a patient exhibit testing behavior while seeking trust in the relationship?", ["By demonstrating aggressiveness or acting to prevent therapeutic development", "By complying with every request instantly", "By refusing to speak to anyone in the hospital", "By demanding immediate discharge papers"], 0, "Patients may test the nurse by behaving aggressively to prevent relationship development."], ["How does the nurse help the patient become oriented during the initial phase?", ["By isolating the patient in a private room", "By introducing herself, hospital personnel, facilities, and routine", "By ignoring hospital routines entirely", "By delegating orientation to other patients"], 1, "The nurse introduces herself, personnel, facilities, and routines to orient the patient."], ["What is defined as an agreement between the nurse and the client to accomplish a clearly stated goal?", ["A medical diagnosis", "A contract", "A nursing care plan", "A discharge summary"], 1, "A contract is an agreement between nurse and client to accomplish a clearly stated goal."], ["Which of the following must be stated in the therapeutic contract?", ["Time, place, and length of session", "The nurse's salary and benefits", "The hospital's annual budget", "The physician's home address"], 0, "Contracts should state the time, place, and length of the session."], ["Which of the following is evaluated before moving from the introductory stage to the next phase?", ["Trust is established and both parties perceive the relationship as safe", "The patient has been completely cured", "All hospital bills have been fully paid", "The nurse has resigned from the position"], 0, "A key evaluation point is whether trust is established and the relationship feels safe."], ["What is one of the specific tasks included in the working phase?", ["Gathering of data and encouraging verbalization of feelings", "Terminating the relationship immediately", "Establishing initial stranger anxiety", "Writing the initial pre-orientation assessment"], 0, "Gathering data and encouraging verbalization of feelings are tasks of the working phase."], ["Which of the following describes the anxiety level during the working phase compared to the orientation phase?", ["There is a lowering of anxiety", "Anxiety increases drastically", "Anxiety remains extremely high", "Anxiety disappears completely for all patients forever"], 0, "The working phase is characterized by a lowering of anxiety."], ["How do the nurse and patient interact during the working phase?", ["Both become active participants working with the patient's problems and needs", "The nurse works alone while the patient sleeps", "The patient works independently without nursing guidance", "They avoid discussing the patient's problems"], 0, "Both become active participants working together on problems and needs."], ["What is the primary focus of the termination phase?", ["Bringing the therapeutic nurse-patient relationship to a close", "Starting a brand new treatment plan", "Introducing the patient to hospital staff for the first time", "Gathering initial background data"], 0, "The termination phase brings the therapeutic relationship to a close."], ["When should the patient actually be prepared for the final termination stage?", ["During the beginning of the relation", "Only on the very last day of hospitalization", "After the patient has already been discharged", "During the pre-orientation phase before meeting"], 0, "The patient should have been prepared for the final stage during the beginning of the relation."], ["What nurse action is typical during the period of the termination phase?", ["Gradually reducing visits and encouraging socialization with others", "Increasing visit duration and frequency", "Isolating the patient from groups", "Taking over all patient responsibilities permanently"], 0, "The nurse gradually reduces visits and encourages patient socialization with others and groups."], ["What is a potential problem that can arise during the termination stage?", ["The nurse tries to keep the patient helpless and dependent upon her", "The patient becomes a nurse", "The relationship becomes too informal immediately", "The patient forgets the nurse's name"], 0, "A problem in this stage is the nurse trying to keep the patient helpless and dependent."], ["What psychological reaction might a patient experience during the termination stage?", ["Feelings of separation and inability to process in normal life again", "Total indifference and lack of emotion", "Immediate euphoria and excitement", "Paranoid delusions about staff"], 0, "Patients may feel separation anxiety and difficulty functioning in normal life again."], ["During the orientation phase of the helping relationship, what should the nurse do first among the choices?", ["Establish trust and clarify roles", "Explore the patient's deepest feelings", "Evaluate achievement of goals", "Prepare the patient for termination"], 0, "Establishing trust and clarifying roles is a primary initial focus of the orientation phase."], ["What does the working phase of the helping relationship primarily involve?", ["Exploring problems and working toward goals", "Establishing initial trust and strangers meeting", "Identifying the nurse's personal expectations", "Ending contact with the patient"], 0, "The working phase primarily involves exploring problems and working toward established goals."], ["Who are the lecturers of the phases of the helping relationship lecture?", ["Prof. Dr. Tamer Elbedewy", "Dr. Mahmoud El-Bayoumi", "Prof. Dr. Amal Sabra and Dr. Omnia Al-Ayari", "Prof. Dr. Ahmed Hassan"], 2, "The lecture is presented by Prof. Dr. Amal Sabra and Dr. Omnia Al-Ayari."], ["The pre-orientation stage is described as occurring:", ["Before the nurse and client meet at all", "After the contract is signed", "During the working phase", "At termination"], 0, "The pre-orientation stage covers the tasks done before the nurse and client actually meet."], ["How should the nurse prepare the physical setting before meeting the client?", ["Busy and stimulating", "Formal and clinical", "Unchanged", "Comfortable and safe"], 3, "The setting should be prepared to be comfortable and safe."], ["What should the nurse anticipate during the pre-orientation stage?", ["Immediate discharge", "Obstacles and difficulties", "Family conflict only", "Medication errors"], 1, "The nurse should anticipate obstacles and difficulties."], ["What should the nurse consider about her interactions with the patient?", ["Only their length", "Only the language used", "The timing of the interactions", "Only who is present"], 2, "The timing of the nurse's interactions with the patient should be considered."], ["In which stage does the nurse begin to build trust with the client?", ["Pre-orientation", "Orientation", "Working", "Termination"], 1, "Trust building begins in the orientation (initiating) stage."], ["Patient testing behaviour during the orientation phase is aimed at:", ["Seeking trust in the relationship or preventing a therapeutic relationship from developing", "Ending the relationship", "Testing the medication", "Testing the family"], 0, "Testing behaviour reflects the patient's search for trust and may aim to prevent the relationship developing."], ["Why is the contract important in the helping relationship?", ["It replaces the care plan", "It ends the relationship", "It documents medication", "It establishes the therapeutic relationship around a clearly stated goal"], 3, "The contract is an agreement to accomplish a clearly stated goal and is important in establishing the therapeutic relationship."], ["Who may be a participant in the therapeutic contract besides the nurse and client?", ["The hospital porter", "A family member or a member of the health team", "An insurance officer", "A police officer"], 1, "Participants may include a family member or a member of the health team."], ["Which timing details should the contract state?", ["Only the start time", "Only the date", "When the session ends and how long it lasts for the client", "No timing is needed"], 2, "The contract states the time and place, when the session ends and the session duration."], ["Which responsibilities should the contract state?", ["Responsibilities in the treatment plan and the nurse's own responsibilities", "Only the client's responsibilities", "Only the doctor's responsibilities", "No responsibilities"], 0, "The contract covers responsibilities in the treatment plan, the type of activity and the nurse's behaviour and responsibilities."], ["Before moving to the next stage, the nurse and client evaluate whether:", ["The client is cured", "The file is complete", "The family agrees", "Trust exists and both see the relationship as safe"], 3, "The evaluation checks that trust exists and both parties see the relationship as safe."], ["Which point must become clear before moving from the introductory stage?", ["The discharge date", "The client's strengths, weaknesses and intervention priorities", "The medication list", "The insurance details"], 1, "The client's strengths, weaknesses and priorities of intervention should become clear."], ["Which item is part of the evaluation before leaving the introductory stage?", ["The nurse has explained her role", "The nurse has finished the paperwork", "The client has paid the fees", "The client has met every team member"], 0, "One criterion is that the nurse has explained her role."], ["Which of the following is a specific task of the working phase?", ["Establishing the contract", "Preparing for discharge", "Maintaining the relationship", "Collecting pre-orientation data"], 2, "Working-phase tasks include maintaining the relationship."], ["Which working-phase task aims at the client's independence?", ["Maintaining dependency", "Reducing visits", "Ending the contract", "Promoting autonomy"], 3, "Promoting independence is a working-phase task."], ["Which working-phase task encourages the client to put feelings into words?", ["Discouraging emotional talk", "Encouraging verbal expression of feelings", "Redirecting to physical care", "Recording behaviour only"], 1, "Encouraging verbal expression of feelings is a working-phase task."], ["Developing a positive self-concept is listed as a task of which phase?", ["Working phase", "Pre-orientation", "Orientation", "Termination"], 0, "Developing a positive self-concept is listed among the working-phase tasks."], ["Anxiety during the working phase is described as:", ["Higher than in orientation", "Unchanged", "Lower because of the patient's sense of trust", "Absent in all patients"], 2, "Anxiety is lower in the working phase because the patient feels trust."], ["Which behaviour may persist in some patients during the working phase?", ["Refusing all care", "Testing the nurse's trust", "Forgetting the nurse's name", "Demanding discharge"], 1, "Some patients continue to test the nurse's trust in the working phase."], ["How are the nurse and patient described in the working phase?", ["The nurse acts and the patient observes", "The patient directs and the nurse follows", "They avoid direct contact", "Both are active participants working together on the patient's problems"], 3, "Both become active participants working together on the patient's problems and needs."], ["During the termination phase, the nurse is described as:", ["Gradually reducing visits and encouraging social interaction with others", "Increasing visits", "Stopping all communication at once", "Transferring care to the family only"], 0, "The nurse gradually reduces visits and encourages the patient to interact socially with others."], ["Which problem may the nurse create during termination?", ["Ending too early", "Forgetting the contract", "Trying to keep the patient dependent on her", "Changing the treatment plan"], 2, "One termination problem is the nurse trying to keep the patient disabled and dependent."], ["What is the opposite problem during termination?", ["Extending the relationship indefinitely", "Pushing the patient towards discharge", "Avoiding any discussion of endings", "Refusing to evaluate the goals"], 1, "The opposite problem is the nurse pushing the patient towards discharge."], ["Which feeling may the patient experience during termination?", ["Relief only", "Anger only", "Indifference in all cases", "Feelings of separation and inability to resume normal life"], 3, "Patients may feel separation and doubt about resuming normal life."]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796492050-Phases%20of%20Helping%20Relationship.pdf";
+const TOTAL = 21;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
