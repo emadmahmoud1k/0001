@@ -3013,7 +3013,13 @@ function renderProfile(){
 function pfProf(){
   const d = (typeof getData === 'function') ? getData() : null;
   const p = d && d.profile ? d.profile : null;
-  return { avatar: (p && p.avatar) || '', banner: (p && p.banner) || '' };
+  let ov = null;
+  try {
+    const me = pfMe();
+    const map = window.__profileOverrides || {};
+    ov = (me && me.uid && map[me.uid]) || null;
+  } catch (e) { ov = null; }
+  return { avatar: (p && p.avatar) || (ov && ov.avatar) || '', banner: (p && p.banner) || (ov && ov.banner) || '' };
 }
 function pfPick(kind){
   pfPickKind = kind;
@@ -7784,7 +7790,7 @@ try {
 
 let syncCatAt = 0;
 let lastShardAt = 0;
-let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
+let uid = null, isOwner = false, isRealOwner = false, adminEmails = [], adminsRef = null, profileOverrides = {}, uref = null, cref = null, unsubU = null, unsubC = null, pushTimer = null, applying = false, lastPushed = 0, lastCatJson = '';
 let pushBusy = false, pushAgain = false, pushBusySince = 0;
 
 // "تذكر تسجيل الدخول": مفعّل = الجلسة بتفضل بعد ما المتصفح يتقفل، مقفول = الجلسة بتخلص مع التاب
@@ -7838,10 +7844,11 @@ window.__auth = {
   // بيانات الحساب الحالي لصفحة «ملفي» (بدون أي أسرار)
   me: () => {
     const u = auth && auth.currentUser;
+    const ov = (u && profileOverrides[u.uid]) || null;
     return {
       uid: u ? u.uid : '',
       email: u ? (u.email || '') : '',
-      name: u ? (u.displayName || u.email || '') : '',
+      name: u ? ((ov && ov.name) || u.displayName || u.email || '') : '',
       isAnon: !!(u && u.isAnonymous),
       isOwner: !!isOwner,
       isRealOwner: !!isRealOwner
@@ -8284,6 +8291,14 @@ async function onLogin(user){
       adminEmails = asnap.data().emails.map(function(e){ return String(e).toLowerCase(); });
     }
   } catch (e) { adminsRef = null; }
+  // تخصيص المالك لحسابات معينة: اسم أو صورة بيظهر بيها على الموقع وفي «ملفي»
+  profileOverrides = {};
+  try {
+    const psnap = await getDoc(doc(db, 'config', 'profiles'));
+    const pmap = psnap.exists() ? psnap.data().map : null;
+    if (pmap && typeof pmap === 'object') profileOverrides = pmap;
+  } catch (e) { profileOverrides = {}; }
+  window.__profileOverrides = profileOverrides;
   isOwner = !isAnonUser && (isRealOwner || adminEmails.indexOf(myEmail) !== -1);
   // قفل الموقع: غير حساب عماد والمشرفين بيشوف رسالة قصيرة ومش بيحمّل أي حاجة من الموقع
   await readSiteFlag(true);
