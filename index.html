@@ -3016,8 +3016,7 @@ function pfProf(){
   let ov = null;
   try {
     const me = pfMe();
-    const map = window.__profileOverrides || {};
-    ov = (me && me.uid && map[me.uid]) || null;
+    ov = (window.__profOv && window.__profOv(me && me.uid, me && me.email)) || null;
   } catch (e) { ov = null; }
   return { avatar: (p && p.avatar) || (ov && ov.avatar) || '', banner: (p && p.banner) || (ov && ov.banner) || '' };
 }
@@ -3187,7 +3186,14 @@ function renderAdminAdmins(){
   const owner = (window.__admins && window.__admins.isRealOwner) ? window.__admins.isRealOwner() : false;
   const rows = ['<div class="flex items-center gap-2 p-3 rounded-xl bg-indigo-500/10 mb-2"><span class="flex-1 text-sm pt" dir="ltr">emadmahmoud1k@gmail.com</span><span class="text-xs px-2 py-1 rounded-lg bg-indigo-500/30 text-indigo-100 shrink-0">المالك</span></div>'];
   list.forEach(function(e){
-    rows.push('<div class="flex items-center gap-2 p-3 rounded-xl bg-white/5 mb-2"><span class="flex-1 text-sm pt" dir="ltr">' + esc(e) + '</span>' +
+    const ov = (window.__profOv && window.__profOv('', e)) || null;
+    const av = (ov && ov.avatar)
+      ? '<img src="' + esc(ov.avatar) + '" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-white/20">'
+      : '<span class="w-9 h-9 rounded-full bg-white/10 shrink-0 grid place-items-center text-xs font-bold">' + esc(String(e).charAt(0).toUpperCase()) + '</span>';
+    const nm = (ov && ov.name)
+      ? '<span class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-100 shrink-0">' + esc(ov.name) + '</span>'
+      : '';
+    rows.push('<div class="flex items-center gap-2 p-3 rounded-xl bg-white/5 mb-2">' + av + '<span class="flex-1 text-sm pt" dir="ltr">' + esc(e) + '</span>' + nm +
       (owner ? '<button onclick="removeAdminEmail(\'' + esc(e) + '\')" class="shrink-0 text-red-300 bg-red-500/15 rounded-lg px-3 py-1 text-sm">🗑️ إزالة</button>' : '') +
       '</div>');
   });
@@ -7844,7 +7850,7 @@ window.__auth = {
   // بيانات الحساب الحالي لصفحة «ملفي» (بدون أي أسرار)
   me: () => {
     const u = auth && auth.currentUser;
-    const ov = (u && profileOverrides[u.uid]) || null;
+    const ov = (u && (profileOverrides[u.uid] || profileOverrides[(u.email || '').toLowerCase()])) || null;
     return {
       uid: u ? u.uid : '',
       email: u ? (u.email || '') : '',
@@ -7859,6 +7865,14 @@ window.__auth = {
 };
 
 window.__me = function(){ try { return window.__auth.me(); } catch (e) { return {}; } };
+// تخصيص المالك ممكن يتكتب بمفتاح الـuid أو بالإيميل (بحروف صغيرة)
+window.__profOv = function(uid, email){
+  const map = window.__profileOverrides || {};
+  const byUid = uid ? map[uid] : null;
+  if (byUid) return byUid;
+  const key = String(email || '').toLowerCase();
+  return key ? (map[key] || null) : null;
+};
 window.__admins = {
   list: function(){ return adminEmails.slice(); },
   isRealOwner: function(){ return !!isRealOwner; },
@@ -8313,7 +8327,7 @@ async function onLogin(user){
   window.__hub.setUser(user, isOwner);
   // الاسم المخصص من المالك يظهر في زر الحساب في الهيدر كمان
   try {
-    const ovMe = profileOverrides[uid];
+    const ovMe = profileOverrides[uid] || profileOverrides[myEmail];
     const chipTxt = document.getElementById('accBtnTxt');
     if (ovMe && ovMe.name && chipTxt) chipTxt.textContent = ovMe.name;
   } catch (e) {}
