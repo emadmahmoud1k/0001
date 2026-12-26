@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>11 - Conflict Resolution</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html" selected>11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 33</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["حل النزاعات."], "2": ["الخطوط العريضة.", "تعريف الصراع بين الأفراد.", "أشكال الصراع.", "سلوكيات الصراع الإشكالية.", "تأثير الصراع.", "خمسة معتقدات تدفع المجموعات نحو الصراع.", "استراتيجيات إدارة الصراع."], "3": ["تعريف الصراع بين الأفراد.", "الصراع بين الأفراد صراع معلن بين أطراف مترابطة تدرك أهدافًا غير متوافقة، وموارد شحيحة، وتدخلًا."], "4": ["أشكال الصراع وتذكر أن لها أربعة أشكال أساسية.", "الشكل الأول: صراع الاقتراب–الاقتراب.", "ينشأ من الاضطرار إلى الاختيار بين بديلين إيجابيين متساويين في المزايا.", "والمثال المذكور: الاختيار بين وظيفتين جذابتين."], "5": ["أن التجربة قد تسبب ضغطًا إيجابيًا أكثر من الضغط السلبي، لكن الضغط يبقى حقيقيًا والاختيار يبقى صعبًا.", "المثال: في ليلة الجمعة بين الذهاب إلى السينما مع أفضل صديق وتناول العشاء مع الشخص الجذاب."], "6": ["الشكل الثاني: صراع الاقتراب–التجنب.", "في هذا الصراع يُجذب الشخص إلى الهدف أو النشاط نفسه ويُنفَّر منه في الوقت ذاته.", "الجذب يبقيه في الموقف، لكن جوانبه السلبية تسبب له الضيق."], "7": ["مثال: الزواج: الجوانب الإيجابية أو جانب الاقتراب تشمل التآلف ومشاركة الذكريات والرفقة.", "أما الجوانب السلبية أو جوانب التجنب فتشمل الاعتبارات المالية والخلافات."], "8": ["الشكل الثالث: صراع التجنب–التجنب، وفيه تكون الخيارات بين بدائل سلبية.", "والمثال المذكور: الاختيار بين طبيب الأسنان وتسوس الأسنان."], "9": ["الشكل الرابع: الصراع المتعدد ويُسمى أيضًا صراع الاقتراب–التجنب المزدوج.", "فيه نختار بين بديلين، كل منهما يحمل عواقب إيجابية وسلبية معًا.", "والمثال: وظيفتان، الأولى أجر جيد لكن ساعات سيئة وعمل ممل، والثانية عمل ممتع وساعات ممتازة لكن أجر منخفض."], "10": ["سلوكيات الصراع الإشكالية.", "أربعة سلوكيات صراع محددة، إذا مورست في تلك العلاقة، قد تدل على ضيق شديد.", "السلوك الأول: الانتقاد.", "الانتقاد شكاوى متبادلة، ويصبح ضارًا عندما يركز على خصائص الفرد أو شخصيته بدلًا من سلوك معين."], "11": ["السلوك الثاني: الاحتقار.", "هو التعبير عن الإهانات والهجوم على قيمة الشخص الذاتية، ويشمل الشتم والسخرية وتعبيرات غير لفظية مثل تدوير العينين."], "12": ["السلوك الثالث: الدفاعية.", "تعني إدراك كل شيء كهجوم شخصي، ورؤية النفس ضحية، وإنكار المسؤولية عن السلوك."], "13": ["السلوك الرابع: الإغلاق أو جدار الصمت.", "هو التوقف أو الانسحاب من المحادثة: تتوقف عن النظر إلى الشريك والكلام والرد عليه، وربما تترك الغرفة لإنهاء الحديث، ويبقى الصراع دون حل."], "14": ["تأثير الصراع وتبدأ بالتأثير الإيجابي.", "عندما يُدار الصراع بالطريقة الصحيحة يمكن أن يكون له أثر إيجابي.", "الأثر الأول: زيادة الثقة بالنفس.", "الحل الفعّال والنتائج المثمرة للصراع تساعد على زيادة ثقة الأطراف بأنفسهم وتقديرهم لذواتهم."], "15": ["الأثر الإيجابي الثاني: تقوية العلاقة.", "عندما يستطيع شخصان إدراك اختلافاتهما وفهم أسبابها وبذل جهد صادق لحلها، تصبح علاقة العمل أقوى.", "الأثر الإيجابي الثالث: تعزيز الإنتاجية والإبداع.", "عندما يعبّر الطرفان عن همومهما وأفكارهما ويناقشان الحلول ويتحديان الآراء المختلفة", "ويحلان اختلافاتهما، يؤدي ذلك إلى تعاون جماعي أكبر وعمل مشترك فعّال.", "وبالتالي تنتج جودة عمل وإنتاجية وإبداع أعلى."], "16": ["التأثير السلبي: عندما لا يُدار الصراع بشكل صحيح يترك عواقب سلبية.", "الأثر النفسي: صعوبة في التفكير بوضوح والتركيز، وقلق وتوتر وغضب.", "الأثر الجسدي: مثل صعوبة النوم واضطراب المعدة والصداع.", "الأثر السلوكي: مثل أعراض الانسحاب، والإفراط في الكحول، وتدخين السجائر لمحاولة تخفيف التوتر.", "تُصنّف التأثيرات السلبية في ثلاث فئات: نفسية وجسدية وسلوكية."], "17": ["خمسة معتقدات تدفع المجموعات نحو الصراع.", "خمسة مجالات اعتقادية تبرز كجديرة بالاهتمام بشكل خاص.", "المعتقد الأول: التفوق.", "المعتقد الثاني: الظلم.", "المعتقد الثالث: القابلية للتأذي.", "المعتقد الرابع: عدم الثقة.", "المعتقد الخامس: العجز."], "18": ["المعتقد الأول: التفوق.", "هو اقتناع راسخ لدى الشخص بأنه أفضل من الآخرين في جوانب مهمة، ويشمل إحساسًا بالتميز والاستحقاق."], "19": ["المعتقد الثاني: الظلم.", "هو إدراك سوء معاملة من آخرين محددين أو من العالم ككل.", "هذا النمط الذهني قد يجعل الشخص يرى أمرًا مجرد غير مواتٍ على أنه غير عادل، فيقوم بأفعال انتقامية بشكل غير مناسب."], "20": ["المعتقد الثالث: عدم الثقة.", "هو توقع أن الآخرين سيؤذون أو يعتدون أو يهينون أو يغشون أو يكذبون أو يستغلون، مع إدراك أن الأذى متعمد أو ناتج عن إهمال جسيم غير مبرر.", "ومن يفترضون دائمًا الأسوأ في نوايا الآخرين يمنعون قيام علاقات تعاونية حقيقية."], "21": ["المعتقد الرابع: العجز.", "هو الاقتناع بأن الأفعال المخطط لها والمنفذة بعناية ستفشل في تحقيق النتائج المرجوة، وقد يرى الشخص في بعض الحالات أنه لا يملك القدرة اللازمة لبلوغ الهدف."], "22": ["المعتقد الخامس: القابلية للتأذي.", "هو اقتناع الشخص بأنه يعيش دائمًا في مهب الخطر، وإدراكه أنه عرضة لأخطار داخلية أو خارجية يفتقد السيطرة عليها أو لا تكفي سيطرته عليها لتمنحه إحساسًا بالأمان."], "23": ["نموذج توماس–كيلمان للصراع.", "التنافس: حزم عالٍ وتعاون منخفض، وشعاره «يمكن لواحد فقط أن يفوز... والأفضل أن أكون أنا».", "التعاون: حزم عالٍ وتعاون عالٍ، وشعاره «أرى أننا نستطيع كلانا الحصول على ما نحتاجه».", "التسوية: حزم متوسط وتعاون متوسط، وشعارها «هل يمكننا ببساطة أن نلتقي في المنتصف؟».", "التجنب: حزم منخفض وتعاون منخفض، وشعاره «هل يمكننا الحديث عن هذا في وقت آخر؟».", "الاستيعاب: حزم منخفض وتعاون عالٍ، وشعاره «حسنًا، لنفعلها بطريقتك».", "محورا النموذج: الحزم من الأكثر إلى الأقل، والتعاون من الأقل إلى الأكثر."], "24": ["نموذج توماس–كيلمان للصراع، وهو من تصميم وبناءً على لعام 1974.", "التنافس: التركيز على جعل وجهة نظرك مقبولة (أنت | هم).", "التعاون: الاجتماع معًا لتطوير حل يعود بالنفع على الطرفين (أنت | هم).", "التسوية: الوصول إلى توافق مقبول للجميع (أنت | هم).", "التجنب: التراجع خطوة عن الصراع وتركه يأخذ مجراه (أنت | هم).", "الاستيعاب: قبول وجهة نظر الطرف الآخر للوصول إلى هدنة (أنت | هم).", "النموذج مرسوم على محورين: الحزم عالٍ/منخفض، والتعاون منخفض/عالٍ."], "25": ["حل الصراع واستراتيجيات إدارة الصراع.", "الصراع بين الأفراد جزء يومي من الوجود الإنساني.", "وأن الجميع طوّروا طرقًا مختلفة للتعامل مع الصراع."], "26": ["استراتيجية التجنب: في التجنب، كما يوحي الاسم، يُتجنب الصراع ببساطة.", "والصراعات المتجنبة غالبًا تزداد سوءًا.", "لكن بعض الناس يختارون التجنب لأنهم غير مرتاحين للدخول في صراع، أو لأنهم يرون أن الصراع مع هذا الشخص في هذا الوقت غير مثمر أو غير مناسب."], "27": ["تجنب الصراع يعكس اهتمامًا منخفضًا بالذات واهتمامًا منخفضًا بالآخر، فلا يحصل أي طرف على فرصة للتعبير عن احتياجاته ووجهات نظره ولا على حل."], "28": ["استراتيجية الاستيعاب: أحيانًا يكون اختيار هذا الأسلوب مناسبًا عندما ترغب في الحفاظ على السلام.", "أو عندما يكون الصراع مع شخص في موقع سلطة أكبر، مثل المشرف.", "الاستيعاب يعكس اهتمامًا عاليًا بالآخر واهتمامًا منخفضًا بالذات، لأن احتياجاتك لا يُعبَّر عنها ولا يمكن تلبيتها."], "29": ["استراتيجية التسوية: في هذا الأسلوب يسعى الطرفان إلى خسارة القليل للالتقاء بالآخر في منتصف الطريق.", "وهذا يعكس اهتمامًا متوسطًا بالذات واهتمامًا متوسطًا بالآخر.", "لأن أيًا منهما لا يحصل فعليًا على ما يريده."], "30": ["استراتيجية التنافس: في التنافس تحاول الفوز بطريقتك بأي ثمن.", "وهناك بالتأكيد وقت ومكان لهذا، لكن ليس دائمًا.", "التنافس يعكس اهتمامًا منخفضًا بالآخر واهتمامًا عاليًا بالذات، لأنك تريد فقط ما تريده ولا تهتم باحتياجات الآخر أو رغباته."], "31": ["مبادئ حل الصراع.", "ابقَ هادئًا: خذ نفسًا عميقًا وحاول ضبط مشاعرك.", "استمع أولًا: اترك الآخر يعرض وجهة نظره دون مقاطعة.", "ركّز على المشكلة لا على الشخص: ناقش القضية لا عيوب بعضكما.", "ابحث عن نقاط الاتفاق.", "اعمل على حل معًا: اعصف ذهنيًا وتعاون للوصول إلى حل."], "32": ["طالب يتلقى عرضي عمل متساويين في الجاذبية ويجد صعوبة في تحديد أيهما يقبل. هذا يمثل:", "أ. صراع التجنب–التجنب.", "ب. صراع الاقتراب–التجنب.", "ج. صراع الاقتراب–الاقتراب.", "د. الصراع المتعدد.", "أثناء جدال، يقول شخص: «أنت أناني وغير مسؤول». هذا السلوك مثال على:", "أ. جدار الصمت.", "ب. الاستيعاب.", "ج. الانتقاد.", "د. التعاون.", "قد يعزز حل الصراع الصحيح الإنتاجية لأنه يشجع الأفراد على:", "أ. كبت الآراء المختلفة.", "ب. تجنب مناقشة الهموم.", "ج. مناقشة الحلول وحل الخلافات.", "د. التركيز حصريًا على المصالح الشخصية."], "33": ["نهاية المحاضرة."]}, "translate": {"1": ["حل النزاع"], "2": ["الخطوط العريضة:", "تعريف الصراع بين الأفراد.", "أشكال الصراع.", "سلوكيات الصراع الإشكالية.", "تأثير الصراع.", "خمسة معتقدات تدفع المجموعات نحو الصراع.", "استراتيجيات إدارة الصراع."], "3": ["التعريف", "يُعرَّف الصراع بين الأفراد بأنه صراع معلن بين أطراف مترابطة يدركون أهدافًا غير متوافقة، وموارد شحيحة، وتدخلًا."], "4": ["أشكال الصراع: هناك أربعة أشكال أساسية للصراع.", "صراعات الاقتراب–الاقتراب:", "تنشأ من الاضطرار إلى الاختيار بين بديلين إيجابيين متساويين في المزايا", "(مثال: الاختيار بين وظيفتين جذابتين)."], "5": ["على الرغم من أن التجربة قد تسبب ضغطًا إيجابيًا أكثر من الضغط السلبي،", "فإن الضغط يبقى حقيقيًا والاختيار يبقى صعبًا.", "مثال: في ليلة الجمعة، هل تذهب إلى السينما", "مع أفضل صديق لك", "أم إلى عشاء مع تلك الفتاة أو الفتى الجذاب؟"], "6": ["2- صراع الاقتراب–التجنب:", "الشخص في هذا الصراع يقع بين الانجذاب إلى الهدف أو النشاط نفسه والتنفّر منه في الوقت ذاته.", "الجذب يبقي الشخص في الموقف، لكن جوانبه السلبية تسبب الضيق."], "7": ["على سبيل المثال: الزواج.", "الجوانب الإيجابية، أو جانب الاقتراب، من الزواج قد تُعتبر التآلف", "ومشاركة الذكريات والرفقة،", "أما الجوانب السلبية، أو جوانب التجنب، فقد تشمل الاعتبارات المالية", "والخلافات."], "8": ["3- صراع التجنب–التجنب: هو ما تكون فيه الخيارات بين بدائل سلبية، مثل: الاختيار بين طبيب الأسنان وتسوس الأسنان."], "9": ["4- الصراع المتعدد، أي صراع الاقتراب–التجنب المزدوج:", "فيه نختار بين بديلين، كل منهما يحتوي على عواقب إيجابية وسلبية،", "على سبيل المثال: يُعرض عليك وظيفتان، الأولى أجر جيد لكن ساعات عمل سيئة وعمل ممل،", "والثانية عمل ممتع وساعات عمل ممتازة لكن أجر منخفض."], "10": ["سلوكيات الصراع الإشكالية", "أربعة سلوكيات صراع محددة، إذا مورست في تلك العلاقة، يمكن أن تدل على ضيق شديد", "1- الانتقاد", "هو شكاوى حول بعضهما البعض. الشكاوى أو الانتقاد دائمًا سيئة،", "لكنها تصبح ضارة عندما تركز على خصائص الفرد أو شخصيته بدلًا من سلوك معين."], "11": ["2- الاحتقار", "هو التعبير عن الإهانات والاعتداءات على قيمة الشخص الذاتية. يشمل الاحتقار الشتم والسخرية من الآخر واستخدام سلوكيات غير لفظية، مثل تدوير العينين."], "12": ["3- الدفاعية", "تعني إدراك كل شيء كهجوم شخصي.", "ترى نفسك ضحية", "وتنكر المسؤولية عن سلوكك."], "13": ["4- جدار الصمت", "هو الإغلاق أو الانسحاب من المحادثة أو التفاعل: تتوقف عن النظر إلى شريكك، وعن الكلام، وعن الرد على ما يقوله.", "أحيانًا قد تترك الغرفة لإنهاء المحادثة، وبأي صورة يترك جدار الصمت الصراع دون حل."], "14": ["تأثير الصراع", "التأثير الإيجابي", "عندما يُدار الصراع بالطريقة الصحيحة، يمكن أن يكون له أثر إيجابي، ومنه: زيادة الثقة بالنفس: الحل الفعّال والنتائج المثمرة للصراع تساعد على زيادة ثقة الأطراف بأنفسهم وتقديرهم لذواتهم."], "15": ["2- تقوية العلاقة", "عندما يستطيع شخصان إدراك اختلافاتهما وفهم أسبابها", "وبذل جهد صادق لحلها، تصبح علاقة العمل أقوى نتيجة لذلك.", "3- تعزيز الإنتاجية والإبداع", "عندما يعبّر الطرفان عن همومهما وأفكارهما، ويناقشان الحلول الممكنة، ويتحديان الآراء المختلفة،", "والأهم من ذلك يحلان اختلافاتهما، يؤدي ذلك إلى تعاون جماعي أكبر وعمل مشترك فعّال.", "وبالتالي تنتج جودة عمل وإنتاجية وإبداع أعلى."], "16": ["التأثير السلبي", "عندما لا يُدار الصراع بشكل صحيح، فإنه يترك عواقب سلبية:", "الأثر النفسي: خلق صعوبات في التفكير بوضوح والتركيز، والقلق والتوتر والغضب.", "الحالات الجسدية: مثل صعوبة النوم واضطراب المعدة والصداع.", "الآثار السلوكية: مثل أعراض الانسحاب، والإفراط في الكحول، وتدخين السجائر لمحاولة تخفيف التوتر."], "17": ["خمسة معتقدات تدفع المجموعات نحو الصراع", "تبرز خمسة مجالات اعتقادية", "كجديرة بالاهتمام بشكل خاص:", "التفوق.", "الظلم.", "القابلية للتأذي.", "عدم الثقة.", "العجز."], "18": ["التفوق", "يدور هذا المعتقد الأساسي حول اقتناع راسخ لدى الشخص بأنه أفضل من الآخرين في جوانب مهمة.", "تشمل مجموعة الاتجاهات المرتبطة عادةً بهذا المعتقد إحساسًا بالتميز", "والاستحقاق."], "19": ["الظلم", "هو إدراك سوء المعاملة من آخرين محددين أو من العالم ككل.", "قد يقود هذا النمط الذهني الفرد إلى اعتبار أمر ما غير عادل رغم أنه مجرد غير مواتٍ،", "وبالتالي إلى الانخراط بشكل غير مناسب في أفعال انتقامية."], "20": ["عدم الثقة", "هو توقع أن الآخرين سيؤذون أو يعتدون أو يهينون أو يغشون أو يكذبون أو يستغلون،", "ويتضمن عادةً إدراك أن الأذى متعمد أو ناتج عن إهمال جسيم غير مبرر.", "الأشخاص الذين يفترضون دائمًا الأسوأ في نوايا الآخرين", "يمنعون قيام علاقات تعاونية حقيقية."], "21": ["العجز", "هو الاقتناع بأن الأفعال المخطط لها والمنفذة بعناية ستفشل في تحقيق النتائج المرجوة.", "في بعض الحالات قد يدرك الفرد نفسه", "على أنه لا يملك القدرة اللازمة", "لبلوغ الهدف."], "22": ["القابلية للتأذي", "يدور معتقد القابلية للتأذي الأساسي حول اقتناع الشخص بأنه يعيش دائمًا في مهب الخطر.", "تشمل القابلية للتأذي إدراك الشخص لنفسه", "على أنه عرضة لأخطار داخلية أو خارجية لا يملك السيطرة عليها", "أو لا تكفي سيطرته عليها لتمنحه إحساسًا بالأمان."], "23": ["نموذج توماس–كيلمان للصراع", "التنافس: حزم عالٍ وتعاون منخفض. «يمكن لواحد فقط أن يفوز... والأفضل أن أكون أنا!»", "التعاون: حزم عالٍ وتعاون عالٍ. «أرى أننا نستطيع كلانا الحصول على ما نحتاجه».", "التسوية: حزم متوسط وتعاون متوسط. «هل يمكننا ببساطة أن نلتقي في المنتصف؟»", "التجنب: حزم منخفض وتعاون منخفض. «هل يمكننا الحديث عن هذا في وقت آخر؟»", "الاستيعاب: حزم منخفض وتعاون عالٍ. «حسنًا، لنفعلها بطريقتك».", "محورا النموذج: الحزم من الأكثر إلى الأقل، والتعاون من الأقل إلى الأكثر."], "24": ["نموذج توماس–كيلمان للصراع - من تصميم وبناءً على لعام 1974.", "التنافس: التركيز على جعل وجهة نظرك مقبولة (أنت | هم).", "التعاون: الاجتماع معًا لتطوير حل يعود بالنفع على الطرفين (أنت | هم).", "التسوية: الوصول إلى توافق مقبول للجميع (أنت | هم).", "التجنب: التراجع خطوة عن الصراع وتركه يأخذ مجراه (أنت | هم).", "الاستيعاب: قبول وجهة نظر الطرف الآخر للوصول إلى هدنة (أنت | هم).", "النموذج مرسوم على محورين: الحزم عالٍ/منخفض، والتعاون منخفض/عالٍ."], "25": ["حل الصراع", "استراتيجيات إدارة الصراع", "الصراع بين الأفراد جزء يومي من الوجود الإنساني. لقد طوّرنا جميعًا طرقًا مختلفة للتعامل مع الصراع من خلال:"], "26": ["استراتيجية التجنب:", "في التجنب، كما يوحي الاسم، يُتجنب الصراع ببساطة.", "الصراعات المتجنبة غالبًا ما تزداد سوءًا،", "لكن بعض الناس يختارون التجنب لأنهم غير مرتاحين للدخول في صراع،", "أو لأنهم يرون أن الصراع مع هذا الشخص في هذا الوقت غير مثمر أو غير مناسب."], "27": ["يعكس تجنب الصراع اهتمامًا منخفضًا بالذات واهتمامًا منخفضًا بالآخر، فلا يحصل أي منهما على فرصة للتعبير عن احتياجاته ووجهات نظره ولا على حل."], "28": ["استراتيجية الاستيعاب", "في الاستيعاب، يكون اختيار أسلوب إدارة الصراع هذا مناسبًا أحيانًا عندما ترغب في الحفاظ على السلام، أو عندما يكون الصراع مع شخص في موقع سلطة أكبر، مثل المشرف.", "يعكس الاستيعاب اهتمامًا عاليًا بالآخر واهتمامًا منخفضًا بالذات، لأن احتياجاتك لا يُعبَّر عنها ولا يمكن تلبيتها."], "29": ["استراتيجية التسوية", "في أسلوب إدارة الصراع بالتسوية، يسعى الطرفان إلى خسارة القليل للالتقاء بالآخر في منتصف الطريق.", "وهذا يعكس في الواقع اهتمامًا متوسطًا بالذات", "واهتمامًا متوسطًا بالآخر،", "لأن أيًا منهما لا يحصل فعليًا على ما يريده."], "30": ["استراتيجية التنافس", "في التنافس تحاول الفوز بطريقتك بأي ثمن. وهناك بالتأكيد وقت ومكان لهذا، لكن ليس دائمًا.", "يعكس التنافس اهتمامًا منخفضًا بالآخر واهتمامًا عاليًا بالذات، لأنك تريد فقط ما تريده ولا تهتم باحتياجات الآخر أو رغباته."], "31": ["مبادئ حل الصراع", "ابقَ هادئًا: خذ نفسًا عميقًا وحاول ضبط مشاعرك.", "استمع أولًا: اترك الشخص الآخر يعرض وجهة نظره دون مقاطعة.", "ركّز على المشكلة لا على الشخص: ناقش القضية لا عيوب بعضكما.", "ابحث عن نقاط الاتفاق.", "اعمل على الوصول إلى حل معًا: اعصف ذهنيًا وتعاون على الحل."], "32": ["طالب يتلقى عرضي عمل متساويين في الجاذبية ويجد صعوبة في تحديد أيهما يقبل. هذا يمثل:", "أ. صراع التجنب–التجنب.", "ب. صراع الاقتراب–التجنب.", "ج. صراع الاقتراب–الاقتراب.", "د. الصراع المتعدد.", "أثناء جدال، يقول شخص: «أنت أناني وغير مسؤول». هذا السلوك مثال على:", "أ. جدار الصمت.", "ب. الاستيعاب.", "ج. الانتقاد.", "د. التعاون.", "قد يعزز حل الصراع الصحيح الإنتاجية لأنه يشجع الأفراد على:", "أ. كبت الآراء المختلفة.", "ب. تجنب مناقشة الهموم.", "ج. مناقشة الحلول وحل الخلافات.", "د. التركيز حصريًا على المصالح الشخصية."], "33": ["شكرًا"]}, "slide": {"1": ["CONFLICT RESOLUTION"], "2": ["2", "Outlines:", "• Definition of interpersonal conflict.", "• Forms of conflict .", "• Problematic Conflict behaviors.", "• The effect of conflict.", "• Five beliefs that propel groups toward conflict", "• Conflict management strategies ."], "3": ["3", "Definition", "Interpersonal conflict defined as an expressed struggle between interdependent parties who", "perceive incompatible goals, scarce resources, and interference."], "4": ["4", "Forms of conflict: There are four basic forms of conflict:", "• Approach – Approach conflicts:", "• It comes from having to choose among two positive alternatives with equal advantages", "(example choosing between two attractive jobs)."], "5": ["5", "Although the experience may cause eustress than distress, the stress is still real and the choice", "is difficult.", "Example ; on Friday night should you go to the movie with your best friend or a dinner with", "that cut girl or boy friend."], "6": ["6", "2-Approach-avoidance conflict:", "Person in this conflict is caught by being attracted to and repelled by the same goal or activity", ".attraction keeps the person in situation but its negative aspects cause distress."], "7": ["7", "For example: marriage; The positive aspects, or approach portion, of marriage might be", "considered togetherness, sharing memories, and companionship while the negative aspects, or", "avoidance portions, might include financial considerations, arguments"], "8": ["8", "• 3-Avoidance-Avoidance conflict: are those in which the choices are between negative", "alternatives such as: choosing between dentist and tooth decay."], "9": ["9", "• 4-Multiple conflict (double approach –avoidance conflict): in which we choose between two", "alternatives, each of which contain both positive and negative consequences, for example: you", "are offered two jobs ,one has good pay but poor hours and dull work , the second has interesting", "work and excellent hours but low pay."], "10": ["10", "Behaviors Problematic Conflict", "Four specific conflict behaviors that, when practiced with that relationship, can signal severe", "distress to the", "1-Criticism", "It is complaints about each other. Complaints or criticism are always bad, but when they focus", "on an individual's characteristics or personality, rather than on a particular behavior, they become", "damaging"], "11": ["12", "• 2-Contempt", "It is the expression of insults and attacks on another person's self-worth. Contempt", "includes name-calling, making fun of the other person with sarcasm and using nonverbal", "behaviors, such as eye rolling."], "12": ["13", "• 3-Defensiveness", "It means perceiving everything as a personal attack. You see yourself as a victim and deny", "responsibility for your behaviors"], "13": ["14", "4-Stonewalling", "It is shutting down or withdrawing from the conversation or interaction. With this behavior,", "you stop looking at your partner, stop speaking, and stop responding to what your partner is", "saying. Sometimes you might even leave the room to end a conversation. In any expression,", "stonewalling leaves the conflict unresolved, because it is inadequately addressed"], "14": ["15", "Effect of conflict", "Positive effect", "• When conflict is handled in proper way ,there can actually be positive impact, including :", "Increasing self-confidence", "• The effective resolution and productive outcomes from a conflict can help to increase one‘s", "confidence and self-esteem for the parties involved"], "15": ["16", "2-Strengthening the relationship", "• When two individuals are able to recognize their differences, understand why they occur and", "sincerely put forward effort to resolve them, the working relationship will be stronger as a", "result", "3-Enhancing productivity and creativity", "• When two parties are able to express their concerns and ideas, discuss possible solutions,", "challenge different opinions and most importantly,", "• resolve their differences, it will lead to increased teamwork and effective collaboration.", "Consequently, there is a higher quality of work, productivity and creativity generated"], "16": ["17", "Negative effect", "• When conflicts are not handled properly, it leaves negative consequences-", "• Psychological impact: creating challenges for one to think clearly and stay focused, anxiety,", "stress and anger", "• Physical conditions: such as difficult sleeping, upset stomachs and headaches", "• Behavioral implications: such as withdrawal symptoms, overuse of alcohol, smoking cigarettes", "in an attempt to relieve tension"], "17": ["18", "Five beliefs that propel groups toward conflict", "• Five belief domains stand out as especially noteworthy:", "• Superiority,", "• injustice,", "• vulnerability,", "• distrust", "• helplessness."], "18": ["19", "Superiority", "•      This core belief revolves around a person's enduring conviction that he or she is better", "than other people in important ways. The cluster of attitudes commonly associated with", "this belief includes a sense of specialness, deservingness."], "19": ["20", "Injustice", "•       The perceived mistreatment by specific others or by the world at large. This mindset can", "lead the individual to identify something as unfair which is merely unfortunate, and thereby to", "inappropriately engage in retaliatory acts."], "20": ["Distrust", "►The expectation that others will hurt, abuse, humiliate, cheat, lie, or take advantage usually", "involves the perception that harm is intentional or the result of unjustified and extreme negligence.", "People who consistently assume the worst about the intentions of others prevent truly collaborative", "relationships from developing."], "21": ["22", ". Helplessness", "•         The conviction that even carefully planned and executed actions will fail to", "desired outcomes. In some cases, the individual may perceive him or herself as", "ability necessary to attain a goal."], "22": ["23", "Vulnerability", "•      The vulnerability core belief revolves around a person's conviction that he or she is", "perpetually living in harm's way. Vulnerability involves a person's perception of him or herself as", "subject to internal or external dangers over which control is lacking, or is insufficient to afford", "him or her a sense of safety."], "23": ["CONFLICT RESOLUTION"], "25": ["24", "Conflict resolution", "• Conflict management strategies", "• Interpersonal conflict is a daily part of human existence. We have all developed various", "ways of dealing with conflict through: -"], "26": ["25", "Avoiding strategy:", "• In avoiding, as the name suggests, the conflict is simply avoided.", "Avoided conflicts often become worse, but some people choose the", "avoidance, because they are uncomfortable engaging in conflict, or", "because they feel that conflict with this person at this time would be", "unproductive or otherwise potentially damaging"], "27": ["26", "Avoiding conflict reflects a low concern for self and a low concern for the", "neither has an opportunity to express his or her needs and perspectives and", "resolution"], "28": ["27", "Accommodating strategy", "•      In accommodating, sometimes it is appropriate to choose this conflict management style", "when you wish to keep the peace, or when the conflict involves someone in a greater position of", "power, such as a supervisor.", "Accommodating reflects a high concern for other, but a low concern for self, because your own", "needs are not being expressed and cannot be met"], "29": ["28", "Compromising strategy", "In a compromising conflict management approach, both parties seek to lose a little to meet the", "other person partway.", "This actually reflects a medium concern for self and a medium concern for other, because", "neither is actually getting what he or she wants."], "30": ["29", "Competing strategy", "In competing, you try to win your way at all costs. There is certainly a time and place for", "this, but not always.", "Competing reflects a low concern for the other and a high concern for self, because you", "simply want your way and are entirely unconcerned with the other person's needs or wants"], "32": ["• A student receives two equally attractive job offers and has difficulty deciding which one to accept.", "This represents:", "A. Avoidance–avoidance conflict", "B. Approach–avoidance conflict", "C. Approach–approach conflict", "D. Multiple conflict", "• uring an argument, a person says, “You are selfish and irresponsible.” This behavior is an example", "of:", "A. Stonewalling", "B. Accommodation", "C. Criticism", "D. Collaboration", "• Proper conflict resolution may enhance productivity because it encourages individuals to:", "A. Suppress different opinions", "B. Avoid discussing concerns", "C. Discuss solutions and resolve differences", "D. Focus exclusively on personal interests"], "33": ["30"]}};
+const QUIZ = [["How is interpersonal conflict defined in the context of the lecture?", ["An expressed struggle between interdependent parties who perceive incompatible goals, scarce resources, and interference.", "A purely internal psychological distress caused by individual decision-making.", "A physical disagreement involving unrelated individuals with identical goals.", "An unconscious mechanism used to avoid stressful situations."], 0, "Interpersonal conflict is defined as an expressed struggle between interdependent parties with perceived incompatible goals, scarce resources, and interference."], ["Which form of conflict arises from having to choose between two positive alternatives with equal advantages?", ["Avoidance-avoidance conflict", "Approach-approach conflict", "Approach-avoidance conflict", "Multiple conflict"], 1, "Approach-approach conflict comes from choosing between two positive alternatives with equal advantages."], ["In which type of conflict is a person caught by being both attracted to and repelled by the same goal or activity?", ["Approach-approach conflict", "Avoidance-avoidance conflict", "Approach-avoidance conflict", "Multiple conflict"], 2, "Approach-avoidance conflict occurs when a person is both attracted to and repelled by the same goal."], ["What type of conflict is represented by choices between negative alternatives, such as choosing between visiting the dentist and experiencing tooth decay?", ["Approach-approach conflict", "Approach-avoidance conflict", "Avoidance-avoidance conflict", "Multiple conflict"], 2, "Avoidance-avoidance conflicts involve choosing between two negative alternatives."], ["When a person must choose between two alternatives, each containing both positive and negative consequences (e.g., two different job offers), what is this called?", ["Approach-approach conflict", "Avoidance-avoidance conflict", "Approach-avoidance conflict", "Multiple conflict"], 3, "Multiple conflict (double approach-avoidance) involves choosing between alternatives that each have positive and negative consequences."], ["Which problematic conflict behavior involves complaints focusing on an individual's personality or characteristics rather than a specific behavior?", ["Criticism", "Contempt", "Defensiveness", "Stonewalling"], 0, "Criticism involves complaints that target an individual's personality or characteristics rather than a particular behavior."], ["The expression of insults, name-calling, sarcasm, and nonverbal behaviors like eye rolling represents which problematic conflict behavior?", ["Criticism", "Contempt", "Defensiveness", "Stonewalling"], 1, "Contempt is defined as the expression of insults, name-calling, sarcasm, and eye rolling attacking self-worth."], ["Perceiving everything as a personal attack, seeing oneself as a victim, and denying responsibility for one's behaviors is known as:", ["Criticism", "Contempt", "Defensiveness", "Stonewalling"], 2, "Defensiveness means perceiving everything as a personal attack and denying personal responsibility."], ["Shutting down, withdrawing from conversation, stopping eye contact, and leaving the room describes which problematic behavior?", ["Criticism", "Contempt", "Defensiveness", "Stonewalling"], 3, "Stonewalling involves shutting down, withdrawing, and refusing to respond during an interaction."], ["Which of the following is listed as a positive effect of properly handled conflict?", ["Increased anxiety and stress", "Increasing self-confidence and self-esteem", "Behavioral withdrawal symptoms", "Difficulty sleeping"], 1, "Effective resolution and productive outcomes from conflict help increase self-confidence and self-esteem."], ["How does properly resolved conflict enhance productivity and creativity?", ["By suppressing different opinions to save time", "By increasing teamwork and effective collaboration through discussing concerns and ideas", "By avoiding complex issues and focusing solely on routine tasks", "By encouraging individuals to work entirely in isolation"], 1, "Resolving differences leads to teamwork, effective collaboration, and higher quality of work, productivity, and creativity."], ["Which of the following represents a psychological impact of improperly handled conflict?", ["Upset stomachs and headaches", "Challenges to think clearly, stay focused, anxiety, stress, and anger", "Overuse of alcohol and smoking cigarettes", "Difficulty sleeping"], 1, "Psychological impacts include anxiety, stress, anger, and challenges in thinking clearly and staying focused."], ["Which condition is classified as a physical condition resulting from improperly handled conflict?", ["Anxiety and anger", "Withdrawal symptoms", "Difficult sleeping, upset stomachs, and headaches", "Smoking cigarettes to relieve tension"], 2, "Difficult sleeping, upset stomachs, and headaches are physical conditions caused by poorly managed conflict."], ["Behavioral implications of poorly managed conflict include:", ["Enhanced creativity and teamwork", "Withdrawal symptoms, overuse of alcohol, and smoking cigarettes to relieve tension", "Stronger working relationships", "Increased self-esteem"], 1, "Behavioral implications involve withdrawal, alcohol overuse, and smoking to relieve tension."], ["How many core belief domains are identified as propelling groups toward conflict?", ["Three", "Four", "Five", "Six"], 2, "There are five belief domains: superiority, injustice, vulnerability, distrust, and helplessness."], ["Which core belief domain involves a person's enduring conviction that he or she is better than other people in important ways?", ["Injustice", "Superiority", "Distrust", "Vulnerability"], 1, "Superiority revolves around a person's conviction of being better than others along with specialness and deservingness."], ["The perceived mistreatment by specific others or the world at large that can lead to inappropriate retaliatory acts is known as:", ["Superiority", "Injustice", "Vulnerability", "Helplessness"], 1, "Injustice is the perception of mistreatment that can cause individuals to inappropriately engage in retaliatory acts."], ["The expectation that others will hurt, abuse, humiliate, cheat, or lie defines which core belief domain?", ["Distrust", "Helplessness", "Vulnerability", "Injustice"], 0, "Distrust is the expectation that others will intentionally harm, cheat, or take advantage."], ["Which core belief domain involves the conviction that even carefully planned actions will fail to achieve desired outcomes?", ["Vulnerability", "Superiority", "Helplessness", "Distrust"], 2, "Helplessness is the conviction that planned actions will fail and one lacks the ability to attain a goal."], ["The core belief where a person feels they are perpetually living in harm's way and lacking control over dangers is called:", ["Vulnerability", "Helplessness", "Distrust", "Injustice"], 0, "Vulnerability involves perceiving oneself as subject to internal or external dangers without sufficient safety or control."], ["When a student chooses between two attractive job offers, this is an example of:", ["Approach-avoidance conflict", "Approach-approach conflict", "Avoidance-avoidance conflict", "Multiple conflict"], 1, "Choosing between two attractive job offers is a classic example of an approach-approach conflict."], ["Saying 'You are selfish and irresponsible' during an argument is an example of which conflict behavior?", ["Stonewalling", "Accommodation", "Criticism", "Collaboration"], 2, "Attacking a person's personality traits like being 'selfish and irresponsible' is criticism."], ["Proper conflict resolution enhances productivity primarily because it encourages individuals to:", ["Suppress different opinions", "Avoid discussing concerns", "Discuss solutions and resolve differences", "Focus exclusively on personal interests"], 2, "Discussing solutions and resolving differences leads to effective collaboration and higher productivity."], ["Which positive outcome is most likely when two individuals recognize their differences and put effort into resolving them?", ["Weakening of the working relationship", "Strengthening of the working relationship", "Increased behavioral withdrawal", "Higher levels of mutual distrust"], 1, "Recognizing differences and resolving them strengthens the working relationship."], ["Which of the following best describes the core belief of 'Injustice'?", ["Believing one is superior and more deserving than others", "Perceiving mistreatment and unfairness that may lead to unwarranted retaliation", "Expecting others to intentionally cause harm or lie", "Feeling constantly exposed to uncontrolled environmental dangers"], 1, "Injustice involves perceived mistreatment leading to labeling misfortune as unfairness and engaging in retaliation."], ["Which of the five belief domains propelling groups toward conflict is characterized by an enduring conviction that one is better than others?", ["Superiority", "Injustice", "Vulnerability", "Helplessness"], 0, "Superiority involves the conviction that a person is better than others in important ways."], ["What core belief domain involves perceiving mistreatment by others and can lead to inappropriate retaliatory acts?", ["Distrust", "Injustice", "Helplessness", "Superiority"], 1, "Injustice refers to the perceived mistreatment that can result in unfair retaliation."], ["Which belief domain involves the expectation that others will intentionally hurt, lie, or take advantage of you?", ["Vulnerability", "Injustice", "Distrust", "Helplessness"], 2, "Distrust is defined as the expectation that others will cause harm or take advantage."], ["The conviction that even carefully planned and executed actions will fail to achieve desired outcomes describes:", ["Vulnerability", "Distrust", "Helplessness", "Superiority"], 2, "Helplessness is the belief that actions will inevitably fail to produce desired outcomes."], ["Which core belief domain revolves around a person's conviction that they are perpetually living in harm's way with insufficient control?", ["Vulnerability", "Helplessness", "Injustice", "Distrust"], 0, "Vulnerability involves perceiving oneself as subject to uncontrollable internal or external dangers."], ["In the Thomas-Kilmann Conflict Model, which conflict management style reflects high assertiveness and low cooperation?", ["Collaborating", "Competing", "Accommodating", "Avoiding"], 1, "Competing represents high assertiveness and low cooperation where one tries to win at all costs."], ["Which conflict handling style in the Thomas-Kilmann Model is characterized by high assertiveness and high cooperation?", ["Compromising", "Avoiding", "Collaborating", "Accommodating"], 2, "Collaborating involves high assertiveness and high cooperation to find mutually beneficial solutions."], ["Which conflict management approach involves medium assertiveness and medium cooperation, where both parties seek to meet partway?", ["Competing", "Compromising", "Avoiding", "Accommodating"], 1, "Compromising reflects medium concern for self and other, meeting halfway by losing a little."], ["Which conflict style reflects low assertiveness and high cooperation, often used to keep peace or when dealing with a supervisor?", ["Accommodating", "Avoiding", "Competing", "Compromising"], 0, "Accommodating shows high concern for others and low concern for self, prioritizing peace."], ["Which conflict strategy reflects low assertiveness and low cooperation, where the conflict is simply unaddressed?", ["Accommodating", "Avoiding", "Collaborating", "Compromising"], 1, "Avoiding reflects a low concern for self and other, leaving needs and perspectives unexpressed."], ["According to the principles of conflict resolution, what should be the very first step when a conflict arises?", ["Listen first", "Stay calm", "Find common ground", "Focus on the problem"], 1, "Staying calm by taking a deep breath and keeping emotions in check is the first principle."], ["When applying the principles of conflict resolution, after staying calm, what is the next recommended action?", ["Agree and move forward", "Listen first", "Find common ground", "Work towards a solution"], 1, "Listening first allows the other person to share their perspective without interruption."], ["In conflict resolution principles, focusing on the problem rather than the person means:", ["Discussing each other's faults", "Discussing the issue instead of faults", "Ignoring the individuals involved", "Blaming the opponent's personality"], 1, "Focusing on the problem involves discussing the specific issue rather than personal faults."], ["Which principle of conflict resolution involves looking for areas of agreement between opposing parties?", ["Find common ground", "Listen first", "Stay calm", "Agree and move forward"], 0, "Finding common ground specifically means looking for areas of agreement."], ["Brainstorming ideas and collaborating on a resolution falls under which principle of conflict resolution?", ["Find common ground", "Work towards a solution together", "Focus on the problem", "Stay calm"], 1, "Working towards a solution together involves brainstorming and collaborating on resolutions."], ["What is the final step outlined in the principles of conflict resolution?", ["Stay calm", "Listen first", "Agree and move forward", "Find common ground"], 2, "Agreeing and moving forward means settling on a solution and putting it into practice."], ["Which of the five belief domains involves expecting that others will humiliate, cheat, or take advantage of you?", ["Distrust", "Injustice", "Vulnerability", "Helplessness"], 0, "Distrust revolves around the expectation of malicious or harmful intent from others."], ["The belief that one is special, deserving, and better than others in important ways defines:", ["Superiority", "Injustice", "Distrust", "Helplessness"], 0, "Superiority is characterized by an enduring conviction of being superior or special."], ["When a person feels they lack the ability necessary to attain a goal and that actions will fail, they exhibit:", ["Helplessness", "Vulnerability", "Injustice", "Distrust"], 0, "Helplessness involves the conviction of failing desired outcomes and lacking necessary ability."], ["Which conflict management strategy reflects a low concern for the other and a high concern for self?", ["Competing", "Accommodating", "Avoiding", "Compromising"], 0, "Competing reflects high concern for self and low concern for others to win at all costs."], ["Which conflict management strategy reflects a high concern for others and a low concern for self?", ["Accommodating", "Competing", "Collaborating", "Compromising"], 0, "Accommodating reflects high concern for others and low concern for self to keep the peace."], ["Which conflict style reflects a medium concern for both self and other, because neither gets completely what they want?", ["Compromising", "Competing", "Accommodating", "Avoiding"], 0, "Compromising shows medium concern for both parties as they meet halfway."], ["What does an avoiding conflict strategy reflect regarding concern for self and other?", ["High concern for self and high concern for other", "Low concern for self and low concern for other", "High concern for self and low concern for other", "Low concern for self and high concern for other"], 1, "Avoiding reflects a low concern for self and low concern for others, avoiding expression of needs."], ["Which core belief domain can cause an individual to mistake unfortunate events for unfair mistreatment, leading to retaliation?", ["Injustice", "Distrust", "Superiority", "Vulnerability"], 0, "Injustice involves perceiving misfortune as unfair mistreatment, prompting retaliatory acts."], ["Which of the following is NOT one of the five beliefs that propel groups toward conflict?", ["Superiority", "Empathy", "Distrust", "Helplessness"], 1, "Empathy is not one of the five conflict-propelling beliefs; the five are superiority, injustice, vulnerability, distrust, and helplessness."]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796492316-Conflict%20Resolution.pdf";
+const TOTAL = 33;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
