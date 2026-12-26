@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>9 - Motivation</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html" selected>9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 29</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["الدافعية، ومعها اسم المحاضرتين: أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["موضوعات المحاضرة.", "تعريف الدافعية.", "أهمية الدافعية.", "عملية الدافعية.", "مصادر الدافعية.", "عوامل الدافعية.", "وقواعد الدافعية السبع."], "3": ["تعريف الدافعية.", "والدافعية هي القوة المحركة لدى الأفراد، سواء كانت داخلية أو خارجية، لتحقيق هدف ما وإشباع حاجة أو توقع ما."], "4": ["عملية الدافعية.", "تبدأ العملية بحاجة غير مُشبعة.", "فتسبب الحاجة غير المشبعة توترًا جسديًا أو نفسيًا داخل الفرد.", "ويقود التوتر الفرد إلى الانخراط في نوع من السلوك لإشباع الحاجة وتقليل التوتر.", "ويتجه النشاط نحو هدف، وتحقيق الهدف يُشبع الحاجة، وبهذا تكتمل عملية الدافعية."], "5": ["رسم لعملية الدافعية في سلسلة من ست خطوات.", "تبدأ بالحاجات غير المشبعة.", "ثم التوتر.", "ثم الدوافع.", "ثم سلوك البحث.", "ثم الحاجة المشبعة.", "وتنتهي بتقليل التوتر."], "6": ["مجموعة من الممارسات التي تدعم الدافعية.", "وضع هدف ليس عبئًا ولا وسيلة فقط.", "وضع أهداف رقمية.", "استخدام الحوافز.", "وضع أهداف داخلية.", "متابعة الأعمال المنجزة: في البداية لغير الملتزمين، وبعد منتصف الطريق للملتزمين.", "إبقاء الفترات الوسطى قصيرة.", "طلب التغذية الراجعة السلبية والتعلم منها.", "تحديد الوسائل متعددة الطرق لزيادة الثقة، والوسائل متعددة النهايات لتعظيم الإنجاز.", "اختيار وقت التسوية ووقت تحديد الأولوية.", "وفي صراع ضبط النفس: تحديد الإغراء ومحاربته.", "والصبر."], "7": ["أهمية الدافعية.", "فهي تدفع الأفراد إلى تحقيق أهدافهم ورغباتهم.", "وتساعد في التطوير الذاتي للفرد.", "وتساعد الأفراد على العمل بكفاءة أعلى.", "وتزيد الإنتاجية.", "وتعزز سمعة مكان العمل.", "ومن يكون لديه دافع، يحصل على الرضا الوظيفي.", "وتعزز بناء الروح المعنوية."], "8": ["أهمية الدافعية.", "في الرسم الأول تحيط بالدافعية: الهدف، والتحدي، والحافز، والتطور، والقوة، والفرصة، والعزيمة، والدعم.", "وفي الرسم الثاني تحيط بها: الأهداف، والاتجاه، والنجاح، والأداء، والدعم، والفكرة."], "9": ["مصادر الدافعية، وتبدأ بالدافعية الداخلية.", "ثم الدافعية الخارجية."], "10": ["الدافعية الخارجية.", "وهي الدوافع التي تنشأ من خارج الفرد، وتتضمن غالبًا مكافآت خارجية مثل الجوائز والمال والتقدير الاجتماعي أو الثناء."], "11": ["الدافعية الداخلية.", "فالناس يولدون مبرمجين بمجموعة من السلوكيات الضرورية لبقائهم.", "وهذه الدافعية الداخلية تنشأ من داخل الفرد، وتتضمن مكافآت داخلية."], "12": ["أنواع دافعية العمل الأربعة.", "الدافعية الداخلية الإيجابية: أنك تستمتع بالعمل وتجد في المهمة نفسها إشباعًا.", "والدافعية الخارجية: أنك تؤدي العمل من أجل مكافآت خارجية مثل الحوافز والترقيات والثناء.", "والدافعية القائمة على الأهداف.", "والدافعية الذاتية.", "وفي المقابل يظهر في الرسم أيضًا عدم الاهتمام والعقاب."], "13": ["رسم لسلّم من الدرجات يقود إلى النجاح.", "ويبدأ السلّم بعبارات: «لن أفعل»، ثم «لا أستطيع أن أفعل»، ثم «أريد أن أفعل».", "ثم «كيف أفعل؟»، ثم «سأحاول أن أفعل»، ثم «أستطيع أن أفعل».", "وينتهي السلّم بعبارة «سأفعل»، ثم النجاح."], "14": ["عوامل الدافعية.", "السمات الشخصية.", "والعوامل البيئية.", "وتأثير المعلم.", "ونظام العلاقات.", "والأهداف الواقعية.", "والرضا والنجاح."], "15": ["السمات الشخصية التي تؤثر في الدافعية.", "مثل مرحلة النمو.", "والعمر.", "والجنس.", "والاستعداد الانفعالي.", "والقيم والمعتقدات.", "والوظيفة الحسية.", "والقدرة المعرفية.", "والمستوى التعليمي."], "16": ["العوامل البيئية المؤثرة في الدافعية.", "الخصائص المادية لبيئة التعلم.", "وإمكانية الوصول إلى الموارد البشرية والمادية وتوافرها.", "وأنواع المكافآت السلوكية المختلفة تؤثر في مستوى دافعية الفرد."], "17": ["نظام العلاقات كعامل في الدافعية.", "فالأسرة أو الأشخاص المهمون في نظام الدعم يؤثرون في الدافعية.", "وكذلك الهوية الثقافية.", "وبيئة العمل والمدرسة.", "والأهداف الواقعية: الأهداف التي في متناول اليد ومعقولة وممكنة التحقيق.", "فالأهداف التي تتجاوز القدرة تُسبب الإحباط.", "ووضع الأهداف الواقعية في ذاته محفز."], "18": ["سبع طرق لتحفيز الذات.", "الدافعية داخلية.", "كن مدرب نفسك: إن اعتقدت أنك ستفشل أو ستنجح فأنت محق.", "تذكّر ما يحفزك.", "كافئ نفسك: عندما تبلغ أهدافك اعترف بفوزك وكافئ نفسك.", "اسأل نفسك: ما الشيء الواحد الذي يجب أن تنجزه ليكون اليوم ناجحًا؟", "أحط نفسك بأشخاص داعمين.", "استمر في التعلم."], "19": ["قواعد الدافعية السبع.", "القاعدة الأولى: ضع هدفًا رئيسيًا، لكن اتبع مسارًا فيه أهداف صغيرة تسير في اتجاهات متعددة؛ فحين تتعلم النجاح في الأهداف الصغيرة تتحفز لتحدٍّ أكبر.", "القاعدة الثانية: أنهِ ما تبدأه، وطوّر عادة إتمام المشاريع الذاتية."], "20": ["القاعدة الثالثة من قواعد الدافعية السبع.", "القاعدة الثالثة: خالط من لديهم اهتمامات مشابهة.", "فالدعم المتبادل محفز.", "ونحن نتبنى اتجاهات أفضل أصدقائنا: إن كانوا خاسرين نصبح خاسرين، وإن كانوا فائزين نصبح فائزين."], "21": ["القاعدة الرابعة من قواعد الدافعية السبع.", "القاعدة الرابعة: تعلم كيف تتعلم.", "فالاعتماد على الآخرين في المعرفة يدعم عادة التسويف.", "والناس لديهم القدرة على التعلم دون معلمين.", "وحين نتعلم فن التعليم الذاتي نجد فرصًا للنجاح تتجاوز أوسع أحلامنا، إن لم نصنعها."], "22": ["القاعدة الخامسة والقاعدة السادسة.", "القاعدة الخامسة: وفّق بين الموهبة الطبيعية والاهتمام المحفز؛ فالموهبة تخلق الدافعية، والدافعية تخلق المثابرة، والمثابرة تنجز العمل.", "القاعدة السادسة: زد معرفتك بالموضوعات التي تُلهمك.", "فكلما عرفنا أكثر عن موضوع، زادت رغبتنا في التعلم عنه."], "23": ["القاعدة السابعة: خاطر.", "فالفشل والنهوض من جديد عنصران من عناصر الدافعية.", "والفشل أداة تعلم.", "ولا أحد نجح في شيء جدير بالاهتمام دون سلسلة من الإخفاقات."], "24": ["رسم يحيط كلمة الدافعية بعناصرها الثمانية.", "الهدف.", "والتحدي.", "والحافز.", "والتطور.", "والقوة.", "والفرصة.", "والعزيمة.", "والدعم."], "25": ["حالة مريم، طالبة تمريض في السنة الثالثة.", "في أسابيع تدريبها السريري الأولى وجدت صعوبة في التواصل مع المرضى.", "وفي يوم حاولت بدء حديث مع مريض، فتجاهلها ومشى.", "فشعرت بالحرج وبدأت تفكر: «ربما لا أصلح للتمريض»، وصارت أكثر صمتًا وتجنبت بدء الحديث.", "فلاحظت المدربة السريرية التغير، وبدلًا من نقدها طلبت منها هدفًا صغيرًا: بدء محادثة علاجية واحدة كل يوم سريري.", "في البداية فعلت ذلك فقط لأن مدربتها تتوقع منها ذلك.", "ثم لاحظت تدريجيًا أن بعض المرضى بدأوا يستجيبون بإيجابية، فبدأت تقرأ أكثر عن التواصل العلاجي وتمارس تقنيات مختلفة.", "وفي اليوم السريري الأخير قال لها مريض: «شكرًا لأنك استمعت إليّ، حديثي معك ساعدني».", "وأدركت مريم أنها لم تعد تتواصل مع المرضى لأجل درجة جيدة فقط، بل لأنها تقدّر العلاقة وتريدها."], "26": ["ملصقين تحفيزيين.", "الأول عليه عبارة: «الطرق الصعبة تقود إلى وجهات جميلة».", "والثاني بطاقة اقتباس: «أنا لا أخسر أبدًا، إما أفوز أو أتعلم»، منسوب إلى نيلسون مانديلا."], "27": ["ثلاثة أسئلة اختيار من متعدد.", "السؤال الأول: طالب يدرس بجدّ أساسًا للحصول على درجة عالية، والدرجة تعمل أساسًا كـ: حافز داخلي، أو حافز خارجي، أو دافع فسيولوجي، أو حاجة إلى تحقيق الذات.", "السؤال الثاني: تبدأ عملية الدافعية عادةً عندما: يعاني الفرد حاجة أو يدرك هدفًا مرغوبًا، أو يتلقى مكافأة، أو يحقق رضا كاملًا، أو يتجنب كل المواقف الصعبة.", "السؤال الثالث: تستمر ممرضة في حضور دورة مهنية صعبة لأنها تعتقد أنها ستحسن كفاءتها السريرية، فاستمرارها يدل على أي جانب من جوانب الدافعية؟ الاتجاه، أو الشدة، أو المثابرة، أو الغريزة."], "28": ["أسئلة ومناقشة."], "29": ["نهاية المحاضرة."]}, "translate": {"1": ["عنوان المحاضرة: الدافع.", "أ.د. أمل صبرة، وأ.م. أمنية العياري."], "2": ["تعريف الدافع", "أهمية الدافع", "عملية الدافع", "مصادر الدافع", "العوامل الدافعة"], "3": ["تعريف الدافعية: هي القوة الدافعة (الداخلية أو الخارجية) للأفراد لتحقيق هدف معين وتلبية بعض الاحتياجات أو التوقعات."], "4": ["عملية التحفيز", "تبدأ عملية التحفيز باحتياج غير مُشبَع", "يُسبب الاحتياج غير المُشبَع توتراً (جسدياً أو نفسياً)", "داخل الفرد", "مما يدفع الفرد إلى الانخراط في نوع من", "السلوك يهدف إلى إشباع الحاجة وبالتالي تقليل التوتر.", "النشاط موجه نحو هدف، وتحقيق هذا الهدف يُشبع", "الحاجة، وتكتمل بذلك عملية التحفيز."], "5": ["عملية التحفيز"], "6": ["الأجزاء: تحديد هدف. المبادئ: 1. تحديد هدف غير مكلف أو مجرد وسيلة، 2. تحديد أهداف بأرقام، 3. استخدام الحوافز، 4. تحديد أهداف ذاتية.", "الأجزاء: الحفاظ على التحفز. المبادئ: 1. مراقبة الأفعال المكتملة، 2. تقصير المنتصف، 3. طلب التعلم من التقييمات السلبية.", "الأجزاء: إدارة أهداف متعددة. المبادئ: 1. تحديد وسائل متكافئة لزيادة الثقة، 2. اختيار وقت التنازل مقابل الأولويات، 3. محاربة الإغراءات، 4. ممارسة الصبر.", "الأجزاء: الاستفادة من الدعم الاجتماعي. المبادئ: 1. طلب الدعم لأهداف الفرد، 2. محاربة التكاسل الاجتماعي والتنصل بأسلوب منظم."], "7": ["الدافع يحفز الأفراد على تحقيق أهدافهم ورغباتهم، ويساهم في تطويرهم الذاتي، كما يساعد على العمل بكفاءة أكبر، ويزيد من الإنتاجية، ويعزز سمعة مكان العمل.", "إذا كان الفرد محفّزاً، فسيتمتع بالرضا الوظيفي.", "إنها تعزز بناء المعنويات."], "8": ["أهمية التحفيز:", "رسمة توضيحية تربط التحفيز بعناصر: التحدي، والحافز، والتطوير، والهدف، والقوة، والدعم، والفرصة، والإصرار.", "رسمة توضيحية ثانية تربط التحفيز بعناصر: الاتجاه، والنجاح، والأهداف، والأداء، والفكرة، والدعم."], "9": ["الفرق بين الدوافع الداخلية والخارجية"], "10": ["الدوافع الخارجية هي تلك التي تنشأ من خارج الفرد وغالباً ما تتضمن مكافآت خارجية مثل الكؤوس أو المال أو التقدير الاجتماعي أو المديح."], "11": ["التحفيز الداخلي:", "يُولد الناس مبرمجين مسبقاً بمجموعة من السلوكيات اللازمة لبقائهم.", "ينشأ هذا التحفيز الداخلي من داخل الفرد.", "يتضمن مكافأة داخلية مثل المتعة والإنجاز والشعور بالكفاءة."], "12": ["أنواع تحفيز مكان العمل الأربعة - إيجابي مدفوع بالأهداف", "الاستمتاع: أنت تستمتع حقاً بالعمل وتجد الإنجاز في المهمة نفسها", "المكافآت: أنت تقوم بالعمل من أجل مكافآت خارجية - مكافآت، ترقيات، أو إثناء", "انعدام الاهتمام: أنت لا تحب المهمة ولكنك تتسامح معها لأن المكافآت تجعلها تستحق العناء", "العقاب: أنت تعمل فقط لتجنب العقاب، الخوف من العواقب، أو الضغط من الآخرين"], "13": ["رسمة توضح تدرج الدافعية من الأعلى إلى الأسفل حتى الوصول إلى النجاح.", "لن أفعلها، ولا أستطيع أن أفعلها، وأريد أن أفعلها.", "كيف أفعلها؟، وسأحاول أن أفعلها، وأستطيع أن أفعلها.", "سأفعلها، ثم النجاح."], "14": ["العوامل المحفزة.", "السمات الشخصية.", "التأثير البيئي.", "نظام العلاقات.", "الأهداف الواقعية.", "رضا المتعلم ونجاحه."], "15": ["المستوى التطوري", "العمر", "الجنس", "الاستعداد العاطفي", "القيم والمعتقدات", "الوظائف الحسية", "القدرة المعرفية", "المستوى التعليمي"], "16": ["الخصائص الفيزيائية لبيئة التعلم", "البيئة", "إمكانية الوصول وتوافر الموارد البشرية", "وتوافر الموارد المادية", "أنواع مختلفة من المكافآت السلوكية", "تؤثر على المستوى التحفيزي للفرد.", "الفرد."], "17": ["نظام العلاقات: العائلة أو الأشخاص المهمون في نظام الدعم، والهوية الثقافية، والعمل والمدرسة.", "الأهداف الواقعية: الأهداف التي يمكن بلوغها ومعقولة وقابلة للتحقيق محفزة، والأهداف التي تتجاوز قدرات الشخص تسبب إحباطا، ووضع أهداف واقعية يعمل كمحفز."], "18": ["الدافعية داخلية: كن مدرب نفسك بنفسك، فإن آمنت بنفسك فسينتهي بك الأمر إلى النجاح أو الفشل وأنت المسؤول.", "تذكر ما يحفزك: ضع تذكيراً على مكتبك بما تسعى إليه.", "تحدَّ نفسك بهدف يومي: ما الشيء الواحد الذي يجب أن تنجزه ليكون اليوم ناجحاً؟", "الحركة تخلق الشعور: انهض من مكانك وابدأ العمل."], "19": ["القواعد السبع للتحفيز:", "1. ضع هدفا كبيرا، لكن اتبع مسارا: يحتوي المسار على أهداف صغيرة تتجه في اتجاهات متعددة، وعندما تتعلم النجاح في الأهداف الصغيرة ستحفز على مواجهة الأهداف الكبرى.", "2. أنهِ ما بدأت: طوّر عادة إتمام المشاريع ذاتية الدافع."], "20": ["3- تفاعل اجتماعياً مع الآخرين الذين يشاركونك اهتمامات مماثلة.", "الدعم المتبادل محفز.", "سنطور مواقفنا على غرار أفضل أصدقائنا.", "إذا كانوا خاسرين، سنكون خاسرين.", "إذا كانوا فائزين، سنكون فائزين.", "القواعد السبع للتحفيز"], "21": ["4. تعلم كيف تتعلم: اعتمادك على الآخرين في المعرفة يدعم عادة التسويف، ويمتلك الناس القدرة على التعلم دون معلمين، وعندما نتعلم فن التعليم الذاتي سنجد أو نصنع فرصا للنجاح تتجاوز أحلامنا الأجرأ."], "22": ["5- نسّق الموهبة الطبيعية مع الاهتمام الذي يحفز. الموهبة الطبيعية تخلق الدافع، والدافع يخلق المثابرة، والمثابرة تنجز العمل.", "6- زد المعرفة بالمواضيع التي تلهم.", "كلما زاد ما نعرفه عن موضوع معين، زاد رغبتنا في التعلم عنه.", "السبع قواعد للتحفيز."], "23": ["7- خذ المخاطرة. الفشل والعودة من جديد هما عنصران من عناصر الدافع. الفشل أداة للتعلم. لم ينجح أحد قط في أي شيء يستحق دون سلسلة من الفشل.", "من قواعد الدافع السبعة."], "24": ["التحدي", "الحافز", "التطوير", "الهدف"], "25": ["كانت مريم طالبة في السنة الثالثة من التمريض، وفي أسابيعها الأولى من التدريب الإكلينيكي وجدت صعوبة في التواصل مع المرضى.", "وفي أحد الأيام حاولت بدء محادثة مع مريض، فتجاهلها المريض ومشى بعيدا.", "شعرت مريم بالإحراج وبدأت تفكر: ربما لا أصلح للتمريض، وبعد تلك التجربة أصبحت أكثر هدوءا في الجلسات الإكلينيكية وتجنبت بدء المحادثات.", "لاحظت المشرفة الإكلينيكية هذا التغير، فبدلا من أن تنتقدها طلبت منها وضع هدف صغير واحد: بدء محادثة علاجية واحدة في كل يوم إكلينيكي، مهما كان طولها.", "في البداية فعلت ذلك لأن مشرفتها توقعته منها، ثم لاحظت تدريجيا أن بعض المرضى بدأوا يستجيبون بإيجابية، فبدأت تقرأ أكثر عن التواصل العلاجي وتتدرب على تقنيات مختلفة.", "وفي اليوم الإكلينيكي الأخير قال لها مريض: شكرا لاستماعك لي، لقد ساعدني الحديث معك.", "وأدركت مريم أنها لم تعد تتواصل مع المرضى من أجل الحصول على درجة عملية جيدة فقط، بل لأنها تقدّر هذه العلاقة وتريد أن تصبح ممرضة نفسية كفؤة."], "26": ["الطرق الصعبة تؤدي إلى وجهات جميلة.", "أنا لا أخسر أبداً، إما أن أفوز أو أتعلم.", "نيلسون مانديلا."], "27": ["طالب يدرس بجد بشكل أساسي للحصول على درجة عالية. تعمل الدرجة في المقام الأول كـ:", "أ. دافع داخلي.", "ب. حافز خارجي.", "ج. دافع فسيولوجي.", "د. حاجة لتحقيق الذات.", "تبدأ عملية التحفيز عادة عندما:", "أ. يمر الفرد بحاجة أو يدرك هدفاً مرغوباً فيه.", "ب. يتلقى مكافأة.", "ج. يحقق رضاً كاملاً.", "د. يتجنب كل المواقف الصعبة.", "تستمر ممرضة في حضور دورة مهنية صعبة لأنها تعتقد أنها ستحسن كفاءتها السريرية. ما جانب التحفيز الذي توضحه مثابرتها؟", "أ. الاتجاه.", "ب. الشدة.", "ج. المثابرة.", "د. الغريزة."], "28": ["العنوان الرئيسي: أي أسئلة؟", "العنصر الأول: أي سؤال؟", "العنصر الثاني: علامة الاستفهام تدل على فتح باب النقاش", "العنصر الثالث: ختام المحاضرة وتلقي استفسارات الطلاب"], "29": ["شكراً لكم."]}, "slide": {"2": [" Definition of motivation", " Importance of motivation", " The motivation process", " Sources of motivation", " Motivational factors", " Seven rules of motivation"], "3": ["Definition of motivation :", "It is the driving force (internal or external) of", "individuals to achieve some goal and fulfill some", "needs or expectation."], "4": ["The motivation process:", " The motivation process begins with unsatisfied need.", " The unsatisfied need cause tension (physical or psychological)", "within the individual,.", " the tension leading the individual to engage in some kind of", "behavior to satisfy the need and thereby reduce the tension.", " Activity is directed toward a goal, achieving the goal satisfy", "the need, and the process of motivation is completed."], "5": ["Motivation Process"], "7": ["   It drives individuals to achieve their goals, desires.", "   Motivation will help in self-development of individual.", "   It helps individuals work more efficiently", "   It increases the productivity.", "   It enhances the reputation of the work place.", "   If an individual is motivated, he will have job satisfaction.", "   It enhances building moral."], "9": [" Intrinsic", "motivation", "Extrinsic", "motivations:"], "10": [" Extrinsic motivations:", "Are those that arise from outside of the individual", "and often involve external rewards such as (trophies,", "money, social recognition or praise)."], "11": [" Intrinsic motivation:", "People are born preprogrammed with set of", "behaviors essential for their survival ,this intrinsic", "motivation are arise from within the individual ,", "involve internal reward as (enjoyment, achievement,", "sense of competence)."], "14": ["Motivational factors", "Personal                          Environmental", "attributes                          influence", "Learner", "Relationship", "system:             Realistic goals     satisfaction\\", "success:"], "15": [" Such as developmental stage,", " age,", " gender,", " emotional readiness,", " values and beliefs", " sensory functioning,", " cognitive ability,", " educational level,"], "16": ["-Physical characteristics of the learning ", "environment", "-Accessibility and availability of human ", "and material resources.", "- Different type of behavioral reward ", "influence the motivational level of the", "individual."], "17": ["Relationship system", "Family or significant others in the support ", "system;", "culture identity.", "work, school", " -Realistic goals", " Goals that are within one's grasp,", "reasonable, and possible to achieve and", "the goals that are beyond one's reach are", "frustrating. (Setting realistic goals are", "motivators)."], "19": ["Seven Rules of Motivation", "1. Set a major goal, but follows a path. The path", "has mini goals that go in many directions. When", "you learn to succeed at mini goals, you will be", "motivated to challenge grand goals.", "2. Finish what you start. Develop the habit of", "finishing self-motivated projects."], "20": ["Seven Rules of Motivation", " 3- Socialize with others of similar interest.", "Mutual support is motivating. We will develop the", "attitudes of our best friends. If they are losers, we", "will be a loser. If they are winners, we will be a", "winner."], "21": ["Seven Rules of Motivation", "4- Learn how to learn. Dependency on others for", "knowledge supports the habit of procrastination.", "People have the ability to learn without instructors.", "In fact, when we learn the art of self-education we", "will find, if not create, opportunity to find success", "beyond our wildest dreams."], "22": ["Seven Rules of Motivation", "5- Harmonize natural talent with interest that", "motivates.      Natural   talent   creates   motivation,", "motivation creates persistence and persistence gets", "the job done.", "6- Increase knowledge of subjects that inspires.", "The more we know about a subject, the more we", "want to learn about it."], "23": ["Seven Rules of Motivation", "7- Take risk. Failure and bouncing back are elements", "of motivation. Failure is a learning tool. No one has", "ever succeeded at anything worthwhile without a", "string of failures."], "25": [" Mariam was a third-year nursing student. During her first weeks of", "clinical training, she found it difficult to communicate with patients.", "One day, she tried to start a conversation with a patient, but the patient", "ignored her and walked away.", " Mariam felt embarrassed and began to think, “Maybe I am not good at", "nursing.” After that experience, she became quieter during clinical", "sessions and avoided initiating conversations.", " Her clinical instructor noticed the change. Instead of criticizing her, she", "asked Mariam to set one small goal: initiate one therapeutic", "conversation each clinical day, regardless of how long it lasted.", " At first, Mariam did it simply because her instructor expected her to.", "Gradually, however, she noticed that some patients began responding", "positively. She started reading more about therapeutic communication", "and practicing different techniques.", " On the final clinical day, a patient told her, “Thank you for listening to", "me. Talking with you helped.”", " Mariam realized that she was no longer communicating with patients", "just to receive a good clinical grade. She was doing it because she", "valued the connection and wanted to become a competent psychiatric", "nurse."], "27": [" A student studies hard mainly to obtain a high grade.", "The grade functions primarily as:", "A. An intrinsic motive", "B. An external incentive", "C. A physiological drive", "D. A self-actualization need", " The motivational process usually begins when an", "individual:", "A. Experiences a need or recognizes a desired goal", "B. Receives a reward", "C. Achieves complete satisfaction", "D. Avoids all challenging situations", " A nurse continues attending a difficult professional", "course because she believes it will improve her clinical", "competence. Her persistence demonstrates which", "aspect of motivation?", "A. Direction", "B. Intensity", "C. Persistence", "D. Instinct"]}};
+const QUIZ = [["What is the primary definition of motivation?", ["A physical reflex to external touch", "The driving force (internal or external) of individuals to achieve some goal and fulfill some needs or expectation", "An inherited genetic disease affecting muscle tone", "The permanent loss of cognitive abilities over time"], 1, "Motivation is defined as the driving force of individuals to achieve goals and fulfill needs."], ["What is the first step in the motivation process?", ["Reduction of tension", "Search behavior", "Unsatisfied need", "Achieving the goal"], 2, "The motivation process always begins with an unsatisfied need."], ["What does an unsatisfied need cause within the individual during the motivation process?", ["Complete relaxation", "Tension (physical or psychological)", "Permanent memory loss", "Immediate intrinsic satisfaction"], 1, "An unsatisfied need causes physical or psychological tension within the individual."], ["In the motivation process, what follows the creation of tension?", ["The individual engages in some kind of behavior to satisfy the need", "The individual stops all physical movement", "The need disappears entirely without action", "The person falls asleep"], 0, "Tension leads the individual to engage in behavior to satisfy the need and reduce tension."], ["When is the process of motivation completed according to the motivation process steps?", ["When the need is first recognized", "When tension begins", "When activity is directed toward a goal and achieving the goal satisfies the need", "When punishment is applied"], 2, "Achieving the goal satisfies the need, completing the process of motivation."], ["Which of the following is listed under 'Parts' in Table 1 regarding the Four Parts of Motivation?", ["Sleeping patterns", "Setting a goal", "Genetic screening", "Medical diagnosis"], 1, "'Setting a goal' is one of the four parts of motivation outlined in Table 1."], ["Which principle is associated with 'Setting a goal' in the Four Parts of Motivation table?", ["Keeping middles short", "Setting numerical targets", "Exercising patience", "Seeking support for individual's goals"], 1, "Setting numerical targets is a principle under setting a goal."], ["Which of the following is a benefit of motivation listed under the importance of motivation?", ["It decreases productivity", "It enhances the reputation of the work place", "It causes job dissatisfaction", "It eliminates the need for goals"], 1, "Enhancing the reputation of the work place is a key importance of motivation."], ["How does motivation affect an individual's work efficiency and productivity?", ["It helps individuals work more efficiently and increases productivity", "It slows down all work processes", "It has no impact on work output", "It only affects personal hobbies"], 0, "Motivation helps individuals work more efficiently and increases productivity."], ["What is the definition of extrinsic motivations?", ["Motivations that arise solely from innate biological survival instincts", "Motivations that arise from outside of the individual and involve external rewards", "Motivations that require no goals or actions", "Motivations caused exclusively by genetic disorders"], 1, "Extrinsic motivations arise from outside the individual and involve external rewards like trophies or money."], ["Which of the following is an example of an external reward in extrinsic motivation?", ["Personal enjoyment", "Sense of competence", "Trophies, money, social recognition or praise", "Internal achievement"], 2, "Trophies, money, social recognition, and praise are classic examples of external rewards."], ["What characterizes intrinsic motivation?", ["It arises from within the individual and involves internal rewards like enjoyment and achievement", "It is driven purely by financial bonuses", "It depends entirely on avoiding punishment", "It is caused by external social pressure"], 0, "Intrinsic motivation arises from within and involves internal rewards such as enjoyment and achievement."], ["In the Four Types of Workplace Motivation matrix, what drives 'Enjoyment'?", ["Avoidance of punishment", "Positive / Driven by Goals (Intrinsic)", "Negative external consequences", "Strict managerial control"], 1, "Enjoyment is categorized under intrinsic positive workplace motivation driven by goals."], ["In the Four Types of Workplace Motivation matrix, what defines 'Punishment'?", ["Genuinely enjoying the work", "Working only to avoid punishment, fear consequences, or pressure from others", "Receiving large monetary bonuses", "Achieving self-actualization"], 1, "Punishment involves working only to avoid punishment and fear of consequences."], ["Which of the following is categorized as one of the motivational factors?", ["Personal attributes", "Blood pressure level", "Surgical history", "Prescription medication"], 0, "Personal attributes are one of the core motivational factors."], ["Which factor is included under motivational factors alongside personal attributes?", ["Environmental influence", "Surgical technique", "Pharmacokinetics", "Anatomical structure"], 0, "Environmental influence is a key motivational factor."], ["Which personal attribute is specifically listed as a motivational factor?", ["Blood type", "Developmental stage", "Bone density", "Heart rate"], 1, "Developmental stage is listed among personal attributes affecting motivation."], ["Which of the following is part of personal attributes that influence motivation?", ["Emotional readiness", "Hospital bed capacity", "Clinic location", "Nursing staffing ratio"], 0, "Emotional readiness is a personal attribute that influences motivation."], ["What aspect of a person is included in personal attributes affecting motivation?", ["Cognitive ability", "Operating room temperature", "Medical insurance type", "Hospital administration policy"], 0, "Cognitive ability is listed under personal attributes."], ["Which environmental influence affects the motivational level of an individual?", ["Physical characteristics of the learning environment", "Patient genetic profile", "Individual blood lipid levels", "Personal eye color"], 0, "Physical characteristics of the learning environment influence motivation."], ["How does resource availability impact motivation according to environmental influences?", ["Accessibility and availability of human and material resources influence motivation", "Resources have no effect on learning or motivation", "Only financial resources matter", "Material resources decrease drive"], 0, "Accessibility and availability of human and material resources influence motivational levels."], ["What role do behavioral rewards play in environmental influences on motivation?", ["Different types of behavioral rewards influence the motivational level of the individual", "Rewards always decrease performance", "Rewards are irrelevant to behavior", "Rewards cause physical illness"], 0, "Different types of behavioral rewards influence the motivational level of the individual."], ["What is included in the relationship system as a motivational factor?", ["Family or significant others in the support system", "Cellular metabolic pathways", "Enzyme kinetics", "Organ transplant waiting lists"], 0, "Family or significant others in the support system form part of the relationship system."], ["Why are realistic goals considered important motivators?", ["Because goals that are within one's grasp and reasonable are possible to achieve, whereas goals beyond reach are frustrating", "Because unrealistic goals always guarantee immediate success", "Because goals should never be achieved", "Because difficulty eliminates the need for motivation"], 0, "Realistic goals within one's grasp motivate, while out-of-reach goals cause frustration."], ["What is the effect of setting realistic goals?", ["They act as motivators", "They cause total loss of interest", "They prevent any learning from occurring", "They increase anxiety without benefit"], 0, "Setting realistic goals serves as an effective motivator."], ["Which of the following is considered a personal attribute that affects motivation?", ["Learning environment", "Developmental stage", "Availability of material resources", "Peer support system"], 1, "Developmental stage is listed as a personal attribute influencing motivation."], ["Which of the following personal attributes refers to an individual's capability to process information and learn?", ["Sensory functioning", "Cognitive ability", "Emotional readiness", "Educational level"], 1, "Cognitive ability is specifically categorized under personal attributes."], ["Which factor among personal attributes deals with an individual's level of schooling?", ["Educational level", "Age and gender", "Values and beliefs", "Developmental stage"], 0, "Educational level is included in the personal attributes list."], ["Which of the following describes an environmental influence on motivation?", ["Cognitive ability of the learner", "Physical characteristics of the learning environment", "Individual's developmental stage", "Personal values and beliefs"], 1, "Physical characteristics of the learning environment are listed as environmental influences."], ["What aspect of environmental influence affects the motivational level of an individual according to the lecture?", ["Different types of behavioral rewards", "Personal cultural identity", "Age and emotional readiness", "Individual cognitive capacity"], 0, "Different types of behavioral rewards influence the motivational level."], ["Which element is a component of the relationship system affecting motivation?", ["Physical room temperature", "Family or significant others in the support system", "Cognitive ability test scores", "Sensory functioning level"], 1, "Family or significant others in the support system are part of the relationship system."], ["Why are realistic goals considered effective motivators?", ["They are impossible to reach and create high stress", "They are within one's grasp and reasonable to achieve", "They require no effort to accomplish", "They depend entirely on external financial rewards"], 1, "Goals that are within one's grasp and reasonable act as motivators."], ["According to the seven rules of motivation, how should a major goal be approached?", ["As a single giant task without any intermediate steps", "By following a path that has mini goals going in many directions", "By avoiding all mini goals to focus solely on the end result", "By letting others set the daily milestones"], 1, "Rule 1 states to set a major goal and follow a path with mini goals."], ["What habit should a person develop according to the second rule of motivation?", ["Finishing what you start by completing self-motivated projects", "Starting many projects and abandoning difficult ones", "Depending on instructors for every task", "Avoiding tasks that require personal persistence"], 0, "Rule 2 is to finish what you start and develop the habit of finishing self-motivated projects."], ["What is the primary rationale behind Rule 3 of the rules of motivation (socializing with others of similar interest)?", ["Mutual support is motivating and shapes our attitudes", "It guarantees financial success", "It eliminates the need for personal goal setting", "It prevents all forms of failure"], 0, "Mutual support is motivating and we tend to develop the attitudes of our associates."], ["According to Rule 4 of motivation, what habit does dependency on others for knowledge support?", ["Procrastination", "High self-education", "Rapid achievement", "Enhanced self-reliance"], 0, "Dependency on others for knowledge supports the habit of procrastination."], ["What is the benefit of learning the art of self-education as described in the rules of motivation?", ["It creates opportunities to find success beyond wildest dreams", "It ensures complete avoidance of any mistakes", "It makes studying completely unnecessary", "It relies entirely on external instructors"], 0, "Self-education helps find or create opportunities for immense success."], ["According to Rule 5 of motivation, what does natural talent create?", ["Immediate wealth", "Motivation, which creates persistence", "Complete immunity to failure", "Instant external rewards"], 1, "Natural talent creates motivation, and motivation creates persistence."], ["What is the core message of Rule 6 in the motivation guidelines?", ["Increase knowledge of subjects that inspires", "Avoid studying subjects of personal interest", "Focus only on mandatory external curricula", "Limit learning to what is strictly required for exams"], 0, "Rule 6 states that increasing knowledge of subjects that inspire increases the desire to learn more."], ["Why is 'taking risks' considered an important rule of motivation?", ["Failure and bouncing back are essential elements and learning tools", "Risks guarantee that you will never fail", "Taking risks eliminates the need for goal setting", "Failure has no educational value in professional training"], 0, "Failure is a learning tool and bouncing back is an element of motivation."], ["In the case study of Mariam the nursing student, what initial challenge did she face?", ["Difficulty communicating with patients during clinical training", "Failing her written pharmacology exams", "Inability to pass the clinical instructor's interview", "Refusing to attend clinical sessions"], 0, "Mariam found it difficult to communicate with patients during her first weeks."], ["How did Mariam's clinical instructor respond when Mariam became quieter and avoided conversations?", ["She criticized her in front of the clinical group", "She asked Mariam to set one small, manageable goal", "She removed her from the clinical rotation entirely", "She ignored the change in behavior"], 1, "The instructor asked Mariam to set one small goal to initiate a conversation each day."], ["What prompted Mariam's shift from extrinsic compliance to intrinsic motivation in the clinical case study?", ["Positive patient responses and valuing the therapeutic connection", "Threats of failing her nursing degree from the instructor", "Receiving a monetary reward from the hospital", "Being forced to complete extra assignments"], 0, "She noticed positive patient responses and valued the connection to become a competent nurse."], ["In the context of the assessment questions, how does a grade primarily function when a student studies hard?", ["An intrinsic motive", "An external incentive", "A physiological drive", "A self-actualization need"], 1, "A grade acts as an external incentive to study hard."], ["When does the motivational process typically begin for an individual?", ["When they receive a reward", "When they experience a need or recognize a desired goal", "When they achieve complete satisfaction", "When they avoid all challenges"], 1, "The process begins with an unsatisfied need or recognized goal."], ["A nurse continues attending a difficult professional course because she believes it will improve her clinical competence. What aspect of motivation does her persistence demonstrate?", ["Direction", "Intensity", "Persistence", "Instinct"], 2, "Her ongoing effort and continuation despite difficulty demonstrate persistence."], ["Which of the following best describes the role of 'sensory functioning' as a motivational factor?", ["It is a personal attribute that affects how a person interacts with their environment", "It is an external reward system managed by instructors", "It represents the physical characteristics of a classroom", "It is a relationship system component"], 0, "Sensory functioning is listed under personal attributes influencing motivation."], ["Which factor relates to the presence of human and material resources in a learning setting?", ["Personal attributes", "Environmental influence", "Realistic goals", "Intrinsic motivation"], 1, "Accessibility and availability of human and material resources are environmental influences."], ["According to the rules of motivation, what happens when we learn the art of self-education?", ["We reduce our chances of success", "We create opportunities to find success beyond our wildest dreams", "We become completely dependent on instructors", "We increase our tendency to procrastinate"], 1, "Self-education unlocks opportunities for extraordinary success."], ["What quote by Nelson Mandela is featured at the conclusion of the lecture materials?", ["Failure is the end of all progress", "I never lose. Either I win or learn.", "Success requires no effort or risk", "Knowledge is solely acquired through instructors"], 1, "The slide features the Nelson Mandela quote: 'I never lose. Either I win or learn.'"]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796492181-Motivation.pdf";
+const TOTAL = 29;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
