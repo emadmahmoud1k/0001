@@ -82,9 +82,7 @@ button{font-family:inherit; cursor:pointer}
   .chip-subj{display:none}
   .lecture h1{font-size:12.5px}
   .badge{font-size:10px; padding:1px 7px}
-  .viewer{padding:0; margin:0 -12px; border-radius:0; border-left:0; border-right:0}
-  .viewer .stage{border-radius:0; border-left:0; border-right:0}
-  .thumbs{display:none}
+  .viewer{padding:10px}
   .navbtn{width:34px; height:34px; font-size:16px}
   .controls .lbl:last-child{display:none}
 }
@@ -219,6 +217,13 @@ html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
   border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
 }
 .try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+
+/* phone: full-bleed slide, thumbnail strip hidden */
+@media (max-width:640px){
+  .viewer{padding:0; margin:0 -12px; border-radius:0; border-left:0; border-right:0}
+  .viewer .stage{border-radius:0; border-left:0; border-right:0}
+  .thumbs{display:none}
+}
 </style>
 </head>
 <body>
@@ -322,15 +327,23 @@ function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
 /* ---------- pdf ---------- */
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
+let _renderSeq = 0, _renderTask = null;
 async function renderPage(n){
   if(!pdfDoc) return;
+  const seq = ++_renderSeq;
   const page = await pdfDoc.getPage(n);
+  if (seq !== _renderSeq) return;
   const base = page.getViewport({scale:1});
   const boxW = Math.max(120, stage.clientWidth || 800);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  if (_renderTask){ try{ _renderTask.cancel(); }catch(e){} _renderTask = null; }
+  if (seq !== _renderSeq) return;
   canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
-  await page.render({canvasContext: ctx, viewport: vp}).promise;
+  const task = page.render({canvasContext: ctx, viewport: vp});
+  _renderTask = task;
+  try { await task.promise; } catch(e){ return; }
+  if (_renderTask === task) _renderTask = null;
 }
 
 function renderThumbs(){
