@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>4 - Basics of Helping Relationship</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html" selected>4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 31</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["أساسيات علاقة المساعدة، ومعها اسم المحاضرتين: أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["تعريف علاقة المساعدة.", "هي علاقة تشمل شخصين: شخص مهني (الممرضة) لديه القدرة على المساعدة وتخفيف انزعاج المريض، وشخص آخر (المريض).", "وعلاقة المساعدة لا تُقام للناس، بل تُقام مع الناس."], "3": ["رسم فنّي متداخل يوضح علاقة الممرضة بالمريض.", "دائرة الممرضة وتشمل القيم، والثقافة والعرق، والمعتقدات، والخبرات السابقة، والتوقعات، والأفكار المسبقة.", "ودائرة المريض وتشمل العناصر نفسها.", "والمنطقة المشتركة بين الدائرتين هي علاقة الممرضة بالمريض."], "4": ["النقاط الأساسية في علاقة الممرضة بالمريض.", "شخصان: أحدهما ممرضة والآخر عميل.", "العميل يتلقى المساعدة من الممرضة.", "موقف يكون فيه للعميل مشكلة، وأحيانًا تكون واضحة وأحيانًا لا تكون واضحة.", "والهدف الأساسي هو حل مشكلة المريض."], "5": ["العلاقة تقوم على القدرة على المساعدة وتخفيف انزعاج المريض.", "وفيها طرفان: شخص مهني هو المساعد، والشخص الآخر هو العميل.", "والعميل يبحث عن تخفيف حالة قائمة، والأسهم بين الطرفين في الاتجاهين."], "6": ["محتوى علاقة المساعدة.", "1- السلوك: تغيير السلوكيات المدمِّرة وتعزيز السلوكيات الإيجابية.", "2- المفاهيم الشخصية: للناس تصورات شخصية عن أمور مثل العمل والمال والزحام والعلاقة بالأسرة والأصدقاء.", "3- التكيّف: كثيرًا ما يكون الناس في مواقف لا يمكن إزالتها أو تحسينها، وفي هذه الحالة قد لا يستطيع المساعد إلا مساعدة العملاء على التكيّف مع الموقف.", "4- اتخاذ القرار: كثيرًا ما يستطيع المساعد أن يساعد الناس على اتخاذ قرار."], "7": ["أهداف العلاقة.", "تقديم المساعدة والدعم.", "تشجيع الفرد على التفكير في مشكلته وفهم سببها.", "التكيّف مع الأزمة.", "المساعدة على اكتشاف الموارد الشخصية وطرح البدائل.", "مساعدة الناس على اتخاذ إجراء وحل مشكلتهم.", "مساعدة العميل على النمو والتكيّف.", "تنمية مهارات التواصل والعلاقات الإنسانية والمعرفة العامة."], "8": ["خصائص علاقة المساعدة الفعّالة."], "9": ["أول خصيصتين من خصائص علاقة المساعدة الفعّالة.", "الغرض: تحديد غرض حالة المساعدة بوضوح، وسبب إجرائها، مثل: طلبت منك الحضور اليوم لمناقشة مشكلاتك.", "المرونة: مواءمة أسلوب علاقة المساعدة مع شخصية كل عميل."], "10": ["خاصيتي الاحترام والحساسية الثقافية.", "الاحترام: النظر إلى العملاء كأفراد متميزين لكل منهم مجموعة متمايزة من القيم والمعتقدات والاتجاهات، والبحث عن أرضية مشتركة لتحسين عملية التواصل.", "الحساسية الثقافية: يجب فهم كل الثقافات من حيث تفردها."], "11": ["الثقة ومتى تُبنى.", "تُبنى الثقة عندما يكون العميل واثقًا في الممرضة.", "وعندما يعبّر حضور الممرضة عن النزاهة والموثوقية.", "وعندما يعتقد العميل أن الممرضة ستكون ثابتة في كلامها وأفعالها ويمكن الاعتماد عليها في فعل ما تقوله.", "وعندما تُظهر الممرضة سلوكيات مثل: الود، والاهتمام، والرعاية، والتفهم، والثبات، والإنصات، ومعاملة العميل كإنسان، والوفاء بالوعود، والصدق."], "12": ["رسم بأربع دوائر حول عبارة في الوسط: طبيعة الثقة.", "الدائرة الأولى: التصرف دائمًا بصدق ونزاهة، ودون أجندات خفية.", "الثانية: الوفاء بالتزاماتك بالاهتمام بمصالح الآخرين كما بمصالحك.", "الثالثة: الانفتاح في التواصل مع الجميع.", "الرابعة: الوفاء بالوعود."], "13": ["التقبل.", "الممرضة التي لا تنفعل ولا تستجيب سلبًا لغضب العميل أو سلوكه المضطرب تنقل إليه التقبل، وهذا لا يعني تقبل السلوك غير المناسب.", "والمريض يحتاج إلى أن يُتقبل في جميع مراحل العلاقة، وعندما يكون معتمدًا على غيره، وعندما يكون متبادل الاعتماد، وعندما يكون مستقلًا."], "14": ["التواصل الناجح: مساعدة المريض على التعبير عن مشاعره واحتياجاته لتلبي الممرضة هذه الاحتياجات خلال العلاقة.", "التقدير الإيجابي غير المشروط: الممرضة التي تقدّر العميل كإنسان قيّم ومتميز تستطيع أن تحترمه بصرف النظر عن سلوكه أو خلفيته أو نمط حياته."], "15": ["التقدير الإيجابي غير المشروط.", "هذا الاتجاه غير المشروط وغير الحاكم يُعرف بالتقدير الإيجابي ويتضمن الاحترام.", "ويتحقق من خلال: مناداة العميل باسمه.", "وقضاء وقت مع العميل.", "والإنصات والاستجابة بانفتاح."], "16": ["التعاطف.", "التعاطف هو قدرة الممرضة على إدراك معاني ومشاعر العميل وإيصال هذا الفهم إليه.", "وعلى الممرضة أن تنميه بأن تضع نفسها في موقف العميل، وهذا لا يعني أنها مرّت بالتجربة نفسها بالضبط.", "وعليها أن تفهم الفرق بين التعاطف والشفقة، وهي الشعور بالأسى على الشخص الآخر، فالشفقة تجعل المريض أكثر اعتمادية."], "17": ["صور توضيحية عن التعاطف.", "رسم فنّي متداخل يجمع الحب والرعاية والتنشئة والتواصل والتفهم والترابط في مركز واحد هو التعاطف.", "وملصق يشرح كلمة التعاطف حرفًا حرفًا: كل الناس يحتاجون إلى شخص ما، وكن قدوة ومرآة، وضع نفسك مكانهم، واسأل إن كان يمكنك المساعدة، وعامل الآخرين كما تحب أن يُعاملوك، وكن مؤذيًا أو مفيدًا، وستكون حالته أفضل وتكون حالتهم أفضل.", "ورسم كاريكاتوري لشخصين يقول أحدهما للآخر: «أعرف تمامًا كيف تشعر»."], "18": ["خصائص المساعد الفعّال."], "19": ["خصائص المساعد الفعّال.", "1- الدفء الشخصي.", "2- الأصالة.", "3- التعاطف.", "4- الصبر.", "5- التقدير الإيجابي غير المشروط.", "6- الوعي بالذات."], "20": ["الخاصية الأولى: الدفء الشخصي.", "وهو أن يكون المساعد سهل الوصول ومتفتحًا للعميل.", "ويشمل: دفئًا متساويًا، وغياب اللوم، وعدم الدفاعية، والقرب، مع أننا لا نستطيع ضمان كيف سيُدرك الآخرون دفئنا."], "21": ["الخاصية الثانية والثالثة.", "2- الأصالة: قدرة المساعد على أن يكون منفتحًا وصادقًا ومخلصًا في تقديم نفسه، أي كن نفسك ولا تمثّل دورًا.", "3- التعاطف: القدرة على الدخول إلى عالم الإدراك الخاص بالشخص الآخر."], "22": ["الخاصية الرابعة والخامسة.", "4- الصبر: أخذ وقتك في رعاية شخص آخر، فالرعاية تتطلب تسامحًا.", "5- التقدير الإيجابي غير المشروط: استعداد المساعد لأن يتقبل كل عميل بدفء، بصرف النظر عن حبه أو عدم حبه لسلوك العميل، أي تقبل العميل كإنسان."], "23": ["الخاصية السادسة: الوعي بالذات.", "وهو عملية التعرف على نفسك بصورة أفضل، والوعي بالذات جوهري في الإرشاد لأنه يساعدك على تجنب الخلط بين مشكلاتك ومشكلة العميل."], "24": ["أنواع العلاقات، وتذكر أن كل العلاقات يمكن تصنيفها إلى ثلاثة أنواع رئيسية: اجتماعية، وحميمة، وعلاجية.", "العلاقة الاجتماعية، مثل الأسرة والأصدقاء: تُبدأ أساسًا لغرض الصداقة أو التنشئة الاجتماعية أو الرفقة أو إنجاز المهام.", "ويكون التواصل فيها سطحيًا عادةً، ويركز عادةً على مشاركة الأفكار والمشاعر والخبرات، ويلبي الحاجة الأساسية لدى الناس إلى التفاعل، وغالبًا ما تُقدَّم فيها النصيحة."], "25": ["العلاقة الحميمة.", "العلاقة الحميمة الصحية تشمل شخصين مرتبطين عاطفيًا ببعضهما.", "وتقييم التفاعل فيها قد يكون مستمرًا وقد لا يكون.", "وبحسب أسلوب الطرفين ومستوى نضجهما ووعيهما، فإن العلاقة الحميمة لا مكان لها في تفاعل الممرضة بالعميل."], "26": ["العلاقة العلاجية، مثل علاقة المريض بالممرضة.", "تختلف العلاقة العلاجية عن الاجتماعية أو الحميمة في أمور كثيرة، لأنها تركز على حاجة العميل وخبراته ومشاعره وأفكاره.", "وفي سياق علاقة المساعدة يحدث ما يلي: تحديد احتياجات العميل واستكشافها.", "واتخاذ مداخل بديلة لحل المشكلات.", "وقد تنشأ مهارات تكيّف جديدة.", "ويُشجَّع تغيير السلوك."], "27": ["موقفًا للمناقشة بعنوان «لا أحد يفهمني».", "مريم طالبة جامعية تبلغ من العمر 21 عامًا، أُدخلت المستشفى بعد معاناتها من قلق شديد وأرق وصعوبة في التركيز.", "وأثناء اللقاء الأول لاحظت الممرضة أن مريم تتجنب التواصل البصري، وتجيب بإجابات قصيرة، وتنظر باستمرار إلى هاتفها.", "جلست الممرضة بالقرب منها وقالت: «يبدو أنك غير مرتاحة للحديث معي، هل ترغبين في إخباري بما يزعجك؟»", "فأجابت مريم: «الكلام لن يغير شيئًا، لا أحد يفهمني فعلًا، حتى أسرتي تعتقد أنني أبالغ فيما أشعر به».", "فقالت الممرضة: «أنا أفهم تمامًا ما تشعرين به، فقد عشت تجربة مشابهة عندما كنت في الجامعة، كل ما عليك هو أن تكوني إيجابية وتتوقفي عن التفكير الزائد».", "ثم صمتت مريم وأدارت وجهها بعيدًا وقالت: «أرأيت؟ أنتِ أيضًا لا تفهمينني».", "وبعد انتهاء المقابلة أدركت الممرضة أن أسلوبها في التواصل لم يساعد مريم على الشعور بالأمان والثقة للتعبير عن مشاعرها.", "ما الرد المناسب؟"], "28": ["جدول الفروق بين العلاقة الاجتماعية وعلاقة المساعدة.", "1- الاهتمام: العلاقة المهنية تهتم بمساعدة المرضى بصرف النظر عن جنسهم أو دينهم أو عرقهم، أما الاجتماعية فالتفاعل فيها أساسًا لأجل المتعة أو الرفقة.", "2- المتطلبات: المهنية تتطلب مساعدة شخص لديه معرفة علمية ومهارات خاصة، والاجتماعية لا يوجد فيها شخص في موقع مسؤولية مساعدة الآخر.", "3- التوجيه نحو الهدف: المهنية موجهة نحو هدف ومقصودة دائمًا، والاجتماعية أهدافها المحددة لا تُرسى عادةً وتنشأ تلقائيًا.", "4- الغرض: غرض العلاقة المهنية تلبية احتياجات المريض لا احتياجات الممرضة، والاجتماعية تُقام لإشباع حاجة متبادلة للطرفين.", "5- النية: في المهنية نية للتعامل مع مشكلة المريض، وفي الاجتماعية لا توجد نية.", "6- الأمور الشخصية للممرضة: يجب ألا تتضمن العلاقة المهنية أمور الممرضة الشخصية أو مشكلتها، أما الاجتماعية فالأمر متروك للطرفين لتبادل شؤونهما الشخصية.", "7- الوقت: العلاقة المهنية محددة الوقت، والاجتماعية غير محدودة."], "29": ["أسئلة اختيار من متعدد.", "السؤال الأول: الغرض الأساسي من علاقة المساعدة بين الممرضة والمريض هو: أ- تكوين صداقة شخصية، ب- تلبية الاحتياجات العاطفية للممرضة، ج- تعزيز نمو المريض وعافيته، د- تشجيع الاعتماد على الممرضة.", "السؤال الثاني: الحفاظ على الحدود المهنية في علاقة المساعدة يعني أن على الممرضة: أ- تجنب مناقشة المشاعر مع المريض، ب- الحفاظ على علاقة تركز على احتياجات المريض، ج- مشاركة الخبرات الشخصية بصورة متكررة، د- معاملة المريض كصديق مقرب."], "30": ["فقاعات تفكير معلقة بخيوط، على ثلاثة منها علامات استفهام وعلى واحدة مصباح فكرة مضيء."], "31": ["نهاية المحاضرة."]}, "translate": {"1": ["أساسيات العلاقة المساعدة."], "2": ["التعريف.", "هي علاقة تتضمن شخصين، أحدهما محترف وهو الممرض لديه القدرة على المساعدة وتخفيف إزعاج المريض، والشخص الآخر وهو المريض يبحث عن تخفيف حالة موجودة بالفعل.", "العلاقة المساعدة لا تُمارس على الأشخاص، بل تُمارس معهم."], "3": ["رسم توضيحي لدائرتين متداخلتين: الممرض والمريض.", "يشمل كل منهما القيم والثقافة والعرق والمعتقدات والخبرات السابقة والتوقعات والأفكار المسبقة.", "وتقع بينهما منطقة التقاطع التي تمثل علاقة الممرض بالمريض."], "4": ["النقاط الرئيسية للعلاقة بين الممرضة والمريض تتضمن:", "1. شخصان، أحدهما ممرضة والآخر عميل.", "2. العميل يتم مساعدته من قبل الممرضة.", "3. موقف يكون فيه العميل لديه مشكلة، محددة بوضوح أحيانا وغير محددة أحيانا أخرى.", "4. الهدف الرئيسي هو حل مشكلة المريض."], "5": ["العلاقة.", "القدرة على مساعدة المريض وتخفيف عدم راحته.", "طرف مهني هو المساعد.", "الطرف الآخر هو العميل.", "البحث عن تخفيف حالة قائمة."], "6": ["محتوى العلاقة المساعدة:", "1. السلوك: تغيير السلوكيات المدمرة وتعزيز السلوكيات الإيجابية.", "2. المفاهيم الشخصية: لدى الناس بنى شخصية حول القضايا مثل العمل والمال والمرور والعلاقة مع العائلة والأصدقاء.", "3. التأقلم: غالبا ما يكون الناس في مواقف لا يمكن التخلص منها أو تحسينها، وفي مثل هذه الحالة قد يقدر المساعد على مساعدة العملاء في التعامل مع المواقف فقط بدلا من مساعدتهم على التغيير.", "4. اتخاذ القرار: غالبا ما يستطيع المساعد مساعدة الناس في اتخاذ القرار."], "7": ["الهدف من العلاقة", "تقديم المساعدة والدعم.", "تشجيع الفرد على التفكير في مشكلته وفهم سببها.", "سببها.", "التعامل مع الأزمات.", "1) تساعد على اكتشاف الموارد الشخصية ووضع البدائل.", "2) تساعد الناس على اتخاذ إجراء وحل مشكلتهم.", "3) تساعد العميل على النمو والتكيف.", "4) لتطوير مهارات التواصل، والعلاقات الإنسانية، والمعرفة العامة."], "8": ["خصائص العلاقة المساعدة الفعالة."], "9": ["الغرض", "حدد بوضوح الغرض من جلسة المساعدة، والسبب وراء إجراء جلسة المساعدة.", "لإجراء جلسة المساعدة. (على سبيل المثال: لقد طلبت منك أن تكون هنا اليوم لمناقشة مشاكلك)", "المرونة", "ملاءمة أسلوب العلاقة المساعدة لطبيعة كل عميل"], "10": ["الاحترام: انظر إلى العملاء كأفراد فريدين، لكل منهم مجموعة مميزة من القيم والمعتقدات والاتجاهات، وابحث عن أرضية مشتركة لتعزيز عملية التواصل.", "الحساسية الثقافية: يجب فهم جميع الثقافات من حيث تفردها."], "11": ["الثقة:", "يتم بناء الثقة عندما:-", " العميل واثق في الممرضة.", " عندما تعكس حضور الممرضة النزاهة والموثوقية.", " عندما يعتقد العميل أن الممرضة ستكون ثابتة في سلوكها.", "الكلمات والأفعال التي يمكن الاعتماد عليها لتؤدي ما يقولونه.", "عندما تظهر الممرضة السلوك التالي.", "الود والاهتمام والرعاية والفهم والاتساق والاستماع.", "معاملة العميل كإنسان، والوفاء بالوعود، والصدق."], "12": ["طبيعة الثقة.", "العمل دائماً بصدق ونزاهة وبدون أجندات خفية.", "الوفاء بالتزاماتك تجاه مصالح الآخرين كما تجاه مصالحك.", "الانفتاح في التواصل مع الجميع.", "الوفاء بوعودك."], "13": ["القبول.", "الممرضة التي لا تنزعج ولا ترد بشكل سلبي على غضب العميل أو تصرفه تنقل للعميل القبول، وهذا لا يعني قبول السلوك غير اللائق بل قبول الشخص كإنسان جدير بالاحترام.", "يحتاج المريض إلى أن يكون مقبولاً خلال جميع مراحل العلاقة، وعندما يكون معتمداً ومتبادل الاعتماد ومستقلاً."], "14": ["التواصل الناجح: مساعدة المريض على التعبير عن مشاعره واحتياجاته حتى تستطيع الممرضة تلبيتها خلال العلاقة.", "التقدير الإيجابي غير المشروط: تقدير العميل كإنسان فريد ذي قيمة بغض النظر عن سلوكه أو خلفيته أو نمط حياته."], "15": ["هذا الموقف غير المشروط وغير الحكمي", "يُعرف باسم التقدير الإيجابي ويستلزم الاحترام.", "من خلال:-", "1) منادات العميل باسمه.", "2) قضاء الوقت مع العميل.", "3) الاستماع والاستجابة بوضوح."], "16": ["التعاطف هو قدرة الممرض على إدراك معاني ومشاعر المريض وإيصال هذا الفهم إليه، ويتطلب وضع نفسه في مكان المريض دون أن يكون قد مر بنفس التجربة تماماً.", "يجب أن يفهم الممرض الفرق بين التعاطف والتعاطف الحزين، حيث أن التعاطف الحزين شعور بالحزن تجاه الشخص الآخر، مما يجعل المريض أكثر اعتمادية."], "17": ["رسم توضيحي للتعاطف متداخل مع الحب والرعاية والتواصل.", "ملصق التعاطف: كن قدوة ومرآة، وضع نفسك في مكان الآخرين، واسأل إن كان يمكنك المساعدة، وعامل الآخرين كما تحب أن تُعامل، وكن مفيداً لا مؤذياً، وقدّم المواساة ليشعروا بتحسن.", "رسم كاريكاتوري لكائنين يقول أحدهما: أعرف تماماً ما تشعر به."], "18": ["خصائص المساعد الفعّال."], "19": ["خصائص المساعد الفعال", "1- الدفء الشخصي", "2- الأصالة", "3- التعاطف", "4- الصبر", "5-- التقدير الإيجابي غير المشروط", "6-- الوعي الذاتي"], "20": ["خصائص المساعد الفعال.", "1. الدفء الشخصي: أن يكون مقبولاً وصادقاً مع العميل، ويتضمن ذلك دفئاً متساوياً وغياب اللوم وعدم الدفاعية والقرب.", "لا يمكننا ضمان كيف سيُدرَك دفؤنا من قبل الشخص الآخر."], "21": ["الصدق هو قدرة المُساعِد على أن يكون مفتوحاً وصادقاً ومخلصاً في تمثيله لنفسه، أي يجب أن يكون على طبيعته ولا يتظاهر.", "3. التعاطف: القدرة على الدخول إلى العالم الإدراكي للشخص الآخر."], "22": ["الصبر هو أخذ وقتك عند رعاية شخص آخر، لأن الرعاية تتطلب تحملاً.", "5. التقدير الإيجابي غير المشروط: يشير إلى استعداد المساند لأن يكون متقبلاً بدفء لكل عميل، بغض النظر عن إعجاب المساند أو عدم إعجابه بسلوك العميل، أي تقبّل العميل كما هو."], "23": ["6. الوعي بالذات:", "هو عملية التعرف على الذات بشكل أفضل.", "الوعي بالذات ضروري في الإرشاد لأنه يساعدك على تجنب الخلط بين مشاكلك ومشكلة العميل."], "24": ["أنواع العلاقات.", "يمكن تصنيف جميع العلاقات إلى ثلاثة أنواع رئيسية: اجتماعية، وحميمة، وعلاجية.", "العلاقة الاجتماعية، مثل الأسرة والأصدقاء.", "تبدأ أساساً لغرض الصداقة أو التنشئة الاجتماعية أو الرفقة أو إنجاز المهام أو التواصل، وقد يكون هذا التواصل سطحياً، وتركز عادة على مشاركة الأفكار والمشاعر والتجارب وتلبي الحاجة الأساسية للتفاعل بين الناس، وغالباً ما تقدم فيها النصيحة."], "25": ["العلاقة الحميمة", "العلاقة الحميمة الصحية تتضمن شخصين", "ملتزمين عاطفياً ببعضهما البعض.", "تقييم التفاعل قد يكون مستمراً أو لا.", "اعتماداً على الأسلوب، ومستوى النضج، والوعي لدى كلا الطرفين", "الأطراف، العلاقة الحميمة ليس لها مكان في التفاعل بين الممرضة والمريض.", "التفاعل."], "26": ["العلاقة العلاجية (مثل المريض والممرض) تختلف عن العلاقات الاجتماعية أو الحميمة لأنها تركز فقط على احتياجات وتجارب ومشاعر وأفكار العميل. في سياق العلاقة المساعدة، يتم تحديد احتياجات العميل واستكشافها.", "يتم اتخاذ أساليب بديلة لحل المشكلات.", "قد تتطور مهارات جديدة للتكيف.", "يتم تشجيع التغيير السلوكي."], "27": ["موقف للمناقشة: لا أحد يفهمني.", "مريم، طالبة جامعية تبلغ من العمر 21 عاماً، تم إدخالها إلى المستشفى بعد معاناتها من قلق شديد، وأرق، وصعوبة في التركيز.", "أثناء اللقاء الأول، لاحظت الممرضة أن مريم تتجنب التواصل البصري، وتجيب بإجابات قصيرة، وتنظر باستمرار إلى هاتفها.", "جلست الممرضة بالقرب منها وقالت: يبدو أنك غير مرتاحة للحديث معي، هل ترغبين في إخباري بما يزعجك؟", "أجابت مريم: الكلام لن يغير شيئاً، لا أحد يفهمني فعلاً، حتى أسرتي تعتقد أنني أبالغ فيما أشعر به.", "قالت الممرضة: أفهم تماماً ما تشعرين به، فقد مررت بتجربة مشابهة عندما كنت في الجامعة، وكل ما عليك هو أن تكوني إيجابية وتتوقفي عن التفكير الزائد.", "صمتت مريم، وأدارت وجهها بعيداً، ثم قالت: يبدو أنك لا تفهمينني.", "بعد انتهاء المقابلة، أدركت الممرضة أن أسلوبها في التواصل لم يساعد مريم على الشعور بالأمان والثقة للتعبير عن مشاعرها.", "الرد المناسب: واضح أنك تشعرين أن لا أحد يسمعك حقاً، لن أطلب منك ألا تفكري أو ألا تحزني، لكن إن أردت الحديث فأنا هنا وسأسمعك دون أن أحكم عليك."], "28": ["الاختلافات بين العلاقة الاجتماعية والعلاقة المساعدة المهنية.", "الاهتمام: العلاقة المهنية معنية بمساعدة المرضى بغض النظر عن جنسهم أو دينهم أو عرقهم، أما في العلاقة الاجتماعية فلا يوجد شخص في موقف المسؤولية عن مساعدة الآخر.", "المتطلبات: تتطلب العلاقة المهنية مساعدة شخص لديه معرفة علمية ومهارات خاصة.", "الهدف: العلاقة المهنية دائماً موجهة نحو هدف وذات غرض، أما الأهداف المحددة في العلاقة الاجتماعية فلا تُحدد عادة بل تتطور تلقائياً.", "الغرض: تلبي العلاقة المهنية احتياجات المريض بدلاً من احتياجات الممرض، أما العلاقة الاجتماعية فتُقام لتحقيق الاحتياجات المتبادلة لكلا المشاركين.", "النية: يوجد في العلاقة المهنية نية للتعامل مع مشكلة المريض، أما العلاقة الاجتماعية فلا يوجد نية.", "الشؤون الشخصية: يجب ألا تنطوي العلاقة المهنية على الشؤون الشخصية للممرضة أو مشكلتها، أما في العلاقة الاجتماعية فالأمر متروك للشركاء لمشاركة شؤونهم الشخصية.", "الوقت: العلاقة المهنية محدودة زمنياً، أما العلاقة الاجتماعية فغير محدودة.", "التفاعل في العلاقة الاجتماعية يكون أساساً من أجل المتعة أو الرفقة."], "29": ["الغرض الأساسي من علاقة المساعدة بين الممرض والمريض هو:", "أ. تكوين صداقة شخصية.", "ب. تلبية الاحتياجات العاطفية للممرض.", "ج. تعزيز نمو المريض وسلامته.", "د. تشجيع الاعتماد على الممرض.", "الحفاظ على الحدود المهنية في علاقة المساعدة يعني أن على الممرض أن:", "أ. يتجنب مناقشة المشاعر مع المريض.", "ب. يحافظ على علاقة تركز على احتياجات المريض.", "ج. يشارك تجاربه الشخصية بشكل متكرر.", "د. يعامل المريض كصديق مقرب."], "30": ["ثلاث فقاعات أسئلة وفقاعة واحدة فيها مصباح، تعبيراً عن الأفكار والأسئلة."], "31": ["شكراً لكم."]}, "slide": {"1": ["Basics of Helping", "relationship"], "2": ["Definition", "It means a relation that involves two persons a professional", "one.( The nurse) who has the ability to help and relieve", "patient's discomfort and the other person (Patient) who is", "seeking relief of some existing condition.", "Helping relation isn't done to people, but rather done with", "people."], "4": ["Key points of the nurse patient relationship", "involve:", "• Two people, one is nurse and the other is a client.", "• Client is helped by the nurse", "• A situation in which client has problem (Sometimes clearly Identified &", "sometimes not)", "• Main aim is solving patient's problem."], "5": ["Relationship", "The ability to help and relieve", "patient’s discomfort", "The other", "A professional                                              person", "one                                                 (The client)", "(The helper)", "Seeking relief of some", "East         existing condition", "West", "North", "1st Qtr 2nd Qtr 3rd Qtr 4th Qtr"], "6": ["Content of Helping Relation", "1-Behavior: change destructive behaviors and reinforce positive behaviors.", "2-Personal Concepts: people have personal constructs about issues as work,", "money, traffic, relationship with family, friends.", "3-Cope: People are often in situations that can't be eliminated or improved, in", "such instance, helper may only be able to help clients cope with situations rather", "than help them change", "4-Decision making Helper can often help people make decision"], "7": ["The aim of the relationship", "• Provide help & support.", "• Encourage an individual to think about his problem & understanding", "its cause.", "• To cope with crisis.", "• Help to discover personal resources & putting alternatives.", "• Help people to take action & solve their problem.", "• Help client to grow& adjust.", "• To develop communication skills, human relations and general knowledge."], "8": ["Characteristic of effective Helping", "Relation"], "9": ["• Purpose", "Clearly define the purpose of the helping state, the reason", "for conducting the helping state. (For example: I asked you", "here today to discuss your problems)", "• Flexibility", "Fit the helping relation style to the character of each client"], "10": ["• Respect", "• View clients as unique individuals each with a", "distinct set of values, beliefs and attitudes seek out for a", "common ground to enhance the communication process.", "• Cultural Sensitivity", "-   All cultures must be understood for their uniqueness."], "11": ["Trust:", "Trust is built when:-", " The client confident in the nurse.", " When the nurse's presence conveys integrity & reliability.", " when the client believe that the nurse will be consistent in his or her", "words and actions and can be relied on to do what he or she says.", "When nurse exhibits the following behavior:-", " Friendliness, interest, caring, understanding, consistency, listening,", "treat the client as a human being, keeping promises, honesty"], "13": ["Acceptance", " The nurse who dose not become upset or respond negatively to a", "client's anger or acting out conveys acceptance to the client this doesn't", "mean acceptance of inappropriate behavior but acceptance of person as", "worthy.", " Patient needs to be accepted during all the phases of relation -ship", "and when he is dependent, interdependent and independent"], "14": ["successful communication :", " Help patient to express his feeling & needs for the nurse to meet this", "needs during relationship.", "Unconditional Positive regard:", " The nurse who appreciates the client as a unique worth while human", "being can respect the client regardless of his or her behavior,", "background or lifestyle."], "15": ["This unconditional nonjudgmental attitude is", "known as positive regard and implies respect.", "Through :-", "1) Calling client by his name.", "2) Spending time with the client.", "3) Listening & responding openly."], "16": ["Empathy", " Empathy: is the ability of the nurse to perceive the meanings & feelings of", "the client and to communicate that understanding to the client.", " The nurse must develop it by being able to put him self or herself in the", "client's shoes does not mean that the nurse has had the same exact experience.", " The nurse must understand the difference between empathy &", "sympathy:(feeling of sorrow for the other person). Sympathy makes pt more", "dependant"], "18": ["Characteristics", "of Effective", "Helper:"], "19": ["Characteristics of effective helper", "• 1- Personal warmth", "• 2- Genuineness", "• 3- Empathy", "• 4- Patience:", "• 5-- Unconditional positive regard", "• .6--Self awareness:"], "20": ["Characteristics of effective helper", "• 1- Personal warmth:", "• Being approachable & open to the client it includes:", "• - Equal warmth, absence of blame, non-", "defensiveness & closeness, we can't guarantee how", "our warmth will be perceived by the other person."], "21": ["• 2- Genuineness", "• It is the ability of the helper to be open, honest and", "sincere in self-representation (Be your self don't act)", ".", "• 3- Empathy:", "• The ability to enter the perceptual world of the other", "person."], "22": ["• 4- Patience:", "• Taking your time when caring for another person .Caring", "requires tolerance.", "• 5-- Unconditional positive regard", "• Refers to the helper's willing to be warmly accepting", "of each client, regardless of the helper's like & dislike for", "the client's behavior (acceptance of client as he is)"], "23": ["6--Self awareness: •", "It is a process of getting to know yourself •", "better, self- awareness is vital in counseling as", "it helps you to avoid confusing your problems", "with the client's problem."], "24": ["Types of relation ships", "All relationships may be categorized into three major types", "social, intimate, and therapeutic.", " social relationship(ex: family, friends)", "• Is primarily initiated for the purpose of friendship, socialization, companion ship,", "or accomplishment of tasks, communication, which may be superficial, usually", "focuses on    sharing ideas, feelings, and experiences and meets the basic need for", "people to interact .Advice is often given."], "25": [" Intimate relationship", "A healthy intimate relation ship involves two people who are", "emotionally committed to each other.", "Evaluation of interaction may be on going or not.", "Depending on the style, level of maturity, and awareness of both", "parties, The intimate relationship has no place in the nurse-client", "interaction."], "26": ["Therapeutic relationship(ex: pt/nurse)", "Therapeutic relation ship differs from the social or intimate relation ship in many", "ways because it focuses on the need, experiences, feeling and ideas of client only.", "Within the context of a helping relationship, the following occur:", " The needs of the client are identified and explored.", " Alternate problem-solving approaches are taken.", " New coping skills may develop.", " Behavioral change is encouraged."], "27": ["‫• هىقف للوٌبقطة‪« :‬ال أحد ٌفهوًٌ»‬", "‫مرٌم‪ ،‬طالثح جامعٍح ذثلغ مه العمر ‪ 21‬عا ًما‪ ،‬ذم إدخالها إلى المسرشفى تعد معاواذها مه للك شدٌد‪ ،‬وأرق‪ ،‬وصعىتح فً الرركٍز‪.‬‬       ‫•‬", "‫أثىاء اللماء األول‪ ،‬الحظد الممرضح أن مرٌم ذرجىة الرىاصل الثصري‪ ،‬وذجٍة تإجاتاخ لصٍرج‪ ،‬وذىظر تاسرمرار إلى هاذفها‪.‬‬", "‫جلسد الممرضح تالمرب مىها ولالد‪:‬‬          ‫•‬", "‫أًك غٍر هرجبحة للحدٌث هعً‪ ،‬هل جرغبٍي فً إخببري بوب ٌزعجك؟»‬        ‫«ٌبدو ِ‬", "‫أجاتد مرٌم‪:‬‬    ‫•‬", "‫«الكالم لي ٌغٍّر ضٍئ ًب‪ .‬ال أحد ٌفهوًٌ ً‬", "‫فعال‪ ،‬ححى أسرجً جعحقد أًًٌ أببلغ فٍوب أضعر به‪».‬‬", "‫فمالد الممرضح‪:‬‬     ‫•‬", "‫علٍك هى أى جكىًً إٌجببٍة وجحىقفً‬", "‫ِ‬    ‫«أًب أفهن جوب ًهب هب جطعرٌي به‪ ،‬فقد هررتُ بحجربة هطببهة عٌدهب كٌثُ فً الجبهعة‪ .‬كل هب‬", "‫عي الحفكٍر الزائد‪».‬‬", "‫صمرد مرٌم‪ ،‬وأدارخ وجهها تعٍدًا‪ ،‬ثم لالد‪:‬‬         ‫•‬", "‫ث أٌ ً‬", "‫ضب ال جفهوًٌٌٍ‪».‬‬    ‫«أرأٌثِ؟ أً ِ‬", "‫تعد اورهاء المماتلح‪ ،‬أدركد الممرضح أن أسلىتها فً الرىاصل لم ٌساعد مرٌم على الشعىر تاألمان والثمح للرعثٍر عه مشاعرها‪.‬‬        ‫•‬", "‫• اٌه الرد الوٌبسب؟؟؟؟؟؟؟؟؟‬", "‫«واضح إًك حبسة إى هحدش سبهعك بجد‪ .‬أًب هص هقىلك هب جفكرٌص أو هب جزعلٍص… بس لى حببة جحكً‪ ،‬أًب هٌب وهسوعك‬                       ‫•‬", "‫علٍك‪»».‬‬", "‫ِ‬      ‫هي غٍر هب أحكن‬"], "28": ["The Differences between Social & Helping", "Relationship", "Professional                                    Social", "1-Concerning with                    l- Concerned with helping the                - Interaction is primarily for reason of", "·patients ( regardless their sex , religion, pleasure or companionship.", "race .... etc)                                - No person in the position of", "•", "2- Requiring", "2- Requires the help of person with         responsibility of helping the other.", "scientific knowledge and special skills.      - Definite goals not usually established,", "3-Goal directed and purposeful       3- Always goal directed and               they develop spontaneously.", "‘Purposeful.                              -Set up for mutual need satisfaction for", "4- The purpose                       4- The purpose of the relationships to both participants.", "meet the patient’s needs rather than the -There is no intention.", "nurse’s needs", "5-Intention                                                                    - It is up to the partners to share their", "5- There is an intention of dealing     personal affairs.", "with patient’s problem.", "6-The nurse’s personal matters or    6- The relationship should not entail", "problem.                                                                        - Unlimited.", "the nurse’s personal matters or", "problem.", "7-Time", "7- Time limited. ."], "29": ["The primary purpose of a helping relationship between a nurse and a", "patient is to:", "A. Develop a personal friendship", "B. Meet the nurse’s emotional needs", "C. Promote the patient’s growth and well-being", "D. Encourage dependence on the nurse", "• Maintaining professional boundaries in a helping relationship means", "that the nurse should:", "A. Avoid discussing feelings with the patient", "B. Maintain a relationship focused on the patient’s needs", "C. Share personal experiences frequently", "D. Treat the patient as a close friend"]}};
+const QUIZ = [["Who are the two main participants involved in a professional helping relationship?", ["The nurse and the client.", "A doctor and pharmacist.", "Two friends meeting socially.", "Family members in a home setting."], 0, ""], ["According to the definition, a helping relation is best described as something that is:", ["Only focused on admin tasks.", "Done with people, not to them.", "Forced on the patient.", "Just a one-sided order."], 1, "Helping relations are collaborative and done with people rather than merely done to them."], ["What is the main aim of a helping relationship?", ["Solving the patient's problem.", "Creating financial contracts.", "Building a personal friendship.", "Fulfilling the nurse's personal needs."], 0, ""], ["Which of the following is categorized as one of the three major types of relationships?", ["Educational relationship.", "Commercial relationship.", "Bureaucratic relationship.", "Therapeutic relationship."], 3, "Relationships are categorized into social, intimate, and therapeutic types."], ["What is the primary purpose of a social relationship?", ["Addressing clinical disorders.", "Friendship and companionship.", "Fulfilling treatment plans.", "Diagnosing mental health conditions."], 1, "Social relationships are primarily initiated for friendship, socialization, and companionship."], ["Which relationship type has no place in a nurse-client interaction?", ["Therapeutic relationship.", "An intimate relationship.", "Goal-directed relation.", "Professional helping relation."], 1, "Intimate relationships involve emotional commitment between partners and have no place in professional nursing."], ["What does 'Empathy' mean in the context of a helping relationship?", ["Experiencing the same life trauma as the patient.", "Perceiving the client's feelings and saying so.", "Ignoring the patient's emotional state.", "Feeling deep sorrow and pity for them."], 1, "Empathy is the ability to enter the client's perceptual world and understand their meanings and feelings."], ["How does sympathy differ from empathy in nursing care?", ["Sympathy involves sorrow and can cause dependence.", "Sympathy is the same as positive regard.", "Sympathy requires scientific knowledge and skills.", "Sympathy focuses on goal-directed problem solving."], 0, ""], ["What is 'Genuineness' in a helper?", ["Hiding true feelings behind a professional mask.", "Being open, honest, and sincere without acting.", "Wearing a formal uniform at all times.", "Agreeing with everything the patient says."], 1, "Genuineness means being yourself, acting naturally, and being sincere in self-representation."], ["What does 'Personal Warmth' include in an effective helper?", ["Being approachable, open, and free of blame.", "Keeping a cold and distant professional space.", "Physical temperature control in the room.", "Strictly enforcing hospital rules with anger."], 0, ""], ["Why is 'Self-Awareness' vital in counseling and helping relationships?", ["It helps avoid mixing your problems with the client's.", "It means the nurse will never feel tired at all.", "It lets the nurse diagnose illnesses much faster.", "It replaces the need for active listening here."], 0, ""], ["What is 'Unconditional Positive Regard'?", ["Favouring patients by their social status.", "Praising the client only when they obey the rules.", "Agreeing with all of the client's bad behaviors.", "Accepting the client as a worthy person always."], 3, "It is a nonjudgmental attitude that respects the client regardless of lifestyle or background."], ["How can a nurse convey respect and positive regard to a client?", ["By ignoring them until treatment begins.", "By talking only about the nurse's own life.", "By making all decisions for the client.", "By calling the client by name and giving time."], 3, "Calling clients by name, spending time, and listening openly demonstrate respect and positive regard."], ["When is trust built in a nurse-client relationship?", ["When the nurse is honest and keeps promises.", "When the nurse avoids talking to the client.", "When the nurse shares secrets about other patients.", "When the nurse makes promises they cannot keep."], 0, ""], ["What is the role of 'Patience' in an effective helper?", ["Taking time, because caring requires tolerance.", "Getting angry when a patient asks questions.", "Refusing to listen to long explanations.", "Rushing tasks to save hospital time."], 0, ""], ["What does 'Cultural Sensitivity' mean in a helping relationship?", ["Understanding all cultures for their uniqueness.", "Judging traditional practices negatively.", "Treating each patient as if they share your culture.", "Ignoring backgrounds to treat everyone identically."], 0, ""], ["Which of the following is included in the content of a helping relation?", ["Behavior change and decision making.", "Organizing social parties for staff.", "Selling equipment to clients.", "Financial investment planning."], 0, ""], ["When a client is in a situation that cannot be improved or eliminated, what can the helper do?", ["Force the client to pretend it does not exist.", "Help the client cope with the situation.", "Abandon the client until it resolves itself.", "Promise a miraculous medical cure now."], 1, "When situations cannot be changed, helpers assist clients in coping with them effectively."], ["How are goals established in a professional helping relationship?", ["They are always goal-directed and purposeful.", "They change randomly every minute.", "They develop completely by accident.", "They are decided solely by the nurse without client input."], 0, ""], ["What is true regarding time limits in a professional helping relationship?", ["It only lasts for five minutes.", "It has no structure or schedule at all.", "The relationship is time-limited by design.", "It lasts forever like a family bond."], 2, "Professional relationships have clear objectives and are time-limited compared to unlimited social ties."], ["What should the nurse's personal matters or problems be in a helping relationship?", ["They should be shared in detail to make the patient feel better.", "The relationship should not entail the nurse's personal matters.", "They are used to test the patient's empathy.", "They should form the main topic of every nursing session."], 1, "Professional boundaries dictate that the nurse does not bring personal problems into the patient interaction."], ["Why is defining a clear 'Purpose' important at the start of a helping session?", ["It frightens the patient into agreeing.", "It prevents the patient from speaking.", "It clarifies the reason for the helping session.", "It allows the nurse to finish work and leave."], 2, "Defining the purpose sets a clear direction and explains why the conversation is taking place."], ["What does acceptance mean when a client expresses anger?", ["Ignoring the client until they stop being angry.", "Punishing the client at once for being upset.", "Accepting the person as worthy, but not the behavior.", "Allowing the client to insult staff freely."], 2, "Acceptance means valuing the human being without necessarily endorsing destructive or bad behaviors."], ["During which phases of a relationship does a patient need to be accepted?", ["All phases of the relationship.", "Only when they are fully independent.", "Only during the first meeting.", "Only when they leave the ward."], 0, ""], ["What is a key characteristic of communication in a social relationship?", ["It is restricted only to formal clinical assessments.", "It prohibits sharing any personal ideas or feelings.", "It strictly follows evidence-based psychiatric theories.", "It may be superficial and often involves giving advice."], 3, "Social communication is often superficial, focuses on sharing daily experiences, and frequently includes advice giving."], ["In the case study of Mariam, what initial mistake did the nurse make?", ["Giving advice early and dismissing feelings.", "Ignoring Mariam for a whole week.", "Giving Mariam too many medications.", "Speaking a completely foreign language."], 0, ""], ["What is an effective response style when a patient says 'No one understands me'?", ["Walking away at once to avoid trouble.", "Telling the patient they exaggerate.", "Acknowledging the feeling and listening openly.", "Arguing that everyone understands them."], 2, "Validating feelings and offering to listen without judgment builds safety and trust."], ["What does a therapeutic relationship focus on exclusively?", ["Equal satisfaction for both participants.", "The needs, feelings and ideas of the client only.", "Hospital administrative paperwork deadlines now.", "The social life and hobbies of the nurse."], 1, "Therapeutic relationships differ from social ones because they center entirely on the client's needs."], ["Why must a nurse avoid sharing personal problems with a patient?", ["It speeds up physical healing processes.", "Because patients never care about anyone else.", "Because nurses are forbidden from speaking outside of work.", "It can blur professional boundaries and burden the patient."], 3, "Sharing personal problems shifts focus away from the client and compromises professional boundaries."], ["Which skill helps a client discover personal resources and alternatives?", ["A helping relationship.", "Casual social chatting.", "An intimate partnership.", "Strict isolation."], 0, ""]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796492018-Basics%20of%20Helping%20Relationship.pdf";
+const TOTAL = 31;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
