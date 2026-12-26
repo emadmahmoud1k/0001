@@ -8311,6 +8311,12 @@ async function onLogin(user){
   if (siteClosed && !gateAllowed(myEmail)) { showClosedScreen(); return; }
   hideClosedScreen();
   window.__hub.setUser(user, isOwner);
+  // الاسم المخصص من المالك يظهر في زر الحساب في الهيدر كمان
+  try {
+    const ovMe = profileOverrides[uid];
+    const chipTxt = document.getElementById('accBtnTxt');
+    if (ovMe && ovMe.name && chipTxt) chipTxt.textContent = ovMe.name;
+  } catch (e) {}
   if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
   window.__hubLoading = true;
   st('بحمّل البيانات...');
