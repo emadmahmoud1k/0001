@@ -2912,6 +2912,7 @@ function renderProfile(){
   const box = document.getElementById('profileBody');
   if (!box) return;
   const me = pfMe();
+  const prof = pfProf();
   const data = (typeof getData === 'function') ? getData() : { lectures: [], groups: [], completed: [] };
   const lecs = data.lectures || [];
   const groups = data.groups || [];
