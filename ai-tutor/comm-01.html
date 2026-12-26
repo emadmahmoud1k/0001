@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://ltederzjgdzesufljxgd.supabase.co" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -80,7 +82,9 @@ button{font-family:inherit; cursor:pointer}
   .chip-subj{display:none}
   .lecture h1{font-size:12.5px}
   .badge{font-size:10px; padding:1px 7px}
-  .viewer{padding:10px}
+  .viewer{padding:0; margin:0 -12px; border-radius:0; border-left:0; border-right:0}
+  .viewer .stage{border-radius:0; border-left:0; border-right:0}
+  .thumbs{display:none}
   .navbtn{width:34px; height:34px; font-size:16px}
   .controls .lbl:last-child{display:none}
 }
@@ -331,23 +335,32 @@ async function renderPage(n){
 
 function renderThumbs(){
   const t = $('thumbs');
+  if (!t) return;
+  if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) return;
   t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
   t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
   if(!pdfDoc) return;
-  let p = 1;
-  const step = async ()=>{
-    if(p > TOTAL) return;
+  const drawThumb = async (btn)=>{
+    const img = btn.querySelector('img');
+    if(!img || img.dataset.done) return;
+    img.dataset.done = '1';
     try{
-      const page = await pdfDoc.getPage(p);
+      const page = await pdfDoc.getPage(+btn.dataset.p);
       const v = page.getViewport({scale:0.16});
       const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
       await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
-      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
-      if(img) img.src = c.toDataURL('image/webp', .6);
-    }catch(e){}
-    p++; setTimeout(step, 12);
+      img.src = c.toDataURL('image/webp', .6);
+    }catch(e){ img.dataset.done = ''; }
   };
-  step();
+  const btns = [...t.querySelectorAll('button')];
+  if (window.IntersectionObserver){
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); drawThumb(e.target); } });
+    }, {rootMargin:'240px'});
+    btns.forEach(b=> io.observe(b));
+  } else {
+    btns.forEach(drawThumb);
+  }
 }
 
 function markThumb(){
@@ -377,7 +390,7 @@ async function boot(){
   if(!window.pdfjsLib){ setTimeout(boot, 300); return; }
   if(pdfDoc){ return; }
   try{
-    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL, disableFontFace:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise;
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL, disableFontFace:true, disableAutoFetch:true, disableStream:false, rangeChunkSize:131072, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise;
   }catch(e){
     bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
     return;
