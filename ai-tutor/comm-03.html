@@ -374,10 +374,13 @@ function go(n){
 }
 
 async function boot(){
+  if(!window.pdfjsLib){ setTimeout(boot, 300); return; }
+  if(pdfDoc){ return; }
   try{
     pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
   }catch(e){
     bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+    return;
   }
   renderThumbs();
   go(1);
@@ -571,7 +574,8 @@ document.querySelectorAll('.try button').forEach(b=>{
   b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
 });
 
-boot();
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
+window.addEventListener('load', function(){ if(!pdfDoc) boot(); });
 </script>
 </body>
 </html>
