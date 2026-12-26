@@ -399,11 +399,37 @@ function go(n){
   renderPage(n).catch(()=>{});
 }
 
+async function openPdfDoc(){
+  const opts = {disableFontFace:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'};
+  try{
+    const head = await fetch(PDF_URL, {method:'HEAD'});
+    const total = Number(head.headers.get('content-length') || 0);
+    if (total > 0 && pdfjsLib.PDFDataRangeTransport){
+      const transport = new pdfjsLib.PDFDataRangeTransport(total, new Uint8Array(0));
+      const inflight = new Set();
+      transport.requestDataRange = function(begin, end){
+        const key = begin + '-' + end;
+        if (inflight.has(key)) return;
+        inflight.add(key);
+        fetch(PDF_URL, {headers:{'Range':'bytes=' + begin + '-' + (end - 1)}})
+          .then(r => r.arrayBuffer())
+          .then(b => { transport.onDataRange(begin, new Uint8Array(b)); })
+          .catch(() => { transport.onDataRange(begin, new Uint8Array(0)); })
+          .then(() => { inflight.delete(key); });
+      };
+      return await pdfjsLib.getDocument(Object.assign({range: transport, disableAutoFetch: true}, opts)).promise;
+    }
+  }catch(e){}
+  return await pdfjsLib.getDocument(Object.assign({url: PDF_URL}, opts)).promise;
+}
+
+let _bootStarted = false;
 async function boot(){
   if(!window.pdfjsLib){ setTimeout(boot, 300); return; }
-  if(pdfDoc){ return; }
+  if(pdfDoc || _bootStarted){ return; }
+  _bootStarted = true;
   try{
-    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL, disableFontFace:true, disableAutoFetch:true, disableStream:false, rangeChunkSize:131072, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise;
+    pdfDoc = await openPdfDoc();
   }catch(e){
     bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
     return;
