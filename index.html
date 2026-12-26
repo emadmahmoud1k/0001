@@ -2904,7 +2904,8 @@ function renderProfile(){
   const fixed = m.fixed || [];
   const ats = opens.map(function(x){ return x.at || 0; }).filter(Boolean);
   const firstAt = ats.length ? Math.min.apply(null, ats) : 0;
-  const raw = (me.name || me.email || 'مستخدم').trim();
+  let raw = (me.name || me.email || 'مستخدم').trim();
+  if (raw.indexOf('@') > 0) raw = raw.split('@')[0];
   const name = raw || 'مستخدم';
   const initial = (name[0] || 'م').toUpperCase();
   const isOwner = !!me.isOwner;
