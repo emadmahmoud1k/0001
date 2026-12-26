@@ -2759,6 +2759,8 @@ function updateAccountUI(){
   document.getElementById('accOut').classList.toggle('hidden', signed);
   document.getElementById('accIn').classList.toggle('hidden', !signed);
   document.getElementById('accWho').textContent = signed ? currentEmail : '';
+  const an = document.getElementById('accAnonNote');
+  if (an) { let isAnon = false; try { isAnon = !!(auth && auth.currentUser && auth.currentUser.isAnonymous); } catch (e) {} an.classList.toggle('hidden', !isAnon); }
   document.getElementById('accBtnTxt').textContent = signed ? (currentEmail.split('@')[0] || 'حسابي') : 'حسابي';
   const rb = document.getElementById('roleBanner');
   if (rb) {
