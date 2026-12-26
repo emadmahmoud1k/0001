@@ -92,7 +92,7 @@ button{font-family:inherit; cursor:pointer}
   position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
   aspect-ratio:4/3;
 }
-.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.stage img, .stage canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
 .navbtn{
   position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
   border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
@@ -322,7 +322,7 @@ async function renderPage(n){
   if(!pdfDoc) return;
   const page = await pdfDoc.getPage(n);
   const base = page.getViewport({scale:1});
-  const boxW = stage.clientWidth || 800;
+  const boxW = Math.max(120, stage.clientWidth || 800);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const vp = page.getViewport({scale:(boxW/base.width)*dpr});
   canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
@@ -386,6 +386,13 @@ async function boot(){
   go(1);
 }
 window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+if (window.ResizeObserver){
+  let _lastW = 0;
+  new ResizeObserver(()=>{
+    const w = stage.clientWidth;
+    if (w && Math.abs(w - _lastW) > 8){ _lastW = w; renderPage(cur).catch(()=>{}); }
+  }).observe(stage);
+}
 
 /* ---------- chat ---------- */
 function bubble(html, me){
