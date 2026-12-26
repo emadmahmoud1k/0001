@@ -1128,7 +1128,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     </div>
     <div class="flex items-center gap-2">
       <button onclick="shToggleTheme()" id="themeBtn" class="sh-theme-btn" aria-label="الوضع الليلي" title="من هنا تغيّر لون الموقع: الوضع الليلي"><span class="sh-t-ico" id="themeIco">🌙</span><span class="sh-t-lbl" id="themeLbl">دارك مود</span></button>
-      <button onclick="openAccountModal()" id="accBtn" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white/10 hover:bg-white/20 transition">
+      <button onclick="accChipClick()" id="accBtn" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white/10 hover:bg-white/20 transition">
         <span>👤</span>
         <span class="hidden sm:inline" id="accBtnTxt">حسابي</span>
       </button>
@@ -1855,6 +1855,67 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
   </div>
 </footer>
 <script>document.getElementById('footYear').textContent = new Date().getFullYear();</script>
+
+<style>
+/* ===== صفحة ملفي ===== */
+#profilePage{position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#profilePage.hidden{display:none}
+.pf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--hdr);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px)}
+.pf-back{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink);cursor:pointer}
+.pf-title{font-size:17px;font-weight:700;flex:1;margin:0;color:var(--ink)}
+.pf-acct{font-size:12px;font-weight:700;padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.pf-wrap{padding:14px 16px 34px;max-width:720px;margin:0 auto}
+.pf-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px}
+.pf-card + .pf-card{margin-top:12px}
+.pf-hero{display:flex;align-items:center;gap:14px}
+.pf-hero.is-owner{border-color:rgba(212,167,44,.55);box-shadow:inset 0 0 0 1px rgba(212,167,44,.22)}
+.pf-av{width:56px;height:56px;border-radius:18px;flex:0 0 auto;display:grid;place-items:center;font-size:22px;font-weight:700;color:#1a1508;background:linear-gradient(140deg,#F0D383,#D4A72C)}
+.pf-name{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.pf-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pf-badge.owner{color:#1a1508;background:linear-gradient(140deg,#F0D383,#D4A72C);border:1px solid rgba(212,167,44,.55)}
+.pf-badge.admin{color:#7c5a12;background:rgba(232,194,87,.16);border:1px solid rgba(232,194,87,.45)}
+html[data-theme="dark"] .pf-badge.admin{color:#F0D383}
+.pf-h2{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.pf-ringrow{display:flex;align-items:center;gap:16px}
+.pf-ring{position:relative;width:92px;height:92px;flex:0 0 auto}
+.pf-ring .val{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ink)}
+.pf-ringtxt{flex:1;min-width:0}
+.pf-ringtxt b{font-size:15px;color:var(--ink)}
+.pf-ringtxt .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.pf-rows{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.pf-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink)}
+.pf-row .gname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-row .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;flex:0 0 auto}
+.pf-bar{width:64px;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;flex:0 0 auto;border:1px solid var(--line)}
+.pf-bar > i{display:block;height:100%;background:linear-gradient(90deg,#D4A72C,#F0D383)}
+.pf-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-stat{border-radius:16px;padding:12px 14px;border:1px solid var(--line);background:var(--soft)}
+.pf-stat .n{font-size:24px;font-weight:700;line-height:1.2}
+.pf-stat .t{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pf-stat.red .n{color:var(--danger)} .pf-stat.green .n{color:var(--ok)}
+.pf-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8}
+.pf-act{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.pf-act:last-child{border-bottom:0;padding-bottom:0}
+.pf-act .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#7c5a12;background:rgba(232,194,87,.18);flex:0 0 auto}
+html[data-theme="dark"] .pf-act .ic{color:#F0D383}
+.pf-act .body{flex:1;min-width:0}
+.pf-act .t{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-act .d{font-size:11px;color:var(--muted)}
+.pf-act .tag{font-size:10.5px;font-weight:700;color:#7c5a12;background:rgba(232,194,87,.16);border:1px solid rgba(232,194,87,.35);border-radius:8px;padding:2px 7px;flex:0 0 auto}
+html[data-theme="dark"] .pf-act .tag{color:#F0D383}
+.pf-foot{font-size:11px;color:var(--muted);text-align:center;padding:16px 20px 0}
+</style>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage" class="hidden" aria-hidden="true">
+  <div class="pf-top">
+    <button class="pf-back" onclick="closeProfile()" aria-label="رجوع">›</button>
+    <h2 class="pf-title">ملفي</h2>
+    <button class="pf-acct" onclick="profileOpenAccount()">الحساب</button>
+  </div>
+  <div class="pf-wrap" id="profileBody"></div>
+</div>
 
 <!-- ACCOUNT MODAL -->
 <div id="accountModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
@@ -2809,6 +2870,122 @@ function accSignIn(){
     if (btn) { btn.disabled = false; btn.textContent = label; }
   });
 }
+// ===== صفحة ملفي =====
+function accChipClick(){
+  if (typeof currentUid !== 'undefined' && currentUid && typeof openProfile === 'function') { openProfile(); return; }
+  openAccountModal();
+}
+function profileOpenAccount(){ closeProfile(); openAccountModal(); }
+function closeProfile(){
+  const p = document.getElementById('profilePage');
+  if (!p) return;
+  p.classList.add('hidden');
+  p.setAttribute('aria-hidden', 'true');
+}
+function pfMe(){
+  try { return (window.__me && window.__me()) || {}; } catch (e) { return {}; }
+}
+function pfDate(ts){
+  try { return new Intl.DateTimeFormat('ar-EG', { day: '2-digit', month: 'long' }).format(new Date(ts)); }
+  catch (e) { try { return new Date(ts).toISOString().slice(0, 10); } catch (e2) { return ''; } }
+}
+function renderProfile(){
+  const box = document.getElementById('profileBody');
+  if (!box) return;
+  const me = pfMe();
+  const data = (typeof getData === 'function') ? getData() : { lectures: [], groups: [], completed: [] };
+  const lecs = data.lectures || [];
+  const groups = data.groups || [];
+  const T = lecs.length;
+  const D = lecs.filter(function(l){ return l.done; }).length;
+  const pct = T ? Math.round(D / T * 100) : 0;
+  const m = (typeof mistAll === 'function') ? mistAll() : { open: [], fixed: [] };
+  const opens = m.open || [];
+  const fixed = m.fixed || [];
+  const ats = opens.map(function(x){ return x.at || 0; }).filter(Boolean);
+  const firstAt = ats.length ? Math.min.apply(null, ats) : 0;
+  const raw = (me.name || me.email || 'مستخدم').trim();
+  const name = raw || 'مستخدم';
+  const initial = (name[0] || 'م').toUpperCase();
+  const isOwner = !!me.isOwner;
+  const isReal = !!me.isRealOwner;
+  const badge = isReal ? '<span class="pf-badge owner">مالك ومؤسس الموقع</span>'
+              : (isOwner ? '<span class="pf-badge admin">مشرف</span>' : '');
+  const sub = firstAt ? ('أقدم نشاط مسجّل: ' + pfDate(firstAt)) : 'لسه مفيش نشاط مسجّل';
+
+  const tot = {}, dn = {};
+  lecs.forEach(function(l){ const k = l.groupId || ''; tot[k] = (tot[k] || 0) + 1; if (l.done) dn[k] = (dn[k] || 0) + 1; });
+  const order = Object.keys(tot).sort(function(a, b){
+    const pa = tot[a] ? (dn[a] || 0) / tot[a] : 0;
+    const pb = tot[b] ? (dn[b] || 0) / tot[b] : 0;
+    if (pa !== pb) return pb - pa;
+    return tot[b] - tot[a];
+  });
+  const gname = function(id){ const g = groups.find(function(x){ return x.id === id; }); return g ? (g.name || '') : ''; };
+  const rows = order.map(function(k){
+    const t = tot[k] || 0, d = dn[k] || 0;
+    const p2 = t ? Math.round(d / t * 100) : 0;
+    return '<div class="pf-row"><span class="gname">' + (gname(k) || 'بدون مادة') + '</span>' +
+           '<span class="num">' + d + '/' + t + '</span>' +
+           '<span class="pf-bar"><i style="width:' + p2 + '%"></i></span></div>';
+  }).join('');
+
+  const seen = {};
+  const acts = [];
+  opens.slice().sort(function(a, b){ return (b.at || 0) - (a.at || 0); }).forEach(function(r){
+    const key = String(r.lectureId || '') + '|' + String(r.quizId || '');
+    if (seen[key]) return;
+    seen[key] = 1;
+    const lec = lecs.find(function(l){ return l.id === r.lectureId; });
+    const title = lec ? (lec.title || 'كويز') : 'كويز';
+    const when = r.at ? pfDate(r.at) : '';
+    acts.push('<div class="pf-act"><div class="ic">Q</div><div class="body"><div class="t">' + title +
+              '</div><div class="d">غلطة في كويز' + (when ? ' · ' + when : '') + '</div></div><span class="tag">كويز</span></div>');
+  });
+  const recent = acts.slice(0, 4).join('');
+  const actNote = acts.length
+    ? 'تواريخ «علّمت المحاضرة كمكتملة» مش متسجّلة في الموقع، فمش بنعرض ترتيب زمني للمحاضرات. اللي فوق من تواريخ بنك الأخطاء.'
+    : 'لسه مفيش نشاط مسجّل. أول ما تحل كويز أو تعلّم محاضرة، هتلاقيه هنا.';
+
+  const dash = (251.3 * (1 - pct / 100)).toFixed(1);
+  box.innerHTML =
+    '<div class="pf-card pf-hero' + (isOwner ? ' is-owner' : '') + '">' +
+      '<div class="pf-av">' + initial + '</div>' +
+      '<div style="min-width:0"><div class="pf-name">' + name + badge + '</div>' +
+      '<div class="pf-sub">' + sub + '</div></div>' +
+    '</div>' +
+    '<div class="pf-card"><p class="pf-h2">تقدمك</p>' +
+      '<div class="pf-ringrow"><div class="pf-ring">' +
+        '<svg width="92" height="92" viewBox="0 0 92 92">' +
+          '<circle cx="46" cy="46" r="40" fill="none" stroke="var(--soft)" stroke-width="9"/>' +
+          '<circle cx="46" cy="46" r="40" fill="none" stroke="#D4A72C" stroke-width="9" stroke-linecap="round" ' +
+            'stroke-dasharray="251.3" stroke-dashoffset="' + dash + '" transform="rotate(-90 46 46)"/>' +
+        '</svg><div class="val">' + pct + '%</div></div>' +
+        '<div class="pf-ringtxt"><b>' + D + ' محاضرة خلصتها</b>' +
+          '<div class="lbl">فاضل ' + (T - D) + ' محاضرة من إجمالي ' + T + '</div>' +
+          '<div class="lbl">' + pct + '% من المنهج</div></div></div>' +
+      '<div class="pf-rows">' + rows + '</div>' +
+    '</div>' +
+    '<div class="pf-card"><p class="pf-h2">بنك الأخطاء</p>' +
+      '<div class="pf-stats">' +
+        '<div class="pf-stat red"><div class="n">' + opens.length + '</div><div class="t">سؤال لسه مفتوح</div></div>' +
+        '<div class="pf-stat green"><div class="n">' + fixed.length + '</div><div class="t">سؤال اتحلّ</div></div>' +
+      '</div>' +
+      '<div class="pf-note">الأسئلة اللي غلطت فيها بتتجمّع هنا لحد ما تراجعها وتقفلها.</div>' +
+    '</div>' +
+    '<div class="pf-card"><p class="pf-h2">آخر نشاط</p>' + recent +
+      '<div class="pf-note">' + actNote + '</div></div>' +
+    '<div class="pf-foot">دي صفحتك انت بس — مفيش أي بيانات مستخدم تاني ظاهرة هنا.</div>';
+}
+function openProfile(){
+  const p = document.getElementById('profilePage');
+  if (!p) return;
+  renderProfile();
+  p.classList.remove('hidden');
+  p.setAttribute('aria-hidden', 'false');
+  p.scrollTop = 0;
+}
+
 function accReset(){
   const email = document.getElementById('accEmail').value.trim();
   if (!email) return accStatus('اكتب الإيميل الأول وبعدين دوس نسيت كلمة السر.', 'err');
@@ -7560,10 +7737,23 @@ window.__auth = {
     .then(() => st('لو الإيميل ده حقيقي هتلاقي لينك تغيير كلمة السر عليه (شوف الـSpam كمان). لو الإيميل وهمي مش هيوصلك حاجة، فاحفظ كلمة السر.', 'ok'))
     .catch(e => st(errText(e), 'err')),
   signOut: () => signOut(auth),
+  // بيانات الحساب الحالي لصفحة «ملفي» (بدون أي أسرار)
+  me: () => {
+    const u = auth && auth.currentUser;
+    return {
+      uid: u ? u.uid : '',
+      email: u ? (u.email || '') : '',
+      name: u ? (u.displayName || u.email || '') : '',
+      isAnon: !!(u && u.isAnonymous),
+      isOwner: !!isOwner,
+      isRealOwner: !!isRealOwner
+    };
+  },
   token: () => (auth && auth.currentUser) ? auth.currentUser.getIdToken() : Promise.resolve(null),
   email: () => (auth && auth.currentUser) ? (auth.currentUser.email || '') : ''
 };
 
+window.__me = function(){ try { return window.__auth.me(); } catch (e) { return {}; } };
 window.__admins = {
   list: function(){ return adminEmails.slice(); },
   isRealOwner: function(){ return !!isRealOwner; },
