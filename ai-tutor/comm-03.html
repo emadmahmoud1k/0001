@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>3 - Etiquette</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html" selected>3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html">6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 30</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["آداب التواصل والبروتوكول والذكاء الاصطناعي.", "أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["المقدمة.", "تشمل آداب السلوك مدونة السلوك الأخلاقي المتعلقة بالممارسة أو العمل المهني بين أعضاء المهنة في تعاملهم بعضهم مع بعض.", "وهي توحي بالكرامة وبإحساس بما يليق بشخص حسن التنشئة، وباللياقة التي تعني أعرافًا راسخة من الأخلاق وحسن الذوق.", "والآداب الأساسية جزء مهم من تقديم صورة إيجابية أمام الرئيس والزملاء والعملاء والمهنة."], "3": ["أهمية آداب التواصل في أربع نقاط داخل دوائر ملونة.", "1- علاقات شخصية طيبة مع الآخرين.", "2- صورة إيجابية للمهنة.", "3- صورة جديرة بالاحترام للذات.", "4- رضا العميل."], "4": ["مجالات آداب التواصل."], "5": ["المجال الأول: السلوكيات الشخصية.", "الثقة: إن لم تكن موضع ثقة، فأنت معرّض لإحراج نفسك في أي موقف.", "التحية: من المهم أن تحيي الآخرين عند الدخول، وأن ترد على تحياتهم بابتسامة وإيماءة بالرأس أو بتحية رسمية مثل «صباح الخير» حسب المناسبة."], "6": ["موضوع التحيات.", "يختلف أسلوب التحية من بلد إلى بلد.", "وعند استقبال زوار من بلد آخر أو زيارة بلد آخر، من الأفضل معرفة أسلوب التحية لديهم، سواء التحية اللفظية أو الإيماءة غير اللفظية المصاحبة لها.", "وبين من يعرف بعضهم بعضًا معرفة جيدة، جرت العادة على التحية بعبارة «مرحبًا! كيف حالك؟» ويكون الرد «مرحبًا! بخير، شكرًا. وأنت؟»."], "7": ["الوضعية الجيدة.", "الوضعية الجيدة مريحة ومحببة، ويمكن تنميتها بما يلي: إبقاء القدمين مثبتتين على الأرض.", "وفرد الظهر دون انحناء أو تراخٍ.", "وعدم تشبيك الذراعين سواء في الوقوف أو الجلوس."], "8": ["السلوكيات الشخصية: العطس والسعال.", "قد يكونان لا مفر منهما، لكن يمكن التعامل معهما بتحفظ.", "فإذا شعرت بعطسة أو سعال أو تثاؤب قادم: غطِّ أنفك وفمك بمنديل بيدك اليسرى، حتى تبقى يدك اليمنى نظيفة للمصافحة.", "وذلك أيضًا عند فتح الأبواب.", "ويجب كبح التجشؤ بصراحة، ويمكن تجنب الحازوقة بالتمتع بصحة جيدة والاعتناء بما يتناوله المرء."], "9": ["السلوكيات الشخصية: النظافة والهندام والعطور.", "العناية بالمظهر مثل تمشيط الشعر أو وضع أحمر الشفاه يجب أن تكون دائمًا في خصوصية دورات المياه.", "والعطور من أي نوع تُستخدم باعتدال وبقدر يترك أثرًا خفيفًا، فالعطر القوي أو الرخيص كثيرًا ما يكون مزعجًا وغير مناسب في بيئة مهنية."], "10": ["تقديم الاعتذار.", "الاعتذار البسيط هو أن تقول «آسف» أو «أنا آسف».", "ويُستخدم هذا الاعتذار الرسمي أيضًا إذا لم تسمع ما قاله لك أحدهم أو لم تفهمه وترغب في أن يعيده.", "والاعتذار المكتوب الرسمي يستخدم فيه تعبير «نأسف».", "ومتطلبات الاعتذار وأساليبه تختلف بين الثقافات.", "ونبرة الصوت وتعبير الوجه مهمان عند تقديم الاعتذار."], "11": ["التعبير عن الشكر والتقدير.", "كلمة «شكرًا» البسيطة غير رسمية إلى حد ما، و«شكرًا لك» أكثر رسمية قليلًا.", "وعبارة «شكرًا لك يا أحمد» تبدو صادقة جدًا، أما «شكرًا لك يا سيد أحمد» أو «شكرًا لك يا سيدي» فهي رسمية.", "ويجب أن تكون نبرة الصوت وتعبير الوجه مناسبن.", "والتعبير المكتوب رسمي، ومن أمثلته: «نقدّر تعاونكم في...» أو «نشكركم على اهتمامكم بمشروعنا».", "ومن المهم ألا تبدو متكبرًا عند التعبير عن التقدير."], "12": ["المحادثة.", "في المحادثة تحدث بصوت منخفض وإيماءات مضبوطة، وحافظ على التواصل البصري مع المتحدث.", "وأظهر له أنك تفهم حديثه بإيماءة بالرأس، وبالحفاظ على وضعية مستقيمة، وبإضافة تعليق عابر مثل «فهمت» أو «هذا مثير للاهتمام» أو «حقًا؟».", "وسيقدر المتحدث اهتمامك ويشعر أنك تنصت فعلًا.", "وليس من الأدب مقاطعة الآخرين، فانتظر وأنصت بأدب حتى يكملوا كلامهم، وتحدث فقط عندما يتوقفون، وإن قاطعت بالخطأ فتوقف فورًا واعتذر."], "13": ["المحادثة.", "تذكر أنك تمثل المهنة وليس نفسك فقط.", "والغرض من الحديث العابر هو إيجاد أرضية مشتركة وبناء رابطة، وطريقة جيدة لذلك هي سؤال الناس عن اهتماماتهم.", "والسياسة موضوع حساس لكنه موضع اهتمام مشترك لأكثر الناس، ولا يلزم تجنبه ما دام لا يُثير جدالًا.", "وبيئة العمل والفعاليات الثقافية والرياضة موضوعات محادثة جيدة ينبغي أن يكون المرء ملمًا بها."], "14": ["التقديم والتعريف بالأشخاص.", "قد يبدو التقديم بسيطًا، لكنه من اللحظات القليلة التي تتكون فيها الانطباعات الأولى الحاسمة من كل الأطراف، فالانطباعات الشخصية تتكون عمومًا خلال 20 إلى 30 ثانية من لقاء شخص ما.", "وأنشئ جوًا دافئًا ومريحًا وودودًا أثناء التقديم."], "15": ["التقديم: التقديم الرسمي.", "التقديم الرسمي يقوم على التسلسل الهرمي، وعند تقديم الأشخاص ساعد المتعارفين حديثًا على بدء حوار ودود سلس ومتابعته.", "وعلّق تعليقًا موجزًا على خلفية كل منهما، فملاحظة عن هواية أو اهتمام مشترك بينهما تساعد على بدء الحديث."], "16": ["التقديم.", "استخدم دائمًا الاسم الأول واسم العائلة معًا عند تقديم نفسك، وكن واضحًا وموجزًا في تقديمك.", "فمن سوء الأدب أن تسرد تاريخ حياتك، أو الأسوأ من ذلك مشكلاتك أو أمراضك."], "17": ["المصافحة.", "المصافحة إيماءة تحية رسمية.", "وصافح فقط عند تقديمك إلى أحدهم أو عند لقاء شخص تعرفه.", "والاتصال الجسدي الذي تنشئه عند المصافحة قد يترك انطباعًا قويًا.", "وعندما تكون مصافحة أحدهم غير مستحبة بأي شكل، كثيرًا ما ننسب إلى ذلك الشخص صفات شخصية سلبية.", "والمصافحة القوية مع التواصل البصري المباشر تهيئ لمواجهة إيجابية."], "18": ["إلقاء المجاملات.", "المجاملة تعبير عن التقدير، فإن استطعت فألقِ كلمة مجاملة على ربطة عنق أو وشاح جميل، أو حقيبة أنيقة، أو حجة جيدة الطرح، أو مجموعة بيانات متقنة، أو وجبة حسنة التخطيط، أو اجتماع حسن الإدارة، أو عبارة مصاغة بعناية.", "ولها أثر كبير في خلق النية الحسنة.", "وينبغي أن تُقال المجاملة في الوقت والمكان المناسبين، مثلًا بعد اللقاء مباشرة أو قبل بدء العمل.", "وأن تُقال فور ملاحظة شيء يستحق أو فور إنجاز عمل يستحق الثناء."], "19": ["المجاملات.", "قد تُقال المجاملات أيضًا أثناء الاجتماع أو بعده إذا طرح أحدهم نقطة جيدة جدًا أو تحدث جيدًا أو أدى عملًا على نحو ممتاز.", "ويجب أن تكون المجاملة معتدلة غير مبالغ فيها، فالمبالغة تملق وغير صادقة.", "وإذا قُدمت المجاملات للحصول على مجاملة أو خدمة في المقابل، فسرعان ما يكتشف الناس الدافع الخفي وراءها."], "20": ["الرد على المجاملات.", "عندما يجامل أحدهم، اعترف بالمجاملة واشكر الشخص بلطف.", "وكلمة «شكرًا» بسيطة مع تعبير وجه يُظهر الارتياح كافية.", "ولا تشعر بالحرج ولا ترفض المجاملة بقول «أوه! لا شيء» أو «آسف، لم أستطع فعل الكثير»."], "21": ["الاتفاق والاختلاف: الاختلاف.", "إذا اختلفت مع قول أحدهم في مناقشة، فقد ترغب في التعبير عن نفسك بعدوانية، لكن الاستجابة العدوانية مثل «أنا لا أوافقك» قد تجرح من يسمعها أو تستفزه.", "وكذلك العبارة المصطنعة اللباقة مثل «أسمح لنفسي بالاختلاف» ليست ودودة، فهي إهانة مستترة.", "وإذا كنت حازمًا استطعت التعبير عن الاختلاف دون إساءة، فحين تختلف لا تصمت ولا تستجب بعدوانية، بل جرّب الحزم الإيجابي.", "أنصت بعناية ولخّص ما قاله الآخر، ثم اذكر موقفك أنت، وافعل ذلك دون هجوم.", "ومن المفيد أن تقول عبارة مثل «أود أن أذكر وجهة نظر أخرى»."], "22": ["الاتفاق والاختلاف: الاتفاق.", "الاتفاق مع أحدهم أسهل تعبيرًا من الاختلاف.", "لكن المبالغة فيه لكسب النية الحسنة غير صادقة، ويكفي أن تقول بمرح «أوافق» أو «نعم، يبدو لي ذلك مقبولًا» أو «نعم، حسن» في المواقف غير الرسمية.", "وفي الموقف الرسمي أو عند الحديث مع من هم أعلى مقامًا، الأسلوب الرسمي أفضل، وعبارة مثل «نعم، أقبل ذلك» أو «نعم، أرى ذلك مقبولًا» تكون كافية.", "ويجب أن يكون الاتفاق لبقًا ومرحًا ولو كان مشروطًا، فاذكر الشرط بوضوح وقل «سأوافق على ذلك بشرط واحد...» أو «سأقبل ذلك بشرط أن....»."], "23": ["آداب الهاتف.", "صوتك هو كل ما لديك لجعل المحادثة الهاتفية حيوية وفعالة.", "النطق الواضح واللفظ الصحيح ضروريان، لكن لا يُنصح بمحاولة تقليد لهجة مصطنعة أو مستعارة.", "وسرعة الكلام قد تؤثر في الوضوح إلى حد ما.", "فالكلام السريع جدًا لا يؤثر في الوضوح فقط، بل قد يعطي انطباعًا بالعجلة، والكلام البطيء جدًا يعطي انطباعًا بالبلادة.", "والصوت العالي النبرة غير محبب وقد يبدو غير مهذب، والصوت المنخفض جدًا قد يبدو آليًا."], "24": ["آداب الهاتف.", "من صوته عالٍ يبدو فظًا متسلطًا، ومن صوته خافت جدًا لا يُسمع بوضوح وقد يبدو خجولًا.", "وعليك أن تجد السرعة والنبرة ودرجة الصوت المناسبة التي تجعل صوتك واضحًا سهل المتابعة، والنغمة هي تعبيرية الصوت.", "وهي تحمل 38% من عبء التواصل، فعليك أن تجعلها مؤثرة، وقدر كبير من النغمة يعتمد على اتجاه المتحدث وحالته النفسية."], "25": ["آداب الهاتف: الوجود مع آخرين.", "إذا كان آخرون حاضرين فاعتذر عن المقاطعة.", "والاهتمام بالحاضرين مهم دائمًا، فلا تُعطِ أبدًا انطباعًا بأن الحديث مع شخص آخر أهم ممن هم حاضرون.", "وانتقل إلى ركن هادئ حتى لا تزعج الآخرين.", "وأغلق الهاتف المحمول عند دخول اجتماع أو قاعة محاضرات، وكذلك في المسرح أو أي عرض عام آخر.", "واستخدم طريقة إشعار هادئة للمكالمات مثل الاهتزاز أو الضوء الوامض في المستشفى أو في أي مكان يُرجح أن يسبب فيه الرنين إزعاجًا شديدًا."], "26": ["ترك رسالة صوتية.", "عند ترك رسالة صوتية على جهاز الرد الآلي من المهم أن تذكر اسمك ورقم هاتفك واسم شركتك إن كنت تتصل باسم شركتك.", "وتهجئة أي اسم غير مألوف.", "وتكرار اسمك ورقم هاتفك في نهاية الرسالة.", "وتحديد الغرض من المكالمة بدلًا من الاكتفاء بعبارة «من فضلك اتصل بي»."], "27": ["ترك الرسالة الصوتية.", "وضّح أفضل وقت للرد على مكالمتك.", "وإن كنت مرجحًا أن تكون خارج المكان فاذكر متى ستعود أو بمن يمكن التواصل في غيابك.", "وتوقع أنك قد تحتاج إلى ترك رسالة، فجهّز ما ستقوله، وهذا يمنع الاستطراد والتشتت.", "وملاحظة: أعمدة اللباقة الأربعة في المحادثة هي: شكرًا، وعفوًا أو المعذرة، وآسف، ومن فضلك."], "28": ["الذكاء الاصطناعي في آداب التواصل.", "الذكاء الاصطناعي مجال من علوم الحاسب ينشئ أنظمة قادرة على أداء مهام تحتاج عادةً إلى تفكير بشري.", "الحفاظ على التفاعل البشري: رغم أن الذكاء الاصطناعي يستطيع أداء مهام كثيرة، فمن الضروري الحفاظ على الصلات الشخصية بالزملاء، وتجنب الاعتماد المفرط على تواصل الذكاء الاصطناعي، وتذكر التواصل وجهًا لوجه أو عبر القنوات التقليدية عند الاقتضاء.", "والحفاظ على نبرة مهنية: قد يكون مغريًا التعامل مع الذكاء الاصطناعي بصورة غير رسمية، لكن من الضروري التمسك بنبرة مهنية في كل تواصل داخل مكان العمل."], "29": ["آداب التعامل مع الذكاء الاصطناعي.", "الاعتراف بالمساهمات: يمكن للذكاء الاصطناعي أن يؤدي دورًا مهمًا في تعزيز الإنتاجية، لكنه لا ينبغي أن يطغى على المساهمة البشرية، وعند استخدام مخرجات الذكاء الاصطناعي يُستحسن نسبة العمل إلى الأداة عند الاقتضاء واستكماله برؤى شخصية، وتشجيع مناقشات الفريق حول كيف يمكن للذكاء الاصطناعي أن يسهل المهام أو يعزز الإبداع.", "وتقديم التغذية الراجعة: تتحسن أنظمة الذكاء الاصطناعي بمرور الوقت بتغذية المستخدمين، فإن لاحظت أخطاء أو مجالات للتحسين فقدم تغذية راجعة بناءة كما تقدم اقتراحات لزميل في الفريق.", "وفهم قدرات الذكاء الاصطناعي وحدوده: قبل التعامل مع أداة ذكاء اصطناعي من المهم التعرف على وظائفها، وفهم نقاط قوة النظام مثل تحليل البيانات أو الجدولة أو المساعدة الإبداعية يساعد على تكوين توقعات واقعية ويقلل الإحباط المرتبط بحدوده."], "30": ["نهاية المحاضرة."]}, "translate": {"1": ["آداب التواصل والبروتوكول والذكاء الاصطناعي.", "أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["المقدمة.", "تشمل الآداب مدونة السلوك الأخلاقي المتعلقة بالممارسة أو العمل المهني بين أعضاء المهنة في تعاملهم بعضهم مع بعض.", "وهي توحي بالكرامة وبإحساس بما يليق بشخص حسن التنشئة، وباللياقة التي تعني أعرافًا راسخة من الأخلاق وحسن الذوق.", "والآداب الأساسية جزء مهم من تقديم صورة إيجابية أمام الرئيس والزملاء والعملاء والمهنة."], "3": ["أهمية آداب التواصل.", "1- علاقات شخصية طيبة مع الآخرين.", "2- صورة إيجابية للمهنة.", "3- صورة جديرة بالاحترام للذات.", "4- رضا العميل."], "4": ["مجالات آداب التواصل."], "5": ["1- السلوكيات الشخصية.", "إن لم تكن موضع ثقة، فأنت معرّض لإحراج نفسك في أي موقف.", "التحية: من المهم أن تحيي الآخرين عند الدخول، وأن ترد على تحياتهم بابتسامة وإيماءة بالرأس أو بتحية رسمية مثل «صباح الخير» حسب المناسبة."], "6": ["التحيات.", "يختلف أسلوب التحية من بلد إلى بلد.", "وعند استقبال زوار من بلد آخر أو زيارة بلد آخر، من الأفضل معرفة أسلوب التحية لديهم، سواء التحية اللفظية أو الإيماءة غير اللفظية المصاحبة لها.", "وبين من يعرف بعضهم بعضًا معرفة جيدة، جرت العادة على التحية بعبارة «مرحبًا! كيف حالك؟» ويكون الرد «مرحبًا! بخير، شكرًا. وأنت؟»."], "7": ["الوضعية الجيدة.", "الوضعية الجيدة مريحة ومحببة، ويمكن تنميتها بما يلي: إبقاء القدمين مثبتتين على الأرض.", "وفرد الظهر دون انحناء أو تراخٍ.", "وعدم تشبيك الذراعين سواء في الوقوف أو الجلوس."], "8": ["السلوكيات الشخصية: العطس والسعال.", "قد يكونان لا مفر منهما، لكن يمكن التعامل معهما بتحفظ.", "فإذا شعرت بعطسة أو سعال أو تثاؤب قادم: غطِّ أنفك وفمك بمنديل بيدك اليسرى، حتى تبقى يدك اليمنى نظيفة للمصافحة.", "وعند فتح الأبواب.", "ويجب كبح التجشؤ بصراحة، ويمكن تجنب الحازوقة بالتمتع بصحة جيدة والاعتناء بما يتناوله المرء."], "9": ["السلوكيات الشخصية: العناية بالمظهر والعطور.", "العناية بالمظهر مثل تمشيط الشعر أو وضع أحمر الشفاه يجب أن تكون دائمًا في خصوصية دورات المياه.", "والعطور من أي نوع تُستخدم باعتدال وبقدر يترك أثرًا خفيفًا، فالعطر القوي أو الرخيص كثيرًا ما يكون مزعجًا وغير مناسب في بيئة مهنية."], "10": ["2- تقديم الاعتذار.", "الاعتذار البسيط هو أن تقول «آسف» أو «أنا آسف».", "ويُستخدم هذا الاعتذار الرسمي أيضًا إذا لم تسمع ما قاله لك أحدهم أو لم تفهمه وترغب في أن يعيده.", "والاعتذار المكتوب الرسمي يستخدم فيه تعبير «نأسف».", "ومتطلبات الاعتذار وأساليبه تختلف بين الثقافات.", "ونبرة الصوت وتعبير الوجه مهمان عند تقديم الاعتذار."], "11": ["4- التعبير عن الشكر والتقدير.", "كلمة «شكرًا» البسيطة غير رسمية إلى حد ما، و«شكرًا لك» أكثر رسمية قليلًا.", "وعبارة «شكرًا لك يا أحمد» تبدو صادقة جدًا، أما «شكرًا لك يا سيد أحمد» أو «شكرًا لك يا سيدي» فهي رسمية.", "ويجب أن تكون نبرة الصوت وتعبير الوجه مناسبن.", "والتعبير المكتوب رسمي، ومن أمثلته: «نقدّر تعاونكم في...» أو «نشكركم على اهتمامكم بمشروعنا».", "ومن المهم ألا تبدو متكبرًا عند التعبير عن التقدير."], "12": ["5- المحادثة.", "في المحادثة تحدث بصوت منخفض وإيماءات مضبوطة، وحافظ على التواصل البصري مع المتحدث.", "وأظهر له أنك تفهم حديثه بإيماءة بالرأس، وبالحفاظ على وضعية مستقيمة، وبإضافة تعليق عابر مثل «فهمت» أو «هذا مثير للاهتمام» أو «حقًا؟».", "وسيقدر المتحدث اهتمامك ويشعر أنك تنصت فعلًا.", "وليس من الأدب مقاطعة الآخرين، فانتظر وأنصت بأدب حتى يكملوا كلامهم، وتحدث فقط عندما يتوقفون، وإن قاطعت بالخطأ فتوقف فورًا واعتذر."], "13": ["المحادثة.", "تذكر أنك تمثل المهنة وليس نفسك فقط.", "والغرض من الحديث العابر هو إيجاد أرضية مشتركة وبناء رابطة، وطريقة جيدة لذلك هي سؤال الناس عن اهتماماتهم.", "والسياسة موضوع حساس لكنه موضع اهتمام مشترك لأكثر الناس، ولا يلزم تجنبه ما دام لا يُثير جدالًا.", "وبيئة العمل والفعاليات الثقافية والرياضة موضوعات محادثة جيدة ينبغي أن يكون المرء ملمًا بها."], "14": ["6- التقديم والتعريف بالأشخاص.", "قد يبدو التقديم بسيطًا، لكنه من اللحظات القليلة التي تتكون فيها الانطباعات الأولى الحاسمة من كل الأطراف، فالانطباعات الشخصية تتكون عمومًا خلال 20 إلى 30 ثانية من لقاء شخص ما.", "وأنشئ جوًا دافئًا ومريحًا وودودًا أثناء التقديم."], "15": ["التقديم الرسمي.", "التقديم الرسمي يقوم على التسلسل الهرمي، وعند تقديم الأشخاص ساعد المتعارفين حديثًا على بدء حوار ودود سلس ومتابعته.", "وعلّق تعليقًا موجزًا على خلفية كل منهما، فملاحظة عن هواية أو اهتمام مشترك بينهما تساعد على بدء الحديث."], "16": ["التقديم.", "استخدم دائمًا الاسم الأول واسم العائلة معًا عند تقديم نفسك، وكن واضحًا وموجزًا في تقديمك.", "فمن سوء الأدب أن تسرد تاريخ حياتك، أو الأسوأ من ذلك مشكلاتك أو أمراضك."], "17": ["7- المصافحة.", "المصافحة إيماءة تحية رسمية.", "وصافح فقط عند تقديمك إلى أحدهم أو عند لقاء شخص تعرفه.", "والاتصال الجسدي الذي تنشئه عند المصافحة قد يترك انطباعًا قويًا.", "وعندما تكون مصافحة أحدهم غير مستحبة بأي شكل، كثيرًا ما ننسب إلى ذلك الشخص صفات شخصية سلبية.", "والمصافحة القوية مع التواصل البصري المباشر تهيئ لمواجهة إيجابية."], "18": ["8- إلقاء المجاملات.", "المجاملة تعبير عن التقدير، فإن استطعت فألقِ كلمة مجاملة على ربطة عنق أو وشاح جميل، أو حقيبة أنيقة، أو حجة جيدة الطرح، أو مجموعة بيانات متقنة، أو وجبة حسنة التخطيط، أو اجتماع حسن الإدارة، أو عبارة مصاغة بعناية.", "ولها أثر كبير في خلق النية الحسنة.", "وينبغي أن تُقال المجاملة في الوقت والمكان المناسبين، مثلًا بعد اللقاء مباشرة أو قبل بدء العمل.", "وأن تُقال فور ملاحظة شيء يستحق أو فور إنجاز عمل يستحق الثناء."], "19": ["المجاملات.", "قد تُقال المجاملات أيضًا أثناء الاجتماع أو بعده إذا طرح أحدهم نقطة جيدة جدًا أو تحدث جيدًا أو أدى عملًا على نحو ممتاز.", "ويجب أن تكون المجاملة معتدلة غير مبالغ فيها، فالمبالغة تملق وغير صادقة.", "وإذا قُدمت المجاملات للحصول على مجاملة أو خدمة في المقابل، فسرعان ما يكتشف الناس الدافع الخفي وراءها."], "20": ["9- الرد على المجاملات.", "عندما يجامل أحدهم، اعترف بالمجاملة واشكر الشخص بلطف.", "وكلمة «شكرًا» بسيطة مع تعبير وجه يُظهر الارتياح كافية.", "ولا تشعر بالحرج ولا ترفض المجاملة بقول «أوه! لا شيء» أو «آسف، لم أستطع فعل الكثير»."], "21": ["10- الاتفاق والاختلاف: الاختلاف.", "إذا اختلفت مع قول أحدهم في مناقشة، فقد ترغب في التعبير عن نفسك بعدوانية.", "لكن الاستجابة العدوانية مثل «أنا لا أوافقك» قد تجرح من يسمعها أو تستفزه.", "وكذلك العبارة المصطنعة اللباقة مثل «أسمح لنفسي بالاختلاف» ليست ودودة، فهي إهانة مستترة.", "وإذا كنت حازمًا استطعت التعبير عن الاختلاف دون إساءة، فحين تختلف لا تصمت ولا تستجب بعدوانية، بل جرّب الحزم الإيجابي.", "أنصت بعناية ولخّص ما قاله الآخر، ثم اذكر موقفك أنت، وافعل ذلك دون هجوم.", "ومن المفيد أن تقول عبارة مثل «أود أن أذكر وجهة نظر أخرى»."], "22": ["الاتفاق.", "الاتفاق مع أحدهم أسهل تعبيرًا من الاختلاف.", "لكن المبالغة فيه لكسب النية الحسنة غير صادقة، ويكفي أن تقول بمرح «أوافق» أو «نعم، يبدو لي ذلك مقبولًا» أو «نعم، حسن» في المواقف غير الرسمية.", "وفي الموقف الرسمي أو عند الحديث مع من هم أعلى مقامًا، الأسلوب الرسمي أفضل، وعبارة مثل «نعم، أقبل ذلك» أو «نعم، أرى ذلك مقبولًا» تكون كافية.", "ويجب أن يكون الاتفاق لبقًا ومرحًا ولو كان مشروطًا، فاذكر الشرط بوضوح وقل «سأوافق على ذلك بشرط واحد...» أو «سأقبل ذلك بشرط أن....»."], "23": ["11- آداب الهاتف.", "صوتك هو كل ما لديك لجعل المحادثة الهاتفية حيوية وفعالة.", "النطق الواضح واللفظ الصحيح ضروريان، لكن لا يُنصح بمحاولة تقليد لهجة مصطنعة أو مستعارة.", "وسرعة الكلام قد تؤثر في الوضوح إلى حد ما.", "فالكلام السريع جدًا لا يؤثر في الوضوح فقط، بل قد يعطي انطباعًا بالعجلة، والكلام البطيء جدًا يعطي انطباعًا بالبلادة.", "والصوت العالي النبرة غير محبب وقد يبدو غير مهذب، والصوت المنخفض جدًا قد يبدو آليًا."], "24": ["آداب الهاتف.", "من صوته عالٍ يبدو فظًا متسلطًا، ومن صوته خافت جدًا لا يُسمع بوضوح وقد يبدو خجولًا.", "وعليك أن تجد السرعة والنبرة ودرجة الصوت المناسبة التي تجعل صوتك واضحًا سهل المتابعة، والنغمة هي تعبيرية الصوت.", "وهي تحمل 38% من عبء التواصل، فعليك أن تجعلها مؤثرة، وقدر كبير من النغمة يعتمد على اتجاه المتحدث وحالته النفسية."], "25": ["آداب الهاتف: الوجود مع آخرين.", "إذا كان آخرون حاضرين فاعتذر عن المقاطعة.", "والاهتمام بالحاضرين مهم دائمًا، فلا تُعطِ أبدًا انطباعًا بأن الحديث مع شخص آخر أهم ممن هم حاضرون.", "وانتقل إلى ركن هادئ حتى لا تزعج الآخرين.", "وأغلق الهاتف المحمول عند دخول اجتماع أو قاعة محاضرات، وكذلك في المسرح أو أي عرض عام آخر.", "واستخدم طريقة إشعار هادئة للمكالمات مثل الاهتزاز أو الضوء الوامض في المستشفى أو في أي مكان يُرجح أن يسبب فيه الرنين إزعاجًا شديدًا."], "26": ["ترك رسالة صوتية.", "عند ترك رسالة صوتية على جهاز الرد الآلي من المهم أن تذكر اسمك ورقم هاتفك واسم شركتك إن كنت تتصل باسم شركتك.", "وتهجئة أي اسم غير مألوف.", "وتكرار اسمك ورقم هاتفك في نهاية الرسالة.", "وتحديد الغرض من المكالمة بدلًا من الاكتفاء بعبارة «من فضلك اتصل بي»."], "27": ["ترك رسالة صوتية.", "وضّح أفضل وقت للرد على مكالمتك.", "وإن كنت مرجحًا أن تكون خارج المكان فاذكر متى ستعود أو بمن يمكن التواصل في غيابك.", "وتوقع أنك قد تحتاج إلى ترك رسالة، فجهّز ما ستقوله، وهذا يمنع الاستطراد والتشتت.", "وملاحظة: أعمدة اللباقة الأربعة في المحادثة هي: شكرًا، وعفوًا أو المعذرة، وآسف، ومن فضلك."], "28": ["الذكاء الاصطناعي وآداب التواصل.", "الذكاء الاصطناعي مجال من علوم الحاسب ينشئ أنظمة قادرة على أداء مهام تحتاج عادةً إلى تفكير بشري.", "الحفاظ على التفاعل البشري: رغم أن الذكاء الاصطناعي يستطيع أداء مهام كثيرة، فمن الضروري الحفاظ على الصلات الشخصية بالزملاء، وتجنب الاعتماد المفرط على تواصل الذكاء الاصطناعي، وتذكر التواصل وجهًا لوجه أو عبر القنوات التقليدية عند الاقتضاء.", "والحفاظ على نبرة مهنية: قد يكون مغريًا التعامل مع الذكاء الاصطناعي بصورة غير رسمية، لكن من الضروري التمسك بنبرة مهنية في كل تواصل داخل مكان العمل."], "29": ["آداب التعامل مع الذكاء الاصطناعي.", "الاعتراف بالمساهمات: يمكن للذكاء الاصطناعي أن يؤدي دورًا مهمًا في تعزيز الإنتاجية، لكنه لا ينبغي أن يطغى على المساهمة البشرية، وعند استخدام مخرجات الذكاء الاصطناعي يُستحسن نسبة العمل إلى الأداة عند الاقتضاء واستكماله برؤى شخصية، وتشجيع مناقشات الفريق حول كيف يمكن للذكاء الاصطناعي أن يسهل المهام أو يعزز الإبداع.", "وتقديم التغذية الراجعة: تتحسن أنظمة الذكاء الاصطناعي بمرور الوقت بتغذية المستخدمين، فإن لاحظت أخطاء أو مجالات للتحسين فقدم تغذية راجعة بناءة كما تقدم اقتراحات لزميل في الفريق.", "وفهم قدرات الذكاء الاصطناعي وحدوده: قبل التعامل مع أداة ذكاء اصطناعي من المهم التعرف على وظائفها، وفهم نقاط قوة النظام مثل تحليل البيانات أو الجدولة أو المساعدة الإبداعية يساعد على تكوين توقعات واقعية ويقلل الإحباط المرتبط بحدوده."], "30": ["نهاية المحاضرة.", "وتحمل الصورة عبارة «أنا فخور بكِ أيتها الممرضة»."]}, "slide": {"1": ["Prof.dr/ Amal Sabra   Assisst.Prof/ Omnya El-ayari"], "2": ["Introduction", "• Etiquette includes the code of ethical behavior in relation to", "professional practice or action among members of a profession in", "dealing with each other.", "• It suggests dignity and a sense of what is appropriate for a person of", "good breeding, and propriety, which implies established conventions", "of morals and good taste.", "• Basic etiquette is an important part of presenting a positive image", "to one's boss, colleagues, clients and profession."], "3": ["1. Good interpersonal    2. positive image of the", "relations with others    profession", "3. Worthy image of the", "4. client satisfaction", "self", "Importance of communication etiquette"], "4": ["Areas of", "communication", "etiquette"], "5": ["1. Personal Behaviors", "• if you cannot be trusted, not to embarrass", "yourself in any situations.", "• Greeting: It is important to greet others on entering,", "and acknowledge others' greetings either with a smile", "and a nod or with formal greeting like \"good morning\"", "according to the occasion."], "6": [". Greetings", "• The style of greeting varies from country to", "country.", "• When receiving visitors from another country", "or visiting another country, it is better to find", "out their style of greeting, both the verbal and", "the non-verbal gesture that accompanies it.", "• Between persons who know each other very", "well, it is customary to greet with \"Hello! How", "are you?\" The response is \"Hello! Quite well,", "thanks. And you?\""], "7": ["Good posture", "• Good posture is pleasant, and can be developed by", "keeping both feet firmly on the floor", " holding the back straight without slouching", "not crossing the arms either while standing or sitting.", "."], "8": ["1. Personal Behaviour", "• Sneezing or coughing:", "• may be unavoidable, but can be dealt with", "discreetly. If you sense a sneeze or cough", "or yawn ‫تثاؤب‬coming on:", "• cover your nose and mouth with a", "handkerchief in your left hand, so as to", "leave your right hand clean for shaking", "hands,", "• opening doors", "• Burping ‫تجشؤ‬must be firmly controlled;", "• Hiccups can be avoided by being in good", "health and taking care of what one eats."], "9": ["Grooming such as combing the hair or applying lipstick,", "should always be done in the privacy of rest-rooms.", "1.", "Personal Behaviour", "Perfumes of any kind should be applied sparingly, evoking a", "subtle scent. Strong and/or cheap is often offensive and not", "appropriate in a professional setting."], "10": ["2. Making an Apology", "• A simple apology is to say, \"Sorry\" or \"I'm", "sorry.\"", "• This formal apology is also used if you do not", "catch or understand what someone says to", "you, and you wish them to repeat what they", "said.", "• A formal written apology uses the words", "\"I/We regret …", "• \" Requirements and styles of apology vary", "between cultures.", "• Tone of voice and facial expression are", "important while expressing an apology."], "11": ["4. Expressing Thanks and", "Appreciation", "• A simple \"Thanks\" is quite informal; \"thank you\" is slightly", "more formal.", "• \"Thank you, Ahmad\" sounds very sincere; \"thank you, Mr.", "Ahmad\" or \"thank you, sir\" is formal.", "• The tone of voice and facial expression should be", "appropriate.", "• A written expression is formal; for example, “I/ We", "appreciate your cooperation in ...” Or, \"I/We thank you for", "your interest in our project.\"", "• It is important not to sound condescending ‫متكبر‬while", "expressing appreciation.                                       This Photo by Unknown author is licensed under CC BY-NC-ND."], "12": ["5. Conversation", "• In conversation, speak in a low voice, with controlled gestures.", "• Make eye contact with the speaker.", "• Show him you understand his talk by nodding your head, maintaining an", "upright posture, and, if appropriate, putting in an occasional comment", "such as \"I see\" or \"that's interesting\" or \"really?\"", "• The speaker will appreciate your interest and feel that you are really", "listening.", "• It is not polite to interrupt others; wait and listen politely till they", "complete what they are saying and speak only when they stop; if by", "mistake you interrupt, stop at once and apologize."], "13": ["5. Conversation", "Remember that you represent the profession and not just yourself.", "The purpose of small talk is to find something in common and create a", "bond. A good way to do this is to ask people about their interests.", "Politics is a delicate topic but is of common interest to most people; it", "need not be avoided so long as no arguments are raised.", "Work environment, cultural events, sports, are good conversation", "topics on which one should be well-informed."], "14": ["6. Introducing", "• Introductions may appear simple but these are the few", "moments in which critical first impressions are made on all", "sides. Generally, personal impressions are made within 20 - 30", "seconds upon meeting someone.", "• Create a warm, happy and cordial atmosphere while", "introducing."], "15": ["6. Introducing", "• Formal introductions: formal introductions are based on", "hierarchy; When introducing people, help the newly", "acquainted persons to start and carry on a smooth,", "friendly flow of conversation.", "• Comment briefly on the background of each. A remark", "on a hobby or interest common to both helps to get a", "conversation started."], "16": ["6. Introducing", "• Always use both, your name and surname when", "introducing yourself. Be clear and concise in", "your introduction; it is poor manners to narrate your", "life history (or, worse, your problems or illnesses)."], "17": ["7. Shaking Hands", "• Shaking hands is a formal greeting gesture.", "• Shake hands only when introduced to someone, or on", "meeting an acquaintance.", "• The physical connection you make when shaking hands", "with someone can leave a powerful impression.", "• When someone's handshake is unpleasant in any way, we", "often associate negative character traits with that person.", "• A firm handshake made with direct eye contact sets the", "stage for a positive encounter."], "18": ["8. Paying Compliments", "• A compliment is an expression of appreciation. If you can,", "make a complimentary remark on an attractive neck-tie/", "scarf, or brief-casel handbag, a well-argued case,", "competent collection of data, a well-planned meal, a well", "conducted meeting, a neatly turned out phrase.", "• It goes a long way in creating goodwill.‫حسنرالنية‬", "• A compliment should be given at the right time and place,", "for example, soon after meeting, or before the business", "begins.", "• It should be given immediately on noticing something or", "immediately after a praiseworthy accomplishment."], "19": ["8. Paying Compliments", "• Compliments may also be paid during a meeting of", "after it if someone made a very good point or spoke", "very well or performed anything very well:", "• A compliment should be moderate, not exaggerated", "as that is flattery ‫التملق‬which is in-genuine.", "• If compliments are given in order to get a", "compliment or a favour in return, people soon find", "out the ulterior motive."], "20": ["9. Responding to Compliments", "• When someone pays you a compliment,", "acknowledge it and thank the person", "graciously.", "• A simple 'thank you' with an expression", "reflecting pleasure on the face is sufficient.", "• Don't feel embarrassed or rebuff the", "compliment saying \"Oh! It's nothing\" or", "\"Sorry, I could not do much.\""], "21": ["• If you disagree with someone's statement, in a discussion,", "you may feel tempted to express yourself aggressively.", "• An aggressive response such as, \"I don't agree with you,\"", "can hurt or irritate those who hear it.", "• Also, an artificially polite statement like, \"I beg to differ,\" is", "not friendly (it is a put-down).", "10. Agreeing   • If you are assertive, you can express disagreement", "and              without being offensive. When you disagree, instead of", "not keeping silent or responding aggressively, try positive", "Disagreeing      assertiveness.", "• Listen carefully and summarise what the other person has", "said then state your own position, and do it without", "attacking.", "• It is useful to say something like, \"I would like to state", "another point of view.\""], "22": ["• Agreeing with someone is easier to express than", "disagreement.", "• But overdoing it to win goodwill is not sincere. It is", "sufficient to say cheerfully, \"I agree\" or ''Yes, that", "10. Agreeing     seems OK to me,\" or ''Yes, OK\" when it is informal.", "• In a formal situation or when speaking to seniors,", "and              formal style is better; a remark such as, ''Yes, I", "Disagreeing      accept that,\" or ''Yes, I think that is all right,\" would", "be sufficient.", "• Agreement must be graceful and cheerful, even if", "the agreement is conditional. State the condition", "clearly and say, \"I'll agree to that on one condition ...", ",\" or \"I'll accept that on the condition that .... \""], "23": ["11. Telephone Etiquette", "• Your voice is all you have got to make the telephone conversation", "lively and effective.", "• Clear articulation and correct pronunciation are necessary. But it is", "not advisable to try to put on an artificial or borrowed accent.", "• Speed of speaking can affect clarity to some extent.", "• talking very fast not only affects clarity, but may also give the", "impression of being in a hurry; very slow talkers give the impression", "of being dull.", "• A high-pitched voice is un-pleasant and may appear uncultured; an", "extremely low pitch can sound mechanical."], "24": ["11. Telephone Etiquette", "• People who have a loud voice appear to be brash", "and overbearing; very soft speakers cannot be", "heard clearly, and may seem shy.", "• You need to find the right speed, pitch and volume that", "makes you sound clear and easy to follow. Tone is the", "expressiveness of the voice.", "• It carries 38% of the load of communication; you have", "to make it count. A great deal of tone depends on the", "speaker's attitude and state of mind."], "25": ["11. Telephone Etiquette", "If other people are present, excuse yourself.", "Attention to present people is always important; never give the impression that", "speaking to someone else is more important than those present.", "Move to a quiet corner so as not to bother others.", "Switch off the cell phone when entering a meeting or a lecture hall; also in a", "theatre, or any other public performance.", "Use a quiet method of call notification like vibrator or flashing light in a hospital or", "in any place where the ring is likely to cause severe discomfort."], "26": ["Leaving a Voice Message", "• While leaving a voice mail (message on the", "answering machine) it is important to", "include your name, telephone number, and", "company's name if you are calling on your", "company's behalf.", "• Spell any unusual name.", "• Repeat your name and telephone number", "at the end of the message.", "• Specify the purpose of the call instead of", "just saying \"please give me a call.\""], "27": ["Leaving a Voice Message", "Indicate what would be the best time to return your call.", "If you are likely to be away, say when you will be back or", "whom to contact in your absence.", "• Anticipate that you may have to leave a message, and", "prepare what you have to say. This will prevent rambling.", "NB: the four pillars of politeness in conversation are:", " Thank you", " excuse me", " sorry", " please."], "28": ["Artificial intelligence (AI) is a field of computer science that creates systems", "capable of performing tasks typically requiring human thought", "Maintain Human Interaction", "While AI can handle many tasks, it’s essential to maintain personal connections", "with colleagues. Avoid becoming overly reliant on AI communications and", "remember to engage face-to-face or through traditional communication", "channels when appropriate.", "Keep a Professional Tone", "While it may be tempting to engage with AI in an informal manner, it is essential", "to uphold a professional tone in all workplace communications."], "29": ["• Acknowledge Contributions", "AI can play a significant role in enhancing productivity; however, it should not overshadow", "human input. When utilizing AI-generated outputs, it is advisable to credit the tool when", "appropriate and supplement it with personal insights. Encourage team discussions on how AI", "can help streamline tasks or enhance creativity.", "• Offer Feedback", "AI systems improve over time with user feedback. If you notice inaccuracies or areas of", "improvement, provide constructive feedback, just as you would offer suggestions to a team", "member", "• Understand the Capabilities and Limitations of AI", "Prior to engaging with an AI tool, it is important to familiarize oneself with its functionalities.", "Gaining an understanding of the strengths of the system, such as data analysis, scheduling, or", "creative assistance, can help establish realistic expectations while also mitigating frustration", "associated with any limitations.", "•"]}};
+const QUIZ = [["What is the primary definition of etiquette in a professional context?", ["A set of moral rules related to professional practice.", "A strict legal code for corporate financial audits.", "An advanced mathematical formula for calculating business profit.", "A computer programming language for software development."], 0, ""], ["Which of the following is NOT a benefit of good communication etiquette?", ["Building good personal relationships with others.", "Reflecting a respectable image of oneself.", "Achieving higher customer satisfaction.", "Causing constant conflicts among colleagues."], 3, "Good etiquette aims to build positive relationships, not cause constant conflicts."], ["How should you respond when greeting someone in a standard professional environment?", ["Smile, nod, or say a formal 'Good morning'.", "Ignore them completely until they speak first.", "Interrupt their work immediately with a loud joke.", "Walk away quickly to avoid all eye contact."], 0, ""], ["What is considered a good and comfortable posture?", ["Standing on one foot while crossing arms.", "Keeping feet on the floor and the back straight", "Slouching heavily in the chair with arms crossed.", "Leaning completely sideways on the desk."], 1, "A good posture involves firm foot placement and a straight, non-slouching back."], ["When you need to sneeze or cough, which hand should you use to cover your nose and mouth with a tissue?", ["Using your right hand.", "You should not use your hands.", "Both hands simultaneously.", "Using your left hand."], 3, "Using the left hand keeps your right hand clean for shaking hands or opening doors."], ["Where should personal grooming activities, such as fixing hair or applying lipstick, take place?", ["In the privacy of the restrooms.", "During a formal presentation on stage.", "In the middle of the hallway.", "At your desk during a meeting."], 0, ""], ["What is the rule regarding the use of perfumes in the workplace?", ["Spraying perfume directly on colleagues.", "Apply them moderately for a light scent.", "Use them heavily so everyone notices you.", "Avoid any hygiene product completely."], 1, "Moderate application ensures a pleasant, non-disruptive presence."], ["Which of the following phrases is a standard and formal way to apologize?", ["I am sorry and I regret it.", "Stop talking about it right now.", "Whatever, it is not my fault.", "You should be the one to apologize."], 0, ""], ["How should you express thanks or appreciation in a professional written message?", ["You had better thank me later.", "We appreciate your cooperation...", "I demand your full gratitude.", "Thanks a lot, my dear buddy."], 1, "Professional expressions of gratitude use formal and respectful wording."], ["During a conversation, how can you show the speaker that you understand and are listening?", ["Staring blankly out of the window.", "Checking your phone continuously.", "Interrupting every sentence they speak.", "Nodding your head and keeping good posture."], 3, "Nodding and maintaining good posture are non-verbal cues that show engagement and understanding."], ["What should you do if you accidentally interrupt someone while they are speaking?", ["Keep talking louder over them.", "Walk away from the conversation.", "Blame them for speaking too slowly.", "Stop immediately and apologize."], 3, "Stopping right away and apologizing is the correct etiquette for accidental interruptions."], ["Within what timeframe are first impressions typically formed during a meeting?", ["After reading their whole resume.", "Within the first 20 to 30 seconds.", "After working together for 5 years.", "At the end of the retirement party."], 1, "First impressions form rapidly, typically in the first 20 to 30 seconds of an encounter."], ["When introducing yourself, what should you clearly and concisely state?", ["Only your secret nickname.", "Your first name and last name.", "Your favorite movie of all time.", "Your full life story and medical history."], 1, "Providing your first and last name clearly and concisely is standard introduction etiquette."], ["What does a firm handshake combined with direct eye contact convey?", ["A positive and strong opening impression.", "A complete lack of confidence.", "An intention to end the meeting immediately.", "A negative and hostile attitude."], 0, ""], ["How should you respond when someone pays you a nice compliment?", ["Ignore them and just walk away.", "Accept it politely and say thank you.", "Insult them back immediately after.", "Argue with them and claim they lie."], 1, "Accepting a compliment gracefully with a smile and thanks is the correct etiquette."], ["What is 'Positive Assertiveness' when you disagree with someone?", ["Pretending to agree while ignoring them.", "Insulting their own intelligence.", "Shouting loudly to prove your point.", "Listening and summarizing their view first"], 3, "Positive assertiveness involves active listening, summarizing, and presenting your view respectfully."], ["What percentage of communication does the 'Tone of Voice' represent according to the lecture?", ["5%", "0%", "38%", "90%"], 2, "Tone of voice plays a major role, accounting for 38% of the communication process."], ["What should you do with your mobile phone when entering a meeting room or lecture hall?", ["Play music out loud so people enjoy it.", "Turn it off or set it to silent mode.", "Answer every incoming call on speaker mode.", "Leave it on the highest ring volume."], 1, "Turning off or silencing phones is essential to prevent disruptions in meetings or classes."], ["When leaving a voice message, what information is crucial to include at the end?", ["A random secret password.", "A lengthy poem.", "Nothing at all; just hang up abruptly.", "Your name and phone number repeated."], 3, "Repeating your name and phone number at the end ensures the listener gets your contact details clearly."], ["What are the four pillars of politeness in conversation mentioned in the notes?", ["Thank you, excuse me, sorry, please.", "Eat, sleep, work, rest and repeat.", "Never, always, maybe, and no way.", "Fast, loud, angry, and quiet too."], 0, ""], ["What is Artificial Intelligence (AI) broadly defined as in the context of work?", ["An old paper filing cabinet system used daily.", "Systems that perform tasks needing human thought.", "A physical robot used only for cleaning floors.", "A manual typewriter for writing physical letters."], 1, "AI creates systems capable of performing tasks that normally require human intelligence and thought."], ["Why is maintaining human interaction important when using AI tools in the workplace?", ["To ensure computers never get turned on at all.", "Because humans work slower than computers do.", "To avoid over-reliance on AI and keep human contact.", "Because AI cannot understand any language at all."], 2, "Preserving human connections and avoiding excessive dependence on AI is crucial for healthy work environments."], ["Should you maintain a professional tone when communicating with or through AI systems?", ["Yes, keep it professional in all communications.", "No, you can write anything to a machine.", "Never, because AI really prefers rude language.", "Only when your boss is watching you type."], 0, ""], ["What is the proper protocol regarding AI contributions and credit in work?", ["Never mention that computers were used for calculations.", "Let the AI take full credit for running the company.", "Pretend you did all the work without any software help.", "Acknowledge the AI's output and add your own insights."], 3, "AI enhances productivity, but human input, credit attribution, and personal insights remain essential."], ["How should you provide feedback to AI systems when they make mistakes?", ["Throw your computer out of the window immediately.", "Give constructive feedback so the system can improve.", "Ignore the mistake and publish incorrect data.", "Yell at the screen until it repairs itself."], 1, "Giving constructive feedback helps improve AI tool performance over time."], ["Why is understanding AI's capabilities and limitations important?", ["To ensure that AI can run a marathon for you.", "To set realistic expectations of what it can do", "To replace all human employees by tomorrow.", "So you never have to learn anything new again."], 1, "Knowing what AI can and cannot do helps manage expectations and reduces frustration."], ["What is an appropriate topic for 'Small Talk' in a professional setting?", ["Deep personal family financial debts.", "Work environment, cultural events, or sports.", "Insulting the company's founders.", "Complaining aggressively about your health symptoms."], 1, "Work environment, cultural events, and sports are safe and common topics for small talk."], ["What does speaking too fast during a phone call usually suggest to the listener?", ["Haste and urgency, which harms clarity.", "Exceptional professional wisdom and patience.", "Perfect audio recording quality.", "That the phone call has ended."], 0, ""], ["When should you ask permission before making a phone call or speaking in the presence of others?", ["When you are entirely alone in a private room.", "Only when you are talking to objects.", "Never, you can shout wherever you want.", "When other people are already with you."], 3, "If people are present, you should excuse yourself or ask permission before taking a call."], ["What is the main goal of formal introductions in a professional setting?", ["To help new people start a friendly conversation.", "To waste meeting time before the work begins.", "To intimidate the new members of the team.", "To test who memorizes the longest list of names."], 0, ""]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796491996-Etiquette.pdf";
+const TOTAL = 30;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
