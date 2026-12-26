@@ -1,0 +1,25 @@
+{
+  "name": "projects/emadmahmoud-s/databases/(default)/documents/config/admins",
+  "fields": {
+    "updatedAt": {
+      "integerValue": "1798208883757"
+    },
+    "emails": {
+      "arrayValue": {
+        "values": [
+          {
+            "stringValue": "fa7477931@gmail.com"
+          },
+          {
+            "stringValue": "mohamedibrahim8247@gmail.com"
+          }
+        ]
+      }
+    },
+    "owner": {
+      "stringValue": "05wAhfIITsUqFYeHl3eBmWC98IC2"
+    }
+  },
+  "createTime": "2026-12-05T15:30:53.446641Z",
+  "updateTime": "2026-12-25T14:28:17.364207Z"
+}

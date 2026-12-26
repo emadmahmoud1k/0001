@@ -7866,7 +7866,7 @@ window.__admins = {
     if (!isRealOwner || !adminsRef) throw new Error('owner_only');
     const clean = Array.from(new Set((emails || []).map(function(e){ return String(e).trim().toLowerCase(); })
       .filter(function(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e !== OWNER_EMAIL; })));
-    await setDoc(adminsRef, { emails: clean, updatedAt: Date.now(), owner: uid });
+    await setDoc(adminsRef, { emails: clean, updatedAt: Date.now(), owner: uid, profiles: profileOverrides });
     adminEmails = clean;
     return clean;
   }
@@ -8292,11 +8292,10 @@ async function onLogin(user){
     }
   } catch (e) { adminsRef = null; }
   // تخصيص المالك لحسابات معينة: اسم أو صورة بيظهر بيها على الموقع وفي «ملفي»
-  profileOverrides = {};
   try {
-    const psnap = await getDoc(doc(db, 'config', 'profiles'));
-    const pmap = psnap.exists() ? psnap.data().map : null;
-    if (pmap && typeof pmap === 'object') profileOverrides = pmap;
+    const asnap2 = adminsRef ? await getDoc(adminsRef) : null;
+    const pmap = (asnap2 && asnap2.exists()) ? asnap2.data().profiles : null;
+    profileOverrides = (pmap && typeof pmap === 'object') ? pmap : {};
   } catch (e) { profileOverrides = {}; }
   window.__profileOverrides = profileOverrides;
   isOwner = !isAnonUser && (isRealOwner || adminEmails.indexOf(myEmail) !== -1);
