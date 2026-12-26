@@ -92,3 +92,26 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* محاضرة 1 - Communication: تفتح صفحة المساعد الذكي بدل العارض القديم */
+(function(){
+  var HOOKED = false;
+  function hook(){
+    try{
+      var orig = window.openLectureFile;
+      if (typeof orig === 'function' && !HOOKED){
+        window.openLectureFile = function(lectureId, fid){
+          if (lectureId === 'lmxaoz0jn1'){ location.href = 'ai-tutor/comm-01.html'; return; }
+          return orig.apply(this, arguments);
+        };
+        HOOKED = true;
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  if (!hook()){
+    var n = 0;
+    var t = setInterval(function(){ if (hook() || ++n > 40) clearInterval(t); }, 250);
+  }
+})();
