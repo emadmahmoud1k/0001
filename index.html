@@ -1906,17 +1906,23 @@ html[data-theme="dark"] .pf-act .ic{color:#F0D383}
 html[data-theme="dark"] .pf-act .tag{color:#F0D383}
 .pf-foot{font-size:11px;color:var(--muted);text-align:center;padding:16px 20px 0}
 .pf-hero-wrap{padding:0;overflow:hidden;position:relative}
-.pf-banner{height:108px;background-color:#101014;background-size:cover;background-position:center;background-repeat:no-repeat;
+.pf-hero-wrap.is-owner{border-color:rgba(212,167,44,.55);box-shadow:inset 0 0 0 1px rgba(212,167,44,.22)}
+.pf-banner{position:relative;height:152px;background-color:#101014;background-size:cover;background-position:center;background-repeat:no-repeat;
            background-image:linear-gradient(120deg,#0B0B0F 0%,#17140F 52%,#241D0E 100%)}
-.pf-banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(0,0,0,0),var(--surface))}
-.pf-hero-inner{position:relative;padding:0 16px 16px;margin-top:-34px;display:flex;align-items:flex-end;gap:14px}
-.pf-av{width:78px;height:78px;border-radius:50%;border:3px solid var(--surface);background-size:cover;background-position:center}
-.pf-hero-wrap.is-owner .pf-av{box-shadow:0 0 0 3px rgba(212,167,44,.65)}
-.pf-hero-main{flex:1;min-width:0;padding-bottom:4px}
-.pf-edit{display:flex;gap:8px;margin-top:10px}
+.pf-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,rgba(0,0,0,.30) 45%,rgba(0,0,0,.74) 100%)}
+.pf-hero-inner{position:absolute;left:0;right:0;bottom:0;padding:0 14px 12px;display:flex;align-items:flex-end;gap:12px}
+.pf-av{width:74px;height:74px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:24px;font-weight:700;color:#1a1508;
+      background-image:linear-gradient(140deg,#F0D383,#D4A72C);background-size:cover;background-position:center;
+      border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pf-hero-wrap.is-owner .pf-av{box-shadow:0 0 0 3px rgba(212,167,44,.75),0 4px 14px rgba(0,0,0,.4)}
+.pf-hero-main{flex:1;min-width:0;padding-bottom:2px}
+.pf-hero-inner .pf-name{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.pf-hero-inner .pf-sub{color:rgba(255,255,255,.84);text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.pf-edit{display:flex;gap:8px;padding:12px 14px 0}
 .pf-edit button{font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .pf-edit button:active{transform:scale(.98)}
-.pf-upmsg{font-size:11px;color:var(--muted);margin-top:6px}
+.pf-upmsg{font-size:11px;color:var(--muted);padding:6px 14px 0}
+.pf-upmsg:empty{display:none}
 </style>
 
 <!-- PROFILE PAGE -->
@@ -2964,20 +2970,21 @@ function renderProfile(){
   const dash = (251.3 * (1 - pct / 100)).toFixed(1);
   box.innerHTML =
     '<div class="pf-card pf-hero-wrap' + (isOwner ? ' is-owner' : '') + '">' +
-      '<div class="pf-banner"' + (prof.banner ? ' style="background-image:url(\'' + prof.banner + '\')"' : '') + '></div>' +
-      '<div class="pf-hero-inner">' +
-        '<div class="pf-av"' + (prof.avatar ? ' style="background-image:url(\'' + prof.avatar + '\')"' : '') + '>' + (prof.avatar ? '' : initial) + '</div>' +
-        '<div class="pf-hero-main"><div class="pf-name">' + name + badge + '</div>' +
-        '<div class="pf-sub">' + sub + '</div></div>' +
-      '</div>' +
-      '<div style="padding:0 16px 16px">' +
-        '<div class="pf-edit">' +
-          '<button onclick="pfPick(\'avatar\')">تغيير الصورة</button>' +
-          '<button onclick="pfPick(\'banner\')">تغيير الغلاف</button>' +
+      '<div class="pf-banner"' + (prof.banner ? ' style="background-image:url(\'' + prof.banner + '\')"' : '') + '>' +
+        '<div class="pf-scrim"></div>' +
+        '<div class="pf-hero-inner">' +
+          '<div class="pf-av"' + (prof.avatar ? ' style="background-image:url(\'' + prof.avatar + '\')"' : '') + '>' + (prof.avatar ? '' : initial) + '</div>' +
+          '<div class="pf-hero-main"><div class="pf-name">' + name + badge + '</div>' +
+          '<div class="pf-sub">' + sub + '</div></div>' +
         '</div>' +
-        '<input type="file" id="pfFile" accept="image/*" style="display:none" onchange="pfUpload(this)">' +
-        '<div class="pf-upmsg" id="pfUpMsg"></div>' +
       '</div>' +
+      '<div class="pf-edit">' +
+        '<button onclick="pfPick(\'avatar\')">تغيير الصورة</button>' +
+        '<button onclick="pfPick(\'banner\')">تغيير الغلاف</button>' +
+      '</div>' +
+      '<input type="file" id="pfFile" accept="image/*" style="display:none" onchange="pfUpload(this)">' +
+      '<div class="pf-upmsg" id="pfUpMsg"></div>' +
+      '<div style="height:14px"></div>' +
     '</div>' +
     '<div class="pf-card"><p class="pf-h2">تقدمك</p>' +
       '<div class="pf-ringrow"><div class="pf-ring">' +
