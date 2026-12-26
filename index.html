@@ -1129,7 +1129,7 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
     <div class="flex items-center gap-2">
       <button onclick="shToggleTheme()" id="themeBtn" class="sh-theme-btn" aria-label="الوضع الليلي" title="من هنا تغيّر لون الموقع: الوضع الليلي"><span class="sh-t-ico" id="themeIco">🌙</span><span class="sh-t-lbl" id="themeLbl">دارك مود</span></button>
       <button onclick="accChipClick()" id="accBtn" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white/10 hover:bg-white/20 transition">
-        <span>👤</span>
+        <span id="accBtnAv">👤</span>
         <span class="hidden sm:inline" id="accBtnTxt">حسابي</span>
       </button>
       <button onclick="openAdminLogin()" id="adminBtn" class="owner-only btn-primary px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2">
@@ -2834,6 +2834,20 @@ function signinNotice(on){
   if (n) n.classList.toggle('hidden', !on);
   if (b) b.classList.toggle('signin-pulse', !!on);
 }
+// الاسم/الصورة المخصصين من المالك يظهروا في زر الحساب في الهيدر
+function applyChipOverride(){
+  try {
+    const map = window.__profileOverrides || {};
+    const key = (currentEmail || '').toLowerCase();
+    const ov = (currentUid && map[currentUid]) || (key ? map[key] : null);
+    if (!ov) return;
+    const t = document.getElementById('accBtnTxt');
+    if (t && ov.name) t.textContent = ov.name;
+    const a = document.getElementById('accBtnAv');
+    if (a && ov.avatar) a.innerHTML = '<img src="' + ov.avatar + '" alt="" class="w-6 h-6 rounded-full object-cover">';
+  } catch (e) {}
+}
+window.applyChipOverride = applyChipOverride;
 function updateAccountUI(){
   const signed = !!currentUid;
   document.getElementById('accOut').classList.toggle('hidden', signed);
@@ -2842,6 +2856,7 @@ function updateAccountUI(){
   const an = document.getElementById('accAnonNote');
   if (an) { let isAnon = false; try { isAnon = !!(auth && auth.currentUser && auth.currentUser.isAnonymous); } catch (e) {} an.classList.toggle('hidden', !isAnon); }
   document.getElementById('accBtnTxt').textContent = signed ? (currentEmail.split('@')[0] || 'حسابي') : 'حسابي';
+  if (typeof applyChipOverride === 'function') applyChipOverride();
   const rb = document.getElementById('roleBanner');
   if (rb) {
     if (!signed) { rb.textContent = 'سجّل دخول عشان تشوف المحاضرات واللينكات والملفات.'; rb.classList.add('hidden'); }
@@ -8326,11 +8341,7 @@ async function onLogin(user){
   hideClosedScreen();
   window.__hub.setUser(user, isOwner);
   // الاسم المخصص من المالك يظهر في زر الحساب في الهيدر كمان
-  try {
-    const ovMe = profileOverrides[uid] || profileOverrides[myEmail];
-    const chipTxt = document.getElementById('accBtnTxt');
-    if (ovMe && ovMe.name && chipTxt) chipTxt.textContent = ovMe.name;
-  } catch (e) {}
+  try { if (window.applyChipOverride) window.applyChipOverride(); } catch (e) {}
   if (typeof renderAdminAdmins === 'function') { try { renderAdminAdmins(); } catch (e) {} }
   window.__hubLoading = true;
   st('بحمّل البيانات...');
