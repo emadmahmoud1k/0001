@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Hub — مساعد المحاضرة (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(function(){var t="dark";try{if(localStorage.getItem("sh-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --soft:#F4F4F6; --ink:#0B0B0F; --muted:#71717A;
+  --line:#E8E8EC; --accent:#0F766E; --accent-ink:#0B5F58; --tint:#E6F2F0;
+  --subj:#0EA5E9; --subj-tint:#E0F2FE; --ok:#047857; --ok-tint:#E7F5EF; --bad:#B42318; --bad-tint:#FDECEA;
+  --shadow:0 1px 2px rgba(11,11,15,.04), 0 8px 24px rgba(11,11,15,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0F; --surface:#121216; --soft:#1A1A20; --ink:#F4F4F5; --muted:#8A8A93; --line:#232329;
+  --accent:#2DD4BF; --accent-ink:#5EEAD4; --tint:rgba(45,212,191,.12); --subj:#38BDF8; --subj-tint:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-size:15px; line-height:1.65;
+}
+button{font-family:inherit; cursor:pointer}
+
+/* ===== top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px}
+.logo{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px;
+  background:linear-gradient(145deg,#E6F2F0,#D3EBE7); border:1px solid #CDE5E1;
+}
+.badge{
+  font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--tint);
+  border:1px solid #CFE7E3; padding:2px 9px; border-radius:999px;
+}
+.lecture{display:flex; align-items:center; gap:9px; min-width:0}
+.lecture h1{font-size:15px; font-weight:600; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip-subj{
+  font-size:11.5px; font-weight:600; color:#0369A1; background:var(--subj-tint);
+  border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
+.spacer{flex:1}
+.lecsel{
+  font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:10px; padding:6px 10px; max-width:230px;
+}
+.themebtn{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--ink);
+}
+.themebtn:hover{border-color:var(--accent)}
+.counter-top{font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.wrap{max-width:1320px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1.18fr .82fr; gap:20px; align-items:start}
+.wrap > *{min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:12px; gap:14px}
+  .lecture h1{font-size:13.5px}
+  .counter-top{display:none}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 12px; gap:8px}
+  .brand .bt{display:none}
+  .brand{gap:0}
+  .lecture{gap:7px}
+  .lecture h1{font-size:12.5px}
+  .chip-subj{display:none}
+  .lecture h1{font-size:12.5px}
+  .badge{font-size:10px; padding:1px 7px}
+  .viewer{padding:10px}
+  .navbtn{width:34px; height:34px; font-size:16px}
+  .controls .lbl:last-child{display:none}
+}
+
+/* ===== viewer ===== */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.viewer{padding:14px}
+.stage{
+  position:relative; border-radius:13px; overflow:hidden; background:#FBFBFC; border:1px solid var(--line);
+  aspect-ratio:4/3;
+}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.navbtn{
+  position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:19px; line-height:1;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(11,11,15,.10); transition:.15s;
+}
+.navbtn:hover{background:#fff; border-color:#D6D6DC}
+.navbtn:disabled{opacity:.35; cursor:default}
+.nav-prev{right:10px}
+.nav-next{left:10px}
+.pagepill{
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  background:rgba(11,11,15,.78); color:#fff; font-size:12px; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+}
+.progress{height:5px; border-radius:99px; background:var(--soft); margin:12px 2px 10px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,#0F766E,#2DD4BF); border-radius:99px; transition:width .25s}
+.controls{display:flex; align-items:center; gap:10px; padding:0 2px}
+.controls .lbl{font-size:12.5px; color:var(--muted)}
+.controls .num{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+.thumbs{display:flex; gap:8px; overflow-x:auto; min-width:0; padding:12px 2px 4px; scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto; width:64px; height:48px; padding:0; border-radius:8px; overflow:hidden;
+  border:2px solid transparent; background:#fff; opacity:.75; transition:.15s;
+}
+.thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--accent); opacity:1}
+
+/* ===== tutor ===== */
+.tutor{position:sticky; top:78px; display:flex; flex-direction:column; max-height:calc(100vh - 98px); overflow:hidden}
+@media (max-width:980px){ .tutor{position:static; height:auto; min-height:0} }
+.thead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.thead .ava{width:34px; height:34px; border-radius:11px; background:var(--tint); display:grid; place-items:center; font-size:16px; border:1px solid #CFE7E3}
+.thead b{font-size:14.5px; font-weight:600}
+.thead .sub{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.dot{width:7px; height:7px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.chat{padding:16px; overflow-y:auto; flex:0 1 auto; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 100%)}
+@media (max-width:980px){ .chat{max-height:420px} }
+.msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+.msg.me{justify-content:flex-start; flex-direction:row-reverse}
+.bubble{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; font-size:14px; max-width:92%; box-shadow:0 1px 2px rgba(11,11,15,.03);
+}
+.msg.me .bubble{background:var(--tint); border-color:#CFE7E3; border-radius:14px 14px 4px 14px; color:#0B3B37}
+.bubble p{margin:0 0 6px}
+.bubble.en{direction:ltr; text-align:left}
+.bubble.en .h{direction:rtl; text-align:right}
+.bubble .en{direction:ltr; text-align:left; line-height:1.55}
+.bubble.okv{border-color:#B7E4CF; background:#F6FCF9}
+.bubble.okv .h{color:#047857}
+.bubble.badv{border-color:#F5C2BC; background:#FEF7F6}
+.bubble.badv .h{color:#B42318}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 0; padding-inline-start:18px}
+.bubble li{margin:3px 0}
+.bubble .h{font-weight:600; font-size:12.5px; color:var(--accent-ink); margin-bottom:5px; display:block}
+.cite{
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:11px; font-weight:600;
+  color:var(--accent-ink); background:var(--tint); border:1px solid #CFE7E3; border-radius:999px; padding:2px 9px;
+}
+.cite.jump{cursor:pointer}
+.opts{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.opt{
+  direction:ltr; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;
+  font-size:13.5px; line-height:1.5; transition:.15s;
+}
+.opt:hover{border-color:#C9D6D4; background:#FCFEFD}
+.opt.ok{background:var(--ok-tint); border-color:#B7E4CF; color:#065F46; font-weight:600}
+.opt.bad{background:var(--bad-tint); border-color:#F5C2BC; color:#9B1C13}
+.opt:disabled{cursor:default}
+.chips{display:flex; gap:8px; padding:0 16px 10px; flex-wrap:wrap}
+.chip{
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px;
+  color:var(--ink); transition:.15s;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+.askbar{padding:12px 16px 16px; border-top:1px solid var(--line); display:flex; gap:9px; align-items:center; background:#fff}
+.askbar input{
+  flex:1; border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:11px 15px;
+  font-family:inherit; font-size:13.5px; color:var(--ink); outline:none;
+}
+.askbar input:focus{background:#fff; border-color:#BFD9D5; box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.askbar button{
+  width:42px; height:42px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:16px;
+  display:grid; place-items:center; transition:.15s;
+}
+.askbar button:hover{background:var(--accent-ink)}
+html[data-theme="dark"] .topbar{background:rgba(11,11,15,.88)}
+html[data-theme="dark"] .stage{background:#0E0E12}
+html[data-theme="dark"] .bubble{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .msg.me .bubble{background:var(--tint);border-color:rgba(45,212,191,.35);color:#CBEFEA}
+html[data-theme="dark"] .chip,html[data-theme="dark"] .opt,html[data-theme="dark"] .try button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .opt:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .try button:hover{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .askbar input{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .navbtn{background:rgba(18,18,22,.94);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .thumbs button{background:var(--soft)}
+html[data-theme="dark"] .cite{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .bubble.okv{background:rgba(4,120,87,.18);border-color:rgba(52,211,153,.35)}
+html[data-theme="dark"] .bubble.okv .h{color:#6EE7B7}
+html[data-theme="dark"] .bubble.badv{background:rgba(180,35,24,.18);border-color:rgba(252,165,165,.35)}
+html[data-theme="dark"] .bubble.badv .h{color:#FCA5A5}
+html[data-theme="dark"] .opt.ok{background:rgba(4,120,87,.24);border-color:rgba(52,211,153,.4);color:#6EE7B7}
+html[data-theme="dark"] .opt.bad{background:rgba(180,35,24,.22);border-color:rgba(252,165,165,.35);color:#FCA5A5}
+html[data-theme="dark"] .logo{background:linear-gradient(145deg,#12201E,#0E1A18);border-color:#1E3A36}
+html[data-theme="dark"] .thead .ava{background:var(--tint);border-color:rgba(45,212,191,.35)}
+html[data-theme="dark"] .badge{background:var(--tint);border-color:rgba(45,212,191,.35);color:var(--accent-ink)}
+html[data-theme="dark"] .chip-subj{background:var(--subj-tint);border-color:rgba(56,189,248,.35);color:#7DD3FC}
+html[data-theme="dark"] .progress{background:var(--soft)}
+html[data-theme="dark"] .pagepill{background:rgba(0,0,0,.72)}
+.note{font-size:10.5px; color:var(--muted); padding:0 16px 12px; text-align:center}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.try{padding:14px 16px 8px}
+.try h3{margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted)}
+.try button{
+  display:block; width:100%; text-align:right; background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:8px; transition:.15s;
+}
+.try button:hover{border-color:var(--accent); color:var(--accent-ink); background:#FBFEFD}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="bt">Study Hub</span><span class="badge">معاينة</span></div>
+    <div class="lecture">
+      <h1>6 - Self Concept</h1>
+      <span class="chip-subj">Communication</span>
+    </div>
+    <div class="spacer"></div>
+    <select class="lecsel" id="lecSel" title="اختار محاضرة"><option value="comm-01.html">1 - Communication Fundamentals</option><option value="comm-02.html">2 - Communication Skills</option><option value="comm-03.html">3 - Etiquette</option><option value="comm-04.html">4 - Basics of Helping Relationship</option><option value="comm-05.html">5 - Phases of Helping Relationship</option><option value="comm-06.html" selected>6 - Self Concept</option><option value="comm-07.html">7 - Self Awareness</option><option value="comm-08.html">8 - Group Dynamics</option><option value="comm-09.html">9 - Motivation</option><option value="comm-10.html">10 - Change</option><option value="comm-11.html">11 - Conflict Resolution</option></select>
+    <button class="themebtn" id="themeBtn" title="دارك / لايت" aria-label="تبديل الوضع"><span id="themeIco"></span></button>
+    <div class="counter-top" id="topCount">صفحة 1 من 31</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- viewer -->
+  <section class="card viewer">
+    <div class="stage">
+      <canvas id="slide" aria-label="سلايد المحاضرة"></canvas>
+      <button class="navbtn nav-prev" id="prev" title="الصفحة السابقة">›</button>
+      <button class="navbtn nav-next" id="next" title="الصفحة التالية">‹</button>
+      <div class="pagepill" id="pill">صفحة 1 من 39</div>
+    </div>
+    <div class="progress"><i id="bar" style="width:2.5%"></i></div>
+    <div class="controls">
+      <span class="lbl">الصفحة</span><span class="num" id="ctlNum">1 / 39</span>
+      <div class="spacer"></div>
+      <span class="lbl">المساعد بيقرا الصفحة اللي انت واقف عليها</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <!-- tutor -->
+  <div class="side">
+  <aside class="card tutor">
+    <div class="thead">
+      <div class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.6.6 0 0 1 4 18.7V6.5Z" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#0F766E"/></svg></div>
+      <div>
+        <b>مساعد المحاضرة</b>
+        <div class="sub"><span class="dot"></span><span id="reading">بيقرا الصفحة 1</span></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="chip" id="chipTr">ترجملي الصفحة</button>
+      <button class="chip" id="chipQ">اسألني سؤال</button>
+    </div>
+    <form class="askbar" id="askForm" autocomplete="off">
+      <input id="askInput" placeholder="اسأل عن أي حاجة في الصفحة دي…">
+      <button type="submit" title="اسأل">↑</button>
+    </form>
+    <div class="note">الإجابة بتتاخد من المحاضرة نفسها، وكل رد جنبه الصفحة اللي جوابه منها</div>
+  </aside>
+  <div class="card try">
+    <h3>جرّب تسألني</h3>
+    <button data-q="يعني ايه feedback؟">يعني ايه feedback؟</button>
+    <button data-q="كام نسبة التواصل غير اللفظي؟">كام نسبة التواصل غير اللفظي؟</button>
+    <button data-q="ايه خصائص التواصل الناجح؟">ايه خصائص التواصل الناجح؟</button>
+    <button data-q="ازاي احسن تواصلي مع المريض؟">ازاي احسن تواصلي مع المريض؟</button>
+  </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"explain": {"1": ["مفهوم الذات، وفي وسطه: من أنا؟ (Who Am I؟).", "الرسم يوزّع مفهوم الذات على ثلاثة: القيم المُستبطَنة، وشروط الاستحقاق، وموقع التقييم.", "أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["الخطوط العريضة للمحاضرة.", "المقدمة.", "تعريف مفهوم الذات.", "مكونات مفهوم الذات.", "العوامل المؤثرة في مفهوم الذات.", "التدخلات التمريضية لتحسين مفهوم الذات."], "3": ["مفهوم الذات هو الطريقة التي يفكر بها الناس في أنفسهم.", "وهو فريد ومتغير دائمًا في تطور مستمر.", "هذه الصورة الذهنية للذات تؤثر في هوية الشخص وتقديره لذاته وصورة جسده ودوره في المجتمع.", "وكفهم شامل للذات، يشكّل مفهوم الذات ويحدد من نحن، والقرارات التي نتخذها، والعلاقات التي ننشئها."], "4": ["تعريف مفهوم الذات.", "مفهوم الذات هو إدراك الشخص لخصائصه وقدراته الشخصية، ولتفاعله مع الآخرين والبيئة، وللقيم المرتبطة بخبراته والأشياء والأشخاص."], "5": ["مفهوم الذات هو المصطلح الذي يُطلق على الجزء من الذات الواقع داخل الوعي، وهو أول وأهم مجموعة من المعتقدات والإدراكات التي يحملها الشخص.", "ويشمل صورة الشخص عن قدراته، وأثره على الآخرين، ومظهره الجسدي، أي تلك السمات التي يمكن ملاحظتها.", "ومفهوم الذات هو رؤية ذاتية للذات أو صورة ذهنية عنها.", "ويمكن أن يتغير بتغير اتجاهك ومزاجك وقيمك ومعتقداتك."], "6": ["الجانب الإيجابي من مفهوم الذات.", "في المفهوم الإيجابي ترى نفسك شخصًا محبوبًا.", "وترى نفسك شخصًا جديرًا بالاهتمام.", "فالصورة التي تحملها عن نفسك في هذه الحالة صورة قبول وتقدير."], "7": ["الجانب السلبي من مفهوم الذات.", "في المفهوم السلبي تشعر بعدم اليقين وعدم الارتياح تجاه نفسك.", "وتخاف من احتمال الرفض."], "8": ["تكوّن مفهوم الذات في أربع خطوات.", "أولًا: يتعلم الرضيع أن الذات الجسدية مختلفة عن البيئة.", "ثانيًا: إذا لُبيت احتياجاته الأساسية، يكون لدى الطفل مشاعر إيجابية عن ذاته.", "ثالثًا: يستبطن الطفل اتجاهات الآخرين نحوه.", "رابعًا: يستبطن الطفل أو الشخص البالغ معايير المجتمع."], "9": ["العوامل المؤثرة في مفهوم الذات.", "تغير الحالة الصحية.", "الخبرة.", "الاعتبارات النمائية.", "الثقافة.", "الموارد الداخلية والخارجية.", "تاريخ النجاح والفشل.", "الأزمات أو ضغوط الحياة.", "التقدم في السن أو المرض أو الرضح."], "10": ["مكونات مفهوم الذات.", "لمفهوم الذات ثلاثة مكونات."], "11": ["المكوّن الأول: صورة الذات، أي كيف ترى نفسك.", "المكوّن الثاني: تقدير الذات، أي كم تُقدّر نفسك.", "المكوّن الثالث: الذات المثالية، أي كيف تتمنى أن تكون."], "12": ["المكوّن الأول: صورة الذات، أي كيف يرى الشخص نفسه.", "وهي تعني كيف يصف الشخص نفسه، والطريقة التي ينظر بها إلى نفسه، وهي التي تحدد كيف يتصرف تجاه نفسه وتجاه الآخرين."], "13": ["صورة الذات تشمل قدرًا كبيرًا من الوصف مثل النوع والاسم والعلاقات والمهنة والسمات الجسدية وسمات الشخصية.", "والمثال المذكور: قد تعتقد فتاة مراهقة أنها زائدة الوزن بينما هي في الحقيقة نحيفة جدًا."], "14": ["المكوّن الثالث: الذات المثالية، أي كيف تتمنى أن تكون.", "الذات المثالية هي الشخص الذي يتمنى العميل أن يكونه، مثل شخص صالح وأخلاقي ومحترم."], "15": ["المكوّن الثاني: تقدير الذات، أي كم تُقدّر نفسك.", "وهو الحكم الشخصي للشخص على قيمته الذاتية، أي مدى حبنا لأنفسنا وقبولنا لها وموافقتنا عليها ومدى تقديرنا لها."], "16": ["قد يكون لدينا رأي إيجابي أو سلبي في أنفسنا.", "فعندما يستجيب الناس لسلوكنا بشكل إيجابي، نزداد احتمالًا لتكوين تقدير ذات إيجابي.", "وعندما نقارن أنفسنا بالآخرين يتشكل تقديرنا لذاتنا تبعًا لتلك المقارنة."], "17": ["مفهوم الذات وتقدير الذات.", "مفهوم الذات هو المجموعة المستقرة نسبيًا من الإدراكات التي تحملها عن نفسك.", "ويشمل المظهر الجسدي، والمهارات، والأدوار الاجتماعية، والشخصية، والحالة الانفعالية.", "أما تقدير الذات فهو كيف تُقيّم مفهوم ذاتك أو تشعر تجاهه.", "ويشمل التقييمات الجيدة أو السيئة، وتقدير الذات المرتفع والمنخفض."], "18": ["تقدير الذات المنخفض.", "وهو يشمل تقييمًا سلبيًا للذات.", "ويرتبط بمشاعر العجز واليأس والخوف والهشاشة والنقص وعدم القيمة.", "ويدل على رفض الذات وكراهيتها، وقد يُعبَّر عن ذلك بطرق مباشرة وغير مباشرة.", "وهم أيضًا أقل عرضة للاكتئاب.", "ومن عبارات تقدير الذات المنخفض: «أنا شخص لا قيمة له»، و«لا أفعل أي شيء بشكل صحيح»."], "19": ["خصائص الأشخاص ذوي تقدير الذات المنخفض.", "أولًا: نقد الذات: يكون لدى الشخص تفكير سلبي عن نفسه، ويصف نفسه بالغباء وعدم الجودة.", "ثانيًا: التقليل من الذات: يعني تصغير الشخص لقدراته برفض قوته الحقيقية أو إهمالها أو تجنب الاعتراف بها.", "ثالثًا: الشعور بالذنب والقلق: وهو نشاط هدّام يعاقب به الشخص نفسه."], "20": ["خصائص تقدير الذات المنخفض.", "رابعًا: المظاهر الجسدية وقد تشمل ارتفاع ضغط الدم، أو إساءة استخدام المواد والطعام.", "خامسًا: تأجيل القرار.", "سادسًا: حرمان النفس من المتعة، أي الانسحاب من الأنشطة الممتعة أو المثيرة للاهتمام.", "سابعًا: العلاقات المضطربة، وقد تكون علاقة تبعية ظاهرة أو سلبية، أو استغلالية مع الآخر، أو منسحبة أو معزولة اجتماعيًا."], "21": ["سلوكين آخرين مرتبطين بتقدير الذات المنخفض.", "أولًا: وضع أهداف غير واقعية: يرفض الشخص قبول حدوده وإعاقاته، ثم يضع أهدافًا غير واقعية.", "ثانيًا: إحساس مبالغ به بالذات: يحاول الشخص التعويض بإبداء رأي مبالغ فيه في قدرته، وهو سلوك تعويضي شديد عن تقدير الذات المنخفض."], "22": ["علامات وأعراض تقدير الذات المنخفض.", "من هذه العلامات: الحديث السلبي عن الذات.", "وانخفاض الثقة بالنفس.", "وصعوبة تقبل المجاملة.", "والخوف من الفشل.", "ومحاولة إرضاء الناس.", "والشعور بانعدام القيمة.", "والميل إلى الغضب.", "والاندفاع لإثبات الذات.", "وإصدار الأحكام على الآخرين."], "23": ["تقدير الذات المرتفع أو الصحي.", "وهو عكس ما سبق، ويُعرَّف بأنه القبول غير المشروط للذات رغم الفشل والأخطاء.", "ويشمل أيضًا قبول المسؤولية الكاملة عن حياة المرء، فمن لديه تقدير ذات مرتفع يكون واثقًا وسعيدًا وعالي الدافعية.", "يوصف بأنه جهاز مناعة الروح الذي يساعد الفرد على مواجهة مشكلات الحياة."], "24": ["خصائص الأشخاص ذوي تقدير الذات المرتفع.", "قادرون على تقبل أخطائهم والتعلم منها.", "واثقون دون مبالغة.", "لا ينهارون بسبب النقد.", "لا يصبحون شديدي الدفاعية عند مساءلتهم."], "25": ["خصائص تقدير الذات المرتفع.", "ولا يُهزمون بسهولة بسبب الانتكاسات والعقبات.", "لا يميلون إلى الحط من شأن الآخرين.", "منفتحون وحازمون في التعبير عن احتياجاتهم.", "ليسوا ناقدين لأنفسهم بقسوة أو بشكل هدّام.", "ولا يندفعون بعدوانية لإثبات أنفسهم."], "26": ["طرق تحسين تقدير الذات.", "أولًا: واجه مخاوفك، فمواجهتها تزيد ثقتك.", "ثانيًا: انسَ إخفاقاتك وتعلم منها.", "ثالثًا: اعرف ما تريد واطلبه.", "رابعًا: كافئ نفسك عندما تنجح.", "خامسًا: عندما تسمع تعليقات سلبية في رأسك، اطلب من نفسك التوقف.", "سادسًا: تذكر أن هناك أشياء عن نفسك لا يمكنك تغييرها، فيجب أن تقبلها وتحبها مثل لون البشرة."], "27": ["عادات بناء تقدير الذات، وهي ست عادات يمكن استخدامها يوميًا.", "الاعتناء الجيد بالذات.", "تخصيص وقت لأنشطة ممتعة.", "التوقف عن مقارنة نفسك بالآخرين.", "مسامحة نفسك.", "فعل شيء لطيف لشخص آخر.", "مكافأة نفسك."], "28": ["«أنت فريد بطريقتك الخاصة».", "والصورة نحلة على زهرة، وهي صورة رمزية للتفرّد."], "29": ["مريض خضع لبتر يقول: «لا أشعر بالارتياح لشكل جسدي الآن». أي مكون من مكونات مفهوم الذات تأثر أساسًا؟", "أ. الهوية.", "ب. صورة الجسد.", "ج. الذات المثالية.", "د. أداء الدور.", "شخص عمره 33 سنة يقول: «لا شيء أحققه يجعلني أشعر بالرضا عن نفسي… أشعر أنني لا أصلح». أي اضطراب في مفهوم الذات يعاني منه؟", "أ. اضطراب الهوية الشخصية.", "ب. اضطراب صورة الجسد.", "ج. اضطراب تقدير الذات.", "د. اضطراب أداء الدور.", "الشخص ذو مفهوم الذات السلبي أكثر احتمالًا لأن:", "أ. يعترف بإنجازاته الشخصية.", "ب. يطوّر قوته الشخصية.", "ج. يخاف الرفض المحتمل.", "د. يضع أهدافًا قابلة للتحقيق."], "30": ["أسئلة ومناقشة."], "31": ["نهاية المحاضرة."]}, "translate": {"1": ["مفهوم الذات.", "من أنا؟ (Who Am I؟).", "الرسم يوزّع مفهوم الذات على ثلاثة: القيم المُستبطَنة، وشروط الاستحقاق، وموقع التقييم.", "أ.د/ أمل صبرة، وأ.م.د/ أمنية العياري."], "2": ["الخطوط العريضة", "المقدمة.", "تعريف مفهوم الذات.", "مكونات مفهوم الذات.", "العوامل المؤثرة في مفهوم الذات.", "التدخلات التمريضية لتحسين مفهوم الذات."], "3": ["المقدمة", "مفهوم الذات هو الطريقة التي يفكر بها الناس في أنفسهم.", "وهو فريد، ومتغير، وفي تطور دائم.", "هذه الصورة الذهنية للذات تؤثر في هوية الشخص،", "وتقديره لذاته، وصورة جسده، ودوره في المجتمع.", "وكفهم شامل للذات، يشكّل مفهوم الذات ويحدد من نحن، والقرارات التي نتخذها، والعلاقات التي ننشئها."], "4": ["تعريف مفهوم الذات:", "هو إدراك الشخص لخصائصه وقدراته الشخصية،", "وتفاعله مع الآخرين،", "ومع البيئة،", "والقيم المرتبطة بالخبرات، والأشياء، والأشخاص."], "5": ["مفهوم الذات هو المصطلح المعطى للجزء من الذات الذي يقع داخل الوعي.", "وهو أول وأهم مجموعة من المعتقدات والإدراكات التي يحملها الشخص.", "ويشمل صورة الشخص عن قدراته، وأثره على الآخرين، ومظهره الجسدي.", "وبعبارة أخرى، تُستخدم كلمة «الذات» عادةً لتعني تلك السمات التي يمكن ملاحظتها.", "ومفهوم الذات هو رؤية ذاتية للذات أو صورة ذهنية عنها.", "ويمكن أن يتغير مفهوم الذات بتغير اتجاهك ومزاجك وقيمك ومعتقداتك."], "6": ["إيجابي", "أنت ترى نفسك", "شخصًا محبوبًا", "وجديرًا بالاهتمام …", "أي أن صورتك عن نفسك صورة قبول وتقدير.", "وهذا هو الجانب الإيجابي من مفهوم الذات."], "7": ["سلبي", "أنت تشعر بعدم اليقين وعدم الارتياح تجاه نفسك", "وتخاف من الرفض المحتمل.", "أي أن صورتك عن نفسك في هذه الحالة صورة رفض وعدم قبول.", "وهذا هو الجانب السلبي من مفهوم الذات."], "8": ["تكوّن مفهوم الذات", "1. يتعلم الرضيع أن الذات الجسدية مختلفة عن البيئة.", "2. إذا لُبيت الاحتياجات الأساسية، تكون لدى الطفل مشاعر إيجابية عن ذاته.", "3. يستبطن الطفل اتجاهات الآخرين نحوه.", "4. يستبطن الطفل أو الشخص البالغ معايير المجتمع."], "9": ["العوامل المؤثرة في مفهوم الذات", "تغير الحالة الصحية.", "الخبرة.", "الاعتبارات النمائية.", "الثقافة.", "الموارد الداخلية والخارجية.", "تاريخ النجاح والفشل.", "الأزمات أو ضغوط الحياة.", "التقدم في السن أو المرض أو الرضح."], "10": ["مكونات", "مفهوم الذات."], "11": ["1- صورة الذات، أي كيف ترى نفسك.", "2- تقدير الذات، أي كم تُقدّر نفسك.", "3- الذات المثالية، أي كيف تتمنى أن تكون."], "12": ["1- صورة الذات، أي كيف ترى نفسك.", "هي كيف يصف الشخص نفسه،", "والطريقة التي ينظر بها إلى نفسه.", "وهي التي تحدد كيف يتصرف تجاه نفسه", "وتجاه الآخرين."], "13": ["وهي تشمل قدرًا كبيرًا من الوصف", "مثل النوع، والاسم، والعلاقات، والمهنة، والسمات الجسدية، وسمات الشخصية.", "مثال: قد تعتقد فتاة مراهقة أنها زائدة الوزن، بينما هي في الحقيقة نحيفة جدًا."], "14": ["2- الذات المثالية، أي كيف تتمنى أن تكون.", "الذات المثالية هي الشخص الذي يتمنى العميل أن يكونه،", "مثل شخص صالح وأخلاقي ومحترم."], "15": ["3- تقدير الذات، أي كم تُقدّر نفسك.", "هو الحكم الشخصي للشخص على قيمته الذاتية،", "وهو مدى ما نحبه لأنفسنا،", "ونقبله،", "ونوافق عليه،", "أو مدى ما نُقدّر به أنفسنا.", "وبهذا فهو تقييم داخلي لقيمة الذات."], "16": ["قد يكون لدينا رأي إيجابي أو سلبي في أنفسنا.", "عندما يستجيب الناس لسلوكنا بشكل إيجابي، نزداد احتمالًا لتكوين تقدير ذات إيجابي.", "وعندما نقارن أنفسنا بمن حولنا ونجد أنفسنا ناقصين، يتأثر تقديرنا لذاتنا بهذه المقارنة.", "فاستجابة الآخرين ومقارنة النفس بهم مصدران لتقدير الذات.", "وقد يكون التقدير الناتج إيجابيًا أو سلبيًا."], "17": ["مفهوم الذات مقابل تقدير الذات", "مفهوم الذات: «المجموعة المستقرة نسبيًا من الإدراكات التي تحملها عن نفسك».", "ويشمل: المظهر الجسدي، والمهارات، والأدوار الاجتماعية، والشخصية، والحالة الانفعالية.", "تقدير الذات: «كيف تُقيّم مفهوم ذاتك أو تشعر تجاهه».", "ويشمل: التقييمات الجيدة أو السيئة.", "وتقدير الذات المرتفع والمنخفض."], "18": ["سادسًا: تقدير الذات المنخفض:", "يشمل تقييمًا سلبيًا للذات،", "ويرتبط بالشعور بالعجز، واليأس،", "والخوف، والهشاشة، والنقص، وعدم القيمة.", "ويدل على رفض الذات وكراهيتها،", "وقد يُعبَّر عن ذلك بطرق مباشرة وغير مباشرة.", "ومن عبارات تقدير الذات المنخفض: «أنا شخص لا قيمة له»، و«لا أفعل أي شيء بشكل صحيح»."], "19": ["خصائص الأشخاص ذوي تقدير الذات المنخفض", "1- نقد الذات: يكون لدى الشخص تفكير سلبي عن نفسه، ويصف نفسه بالغباء وعدم الجودة.", "2- التقليل من الذات: يعني تصغير الشخص لقدراته برفض قوته الحقيقية أو إهمالها أو تجنب الاعتراف بها.", "3- الشعور بالذنب والقلق: وهو نشاط هدّام يعاقب به الشخص نفسه."], "20": ["المظاهر الجسدية: قد تشمل ارتفاع ضغط الدم، أو إساءة استخدام المواد والطعام.", "5- تأجيل القرار.", "6- حرمان النفس من المتعة: الانسحاب من الأنشطة الممتعة أو المثيرة للاهتمام.", "7- العلاقات المضطربة: قد تكون ظاهرة أو سلبية،", "كنمط علاقة تبعية،", "إذ قد يكون الشخص استغلاليًا مع الآخر، أو منسحبًا، أو معزولًا اجتماعيًا."], "21": ["وضع أهداف غير واقعية: يرفض الشخص قبول حدوده وإعاقاته، ثم يضع أهدافًا غير واقعية.", "2- إحساس مبالغ به بالذات: يحاول الشخص التعويض بإبداء رأي مبالغ فيه في قدرته، وهو سلوك تعويضي شديد عن تقدير الذات المنخفض."], "22": ["علامات وأعراض تقدير الذات المنخفض", "الحديث السلبي عن الذات.", "انخفاض الثقة بالنفس.", "صعوبة تقبل المجاملة.", "الخوف من الفشل.", "إرضاء الناس.", "الشعور بانعدام القيمة.", "الغضب.", "الاندفاع لإثبات الذات.", "إصدار الأحكام على الآخرين."], "23": ["سابعًا: تقدير الذات المرتفع أو الصحي", "تقدير الذات المرتفع هو عكس ما سبق، ويُعرَّف بأنه القبول غير المشروط للذات رغم الفشل والأخطاء.", "ويشمل أيضًا قبول المسؤولية الكاملة عن حياة المرء.", "فمن لديه تقدير ذات مرتفع يكون واثقًا وسعيدًا وعالي الدافعية."], "24": ["خصائص الأشخاص ذوي تقدير الذات المرتفع:", "قادرون على تقبل أخطائهم والتعلم منها.", "واثقون دون مبالغة.", "لا ينهارون بسبب النقد.", "لا يصبحون شديدي الدفاعية عند مساءلتهم."], "25": ["لا يُهزمون بسهولة بسبب الانتكاسات والعقبات.", "غير مرجح أن يشعروا بحاجة إلى الحط من شأن الآخرين.", "منفتحون وحازمون في التعبير عن احتياجاتهم.", "ليسوا ناقدين لأنفسهم بقسوة أو بشكل هدّام.", "ولا يندفعون بعدوانية لإثبات أنفسهم."], "26": ["كيف تحسّن تقدير الذات", "1. واجه مخاوفك: مواجهة المخاوف تزيد ثقتك.", "2. انسَ إخفاقاتك وتعلم منها.", "3. اعرف ما تريد واطلبه.", "4. كافئ نفسك عندما تنجح.", "5. عندما تسمع تعليقات سلبية في رأسك، اطلب من نفسك أن تتوقف.", "6. تذكر أن هناك أشياء عن نفسك لا يمكنك تغييرها، ويجب أن تقبلها وتحبها مثل لون البشرة."], "27": ["عادات بناء تقدير الذات: هناك ست عادات لبناء تقدير الذات يمكنك استخدامها يوميًا.", "الاعتناء الجيد بالذات.", "تخصيص وقت للقيام بأنشطة ممتعة.", "التوقف عن مقارنة نفسك بالآخرين.", "مسامحة نفسك.", "فعل شيء لطيف لشخص آخر.", "مكافأة نفسك.", "العادات الست تُمارس على أساس يومي."], "28": ["أنت فريد بطريقتك الخاصة.", "الصورة نحلة تقف على زهرة."], "29": ["مريض خضع لبتر يقول: «لا أشعر بالارتياح لشكل جسدي الآن». أي مكون من مكونات مفهوم الذات تأثر أساسًا؟", "أ. الهوية.", "ب. صورة الجسد.", "ج. الذات المثالية.", "د. أداء الدور.", "شخص عمره 33 سنة يقول: «لا شيء أحققه يجعلني أشعر بالرضا عن نفسي… أشعر أنني لا أصلح». أي اضطراب في مفهوم الذات يعاني منه؟", "أ. اضطراب الهوية الشخصية.", "ب. اضطراب صورة الجسد.", "ج. اضطراب تقدير الذات.", "د. اضطراب أداء الدور.", "الشخص ذو مفهوم الذات السلبي أكثر احتمالًا لأن:", "أ. يعترف بإنجازاته الشخصية.", "ب. يطوّر قوته الشخصية.", "ج. يخاف الرفض المحتمل.", "د. يضع أهدافًا قابلة للتحقيق."], "30": ["هل هناك أي سؤال؟"], "31": ["شكرًا لكم!"]}, "slide": {"1": ["Self Concept"], "2": ["Outlines", " Introduction", "   Definition of self- concept", " Components of self -concept", " Factors affecting self- concept", " Nursing intervention to improve self-concept"], "3": ["Introduction", "Self-concept is the way people think about themselves.", "It is unique, dynamic, and always evolving.", "This mental image of oneself influences a person’s", "identity, self-esteem, body image, and role in", "society.", "As a global understanding of oneself, self concept", "shapes and defines who we are, the decisions we", "make, and the relationships we form."], "4": ["Definition of self -concept:", "     It is defined as one's perception of personal", "characteristics and abilities and interaction with the", "other people and environment, values associated", "with experiences, objects, and goals."], "5": [" The self- concept is the term given to the part of self that lies within", "conscious awareness. It is the first and foremost collection of beliefs and", "perception that a person holds about him.", " It includes a person's picture of abilities, his effects on other, his physical", "appearance. In other word, the term ''self'' is usually used to mean those", "attributes that can be used to characteristic ''I 'and ''me''.", "    Self- concept is subjective view of self or mental image or picture of self-", "concept can change by changing your attitude, moods, values and", "beliefs."], "6": ["POSITIVE", "You see yourself", "as a", "LOVEABLE and", "WORTHWHILE", "person…"], "7": ["NEGATIVE", "You feel uncertain", "and uncomfortable", "about yourself - - -", "you fear possible", "rejection"], "8": ["Formation of Self-concept", "1. Infant learns physical self different from", "environment.", "2. If basic needs are met, child has positive", "feelings of self.", "3. Child internalizes others people’s attitudes", "toward self.", "4. Child or adult internalizes standards of society."], "9": ["Factors Affecting Self-Concept", "• Altered Health Status", "• Experience", "• Developmental considerations", "• Culture", "• Internal and external resources", "• History of success and failure", "• Crisis or life stressors", "• Aging, illness, or trauma"], "10": ["Components", "of", "Self-Concept"], "11": ["(1-Self-image, or( how you", "see yourself.", "(2-Self steem, or*( how much", "you value yourself", ".", "(3-Ideal self, or (how you", "wish you could be"], "12": ["1-Self-image, or how you see yourself.", "It refers to is how a person would describe", "himself, the way he views himself. It will", "dictate how he behaves toward himself", "and others"], "13": ["It includes a considerable amount of", "description    such     as  gender,     name,", "relationships, occupation, physical attributes,", "and personality traits.", "For example. A teenage girl might believe", "that she is overweight, when she is really quite", "thin."], "14": ["2-Ideal self, or how you wish you", "could be", "*The ideal self is the person the client would", "like to be, such as a good, moral, and", "well-respected person.", "."], "15": ["3-Self steem, or how much you value", "yourself.", "*It is the person’s personal judgment of", "his own worth It is the extent to which we", "like, accept or approve of ourselves or", "how much we value", "ourselves."], "16": ["we may have either a positive or negative view", "of ourselves, When people respond positively", "to our behavior, we are more likely to develop", "positive self-esteem. When we compare", "ourselves to", "others and find ourselves lacking, it can have a", "negative impact on our self-esteem."], "18": ["VI - Low self esteem:", "It is involve", "-negative self- evaluation and", "-it is associated feeling of helpless, hopeless,", "-frightened, fragile,", "incomplete, worthless, and", "-it indicate self-rejection and hate which", "may be expressed in direct and indirect", "ways.", "They are also less likely to be depressed. Low", "self- esteem statements include\" I'm a", "worthless    person\"   and\"   I   never   do", "anything right\"."], "19": [" Characteristics of People with low self esteem", " 1-Self- criticism: the person has a negative thinking about", "him/herself, and describe himself as stupid, no good.", " 2-Self diminution: involves minimizing one's abilities by refusing,", "neglecting, or avoiding recognizing one's real strengths.", " 3-Guilt& worry: are destructive activity by which person punish", "him or her self"], "20": [" physical manifestations: these might includes;", "hypertension, or abuse substances and food.", " 5-postponing decision", " 6-Denying one's self pleasure: withdrawal from", "pleasurable or interested activities.", " 7-Disturbed relationship: this may be overt or passive –", "dependent pattern of relation as he or she may", "exploitive with the other or withdrawn or socially", "isolated."], "21": ["Set unrealistic goals: a person refuses to", "accept his limit and disabilities, and then", "set unrealistic goals.", "2-Exaggerated sense of self: the person", "attempt to compensate by expressing an", "exaggerated opinion of his or her ability", "an extreme compensatory behavior of", "low self- esteem"], "23": ["VII- High Self Esteem or healthy self esteem", " High self -esteem is the opposite of the above", "and it is defined as unconditioned acceptance", "of self despite failure and mistakes.", " It     also     involves       acceptance    complete", "responsibility of one's life. If you have a high", "level of self- esteem you will be confident,", "happy, highly motivated and have the tight", "attitude to succeed.", " Positive self-esteem is the immune system of the", "spirit, helping an individual faces life problems."], "24": ["Characteristics of People with High", "Self-Esteem:", " Able to accept and learn from their own", "mistakes.", " Confident without being.", " Not devastated by criticism.", " Not overly defensive when questioned."], "25": [" Not easily defeated by setbacks and obstacles.", " Unlikely to feel a need to put others down.", " Open and assertive in communicating their", "needs.", " Not harshly or destructively critical of", "themselves.", " Not aggressively driven to prove them."], "26": ["How to improve self esteem", "1. Face your fears: Facing your fears increases", "your confidence.", "2. Forget your failures and learn from them.", "3. Know what you want and ask for it.", "4. Reward yourself when you succeed.", "5- When you hear negative comments in your", "head, tell yourself you to stop.", "6- Remember that there are things about", "yourself you can't change: You should", "accept and love these things such as skin", "color"], "27": ["self-esteem building habits", "there are six self-esteem building habits you can use a", "daily basis", " Taking good care of self", " Taking time to do enjoyable activities", " Stop comparing yourself to others", " Forgive yourself", " Doing something nice for someone else", " Reward yourself"], "29": [" A patient who has undergone an amputation says, “I don't", "feel comfortable with how my body looks now.” Which", "component of self-concept is primarily affected?", "A. Identity", "B. Body image", "C. Self-ideal", "D. Role performance", " A 33-year-old person says. \" nothing I achieve makes me", "feel good about myself.... I feel like I'm no good. \" What", "self-concept disturbance is this person experiencing?", "a. Personal Identity Disturbance         b. Body Image", "Disturbance", "c. Self-Esteem Disturbance               d. Altered Role", "Performance", "A person with a negative self-concept is more likely to:", "A. Recognize personal accomplishments", "B. Develop personal strengths", "C. Fear possible rejection", "D. Establish attainable goals"], "30": ["Any question ?"]}};
+const QUIZ = [["What is the definition of self-concept as described in the presentation?", ["A fixed and unchanging physical description", "One's perception of personal characteristics, abilities, interactions, and values associated with experiences", "An unconscious state of emotional distress", "The evaluation of someone else's social status"], 1, "Self-concept is defined as a person's perception of personal characteristics, abilities, and interactions."], ["Which part of the self does self-concept primarily lie within?", ["Unconscious awareness", "Conscious awareness", "Physical reflexes only", "Subconscious defense mechanisms"], 1, "Self-concept lies within conscious awareness as a collection of beliefs and perceptions."], ["How can a person's self-concept change over time?", ["By changing attitude, moods, values, and beliefs", "It can never change once adulthood is reached", "Only through physical surgical alterations", "By ignoring social standards completely"], 0, "Self-concept is dynamic and can change by altering one's attitude, moods, values, and beliefs."], ["When a person sees themselves as a lovable and worthwhile person, what type of self-concept do they have?", ["Negative self-concept", "Disturbed self-concept", "Positive self-concept", "Unrealistic self-concept"], 2, "Seeing oneself as a lovable and worthwhile person defines a positive self-concept."], ["What is a key emotional indicator of a negative self-concept?", ["Feeling certain and completely relaxed", "Feeling uncertain and uncomfortable about yourself, fearing possible rejection", "Unconditioned acceptance of personal failures", "High motivation and confidence to succeed"], 1, "A negative self-concept involves feeling uncertain, uncomfortable, and fearing possible rejection."], ["What is the first step in the formation of self-concept?", ["The infant learns the physical self is different from the environment", "The child internalizes societal standards", "The adult evaluates career success", "Basic physiological needs are ignored"], 0, "Formation starts with an infant learning their physical self is separate from the environment."], ["According to the presentation, what happens during the formation of self-concept if basic needs are met?", ["The child develops negative feelings", "The child has positive feelings of self", "The child becomes socially isolated", "The child rejects societal standards"], 1, "Meeting basic needs helps the child develop positive feelings of self."], ["Which of the following is listed as a factor affecting self-concept?", ["Altered health status", "Blood type", "Eye color genetics", "Shoe size"], 0, "Altered health status is one of the key factors affecting self-concept."], ["Which humanist psychologist believed there were three different parts of self-concept?", ["Sigmund Freud", "Carl Rogers", "Abraham Maslow", "B.F. Skinner"], 1, "Carl Rogers identified three different parts of self-concept."], ["What are the three components of self-concept according to Carl Rogers?", ["Id, Ego, Superego", "Self-image, Self-esteem, Ideal self", "Conscious, Subconscious, Unconscious", "Body image, Role performance, Identity"], 1, "Carl Rogers categorized self-concept into self-image, self-esteem, and ideal self."], ["How is 'self-image' defined in the context of self-concept components?", ["How much you value yourself", "How you wish you could be", "How you see yourself", "How society judges your profession"], 2, "Self-image refers to how you see yourself or how a person would describe himself."], ["What does 'ideal self' represent?", ["The person you currently are in reality", "The person the client would like to be, such as a good, moral, and well-respected person", "Your physical height and weight", "Your past failures and mistakes"], 1, "The ideal self is the person someone would like to be."], ["How is 'self-esteem' defined as a component of self-concept?", ["How much you value yourself and your personal judgment of your own worth", "Your physical appearance in a mirror", "Your genetic background", "The number of social relationships you maintain"], 0, "Self-esteem is the person's personal judgment of his own worth and how much they value themselves."], ["When are we more likely to develop positive self-esteem?", ["When people criticize our every move", "When people respond positively to our behavior", "When we constantly compare ourselves negatively to others", "When we isolate ourselves from society"], 1, "Positive self-esteem is fostered when people respond positively to our behavior."], ["What can happen to our self-esteem when we compare ourselves to others and find ourselves lacking?", ["It has a negative impact on our self-esteem", "It always increases confidence", "It has no effect at all", "It instantly creates an ideal self"], 0, "Finding ourselves lacking when comparing to others negatively impacts self-esteem."], ["Which of the following mental dimensions does a person's mental image of oneself directly influence according to the introduction?", ["Identity, self-esteem, body image, and role in society", "Only physical endurance and memory capacity", "Genetic predispositions and blood pressure", "Visual acuity and hearing range"], 0, "A person's mental image shapes identity, self-esteem, body image, and social role."], ["In the context of self-concept, what do the terms 'I' and 'me' generally represent?", ["Pathological medical conditions", "Attributes used to characterize the 'self'", "Subconscious defence mechanisms", "Hormonal fluctuations"], 1, "The term 'self' is typically used to mean attributes characterized by 'I' and 'me'."], ["What change mechanism can directly alter a person's subjective view or mental image of their self-concept?", ["Changing attitude, moods, values, and beliefs", "Undergoing routine surgical procedures", "Changing residential location only", "Altering dietary intake of vitamins"], 0, "Self-concept can change by altering one's attitude, moods, values, and beliefs."], ["What feeling characterizes a person with a negative self-concept regarding potential social interactions?", ["Excitement for public speaking", "Fear of possible rejection", "Indifference to peer opinions", "Overwhelming confidence"], 1, "Negative self-concept leads individuals to feel uncertain and fear possible rejection."], ["During the formation of self-concept, what is the third step involving social development?", ["Infant learns physical self is different from environment", "Child internalizes other people's attitudes toward self", "Adult internalizes medical guidelines", "Child develops mathematical proficiency"], 1, "The third step of formation is when the child internalizes other people's attitudes toward self."], ["According to the formation of self-concept, what is the fourth and final listed stage?", ["Infant recognizes mirror reflection", "Child or adult internalizes standards of society", "Adolescent rebels against parental authority", "Individual establishes career goals"], 1, "The fourth step involves the child or adult internalizing the standards of society."], ["Which of the following is specifically included among the factors affecting self-concept?", ["Altered Health Status", "Blood type compatibility", "Geographical latitude", "Dominant hand preference"], 0, "Altered health status is listed directly as a factor affecting self-concept."], ["Which life-related factor is explicitly cited as affecting an individual's self-concept?", ["Shoe size and height", "Crisis or life stressors", "Daily commute time", "Favorite musical genre"], 1, "Crisis or life stressors are included among the factors affecting self-concept."], ["Which of the following developmental or background elements impacts self-concept according to the lecture factors?", ["History of success and failure", "Number of siblings", "Type of pet owned", "Preferred sleeping position"], 0, "History of success and failure is one of the listed factors affecting self-concept."], ["What psychological resource category is noted as a factor affecting self-concept?", ["Internal and external resources", "Financial monetary reserves only", "Technological gadget availability", "Public transportation access"], 0, "Internal and external resources are listed among factors affecting self-concept."], ["How does aging, illness, or trauma influence an individual?", ["It acts as a factor affecting self-concept", "It exclusively improves immune function", "It has no psychological impact", "It solely alters bone density"], 0, "Aging, illness, or trauma is listed as a key factor affecting self-concept."], ["In evaluating self-concept components, what does 'self-image' dictate regarding behavior?", ["How a person behaves toward himself and others", "How fast a person metabolizes glucose", "The person's resting heart rate", "Involuntary reflex responses"], 0, "Self-image dictates how a person behaves toward himself and others."], ["Which descriptive attributes are explicitly mentioned as part of a person's self-image description?", ["Gender, name, relationships, occupation, physical attributes, and personality traits", "Cellular blood count and cholesterol levels", "Genetic mutation markers", "Electroencephalogram wave patterns"], 0, "Self-image includes descriptions like gender, name, relationships, occupation, and physical attributes."], ["What example does the presentation use to illustrate a distortion in self-image?", ["A teenage girl believing she is overweight when she is really quite thin", "An athlete thinking they won a race when they came in last", "A student believing they failed an exam after getting an A", "An adult thinking they are taller than they actually are"], 0, "The presentation cites a teenage girl believing she is overweight when she is quite thin as an example."], ["According to the slides on Carl Rogers' components, how is the 'ideal self' described?", ["The person the client would like to be, such as a good, moral, and well-respected person", "The exact physical reflection seen in a mirror", "The historical background of one's family lineage", "The biological limitations of the human body"], 0, "The ideal self is the person the client would like to be, such as a good, moral, and well-respected person."], ["What specific definition is provided for self-esteem among Rogers' components?", ["The person's personal judgment of his own worth and extent to which we value ourselves", "The physiological capacity to run long distances", "The total number of academic degrees earned", "The genetic predisposition to certain illnesses"], 0, "Self-esteem is defined as personal judgment of worth and the extent to which we value ourselves."], ["When people respond positively to our behavior, what are we more likely to develop?", ["Positive self-esteem", "Acute anxiety disorders", "Sensory deprivation", "Physical exhaustion"], 0, "Positive responses to our behavior make us more likely to develop positive self-esteem."], ["What impact does comparing ourselves to others and finding ourselves lacking have on us?", ["It can have a negative impact on our self-esteem", "It universally improves athletic performance", "It has zero psychological consequence", "It guarantees immediate personal growth"], 0, "Comparing ourselves to others and finding ourselves lacking can negatively impact our self-esteem."], ["Which cultural or experiential factor is listed as affecting self-concept?", ["Culture", "Weather patterns", "Internet speed", "Architectural design"], 0, "Culture is explicitly listed among the factors affecting self-concept."], ["What lies within conscious awareness according to the definition of self-concept on slide 5?", ["The part of self known as self-concept", "Subconscious traumatic memories", "Autonomic nervous system functions", "Dormant viral infections"], 0, "Self-concept is the term given to the part of self that lies within conscious awareness."], ["What is described as the 'first and foremost collection of beliefs and perception' in the lecture?", ["What a person holds about him/herself (self-concept)", "Instinctual survival reflexes", "Inherited genetic traits", "Learned linguistic syntax"], 0, "Self-concept is the first and foremost collection of beliefs and perception a person holds about him."], ["Which domain of development is the first step in self-concept formation related to?", ["Infant learning physical self is different from environment", "Adolescent forming professional career goals", "Child mastering abstract philosophical concepts", "Adult adapting to retirement"], 0, "The first formation step is an infant learning physical self is different from environment."], ["In the context of self-concept formation, what emotional outcome occurs if an infant's basic needs are met?", ["The child has positive feelings of self", "The child develops permanent skepticism", "The child experiences complete emotional detachment", "The child rejects social interaction"], 0, "If basic needs are met, the child has positive feelings of self."], ["How does self-concept influence human interaction according to the introduction?", ["It shapes and defines the relationships we form and decisions we make", "It dictates exclusively nutritional requirements", "It controls involuntary muscle contractions", "It determines blood cholesterol levels"], 0, "Self-concept shapes and defines who we are, decisions we make, and relationships we form."], ["Which of the following terms best describes the overarching nature of self-concept in the introduction?", ["Unique, dynamic, and always evolving", "Static, rigid, and permanent", "Universal and identical in all humans", "Purely biological and genetic"], 0, "Self-concept is described as unique, dynamic, and always evolving."], ["According to the comparison between self-concept and self-esteem, what best describes self-esteem?", ["A relatively stable set of perceptions", "How you evaluate or feel about your self-concept", "Physical appearance and emotional state", "Social roles and personality traits"], 1, "Self-esteem is defined as how you evaluate or feel about your self-concept."], ["Which of the following is considered a sign or characteristic of low self-esteem?", ["Unconditioned acceptance of self", "Self-criticism and guilt", "Open and assertive communication", "Not devastated by criticism"], 1, "Self-criticism, guilt, and worry are key characteristics associated with low self-esteem."], ["Which physical manifestation is specifically linked to low self-esteem in the presentation?", ["Hypertension", "Tachycardia", "Hypoglycemia", "Hypotension"], 0, "Hypertension and abuse of substances and food are listed as physical manifestations of low self-esteem."], ["What is described as 'the immune system of the spirit' helping an individual face life problems?", ["High self-esteem", "Self-image", "Ideal self", "Body image"], 0, "Positive self-esteem is referred to as the immune system of the spirit."], ["Which of the following is a characteristic of a person with high self-esteem?", ["Overly defensive when questioned", "Easily defeated by setbacks", "Not devastated by criticism", "Aggressively driven to prove them"], 2, "People with high self-esteem are not devastated by criticism."], ["According to the lecture, how can a person improve their self-esteem?", ["Avoid all fears", "Focus entirely on past failures", "Face your fears to increase confidence", "Hide what you want to avoid rejection"], 2, "Facing your fears increases your confidence and helps improve self-esteem."], ["Which of the following is listed among the six daily self-esteem building habits?", ["Comparing yourself to others constantly", "Forgiving yourself", "Dwelling on mistakes", "Isolating yourself from enjoyable activities"], 1, "Forgiving yourself is one of the recommended self-esteem building habits."], ["A patient who has undergone an amputation says, 'I don't feel comfortable with how my body looks now.' Which component of self-concept is primarily affected?", ["Identity", "Body image", "Self-ideal", "Role performance"], 1, "Comfort and perception of how one's body looks relate directly to body image."], ["A 33-year-old person says, 'Nothing I achieve makes me feel good about myself... I feel like I'm no good.' What self-concept disturbance is this person experiencing?", ["Personal Identity Disturbance", "Body Image Disturbance", "Self-Esteem Disturbance", "Altered Role Performance"], 2, "Feelings of worthlessness and lack of achievement satisfaction indicate a self-esteem disturbance."], ["A person with a negative self-concept is more likely to experience which of the following?", ["Recognize personal accomplishments", "Develop personal strengths", "Fear possible rejection", "Establish attainable goals"], 2, "A negative self-concept often leads to feeling uncertain, uncomfortable, and fearing possible rejection."]];
+const PDF_URL = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1796492106-Self%20Concept.pdf";
+const TOTAL = 31;
+let cur = 1;
+let askedQuiz = {};
+let pdfDoc = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+const stage = document.querySelector('.stage');
+const canvas = $('slide');
+const ctx = canvas.getContext('2d');
+
+/* ---------- text helpers ---------- */
+function norm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u060C-\u061F\u066B\u066C\u06D4]/g,' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').toLowerCase();
+}
+const STOP = new Set(('من في علي على عن الي اللي ال ايه إيه يعني هو هي ده دي دا كده ازاي إزاي ليه ممكن عايز اعرف اشرح شرح معني معنى كلمه كلمة الصفحة صفحه صفحة المحاضره المحاضرة دي دة فيه فيها هل يا ان أن او أو ثم كمان بردو كدا كام كم what is the and of in to for a an how why does do mean meaning define explain tell me about this that it its be are was were which who whom whose when where').split(/\s+/));
+function stem(t){ return String(t).replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)(?=[\u0600-\u06FF]{3,})/, ''); }
+function toks(s){ return norm(s).split(/\s+/).map(stem).filter(t=>t.length>2 && !STOP.has(t)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function linesOf(page, kind){ const arr=(DATA[kind]&&DATA[kind][String(page)])||[]; return arr.filter(x=>x&&x.trim()); }
+function pageText(page){ return linesOf(page,'explain').concat(linesOf(page,'translate'), linesOf(page,'slide')).join(' '); }
+
+const DF = (function(){ const df={}; for(let p=1;p<=TOTAL;p++){ new Set(toks(pageText(p))).forEach(t=>{df[t]=(df[t]||0)+1;}); } return df; })();
+function w(t){ return Math.log((TOTAL+1)/(1+(DF[t]||1))); }
+
+/* ---------- pdf ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function renderPage(n){
+  if(!pdfDoc) return;
+  const page = await pdfDoc.getPage(n);
+  const base = page.getViewport({scale:1});
+  const boxW = stage.clientWidth || 800;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({scale:(boxW/base.width)*dpr});
+  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+}
+
+function renderThumbs(){
+  const t = $('thumbs');
+  t.innerHTML = Array.from({length:TOTAL}, (_,i)=>`<button data-p="${i+1}" title="صفحة ${i+1}"><img alt=""></button>`).join('');
+  t.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> go(+b.dataset.p)));
+  if(!pdfDoc) return;
+  let p = 1;
+  const step = async ()=>{
+    if(p > TOTAL) return;
+    try{
+      const page = await pdfDoc.getPage(p);
+      const v = page.getViewport({scale:0.16});
+      const c = document.createElement('canvas'); c.width=Math.floor(v.width); c.height=Math.floor(v.height);
+      await page.render({canvasContext:c.getContext('2d'), viewport:v}).promise;
+      const img = document.querySelector(`#thumbs button[data-p="${p}"] img`);
+      if(img) img.src = c.toDataURL('image/webp', .6);
+    }catch(e){}
+    p++; setTimeout(step, 12);
+  };
+  step();
+}
+
+function markThumb(){
+  document.querySelectorAll('#thumbs button').forEach(b=>{
+    const on = +b.dataset.p === cur;
+    b.classList.toggle('on', on);
+    if(on) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+
+function go(n){
+  n = Math.max(1, Math.min(TOTAL, n));
+  cur = n;
+  $('pill').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('topCount').textContent = `صفحة ${n} من ${TOTAL}`;
+  $('ctlNum').textContent = `${n} / ${TOTAL}`;
+  $('bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
+  $('prev').disabled = n===1;
+  $('next').disabled = n===TOTAL;
+  $('reading').textContent = `بيقرا الصفحة ${n}`;
+  markThumb();
+  resetChat();
+  renderPage(n).catch(()=>{});
+}
+
+async function boot(){
+  try{
+    pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+  }catch(e){
+    bubble('مش قادر أحمّل ملف المحاضرة دلوقتي. اتأكد من النت واعمل تحديث للصفحة.');
+  }
+  renderThumbs();
+  go(1);
+}
+window.addEventListener('resize', ()=>{ renderPage(cur).catch(()=>{}); });
+
+/* ---------- chat ---------- */
+function bubble(html, me){
+  const d = document.createElement('div');
+  d.className = 'msg' + (me?' me':'');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+const PIN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="#0B5F58" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="#0B5F58"/></svg>';
+function cite(page, jump){
+  return `<span class="cite${jump?' jump':''}" ${jump?`data-jump="${page}"`:''}>${PIN} من صفحة ${page}</span>`;
+}
+function bullets(arr){ return '<ul>' + arr.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'; }
+
+function resetChat(){
+  chat.innerHTML = '';
+  if(cur === 1){
+    bubble(`أنا معاك صفحة صفحة. قريت الـ${TOTAL} صفحة كلها، واسألني عن أي كلمة أو رسمة في السلايد وأنا أجاوبك من المحاضرة نفسها.`);
+  }
+  const ex = linesOf(cur,'explain');
+  if(!ex.length){
+    bubble(`<span class="h">صفحة ${cur}</span>الصفحة دي مفيهاش كلام كتير، بس أقدر أترجملك أو أسألك فيها.`);
+    return;
+  }
+  bubble(`<span class="h">شرح الصفحة ${cur}</span>${bullets(ex)}${cite(cur,false)}`);
+}
+
+function showTranslation(){
+  const tr = linesOf(cur,'translate');
+  bubble(`<span class="h">ترجمة الصفحة ${cur}</span>${tr.length?bullets(tr):'مفيش ترجمة محفوظة للصفحة دي.'}${cite(cur,false)}`);
+}
+
+/* ---------- search ---------- */
+function scoreLine(line, tk){
+  const words = toks(line);
+  if(!words.length) return 0;
+  let s = 0;
+  tk.forEach(t=>{
+    if(words.includes(t)) s += 2 + w(t);
+    else if(words.some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.6 + 0.5 * w(t);
+  });
+  return s;
+}
+function bestOnPage(page, tk){
+  const out = [];
+  ['explain','translate','slide'].forEach(kind=>{
+    linesOf(page,kind).forEach(l=> out.push({l, kind, s:scoreLine(l,tk)}));
+  });
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function searchLecture(tk){
+  let best = {page:0, s:0, kind:'', lines:[]};
+  for(let p=1;p<=TOTAL;p++){
+    const cand = bestOnPage(p, tk).filter(x=>x.s>0);
+    if(!cand.length) continue;
+    const top = cand[0].s;
+    if(top > best.s){
+      const lines = [];
+      cand.forEach(x=>{ if(x.s >= top*0.85 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+      best = {page:p, s:top, kind:cand[0].kind, lines};
+    }
+  }
+  return best;
+}
+function readableLines(page, hit){
+  if(hit.kind === 'slide'){
+    const ex = linesOf(page,'explain');
+    if(ex.length) return ex.slice(0,3);
+  }
+  return hit.lines;
+}
+function answerQuestion(q){
+  const tk = toks(q);
+  bubble(esc(q), true);
+  if(!tk.length){ bubble('اكتب سؤالك عن كلمة أو فكرة في السلايد وأنا أدور عليها.'); return; }
+
+  const here = bestOnPage(cur, tk).filter(x=>x.s>0);
+  if(here.length && here[0].s >= 2.2){
+    const best = here[0].s, lines = [];
+    here.forEach(x=>{ if(x.s >= best*0.8 && lines.length<3 && !lines.includes(x.l)) lines.push(x.l); });
+    bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(readableLines(cur, here[0]).length?readableLines(cur, here[0]):lines)}${cite(cur,false)}`);
+    return;
+  }
+  const best = searchLecture(tk);
+  if(best.page && best.s >= 2.2){
+    const lines = readableLines(best.page, best);
+    if(best.page === cur){
+      bubble(`<span class="h">من الصفحة ${cur}</span>${bullets(lines)}${cite(cur,false)}`);
+    }else{
+      bubble(`مش في الصفحة دي، بس لقيتها في صفحة ${best.page}:${bullets(lines)}${cite(best.page,true)}`);
+    }
+    return;
+  }
+  bubble('مش لاقي ده في المحاضرة. جرّب كلمة موجودة في السلايد نفسها (زي feedback أو channel أو body language).');
+}
+
+/* ---------- quiz ---------- */
+function pickQuiz(page){
+  const tk = toks(pageText(page));
+  if(!tk.length) return null;
+  const used = askedQuiz[page] || [];
+  let bestI = -1, bestS = 0;
+  QUIZ.forEach((q,i)=>{
+    if(used.includes(i)) return;
+    const words = new Set(toks(q[3] + ' ' + q[0]));
+    let s = 0;
+    tk.forEach(t=>{
+      if(words.has(t)) s += w(t);
+      else if([...words].some(x=>x.startsWith(t)||t.startsWith(x))) s += 0.4 * w(t);
+    });
+    if(s > bestS){ bestS = s; bestI = i; }
+  });
+  window.__quizScore = bestS;
+  if(bestI < 0 || bestS < 1.2) return null;
+  askedQuiz[page] = used.concat([bestI]);
+  return QUIZ[bestI];
+}
+function askQuiz(){
+  const q = pickQuiz(cur);
+  if(!q){ bubble('مفيش سؤال متبقي على الصفحة دي.'); return; }
+  const [stem, options, ans, why] = q;
+  const el = bubble(`<span class="h">سؤال من المحاضرة</span><p class="q-stem">${esc(stem)}</p>`);
+  el.querySelector('.bubble').classList.add('en');
+  const box = document.createElement('div');
+  box.className = 'opts';
+  options.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(i===ans) b.classList.add('ok');
+      else { b.classList.add('bad'); box.querySelectorAll('button')[ans].classList.add('ok'); }
+      const ok = i===ans;
+      const v = bubble(`<span class="h">${ok ? '✓ إجابة صح' : '✗ إجابة غلط'}</span><div class="en">${esc(why)}</div>${cite(cur,false)}`);
+      v.querySelector('.bubble').classList.add(ok ? 'okv' : 'badv');
+    });
+    box.appendChild(b);
+  });
+  el.querySelector('.bubble').appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- wiring ---------- */
+$('prev').addEventListener('click', ()=> go(cur-1));
+$('next').addEventListener('click', ()=> go(cur+1));
+$('chipTr').addEventListener('click', showTranslation);
+$('chipQ').addEventListener('click', askQuiz);
+$('askForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = $('askInput').value.trim();
+  if(!v) return;
+  $('askInput').value = '';
+  answerQuestion(v);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight') go(cur-1);
+  if(e.key === 'ArrowLeft') go(cur+1);
+});
+chat.addEventListener('click', (e)=>{
+  const j = e.target.closest('[data-jump]');
+  if(j) go(+j.dataset.jump);
+});
+
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function paintTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('themeIco').innerHTML = dark ? SUN : MOON;
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark':'light';
+  const next = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sh-theme', next); }catch(e){}
+  paintTheme();
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+document.getElementById('lecSel').addEventListener('change', function(e){ location.href = e.target.value; });
+paintTheme();
+
+document.querySelectorAll('.try button').forEach(b=>{
+  b.addEventListener('click', ()=> answerQuestion(b.dataset.q));
+});
+
+boot();
+</script>
+</body>
+</html>
