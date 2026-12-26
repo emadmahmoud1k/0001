@@ -1875,11 +1875,16 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       <button id="accSubmit" onclick="accSignIn()" class="btn-primary w-full py-3 rounded-xl font-bold">تسجيل</button>
       <p class="text-[11px] text-white/40 mt-2 text-center">لو الإيميل ده جديد، هيتعملّه حساب على طول وهتدخل بيه. ولو كتبت إيميل وهمي، احفظ كلمة السر — مفيش استرجاع.</p>
       <button onclick="accReset()" class="w-full mt-3 text-sm text-indigo-300 underline">نسيت كلمة السر؟</button>
+      <div class="my-4 flex items-center gap-2 text-[11px] text-white/35"><span class="flex-1" style="height:1px;background:rgba(255,255,255,.14)"></span><span>أو</span><span class="flex-1" style="height:1px;background:rgba(255,255,255,.14)"></span></div>
+      <input type="text" id="accNick" placeholder="اسمك المستعار (من غير إيميل)" autocomplete="nickname" maxlength="40" class="w-full px-4 py-3 rounded-xl mb-2" style="text-align:right">
+      <button id="accNickBtn" onclick="accNickSignIn()" class="w-full py-3 rounded-xl font-bold" style="background:rgba(99,102,241,.30);color:#e0e7ff">دخول بالاسم</button>
+      <p class="text-[11px] text-white/40 mt-2 text-center leading-6">من غير إيميل ولا كلمة سر. تقدمك (المحاضرات اللي خلصتها وبنك الأخطاء) بيفضل على الجهاز ده ومش بيتنقل لجهاز تاني.</p>
     </div>
     <div id="accIn" class="hidden">
       <div class="text-xs text-white/50">أنت داخل بحساب</div>
       <div class="font-bold break-all my-1" id="accWho" dir="ltr" style="text-align:right"></div>
       <div class="text-xs text-white/50" id="syncTxt">—</div>
+      <div id="accAnonNote" class="hidden text-[11px] leading-6 mt-2 rounded-xl px-3 py-2" style="background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.30);color:#c7d2fe">التقدم (المحاضرات اللي خلصتها وبنك الأخطاء) محفوظ على الجهاز ده بس ومش بيتنقل لجهاز تاني.</div>
       <button onclick="accSignOut()" class="mt-4 w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">تسجيل خروج</button>
     </div>
     <div id="accSt" class="text-sm mt-3 min-h-[20px]"></div>
@@ -2515,7 +2520,7 @@ window.__hub = {
   },
   setUser: (user, owner) => {
     currentUid = user ? user.uid : null;
-    currentEmail = user ? (user.email || '') : '';
+    currentEmail = user ? (user.email || (user.isAnonymous ? (user.displayName || 'مستخدم') : '')) : '';
     isOwner = !!(user && owner);
     document.body.classList.toggle('is-owner', isOwner);
     if (!isOwner) { const p = document.getElementById('adminPanel'); if (p) p.classList.add('hidden'); }
@@ -2810,6 +2815,28 @@ function accReset(){
 }
 function accSignOut(){
   if (window.__auth) window.__auth.signOut();
+}
+// دخول بالاسم المستعار: حساب مجهول على الجهاز ده بس
+function accNickSignIn(){
+  if (accBusy) return;
+  const nick = (document.getElementById('accNick').value || '').trim();
+  if (!nick) return accStatus('اكتب الاسم المستعار الأول.', 'err');
+  if (nick.length < 2) return accStatus('الاسم قصير — حرفين على الأقل.', 'err');
+  if (!window.__auth || !window.__auth.signInNick) return accStatus('الحسابات مش متاحة دلوقتي. جرّب تعمل تحديث للصفحة.', 'err');
+  accBusy = true;
+  const btn = document.getElementById('accNickBtn');
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'لحظة...'; }
+  accStatus('بنسجل...');
+  Promise.resolve(window.__auth.signInNick(nick, accRemember())).catch(function(e){
+    const c = (e && e.code) || '';
+    if (c === 'app/site-closed') accStatus((e && e.userMsg) || errText(e), 'err');
+    else if (c === 'auth/operation-not-allowed' || c === 'auth/admin-restricted-operation') accStatus('الدخول بالاسم مش مفعّل دلوقتي. سجل بالإيميل، أو جرّب تاني بعد شوية.', 'err');
+    else accStatus(errText(e), 'err');
+  }).then(function(){
+    accBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  });
 }
 
 // ============ ADMIN ============
@@ -7421,7 +7448,7 @@ document.addEventListener('DOMContentLoaded', function(){});
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInAnonymously, updateProfile, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, collection, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -7499,6 +7526,14 @@ function siteClosedErr(){
 }
 window.__auth = {
   signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
+  // دخول بالاسم المستعار بس: حساب مجهول (anonymous) + الاسم بيتسجل كـdisplayName
+  signInNick: (nick, remember) => persistFor(remember)
+    .then(function(){ if (siteClosed) throw siteClosedErr(); return signInAnonymously(auth); })
+    .then(function(cred){
+      const name = String(nick || '').trim().slice(0, 40);
+      if (!name || !cred || !cred.user) return cred;
+      return updateProfile(cred.user, { displayName: name }).then(function(){ return cred; }).catch(function(){ return cred; });
+    }),
   // One press: sign in, and if this email has no account yet, create it and sign in.
   // A wrong password on an existing account never creates or overwrites anything.
   signInOrCreate: (email, pass, remember) => persistFor(remember)
@@ -7944,7 +7979,8 @@ async function onLogin(user){
     }
   } catch (e) {}
   const myEmail = (user.email || '').toLowerCase();
-  isRealOwner = myEmail === OWNER_EMAIL;
+  const isAnonUser = !!(user && user.isAnonymous);
+  isRealOwner = !isAnonUser && myEmail === OWNER_EMAIL;
   uref = doc(db, 'users', uid);
   cref = doc(db, 'catalog', 'main');
   adminsRef = doc(db, 'config', 'admins');
@@ -7955,7 +7991,7 @@ async function onLogin(user){
       adminEmails = asnap.data().emails.map(function(e){ return String(e).toLowerCase(); });
     }
   } catch (e) { adminsRef = null; }
-  isOwner = isRealOwner || adminEmails.indexOf(myEmail) !== -1;
+  isOwner = !isAnonUser && (isRealOwner || adminEmails.indexOf(myEmail) !== -1);
   // قفل الموقع: غير حساب عماد والمشرفين بيشوف رسالة قصيرة ومش بيحمّل أي حاجة من الموقع
   await readSiteFlag(true);
   if (unsubSite) { try { unsubSite(); } catch (e) {} unsubSite = null; }
