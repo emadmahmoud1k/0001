@@ -2844,7 +2844,7 @@ function applyChipOverride(){
     const t = document.getElementById('accBtnTxt');
     if (t && ov.name) t.textContent = ov.name;
     const a = document.getElementById('accBtnAv');
-    if (a && ov.avatar) a.innerHTML = '<img src="' + ov.avatar + '" alt="" class="w-6 h-6 rounded-full object-cover">';
+    if (a && ov.avatar) a.innerHTML = '<img src="' + ov.avatar + '" alt="" style="width:24px;height:24px;border-radius:9999px;object-fit:cover;display:block">';
   } catch (e) {}
 }
 window.applyChipOverride = applyChipOverride;
@@ -3203,8 +3203,8 @@ function renderAdminAdmins(){
   list.forEach(function(e){
     const ov = (window.__profOv && window.__profOv('', e)) || null;
     const av = (ov && ov.avatar)
-      ? '<img src="' + esc(ov.avatar) + '" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-white/20">'
-      : '<span class="w-9 h-9 rounded-full bg-white/10 shrink-0 grid place-items-center text-xs font-bold">' + esc(String(e).charAt(0).toUpperCase()) + '</span>';
+      ? '<img src="' + esc(ov.avatar) + '" alt="" style="width:36px;height:36px;border-radius:9999px;object-fit:cover;flex:0 0 auto">'
+      : '<span style="width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,.12);flex:0 0 auto;display:grid;place-items:center;font-size:12px;font-weight:700">' + esc(String(e).charAt(0).toUpperCase()) + '</span>';
     const nm = (ov && ov.name)
       ? '<span class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-100 shrink-0">' + esc(ov.name) + '</span>'
       : '';
