@@ -3887,7 +3887,7 @@ function shEnsureSeedFor(l){
   if (!key || STICKY_SEED[key]) return Promise.resolve(true);
   var f = SN_FILES[key];
   if (!f) return Promise.resolve(true);
-  return shLazyLoad('data/seed/' + f + '?v=2').then(function(){ return true; }, function(){ return true; });
+  return shLazyLoad('data/seed/' + f + '?v=3').then(function(){ return true; }, function(){ return true; });
 }
 function shEnsureAllSeeds(){
   var ps = [];
