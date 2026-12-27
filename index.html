@@ -8706,7 +8706,24 @@ function onLogout(){
 }
 
 if (auth) {
-  onAuthStateChanged(auth, function(user){ if (user) onLogin(user); else onLogout(); });
+  let __authFirst = true;
+  onAuthStateChanged(auth, function(user){
+    if (user) { __authFirst = false; onLogin(user); return; }
+    const first = __authFirst;
+    __authFirst = false;
+    onLogout();
+    // أي زائر مش مسجل: خانة تسجيل الدخول تفتح لوحدها أول ما يفتح الموقع
+    if (!first) return;
+    setTimeout(function(){
+      try {
+        if (window.__auth && window.__auth.email && window.__auth.email()) return;
+        if (siteClosed) return;
+        const m = document.getElementById('accountModal');
+        if (!m || !m.classList.contains('hidden')) return;
+        openAccountModal();
+      } catch (e) {}
+    }, 900);
+  });
   window.addEventListener('online', function(){ if (uid) push(); });
   // اقرأ حالة القفل بدري عشان الزائر اللي مش مسجل يشوف الرسالة (onLogout بيستخدم النتيجة)
   readSiteFlag(true);
