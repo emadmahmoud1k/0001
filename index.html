@@ -5118,7 +5118,11 @@ function openStoredQuiz(qid){
     lectureQuizHead(lec ? lec.title : 'كويز', 'بحمّل الكويز…');
     if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#6B6355">بحمّل الأسئلة…</p>';
     lectureQuizShow(); qzWatermark(); qzGuard();
-    qzFetchProtected(qid).then(function(){ openStoredQuiz(qid); }).catch(function(){ showToast('مش قادر أحمّل الكويز، جرب تاني.'); });
+    qzFetchProtected(qid).then(function(){
+      var q2 = (getData().quizzes || []).find(function(x){ return x.id === qid; });
+      if (!q2 || !quizQuestions(q2).length) { showToast('مش قادر أحمّل الكويز، جرب تاني.'); lectureQuizHead(lec ? lec.title : 'كويز', 'مش قادر أحمّل الكويز'); if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#B91C1C">مش قادر أحمّل الكويز. جرّب تحديث الصفحة.</p>'; return; }
+      openStoredQuiz(qid);
+    }).catch(function(){ showToast('مش قادر أحمّل الكويز، جرب تاني.'); });
     return;
   }
   const qs = orderQuizQs(qid, quizQuestions(q));
