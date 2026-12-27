@@ -1258,6 +1258,35 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       </div>
     </div>
 
+    <!-- امتحان شامل — Communication -->
+    <div id="commComps" class="rounded-3xl p-5 mb-10" style="background:rgba(232,194,87,.10);border:1px solid rgba(232,194,87,.32)">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="text-3xl leading-none shrink-0">📝</div>
+        <div class="min-w-0">
+          <h3 class="text-xl font-bold">امتحان شامل — Communication</h3>
+          <p class="text-xs text-white/70 mt-1 leading-6">١٠٠ سؤال في كل امتحان، من سلايدات محاضرات التواصل نفسها، وفي الآخر درجة ومراجعة الغلط.</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+        <button type="button" onclick="openStoredQuiz('qcmp-comm-1-4')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
+          <span class="font-bold">شامل — محاضرات 1 إلى 4</span>
+          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
+        </button>
+        <button type="button" onclick="openStoredQuiz('qcmp-comm-5-7')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
+          <span class="font-bold">شامل — محاضرات 5 إلى 7</span>
+          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
+        </button>
+        <button type="button" onclick="openStoredQuiz('qcmp-comm-8-11')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
+          <span class="font-bold">شامل — محاضرات 8 إلى 11</span>
+          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
+        </button>
+        <button type="button" onclick="openStoredQuiz('qcmp-comm-all')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
+          <span class="font-bold">شامل — المحاضرات كلها (1 إلى 11)</span>
+          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
+        </button>
+      </div>
+    </div>
+
     <!-- VIDEO STRIP (prepared, not pushed) -->
     <div id="siteVideoStrip" style="margin:6px auto 38px;max-width:860px">
       <div onclick="openSiteVideo()" role="button" tabindex="0" aria-label="شوف الموقع في دقيقة" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSiteVideo()}" style="display:flex;align-items:center;gap:18px;cursor:pointer;border-radius:24px;padding:14px 18px;background:linear-gradient(100deg,rgba(232,194,87,.10),rgba(255,255,255,.03));border:1px solid rgba(232,194,87,.28)">
@@ -5169,19 +5198,19 @@ function openStoredQuiz(qid){
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
   if (q.protected && !quizQuestions(q).length) {
     const wb = document.getElementById('lectureQuizBody');
-    lectureQuizHead(lec ? lec.title : 'كويز', 'بحمّل الكويز…');
+    lectureQuizHead(lec ? lec.title : (q.title || 'كويز'), 'بحمّل الكويز…');
     if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#6B6355">بحمّل الأسئلة…</p>';
     lectureQuizShow(); qzWatermark(); qzGuard();
     qzFetchProtected(qid).then(function(){
       var q2 = (getData().quizzes || []).find(function(x){ return x.id === qid; });
-      if (!q2 || !quizQuestions(q2).length) { showToast('مش قادر أحمّل الكويز، جرب تاني.'); lectureQuizHead(lec ? lec.title : 'كويز', 'مش قادر أحمّل الكويز'); if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#B91C1C">مش قادر أحمّل الكويز. جرّب تحديث الصفحة.</p>'; return; }
+      if (!q2 || !quizQuestions(q2).length) { showToast('مش قادر أحمّل الكويز، جرب تاني.'); lectureQuizHead(lec ? lec.title : (q.title || 'كويز'), 'مش قادر أحمّل الكويز'); if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#B91C1C">مش قادر أحمّل الكويز. جرّب تحديث الصفحة.</p>'; return; }
       openStoredQuiz(qid);
     }).catch(function(){ showToast('مش قادر أحمّل الكويز، جرب تاني.'); });
     return;
   }
   const qs = orderQuizQs(qid, quizQuestions(q));
   const winBody = document.getElementById('lectureQuizBody');
-  lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
+  lectureQuizHead(lec ? lec.title : (q.title || 'كويز'), 'كويز الموقع — ' + qs.length + ' سؤال');
   if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
   lectureQuizShow(); qzWatermark(); qzGuard();
 }
