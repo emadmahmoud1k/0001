@@ -5092,7 +5092,9 @@ function qzGuard(){
   }, true);
 }
 function qzFetchProtected(qid){
-  var url = 'https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/qsec';
+  var stub = (getData().quizzes || []).find(function(x){ return x.id === qid; });
+  var secDoc = (stub && stub.sec) || 'qsec';
+  var url = 'https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/' + encodeURIComponent(secDoc);
   return fetch(url, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(o){
     var raw = o && o.fields && o.fields.data && o.fields.data.stringValue;
     if (!raw) return null;
