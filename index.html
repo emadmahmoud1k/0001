@@ -4218,7 +4218,7 @@ function quizHtml(qs, key){
     '</div>' +
     '<div class="qz-nav">' +
       '<button class="qz-navbtn qz-prev" onclick="qzPrev(\'' + key + '\')"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
-      '<button class="qz-navbtn qz-next' + (answered ? ' ready' : '') + '" id="next-' + key + '" onclick="' + (last ? "quizGrade('" + key + "')" : "qzNext('" + key + "')") + '"' + (answered ? '' : ' disabled') + '>' + (last ? 'النتيجة' : 'التالي') + '</button>' +
+      '<button class="qz-navbtn qz-next ready" id="next-' + key + '" onclick="' + (last ? "quizGrade('" + key + "')" : "qzNext('" + key + "')") + '">' + (last ? 'النتيجة' : 'التالي') + '</button>' +
     '</div>' +
     '<div class="qz-foot">' +
       '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again' + (answeredCount ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
