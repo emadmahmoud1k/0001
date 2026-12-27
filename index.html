@@ -2080,6 +2080,7 @@ html[data-theme="dark"] .pf-act .tag{color:#F0D383}
       <button onclick="showAdminTab('completed')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="completed">✅ المتراكم</button>
       <button onclick="showAdminTab('finals')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="finals">🎯 الفاينل</button>
       <button onclick="showAdminTab('admins')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap" data-tab="admins">👥 المشرفين</button>
+      <button id="adminTabBtn-active" onclick="showAdminTab('active')" class="admin-tab px-4 py-2 rounded-xl text-sm whitespace-nowrap hidden" data-tab="active">📊 النشطين</button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-6 scrollbar">
@@ -2232,6 +2233,26 @@ html[data-theme="dark"] .pf-act .tag{color:#F0D383}
         <h3 class="text-lg font-bold mb-4">إدارة المتراكم</h3>
         <p class="text-sm text-white/60 mb-4">هنا تقدر تشوف وتحذف الإنجازات اللي سجلها الطالب</p>
         <div id="adminCompletedList" class="space-y-2"></div>
+      </div>
+      <div id="adminTab-active" class="admin-tab-content hidden">
+        <h3 class="font-bold mb-1">المستخدمون النشطون</h3>
+        <p class="text-xs text-white/50 mb-4">بيانات إجمالية بس — مفيش أسماء ولا تفاصيل. العداد بيبدأ من دلوقتي.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="glass rounded-2xl p-4 text-center">
+            <div class="text-3xl font-bold gradient-text" id="activeNow">—</div>
+            <div class="text-xs text-white/60 mt-1">متصل دلوقتي (آخر 5 دقايق)</div>
+          </div>
+          <div class="glass rounded-2xl p-4 text-center">
+            <div class="text-3xl font-bold gradient-text" id="activeToday">—</div>
+            <div class="text-xs text-white/60 mt-1">نشِط النهاردة (من 12 بالليل)</div>
+          </div>
+          <div class="glass rounded-2xl p-4 text-center">
+            <div class="text-3xl font-bold gradient-text" id="activeTotal">—</div>
+            <div class="text-xs text-white/60 mt-1">إجمالي الأجهزة اللي فتحت الموقع</div>
+          </div>
+        </div>
+        <button onclick="loadActiveStats()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">🔄 تحديث</button>
+        <div id="activeMsg" class="text-xs text-white/45 mt-3"></div>
       </div>
       <div id="adminTab-admins" class="admin-tab-content hidden">
         <h3 class="text-lg font-bold mb-2">المشرفين</h3>
@@ -3202,10 +3223,47 @@ document.addEventListener('click', function(e){
   if (qid && typeof openStoredQuiz === 'function') openStoredQuiz(qid);
 }, true);
 
+// ===== عدّاد النشطين (للمالك بس) =====
+const PRESENCE_PREFIX = 'presence/';
+function presencePing(){
+  try {
+    if (!uid) return;
+    fetch(SUPABASE_URL + '/storage/v1/object/' + SB_BUCKET + '/' + PRESENCE_PREFIX + encodeURIComponent(uid) + '.json', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': '60' },
+      body: JSON.stringify({ ts: Date.now() })
+    }).catch(function(){});
+  } catch (e) {}
+}
+async function loadActiveStats(){
+  const now = Date.now();
+  const startDay = new Date(); startDay.setHours(0, 0, 0, 0);
+  const msg = document.getElementById('activeMsg');
+  const set = function(id, v){ const e = document.getElementById(id); if (e) e.textContent = v; };
+  try {
+    const r = await fetch(SUPABASE_URL + '/storage/v1/object/list/' + SB_BUCKET, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix: 'presence', limit: 1000, sortBy: { column: 'updated_at', order: 'desc' } })
+    });
+    const arr = await r.json();
+    if (!Array.isArray(arr)) throw new Error('bad');
+    const stamps = arr.filter(function(o){ return o && o.name && /\.json$/.test(o.name); })
+      .map(function(o){ return Date.parse(o.updated_at || o.created_at || ''); })
+      .filter(function(t){ return !isNaN(t); });
+    set('activeNow', stamps.filter(function(t){ return now - t <= 5 * 60 * 1000; }).length);
+    set('activeToday', stamps.filter(function(t){ return t >= startDay.getTime(); }).length);
+    set('activeTotal', stamps.length);
+    if (msg) msg.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG');
+  } catch (e) {
+    if (msg) msg.textContent = 'مش قادر أجيب الأرقام دلوقتي. جرّب تحديث تاني.';
+  }
+}
 function showAdminTab(tab){
   document.querySelectorAll('.admin-tab-content').forEach(t => t.classList.add('hidden'));
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('tab-active'));
   document.getElementById('adminTab-' + tab).classList.remove('hidden');
+  if (tab === 'active') { try { loadActiveStats(); } catch (e) {} }
   document.querySelector('.admin-tab[data-tab="' + tab + '"]').classList.add('tab-active');
 }
 
@@ -8531,6 +8589,12 @@ async function onLogin(user){
   const myEmail = (user.email || '').toLowerCase();
   const isAnonUser = !!(user && user.isAnonymous);
   isRealOwner = !isAnonUser && myEmail === OWNER_EMAIL;
+  try {
+    const ab = document.getElementById('adminTabBtn-active');
+    if (ab) ab.classList.toggle('hidden', !isRealOwner);
+  } catch (e) {}
+  try { presencePing(); if (!window.__presenceTimer) window.__presenceTimer = setInterval(presencePing, 4 * 60 * 1000); } catch (e) {}
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) presencePing(); });
   uref = doc(db, 'users', uid);
   cref = doc(db, 'catalog', 'main');
   adminsRef = doc(db, 'config', 'admins');
