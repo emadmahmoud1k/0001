@@ -4925,7 +4925,7 @@ function quizQuestions(q){
   return [];
 }
 function packQuiz(q){
-  if (q && q.protected) return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: Number(q.n) || 0, protected: true };
+  if (q && q.protected) return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: Number(q.n) || 0, protected: true, sec: q.sec || '' };
   const qs = quizQuestions(q);
   return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: qs.length, a: qs.map(function(x){ return [x.q, x.options || [], Number(x.answer), x.why || '']; }) };
 }
