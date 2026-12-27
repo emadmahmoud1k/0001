@@ -2839,12 +2839,25 @@ function applyChipOverride(){
   try {
     const map = window.__profileOverrides || {};
     const key = (currentEmail || '').toLowerCase();
-    const ov = (currentUid && map[currentUid]) || (key ? map[key] : null);
-    if (!ov) return;
+    const ov = (currentUid && map[currentUid]) || (key ? map[key] : null) || null;
+    let own = null;
+    try { const d = (typeof getData === 'function') ? getData() : null; own = (d && d.profile) || null; } catch (e) {}
+    let me = {};
+    try { me = (window.__me && window.__me()) || {}; } catch (e) {}
+    // الاسم: الاسم اللي اختاره بنفسه -> تخصيص المالك -> أول جزء من الإيميل
+    const raw = String(me.name || '');
+    const ownName = (raw && raw.indexOf('@') === -1) ? raw : '';
+    const nm = ownName || (ov && ov.name) || (currentEmail ? (currentEmail.split('@')[0] || 'حسابي') : 'حسابي');
     const t = document.getElementById('accBtnTxt');
-    if (t && ov.name) t.textContent = ov.name;
+    if (t && nm) t.textContent = nm;
+    // الصورة: صورته اللي رفعها بنفسه -> تخصيص المالك -> أيقونة الحساب
+    const avUrl = (own && own.avatar) || (ov && ov.avatar) || '';
     const a = document.getElementById('accBtnAv');
-    if (a && ov.avatar) a.innerHTML = '<img src="' + ov.avatar + '" alt="" style="width:24px;height:24px;border-radius:9999px;object-fit:cover;display:block">';
+    if (a) {
+      a.innerHTML = avUrl
+        ? '<img src="' + avUrl + '" alt="" style="width:24px;height:24px;border-radius:9999px;object-fit:cover;display:block">'
+        : '👤';
+    }
   } catch (e) {}
 }
 window.applyChipOverride = applyChipOverride;
@@ -3089,6 +3102,7 @@ function pfUpload(inp){
       d.profile[kind] = res.url;
       saveData(d);
       pfMsg('اتحفظ ✓');
+      try { if (typeof applyChipOverride === 'function') applyChipOverride(); } catch (e) {}
       renderProfile();
     })
     .catch(function(e){
