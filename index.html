@@ -3227,8 +3227,9 @@ document.addEventListener('click', function(e){
 const PRESENCE_PREFIX = 'presence/';
 function presencePing(){
   try {
-    if (!uid) return;
-    fetch(SUPABASE_URL + '/storage/v1/object/' + SB_BUCKET + '/' + PRESENCE_PREFIX + encodeURIComponent(uid) + '.json', {
+    const me = window.__uid || null;
+    if (!me) return;
+    fetch(SUPABASE_URL + '/storage/v1/object/' + SB_BUCKET + '/' + PRESENCE_PREFIX + encodeURIComponent(me) + '.json', {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': '60' },
       body: JSON.stringify({ ts: Date.now() })
@@ -3244,11 +3245,11 @@ async function loadActiveStats(){
     const r = await fetch(SUPABASE_URL + '/storage/v1/object/list/' + SB_BUCKET, {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prefix: 'presence', limit: 1000, sortBy: { column: 'updated_at', order: 'desc' } })
+      body: JSON.stringify({ prefix: 'presence/', limit: 1000, sortBy: { column: 'updated_at', order: 'desc' } })
     });
     const arr = await r.json();
     if (!Array.isArray(arr)) throw new Error('bad');
-    const stamps = arr.filter(function(o){ return o && o.name && /\.json$/.test(o.name); })
+    const stamps = arr.filter(function(o){ return o && o.name && /^[A-Za-z0-9]{20,}\.json$/.test(o.name); })
       .map(function(o){ return Date.parse(o.updated_at || o.created_at || ''); })
       .filter(function(t){ return !isNaN(t); });
     set('activeNow', stamps.filter(function(t){ return now - t <= 5 * 60 * 1000; }).length);
@@ -8574,6 +8575,7 @@ function show(key){
 
 async function onLogin(user){
   uid = user.uid;
+  try { window.__uid = uid; } catch (e) {}
   // Move a bank saved before the per-account key existed to this account's key, once.
   try {
     const ownKey = MIST_KEY + ':' + uid;
