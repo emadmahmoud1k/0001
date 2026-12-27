@@ -339,6 +339,7 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qz-opt-ok{background:rgba(16,185,129,.3);color:#d1fae5}
 .qz-opt-bad{background:rgba(239,68,68,.3);color:#fee2e2}
 .qz-opt-off{background:rgba(255,255,255,.05);color:rgba(255,255,255,.4)}
+.qz-opt-sel{background:rgba(232,194,87,.25);border:1px solid rgba(232,194,87,.6);color:#FDE9AE;font-weight:700}
 .qz-opt:disabled{opacity:1;cursor:default}
 .qz-res{font-size:12px;margin-top:4px}
 .qz-res-ok{color:#6ee7b7}
@@ -374,6 +375,12 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 #lectureQuizWin.qz-light .qz-opt-ok{background:#BBF7D0;border-color:#22C55E;color:#14532D;font-weight:700}
 #lectureQuizWin.qz-light .qz-opt-bad{background:#FECACA;border-color:#EF4444;color:#7F1D1D;font-weight:700}
 #lectureQuizWin.qz-light .qz-opt-off{background:#F4F0E6;border-color:#E9E1D2;color:#6B6355}
+#lectureQuizWin.qz-light .qz-opt-sel{background:#FBF1D0;border-color:#D4A72C;color:#5B4308;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-sum{color:#181410}
+#lectureQuizWin.qz-light .qz-exam-wrong{background:#FFF7F5;border:1px solid #F0D3CB;border-radius:12px;padding:10px;margin-bottom:8px}
+#lectureQuizWin.qz-light .qz-exam-lbl{color:#6B6355;font-size:11px;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-bad{color:#B91C1C;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-ok{color:#15803D;font-weight:700}
 #lectureQuizWin.qz-light .qz-res-ok{color:#15803D}
 #lectureQuizWin.qz-light .qz-res-bad{color:#B91C1C}
 #lectureQuizWin.qz-light .qz-why{color:#6B6355;line-height:1.7}
@@ -4169,15 +4176,88 @@ function answerHtml(question, d){
     (pts ? '<ul class="list-disc pr-5 text-white/75 mt-2">' + pts + '</ul>' : '');
 }
 function renderSummaryInto(box, d){ if (box) box.innerHTML = summaryHtml(d); }
+// ===== وضع الامتحان الشامل: مفيش تصحيح ولا شرح قبل النهاية =====
+function qzIsExam(key){ return String(key || '').indexOf('stored-qcmp-') === 0; }
+function qzExamPick(key, qi, oi){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st || st.examDone) return;
+  st.ans = st.ans || {};
+  st.ans[qi] = (st.ans[qi] === oi) ? undefined : oi;
+  const host = (window.__quizHost || {})[key];
+  if (host && document.contains(host)) host.innerHTML = quizHtml(st.qs, key);
+}
+function qzExamFinish(key){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st || st.examDone) return;
+  const s0 = quizScoreState(key);
+  const blank = s0.total - s0.answered;
+  const msg = blank > 0
+    ? 'لسه فيه ' + blank + ' سؤال من غير إجابة، وهيتحسبوا غلط. تسلّم الامتحان؟'
+    : 'تسلّم الامتحان وتشوف النتيجة؟';
+  if (!confirm(msg)) return;
+  st.examDone = true;
+  const qid = String(key).indexOf('stored-') === 0 ? String(key).slice(7) : '';
+  const qz = qid ? (getData().quizzes || []).find(function(x){ return x.id === qid; }) : null;
+  st.qs.forEach(function(q, i){
+    const a = st.ans ? st.ans[i] : undefined;
+    if (a !== undefined && Number(a) !== Number(q.answer) && qz) mistAdd(qz, q, a);
+  });
+  const host = (window.__quizHost || {})[key];
+  if (host && document.contains(host)) host.innerHTML = qzExamResultsHtml(key);
+}
+function qzExamResultsHtml(key){
+  const st = window.__quiz[key];
+  const s = quizScoreState(key);
+  const wrong = [];
+  st.qs.forEach(function(q, i){
+    const a = st.ans ? st.ans[i] : undefined;
+    if (a === undefined || Number(a) !== Number(q.answer)) wrong.push({ q: q, i: i, a: a });
+  });
+  const pct = s.total ? Math.round(s.correct * 100 / s.total) : 0;
+  let msg;
+  if (pct >= 85) msg = 'ممتاز، ده مستوى الامتحان.';
+  else if (pct >= 70) msg = 'كويس. بص على الأسئلة الغلط تحت وبعدين أعده تاني.';
+  else if (pct >= 50) msg = 'مقبول. الأسئلة الغلط تحت بتقولك ترجع تقرا إيه.';
+  else msg = 'ضعيف. ارجع للمحاضرات تاني وبعدين أعده.';
+  const head = '<div class="qz-head">' +
+      '<div class="qz-prog"><i style="width:100%"></i></div>' +
+      '<div class="qz-meta"><span>النتيجة</span><span class="qz-score">' + s.correct + ' / ' + s.total + ' · ' + pct + '%</span></div>' +
+    '</div>';
+  const sum = '<div class="qz-card qz-c0 qz-exam-sum">' +
+      '<div class="qz-q">درجتك: ' + s.correct + ' / ' + s.total + ' · ' + pct + '%</div>' +
+      '<div style="font-size:13px;margin-top:6px">' + msg + '</div>' +
+      '<div style="font-size:13px;margin-top:6px">صح: ' + s.correct + ' · غلط: ' + (s.answered - s.correct) + ' · من غير إجابة: ' + (s.total - s.answered) + '</div>' +
+    '</div>';
+  const items = wrong.map(function(w){
+    const q = w.q, opts = q.options || [], correct = Number(q.answer);
+    const mine = (w.a === undefined) ? 'من غير إجابة' : (['A','B','C','D'][w.a] || '') + '. ' + esc(opts[w.a] || '');
+    return '<div class="qz-exam-wrong">' +
+        '<div class="qz-q pt">' + (w.i + 1) + '. ' + esc(q.q) + '</div>' +
+        '<div style="font-size:13px;margin-top:4px"><span class="qz-exam-lbl">إجابتك: </span><span class="qz-exam-bad">' + mine + '</span></div>' +
+        '<div style="font-size:13px;margin-top:2px"><span class="qz-exam-lbl">الإجابة الصح: </span><span class="qz-exam-ok">' + (['A','B','C','D'][correct] || '') + '. ' + esc(opts[correct] || '') + '</span></div>' +
+        (q.why ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>' : '') +
+      '</div>';
+  }).join('');
+  const title = wrong.length
+    ? '<div style="font-weight:700;margin:10px 0 6px">مراجعة ' + wrong.length + ' سؤال غلط</div><div style="font-size:12px;margin-bottom:8px">كل سؤال فيه إجابتك، والإجابة الصح، والسبب.</div>'
+    : '<div style="font-weight:700;margin:10px 0 6px">مفيش حاجة تراجعها: كل الأسئلة صح 🎉</div>';
+  const foot = '<div class="qz-foot">' +
+      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again">🔄 أعد الامتحان</button>' +
+    '</div>';
+  return head + sum + title + items + foot;
+}
 function quizScoreState(key){
   const st = window.__quiz && window.__quiz[key];
   if (!st) return { correct: 0, answered: 0, total: 0 };
+  const exam = qzIsExam(key);
   let correct = 0;
   let answered = 0;
   st.qs.forEach(function(q, i){
-    if (st.locked && st.locked[i]) {
+    const has = exam ? (st.ans && st.ans[i] !== undefined) : (st.locked && st.locked[i]);
+    if (has) {
       answered++;
-      if (st.picked[i] === Number(q.answer)) correct++;
+      const pick = exam ? st.ans[i] : st.picked[i];
+      if (Number(pick) === Number(q.answer)) correct++;
     }
   });
   return { correct: correct, answered: answered, total: st.qs.length };
@@ -4185,6 +4265,7 @@ function quizScoreState(key){
 function quizScoreText(key){
   const s = quizScoreState(key);
   if (!s.total) return '';
+  if (qzIsExam(key)) return 'محلول ' + s.answered + ' · فاضي ' + (s.total - s.answered);
   if (!s.answered) return 'جاوبت 0 من ' + s.total;
   return 'نتيجتك: ' + s.correct + ' صح من ' + s.answered + ' (من ' + s.total + ')';
 }
@@ -4213,30 +4294,35 @@ function quizHtml(qs, key){
   const i = Math.min(qzPageOf(key), Math.max(0, total - 1));
   const q = qs[i];
   if (!q) return '<div class="qz-final">مفيش أسئلة.</div>';
-  const answered = !!locked[i];
+  const exam = qzIsExam(key);
+  const examAns = (st.ans || {});
+  const answered = exam ? (examAns[i] !== undefined) : !!locked[i];
   const correct = Number(q.answer);
-  const mine = picked[i];
-  const answeredCount = Object.keys(locked).length;
+  const mine = exam ? examAns[i] : picked[i];
+  const answeredCount = exam ? Object.keys(examAns).length : Object.keys(locked).length;
   const pct = total ? Math.round(answeredCount * 100 / total) : 0;
   const letters = ['A','B','C','D','E','F'];
   const opts = (q.options || []).map(function(o, k){
     let cls = 'qz-opt';
-    if (answered) {
+    if (exam) {
+      if (k === mine) cls = 'qz-opt qz-opt-sel';
+    } else if (answered) {
       if (k === correct) cls = 'qz-opt qz-opt-ok';
       else if (k === mine) cls = 'qz-opt qz-opt-bad';
       else cls = 'qz-opt qz-opt-off';
     }
     return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
-      (answered ? ' disabled' : '') + ' class="' + cls + ' pt">' +
+      ((answered && !exam) ? ' disabled' : '') + ' class="' + cls + ' pt">' +
       '<span class="qz-lt">' + (letters[k] || (k + 1)) + '</span><span class="qz-ot">' + esc(o) + '</span></button>';
   }).join('');
-  const res = answered
+  const res = (answered && !exam)
     ? (mine === correct
         ? '<div class="qz-res qz-res-ok">✓ صح</div>'
         : '<div class="qz-res qz-res-bad">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
     : '';
-  const why = (answered && q.why) ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>' : '';
+  const why = (answered && !exam && q.why) ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>' : '';
   const last = (i === total - 1);
+  const examDoneNow = !!st.examDone;
   return '<div class="qz-head">' +
       '<div class="qz-prog"><i style="width:' + pct + '%"></i></div>' +
       '<div class="qz-meta"><span>سؤال ' + (i + 1) + ' من ' + total + '</span><span id="score-' + key + '" class="qz-score">' + quizScoreText(key) + '</span></div>' +
@@ -4247,10 +4333,11 @@ function quizHtml(qs, key){
     '</div>' +
     '<div class="qz-nav">' +
       '<button class="qz-navbtn qz-prev" onclick="qzPrev(\'' + key + '\')"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
-      '<button class="qz-navbtn qz-next ready" id="next-' + key + '" onclick="' + (last ? "quizGrade('" + key + "')" : "qzNext('" + key + "')") + '">' + (last ? 'النتيجة' : 'التالي') + '</button>' +
+      '<button class="qz-navbtn qz-next ready" id="next-' + key + '" onclick="' + (last ? "quizGrade('" + key + "')" : "qzNext('" + key + "')") + '">' + (last ? (exam ? 'تسليم الامتحان' : 'النتيجة') : 'التالي') + '</button>' +
     '</div>' +
     '<div class="qz-foot">' +
       '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again' + (answeredCount ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
+      (exam && answeredCount && !examDoneNow ? '<button onclick="qzExamFinish(\'' + key + '\')" class="qz-grade">تسليم الامتحان</button>' : '') +
       '<div id="final-' + key + '" class="qz-final"></div>' +
     '</div>';
 }
@@ -4271,6 +4358,7 @@ function renderQuizInto(box, qs, key, prog){
 function quizPick(key, qi, oi){
   const st = window.__quiz && window.__quiz[key];
   if (!st) return;
+  if (qzIsExam(key)) { qzExamPick(key, qi, oi); return; }
   st.locked = st.locked || {};
   st.picked = st.picked || {};
   if (st.locked[qi]) return;
@@ -4328,6 +4416,8 @@ function quizReset(key){
   if (!ok) return;
   st.picked = {};
   st.locked = {};
+  st.ans = {};
+  st.examDone = false;
   const host = (window.__quizHost || {})[key];
   if (host && document.contains(host)) {
     host.innerHTML = quizHtml(st.qs, key);
@@ -4339,6 +4429,7 @@ function quizReset(key){
 function quizGrade(key){
   const st = window.__quiz && window.__quiz[key];
   if (!st) return;
+  if (qzIsExam(key)) { qzExamFinish(key); return; }
   const s = quizScoreState(key);
   const out = document.getElementById('final-' + key);
   if (out) out.innerHTML = 'درجتك النهائية: ' + s.correct + ' من ' + s.total +
