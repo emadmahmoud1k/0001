@@ -3893,7 +3893,7 @@ function shEnsureAllSeeds(){
   var ps = [];
   for (var k in SN_FILES) {
     if (STICKY_SEED[k]) continue;
-    ps.push(shLazyLoad('data/seed/' + SN_FILES[k] + '?v=1').then(function(){}, function(){}));
+    ps.push(shLazyLoad('data/seed/' + SN_FILES[k] + '?v=3').then(function(){}, function(){}));
   }
   return Promise.all(ps);
 }
