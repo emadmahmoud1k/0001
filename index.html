@@ -8055,6 +8055,7 @@ const ERR = {
   'auth/too-many-requests': 'محاولات كتير، استنى شوية وجرّب تاني.',
   'auth/network-request-failed': 'مفيش نت دلوقتي.',
   'app/site-closed': 'الموقع مقفول مؤقتًا للصيانة. مش بنقبل حسابات جديدة دلوقتي، جرّب تاني بعد شوية.',
+  'app/site-full': 'التسجيل مقفول — العدد اكتمل. لو عندك حساب، دوس دخول عادي.',
   'auth/operation-not-allowed': 'الدخول بالإيميل مش مفعّل في Firebase (Authentication ← Sign-in method ← Email/Password).',
   'permission-denied': 'القواعد في Firestore مش مظبوطة. الصق ملف القواعد وانشره.',
   'unavailable': 'مفيش اتصال بالسيرفر دلوقتي، البيانات محفوظة على الجهاز وهتتزامن لما النت يرجع.'
@@ -8111,7 +8112,11 @@ window.__auth = {
   signIn: (email, pass, remember) => persistFor(remember).then(() => signInWithEmailAndPassword(auth, email, pass)).catch(e => st(errText(e), 'err')),
   // دخول بالاسم المستعار بس: حساب مجهول (anonymous) + الاسم بيتسجل كـdisplayName
   signInNick: (nick, remember) => persistFor(remember)
-    .then(function(){ if (siteClosed) throw siteClosedErr(); return signInAnonymously(auth); })
+    .then(function(){ if (siteClosed) throw siteClosedErr(); return signInAnonymously(auth).catch(function(e){
+      const c = (e && e.code) || '';
+      if (c === 'permission-denied' || c === 'auth/quota-exceeded') { const f = new Error('site-full'); f.code = 'app/site-full'; throw f; }
+      throw e;
+    }); })
     .then(function(cred){
       const name = String(nick || '').trim().slice(0, 40);
       if (!name || !cred || !cred.user) return cred;
@@ -8132,6 +8137,12 @@ window.__auth = {
           const wrong = new Error('wrong-password');
           wrong.code = 'auth/wrong-password';
           throw wrong;
+        }
+        // وصلنا للحد الأقصى للحسابات: رسالة واضحة بدل خطأ مبهم
+        if (c2 === 'permission-denied' || c2 === 'auth/quota-exceeded' || c2 === 'app/site-full') {
+          const full = new Error('site-full');
+          full.code = 'app/site-full';
+          throw full;
         }
         throw e2;
       });
