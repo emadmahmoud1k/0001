@@ -1111,6 +1111,28 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 @media (prefers-reduced-motion: reduce){#stickyWin.sn-special .sn-note{animation:none}}
 .sn-banner{margin:0 0 18px}
 </style>
+<style id="qzflow">
+/* ===== شاشة الكويز: سؤال واحد في الشاشة ===== */
+.qz-head{padding:2px 2px 8px}
+.qz-prog{height:6px;border-radius:99px;background:rgba(24,20,16,.14);overflow:hidden}
+.qz-prog > i{display:block;height:100%;background:#8A6B12;border-radius:99px;transition:width .25s ease}
+.qz-meta{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:11.5px;color:#6B6355}
+#lectureQuizWin .qz-meta{color:#6B6355}
+.qz-lt{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+  background:rgba(24,20,16,.08);border:1px solid rgba(24,20,16,.14);font-size:12px;font-weight:800;flex:0 0 auto;color:#3B352B}
+.qz-opt{display:flex!important;align-items:center;gap:10px;text-align:start}
+.qz-ot{flex:1 1 auto;min-width:0}
+.qz-opt-ok .qz-lt{background:#15803D;border-color:#15803D;color:#fff}
+.qz-opt-bad .qz-lt{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.qz-nav{display:flex;gap:10px;margin-top:14px;padding-bottom:6px}
+.qz-navbtn{flex:1;border-radius:14px;padding:13px 12px;font-size:14px;font-weight:800;border:1px solid rgba(24,20,16,.16);background:#FBF8F1;color:#3B352B;cursor:pointer}
+.qz-navbtn.qz-next{flex:1.6;background:#181410;color:#F7F3E8;border-color:#181410}
+.qz-navbtn:disabled{opacity:.45}
+.qz-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (max-width:480px){
+  .qz-nav{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,242,232,0),#F6F2E8 30%);padding-top:8px}
+}
+</style>
 </head>
 <body class="bg-orbs">
 
@@ -4137,44 +4159,71 @@ function quizScoreText(key){
   if (!s.answered) return 'جاوبت 0 من ' + s.total;
   return 'نتيجتك: ' + s.correct + ' صح من ' + s.answered + ' (من ' + s.total + ')';
 }
+function qzPageOf(key){ return (window.__quizPage || {})[key] || 0; }
+function qzGoTo(key, i){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st) return;
+  const n = (st.qs || []).length;
+  i = Math.max(0, Math.min(n - 1, i));
+  window.__quizPage = window.__quizPage || {};
+  window.__quizPage[key] = i;
+  const host = (window.__quizHost || {})[key];
+  if (host && document.contains(host)) {
+    host.innerHTML = quizHtml(st.qs, key);
+    const card = document.getElementById('q-' + key + '-' + i);
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+  }
+}
+function qzNext(key){ qzGoTo(key, qzPageOf(key) + 1); }
+function qzPrev(key){ qzGoTo(key, qzPageOf(key) - 1); }
 function quizHtml(qs, key){
   const st = (window.__quiz && window.__quiz[key]) || { picked: {}, locked: {} };
   const locked = st.locked || {};
   const picked = st.picked || {};
-  const _s0 = quizScoreState(key);
-  return '<div class="qz-top">' +
-      '<div id="score-' + key + '" class="qz-score">' + quizScoreText(key) + '</div>' +
-      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again' + (_s0.answered ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
+  const total = (qs || []).length;
+  const i = Math.min(qzPageOf(key), Math.max(0, total - 1));
+  const q = qs[i];
+  if (!q) return '<div class="qz-final">مفيش أسئلة.</div>';
+  const answered = !!locked[i];
+  const correct = Number(q.answer);
+  const mine = picked[i];
+  const answeredCount = Object.keys(locked).length;
+  const pct = total ? Math.round(answeredCount * 100 / total) : 0;
+  const letters = ['A','B','C','D','E','F'];
+  const opts = (q.options || []).map(function(o, k){
+    let cls = 'qz-opt';
+    if (answered) {
+      if (k === correct) cls = 'qz-opt qz-opt-ok';
+      else if (k === mine) cls = 'qz-opt qz-opt-bad';
+      else cls = 'qz-opt qz-opt-off';
+    }
+    return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
+      (answered ? ' disabled' : '') + ' class="' + cls + ' pt">' +
+      '<span class="qz-lt">' + (letters[k] || (k + 1)) + '</span><span class="qz-ot">' + esc(o) + '</span></button>';
+  }).join('');
+  const res = answered
+    ? (mine === correct
+        ? '<div class="qz-res qz-res-ok">✓ صح</div>'
+        : '<div class="qz-res qz-res-bad">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
+    : '';
+  const why = (answered && q.why) ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>' : '';
+  const last = (i === total - 1);
+  return '<div class="qz-head">' +
+      '<div class="qz-prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="qz-meta"><span>سؤال ' + (i + 1) + ' من ' + total + '</span><span id="score-' + key + '" class="qz-score">' + quizScoreText(key) + '</span></div>' +
     '</div>' +
-    qs.map(function(q, i){
-      const answered = !!locked[i];
-      const correct = Number(q.answer);
-      const mine = picked[i];
-      const opts = (q.options || []).map(function(o, k){
-        let cls = 'qz-opt';
-        if (answered) {
-          if (k === correct) cls = 'qz-opt qz-opt-ok';
-          else if (k === mine) cls = 'qz-opt qz-opt-bad';
-          else cls = 'qz-opt qz-opt-off';
-        }
-        return '<button id="o-' + key + '-' + i + '-' + k + '" onclick="quizPick(\'' + key + '\',' + i + ',' + k + ')"' +
-          (answered ? ' disabled' : '') +
-          ' class="' + cls + ' pt">' + esc(o) + '</button>';
-      }).join('');
-      const res = answered
-        ? (mine === correct
-            ? '<div class="qz-res qz-res-ok">✓ صح</div>'
-            : '<div class="qz-res qz-res-bad">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
-        : '';
-      const why = (answered && q.why)
-        ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>'
-        : '';
-      return '<div class="qz-card qz-c' + (i % 5) + '" id="q-' + key + '-' + i + '">' +
-        '<div class="qz-q pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
-        opts + res + why + '</div>';
-    }).join('') +
-    '<button onclick="quizGrade(\'' + key + '\')" class="qz-grade">النتيجة النهائية</button>' +
-    '<div id="final-' + key + '" class="qz-final"></div>';
+    '<div class="qz-card qz-c' + (i % 5) + '" id="q-' + key + '-' + i + '">' +
+      '<div class="qz-q pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
+      opts + res + why +
+    '</div>' +
+    '<div class="qz-nav">' +
+      '<button class="qz-navbtn qz-prev" onclick="qzPrev(\'' + key + '\')"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
+      '<button class="qz-navbtn qz-next' + (answered ? ' ready' : '') + '" id="next-' + key + '" onclick="' + (last ? "quizGrade('" + key + "')" : "qzNext('" + key + "')") + '"' + (answered ? '' : ' disabled') + '>' + (last ? 'النتيجة' : 'التالي') + '</button>' +
+    '</div>' +
+    '<div class="qz-foot">' +
+      '<button id="rz-' + key + '" onclick="quizReset(\'' + key + '\')" class="qz-again' + (answeredCount ? '' : ' hidden') + '">🔄 أعد الحل</button>' +
+      '<div id="final-' + key + '" class="qz-final"></div>' +
+    '</div>';
 }
 function renderQuizInto(box, qs, key, prog){
   if (!box) return;
@@ -4234,6 +4283,11 @@ function quizPick(key, qi, oi){
   if (out) out.textContent = quizScoreText(key);
   const rz = document.getElementById('rz-' + key);
   if (rz) rz.classList.remove('hidden');
+  const nb = document.getElementById('next-' + key);
+  if (nb) { nb.disabled = false; nb.classList.add('ready'); }
+  const pr = document.querySelector('#lectureQuizWin .qz-prog > i, #quizWin .qz-prog > i');
+  const stt = window.__quiz && window.__quiz[key];
+  if (pr && stt && stt.qs && stt.qs.length) pr.style.width = Math.round(Object.keys(stt.locked || {}).length * 100 / stt.qs.length) + '%';
 }
 // إعادة الكويز: بتمسح إجاباتك ودرجتك وترجّعه من الأول، بعد تأكيد
 function quizReset(key){
