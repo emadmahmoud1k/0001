@@ -343,6 +343,11 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qz-res{font-size:12px;margin-top:4px}
 .qz-res-ok{color:#6ee7b7}
 .qz-res-bad{color:#fca5a5}
+/* ===== حماية الكويزات ===== */
+#lectureQuizWin,#lectureQuizWin *{-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+#lectureQuizWin img{-webkit-user-drag:none!important;pointer-events:none!important}
+#lectureQuizWin .qz-wm{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.10;background-repeat:repeat}
+@media print{#lectureQuizWin{display:none!important}}
 .qz-why{font-size:12px;margin-top:4px;color:rgba(255,255,255,.6)}
 .qz-grade{width:100%;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,.25);color:#d1fae5;font-weight:700;font-size:14px;margin-top:8px;border:0}
 .qz-final{margin-top:8px;font-weight:700}
@@ -4920,11 +4925,12 @@ function quizQuestions(q){
   return [];
 }
 function packQuiz(q){
+  if (q && q.protected) return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: Number(q.n) || 0, protected: true };
   const qs = quizQuestions(q);
   return { id: q.id, lectureId: q.lectureId || '', groupId: q.groupId || '', title: q.title || '', n: qs.length, a: qs.map(function(x){ return [x.q, x.options || [], Number(x.answer), x.why || '']; }) };
 }
 function quizReady(qid){
-  return !!(getData().quizzes || []).find(function(q){ return q.id === qid && quizQuestions(q).length; });
+  return !!(getData().quizzes || []).find(function(q){ return q.id === qid && (q.protected || quizQuestions(q).length); });
 }
 // ===== نافذة كويز المحاضرة: بتفتح لوحدها على الشاشة زي نافذة المساعد =====
 function lectureQuizEl(){ return document.getElementById('lectureQuizWin'); }
@@ -5057,16 +5063,67 @@ function orderQuizQs(qid, qs){
   for (let i = 0; i < ord.length; i++) { const q = qs[ord[i]]; if (q) out.push(q); }
   return out.length === qs.length ? out : qs;
 }
+// ===== كويزات محمية: الأسئلة مش في الصفحة، بتتجاب وقت الفتح بس =====
+function qzWho(){
+  var who = '';
+  try { var me = pfMe(); who = (me && (me.name || me.email)) || ''; } catch (e) {}
+  if (!who) { try { who = (auth && auth.currentUser) ? (auth.currentUser.displayName || auth.currentUser.email || '') : ''; } catch (e) {} }
+  if (!who) { try { who = getData().profile && getData().profile.name || ''; } catch (e) {} }
+  return who || 'زائر';
+}
+function qzWatermark(){
+  var w = document.getElementById('lectureQuizWin'); if (!w) return;
+  var old = w.querySelector('.qz-wm'); if (old) old.parentNode.removeChild(old);
+  var who = qzWho().replace(/[<>&"']/g, '');
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170"><text x="8" y="90" font-family="Arial,Helvetica,sans-serif" font-size="13" fill="#000000" transform="rotate(-22 60 60)">' + who + '</text></svg>';
+  var d = document.createElement('div');
+  d.className = 'qz-wm';
+  d.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  w.appendChild(d);
+}
+function qzGuard(){
+  var w = document.getElementById('lectureQuizWin'); if (!w || w.__guarded) return; w.__guarded = 1;
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    w.addEventListener(ev, function(e){ e.preventDefault(); }, true);
+  });
+  w.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x' || k === 'a' || k === 's' || k === 'p')) e.preventDefault();
+  }, true);
+}
+function qzFetchProtected(qid){
+  var url = 'https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/qsec';
+  return fetch(url, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(o){
+    var raw = o && o.fields && o.fields.data && o.fields.data.stringValue;
+    if (!raw) return null;
+    var obj = JSON.parse(raw);
+    var d = getData();
+    Object.keys(obj.quizzes || {}).forEach(function(k){
+      var quiz = obj.quizzes[k]; if (!quiz) return;
+      var i = -1; (d.quizzes || []).forEach(function(x, ix){ if (x.id === k) i = ix; });
+      if (i >= 0) d.quizzes[i] = quiz; else d.quizzes.push(quiz);
+    });
+    return obj.quizzes ? obj.quizzes[qid] : null;
+  });
+}
 function openStoredQuiz(qid){
   const d = getData();
   const q = (d.quizzes || []).find(function(x){ return x.id === qid; });
   if (!q) { showToast('الكويز ده مش موجود.'); return; }
   const lec = (d.lectures || []).find(function(x){ return x.id === q.lectureId; });
+  if (q.protected && !quizQuestions(q).length) {
+    const wb = document.getElementById('lectureQuizBody');
+    lectureQuizHead(lec ? lec.title : 'كويز', 'بحمّل الكويز…');
+    if (wb) wb.innerHTML = '<p style="padding:24px;text-align:center;color:#6B6355">بحمّل الأسئلة…</p>';
+    lectureQuizShow(); qzWatermark(); qzGuard();
+    qzFetchProtected(qid).then(function(){ openStoredQuiz(qid); }).catch(function(){ showToast('مش قادر أحمّل الكويز، جرب تاني.'); });
+    return;
+  }
   const qs = orderQuizQs(qid, quizQuestions(q));
   const winBody = document.getElementById('lectureQuizBody');
   lectureQuizHead(lec ? lec.title : 'كويز', 'كويز الموقع — ' + qs.length + ' سؤال');
   if (winBody) renderQuizInto(winBody, qs, 'stored-' + qid, '');
-  lectureQuizShow();
+  lectureQuizShow(); qzWatermark(); qzGuard();
 }
 
 // ===== تبويب الحل: ملفات الحلول فقط =====
