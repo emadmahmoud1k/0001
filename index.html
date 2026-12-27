@@ -3750,7 +3750,7 @@ function renderAdminCompleted(){
 }
 
 // ============ PUBLIC RENDERS ============
-const ESSAYQ=[];
+const ESSAYQ=[{"subject": "Communication", "lecture": "Communication — essay questions", "items": [{"q": "The aim of helping relationship", "a": "1. Help & support\n2. Explore problem & cause\n3. Cope with crisis\n4. Discover resources\n5. Solve problem & grow"}, {"q": "Characteristics of an effective helper", "a": "1. Warmth\n2. Genuineness\n3. Empathy\n4. Patience\n5. Unconditional positive regard\n6. Self-awareness"}, {"q": "Reasons (elements) of communication process", "a": "1. Sender\n2. Message\n3. Channel\n4. Receiver\n5. Feedback\n6. Environment"}, {"q": "How can we improve our (oral) communication?", "a": "1. Speed\n2. Clarity\n3. Pronunciation\n4. Fluency\n5. Pauses\n6. Expression"}, {"q": "Benefits of effective communication", "a": "1. Right information shared\n2. Fewer conflicts\n3. Saves time & money\n4. Builds rapport\n5. Results achieved\n6. Harmonious relations"}, {"q": "Block of communication", "a": "1. Changing subject\n2. Personal opinions\n3. False reassurance\n4. Jumping to conclusions\n5. Offering solutions\n6. Too many questions"}, {"q": "Elements of communication process", "a": "1. Sender\n2. Message\n3. Channel\n4. Receiver\n5. Feedback\n6. Environment"}, {"q": "Purposes of group dynamics", "a": "1. Learn & grow via feedback\n2. Know strengths & weaknesses\n3. Handle fears & anger\n4. Social skills\n5. Express feelings\n6. Better communication"}, {"q": "The specific tasks of working phase of helping relationship include", "a": "1. Maintain relationship\n2. Gather data\n3. Positive self-concept\n4. Verbalize feelings\n5. Behaviour change\n6. Independence"}, {"q": "Factors affecting self-concept", "a": "1. Health status\n2. Experience\n3. Development\n4. Culture\n5. Resources\n6. Success & failure\n7. Stressors"}, {"q": "Characteristics of people with low self-esteem", "a": "1. Self-criticism\n2. Self-diminution\n3. Guilt & worry\n4. Postponing decisions\n5. Denying pleasure\n6. Disturbed relationships"}, {"q": "Characteristics of people with high self-esteem", "a": "1. Accepts mistakes\n2. Confident\n3. Not devastated by criticism\n4. Not defensive\n5. Not defeated by setbacks\n6. Open & assertive"}, {"q": "Characteristics of unplanned change process", "a": "1. Unexpected\n2. Sudden\n3. Emergency-related\n4. Unpredictable\n5. Rapid response"}, {"q": "Characteristics of planned change process", "a": "1. Intentional\n2. Organized\n3. Goal-oriented\n4. Planned\n5. Prepared & evaluated"}, {"q": "Causes of resistance in change process", "a": "1. Poor timing\n2. Fear & anxiety\n3. Status & prestige\n4. Feeling inadequate\n5. Fear of unknown\n6. Lack of trust"}]}];
 function essayTotal(){
   return ESSAYQ.reduce(function(n,g){ return n + (g.items || []).length; }, 0);
 }
@@ -3765,7 +3765,7 @@ function renderEssay(){
         '<div class="text-sm font-bold text-white mb-2 leading-7" dir="ltr" style="text-align:left">' + (i + 1) + '. ' + esc(it.q) + '</div>' +
         '<div class="rounded-xl px-3 py-2" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35)">' +
           '<div class="text-[11px] font-bold text-emerald-200 mb-1">الإجابة</div>' +
-          '<div class="text-sm text-white/85 leading-7" dir="ltr" style="text-align:left">' + esc(it.a) + '</div>' +
+          '<div class="text-sm text-white/85 leading-7" dir="ltr" style="text-align:left;white-space:pre-line">' + esc(it.a) + '</div>' +
         '</div>' +
       '</div>';
     }).join('');
