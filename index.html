@@ -8113,6 +8113,19 @@ async function signupCapReached(){
     return n >= cap;
   } catch (e) { return false; }
 }
+// بيسجّل حساب جديد في signups عشان صاحب الموقع يعرف بكل تسجيل جديد
+async function recordSignup(cred){
+  try {
+    const u = cred && cred.user;
+    if (!u || !u.uid) return;
+    const t = await u.getIdToken();
+    await fetch('https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/signups?documentId=' + encodeURIComponent(u.uid), {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { uid: { stringValue: u.uid }, at: { integerValue: String(Date.now()) }, email: { stringValue: String(u.email || '') } } })
+    });
+  } catch (e) {}
+}
 function siteFullErr(){
   const e = new Error('site-full');
   e.code = 'app/site-full';
@@ -8151,7 +8164,7 @@ window.__auth = {
       if (!noAccount) throw e;
       if (siteClosed) throw siteClosedErr();
       if (await signupCapReached()) throw siteFullErr();
-      return createUserWithEmailAndPassword(auth, email, pass).catch(function(e2){
+      return createUserWithEmailAndPassword(auth, email, pass).then(function(cred){ recordSignup(cred); return cred; }).catch(function(e2){
         const c2 = (e2 && e2.code) || '';
         if (c2 === 'auth/email-already-in-use') {
           const wrong = new Error('wrong-password');
