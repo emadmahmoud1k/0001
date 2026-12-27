@@ -3441,7 +3441,7 @@ function renderAdminLectures(){
             ${l.teacher ? '<span>👨‍🏫 ' + esc(l.teacher) + '</span>' : ''}
             ${l.duration ? '<span>⏱️ ' + esc(l.duration) + ' د</span>' : ''}
             ${l.files.length ? '<span>📎 ' + l.files.length + ' ملف</span>' : ''}
-            ${l.links.length ? '<span>🔗 ' + l.links.length + ' لينك</span>' : ''}
+            ${lecLinksFor(l).length ? '<span>🔗 ' + lecLinksFor(l).length + ' لينك</span>' : ''}
           </div>
         </div>
         <button onclick="deleteLecture('${l.id}')" class="text-red-300 bg-red-500/15 hover:bg-red-500/25 rounded-lg text-sm px-3 py-1.5 shrink-0">🗑️ حذف</button>
@@ -3920,7 +3920,7 @@ function renderLectures(){
           <div class="flex gap-2 flex-wrap mt-2">
             ${l.videoUrl ? '<span class="text-indigo-400">🎥 فيديو</span>' : ''}
             ${l.files.length ? '<span class="text-pink-400">📎 ' + l.files.length + ' ملف</span>' : ''}
-            ${l.links.length ? '<span class="text-emerald-400">🔗 ' + l.links.length + ' لينك</span>' : ''}
+            ${lecLinksFor(l).length ? '<span class="text-emerald-400">🔗 ' + lecLinksFor(l).length + ' لينك</span>' : ''}
             ${recs ? '<span class="text-amber-300">🎙️ ' + recs + '</span>' : ''}
             ${l.done ? '<span class="text-emerald-400">✓ خلصتها</span>' : ''}
           </div>
@@ -6310,17 +6310,21 @@ function openLecture(id){
   var __l = (getData().lectures || []).find(function(x){ return x.id === id; });
   shEnsureSeedFor(__l).then(function(){ openLectureNow(id); });
 }
+function lecLinksFor(l){
+  const data = getData();
+  const own = (l.links || []).slice();
+  const extra = (data.links || []).filter(function(k){
+    return k.lectureId === l.id && !own.some(function(x){ return x.id === k.id || (x.url && x.url === k.url); });
+  });
+  return own.concat(extra).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
+}
 function openLectureNow(id){
   const data = getData();
   const l = data.lectures.find(x => x.id === id);
   if (!l) return;
   const group = data.groups.find(g => g.id === l.groupId);
   const recs = data.records.filter(r => r.lectureId === l.id);
-  const ownLinks = (l.links || []).slice();
-  const extraLinks = (data.links || []).filter(function(k){
-    return k.lectureId === l.id && !ownLinks.some(function(x){ return x.id === k.id || (x.url && x.url === k.url); });
-  });
-  const lecLinks = ownLinks.concat(extraLinks).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
+  const lecLinks = lecLinksFor(l);
   const mainFile = (l.files || []).find(f => (f.type || '').includes('pdf')) || (l.files || [])[0] || null;
   const showOpenBtn = !!mainFile;
   const content = document.getElementById('lectureModalContent');
