@@ -1111,6 +1111,53 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 @media (prefers-reduced-motion: reduce){#stickyWin.sn-special .sn-note{animation:none}}
 .sn-banner{margin:0 0 18px}
 </style>
+
+<style id="inkpaper">
+/* ===== «حبر وورق» — إطار غامق، محتوى على ورق ===== */
+:root{
+  --paper:#F6F2E8; --paper-2:#FBF8F1; --paper-line:#E3DACA;
+  --paper-ink:#181410; --paper-ink-2:#4A443A; --paper-mute:#6B6355;
+  --paper-accent:#8A6B12; --paper-ok:#15803D; --paper-bad:#B91C1C;
+}
+body{ padding-bottom: calc(64px + env(safe-area-inset-bottom,0px)); }
+@media (min-width:768px){ body{ padding-bottom:0 } }
+.today-wrap{margin:0 0 22px}
+.today-hi{font-size:22px;font-weight:800;color:var(--ink);line-height:1.4}
+.today-date{font-size:12px;color:var(--muted);margin-top:2px}
+.paper-card{
+  background:var(--paper); color:var(--paper-ink); border:1px solid var(--paper-line);
+  border-radius:18px; padding:14px 15px; box-shadow:0 8px 22px rgba(0,0,0,.28);
+}
+.paper-card + .paper-card{margin-top:12px}
+.paper-k{font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--paper-accent);margin-bottom:6px}
+.paper-t{font-size:15px;font-weight:800;line-height:1.5;color:var(--paper-ink)}
+.paper-s{font-size:12px;color:var(--paper-mute);margin-top:3px;line-height:1.7}
+.paper-btn{
+  display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  background:var(--paper-ink);color:#F7F3E8;border:0;border-radius:12px;
+  padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer
+}
+.paper-bar{height:7px;border-radius:99px;background:#E7DFCF;overflow:hidden;margin-top:8px}
+.paper-bar > i{display:block;height:100%;background:var(--paper-accent);border-radius:99px}
+.paper-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--paper-ink-2);margin-top:9px}
+.today-two{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media (min-width:768px){ .today-two{grid-template-columns:1fr 1fr} }
+/* شريط التابات السفلي */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;
+  background:rgba(12,12,16,.96);border-top:1px solid rgba(255,255,255,.10);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)
+}
+@media (min-width:768px){ .tabbar{display:none} }
+.tabbar button{
+  flex:1;background:none;border:0;color:rgba(255,255,255,.55);
+  font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 2px;border-radius:12px
+}
+.tabbar button.on{color:#E8C257}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
 </head>
 <body class="bg-orbs">
 
@@ -1201,19 +1248,20 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 
     <div class="home-grid">
     <div class="home-main">
-    <div class="text-center mb-12">
-      <div class="inline-block mb-6"><img src="logo-282.png" width="141" height="96" alt="Study Hub" decoding="async" style="display:inline-block"></div>
-      <h1 class="text-4xl md:text-6xl font-bold mb-4">
-        <span class="gradient-text">ابدأ مذاكرتك</span>
-        <br>
-        <span class="text-white">بأسلوب احترافي</span>
-      </h1>
-      <p class="text-white/60 text-lg max-w-2xl mx-auto">
-        كل اللي محتاجه في مكان واحد - محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك
-      </p>
-      <div class="text-xs text-white/45 mt-3 leading-relaxed">
-        <p>مالك ومؤسس الموقع: <span class="font-bold text-[#E8C257]">Emad Mahmoud</span></p>
-        <p>مشرفين الموقع: <span class="font-bold text-[#E8C257]">Abdelrahman Elfergany</span> · <span class="font-bold text-[#E8C257]">Ibrahim Mansour</span></p>
+    <div class="today-wrap">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <div class="today-hi">أهلاً <span id="todayName">بيك</span></div>
+          <div class="today-date" id="todayDate"></div>
+        </div>
+        <button onclick="showSection('plan')" class="text-xs font-bold" style="color:#E8C257;background:none;border:0">خطة النهاردة ←</button>
+      </div>
+
+      <div class="paper-card" id="todayContinue" style="margin-top:12px"></div>
+
+      <div class="today-two">
+        <div class="paper-card" id="todayPlan"></div>
+        <div class="paper-card" id="todayProgress"></div>
       </div>
     </div>
 
@@ -6370,6 +6418,7 @@ function renderStickyNow(){
 }
 
 function openLecture(id){
+  try { localStorage.setItem('studyHubLastLec:' + ((window.auth && auth.currentUser) ? auth.currentUser.uid : 'guest'), id); } catch(e) {}
   var __l = (getData().lectures || []).find(function(x){ return x.id === id; });
   shEnsureSeedFor(__l).then(function(){ openLectureNow(id); });
 }
@@ -6966,6 +7015,78 @@ function renderHomeRail(){
     }
   }catch(e){}
 }
+
+function renderToday(){
+  var d = getData();
+  var nm = document.getElementById('todayName');
+  if (nm) {
+    var who = '';
+    try { var me = pfMe(); who = (me && (me.name || me.email)) || ''; } catch(e){}
+    nm.textContent = who ? who.split(' ')[0] : 'بيك';
+  }
+  var dt = document.getElementById('todayDate');
+  if (dt) {
+    try { dt.textContent = new Date().toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'}); } catch(e){}
+  }
+  // كمّل من حيث ما وقفت
+  var box = document.getElementById('todayContinue');
+  if (box) {
+    var lecs = (d.lectures || []).slice();
+    var last = null;
+    try { var k = localStorage.getItem('studyHubLastLec:' + ((window.auth && auth.currentUser) ? auth.currentUser.uid : 'guest')); if (k) last = lecs.find(function(x){ return x.id === k; }) || null; } catch(e){}
+    if (!last) last = lecs.filter(function(l){ return !l.done; })[0] || lecs[0] || null;
+    if (!last) {
+      box.innerHTML = '<div class="paper-k">دلوقتي</div><div class="paper-t">مفيش محاضرات لسه</div><div class="paper-s">أول ما المحاضرات تنزل هتلاقيها هنا.</div>';
+    } else {
+      var grp = (d.groups || []).find(function(g){ return g.id === last.groupId; });
+      var total = lecs.filter(function(l){ return l.groupId === last.groupId; }).length;
+      var done = lecs.filter(function(l){ return l.groupId === last.groupId && l.done; }).length;
+      var pct = total ? Math.round(done * 100 / total) : 0;
+      box.innerHTML = '<div class="paper-k">كمّل من حيث ما وقفت</div>' +
+        '<div class="paper-t">' + esc(last.title || '') + '</div>' +
+        '<div class="paper-s">' + esc(grp ? grp.name : '') + ' · ' + done + ' من ' + total + ' محاضرة (' + pct + '%)</div>' +
+        '<div class="paper-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<button class="paper-btn" onclick="openLecture(\'' + last.id + '\')">افتح المحاضرة</button>';
+    }
+  }
+  // خطة النهاردة
+  var plan = document.getElementById('todayPlan');
+  if (plan) {
+    var sched = d.schedule || [];
+    var days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    var todayName2 = days[new Date().getDay()];
+    var items = sched.filter(function(x){ return !x.day || x.day === todayName2 || x.day === String(new Date().getDay()); });
+    var html = '<div class="paper-k">خطة النهاردة</div>';
+    if (!items.length) {
+      html += '<div class="paper-t">مفيش حاجة مخططة</div><div class="paper-s">اعمل خطة أسبوعك من تبويب الخطة.</div>';
+    } else {
+      html += items.slice(0,4).map(function(x){
+        return '<div class="paper-row"><span>' + esc(x.title || x.text || x.name || '') + '</span><span style="color:var(--paper-mute)">' + esc(x.time || '') + '</span></div>';
+      }).join('');
+    }
+    plan.innerHTML = html;
+  }
+  // تقدم المواد
+  var pr = document.getElementById('todayProgress');
+  if (pr) {
+    var gs = (d.groups || []).map(function(g){
+      var all = (d.lectures || []).filter(function(l){ return l.groupId === g.id; });
+      var dn = all.filter(function(l){ return l.done; }).length;
+      return { name: g.name, color: g.color, total: all.length, done: dn, pct: all.length ? Math.round(dn*100/all.length) : 0 };
+    }).filter(function(g){ return g.total; }).sort(function(a,b){ return b.done - a.done; }).slice(0,4);
+    pr.innerHTML = '<div class="paper-k">تقدمك</div>' + (gs.length ? gs.map(function(g){
+      return '<div style="margin-top:9px"><div class="paper-row" style="margin-top:0"><span>' + esc(g.name) + '</span><span style="color:var(--paper-mute)">' + g.done + '/' + g.total + '</span></div><div class="paper-bar"><i style="width:' + g.pct + '%;background:' + (g.color || 'var(--paper-accent)') + '"></i></div></div>';
+    }).join('') : '<div class="paper-s">لسه مفيش بيانات.</div>');
+  }
+  // حالة التاب النشط
+  try {
+    var active = document.querySelector('main > section:not(.hidden)');
+    var id = active ? active.id.replace('section-','') : 'home';
+    document.querySelectorAll('#tabbar button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-tab') === id);
+    });
+  } catch(e){}
+}
 function updateStats(){
   const data = getData();
   const doneLectures = data.lectures.filter(l => l.done).length;
@@ -6979,6 +7100,7 @@ function updateStats(){
   document.getElementById('stat-completed').textContent = doneLectures + doneCustom;
   document.getElementById('stat-links').textContent = data.links.length;
   renderHomeRail();
+  try { renderToday(); } catch(e) {}
 }
 
 // ============ EXAM COUNTDOWN ============
@@ -9273,6 +9395,25 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
 })();
 </script>
 
+
+<nav id="tabbar" class="tabbar" role="navigation" aria-label="التنقل الرئيسي">
+  <button data-tab="home" onclick="showSection('home')" class="on">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    <span>الرئيسية</span>
+  </button>
+  <button data-tab="lectures" onclick="showSection('lectures')">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/></svg>
+    <span>المحاضرات</span>
+  </button>
+  <button data-tab="plan" onclick="showSection('plan')">
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+    <span>الخطة</span>
+  </button>
+  <button data-tab="assistant" onclick="showSection('assistant')">
+    <svg viewBox="0 0 24 24"><path d="M12 3.5a6.5 6.5 0 0 1 6.5 6.5v3A6.5 6.5 0 0 1 12 19.5a6.5 6.5 0 0 1-6.5-6.5v-3A6.5 6.5 0 0 1 12 3.5Z"/><path d="M9.5 10.5h.01M14.5 10.5h.01M9.5 14h5"/></svg>
+    <span>المساعد</span>
+  </button>
+</nav>
 </body>
 </html>
 
