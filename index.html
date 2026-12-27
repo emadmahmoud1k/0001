@@ -387,6 +387,14 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 #lectureQuizWin.qz-light .qz-grade{background:#D4A72C;color:#17140F;padding:11px 12px}
 #lectureQuizWin.qz-light .qz-grade:active{background:#C0952A}
 #lectureQuizWin.qz-light .qz-final{color:#7A5B12}
+/* ===== تايمر الامتحان الشامل (100 دقيقة) ===== */
+#qzTimer{display:none;align-items:center;gap:7px;margin-top:9px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#E8EAF2;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;width:max-content;max-width:100%;line-height:1}
+#qzTimer.on{display:inline-flex}
+#qzTimer.warn{background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#FCA5A5}
+#lectureQuizWin.qz-light #qzTimer{background:#FFFFFF;border:1px solid var(--qz-line);color:#5B5344}
+#lectureQuizWin.qz-light #qzTimer.warn{background:#FDECEC;border-color:#E7B4B4;color:#B91C1C}
+html[data-theme="dark"] #lectureQuizWin #qzTimer{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.18)!important;color:#E8EAF2!important}
+html[data-theme="dark"] #lectureQuizWin #qzTimer.warn{background:rgba(239,68,68,.20)!important;border-color:rgba(248,113,113,.55)!important;color:#FCA5A5!important}
 /* ===== الوضع الغامق: نافذة الكويز لازم تبقى غامقة بالكامل ومقروءة ===== */
 html[data-theme="dark"] #lectureQuizWin .qw-panel{background:#111528!important}
 html[data-theme="dark"] #lectureQuizWin .qw-head{background:#141a30!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
@@ -2347,6 +2355,7 @@ html[data-theme="dark"] .pf-act .tag{color:#F0D383}
         </div>
         <button type="button" class="qw-close" onclick="lectureQuizClose()" aria-label="اقفل">✕</button>
       </div>
+      <div id="qzTimer" dir="ltr" aria-live="off"><span aria-hidden="true">⏱</span><span id="qzTimerTxt">100:00</span></div>
     </div>
     <div id="lectureQuizBody" class="qw-body text-sm"></div>
   </div>
@@ -4229,6 +4238,44 @@ function qzExamPick(key, qi, oi){
   const host = (window.__quizHost || {})[key];
   if (host && document.contains(host)) host.innerHTML = quizHtml(st.qs, key);
 }
+// ===== تايمر الامتحانات الشاملة: 100 دقيقة من لحظة فتح الامتحان =====
+const QZ_EXAM_MINUTES = 100;
+const QZ_TIMED_IDS = ['qcmp-comm-1-4', 'qcmp-comm-5-7', 'qcmp-comm-8-11', 'qcmp-comm-all'];
+function qzTimedKey(key){
+  const k = String(key || '');
+  if (k.indexOf('stored-') !== 0) return false;
+  return QZ_TIMED_IDS.indexOf(k.slice(7)) >= 0;
+}
+function qzTimerPaint(ms){
+  const el = document.getElementById('qzTimer');
+  const tx = document.getElementById('qzTimerTxt');
+  if (!el || !tx) return;
+  const left = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(left / 60), sec = left % 60;
+  tx.textContent = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  el.classList.toggle('warn', left <= 300);
+}
+function qzTimerStop(){
+  if (window.__qzTimer && window.__qzTimer.iv) clearInterval(window.__qzTimer.iv);
+  window.__qzTimer = null;
+  const el = document.getElementById('qzTimer');
+  if (el) { el.classList.remove('on'); el.classList.remove('warn'); }
+}
+function qzTimerStart(key){
+  qzTimerStop();
+  if (!qzTimedKey(key)) return;
+  const el = document.getElementById('qzTimer');
+  if (el) el.classList.add('on');
+  qzTimerPaint(QZ_EXAM_MINUTES * 60000);
+  window.__qzTimer = { key: key, end: Date.now() + QZ_EXAM_MINUTES * 60000, iv: 0 };
+  window.__qzTimer.iv = setInterval(function(){
+    const t = window.__qzTimer;
+    if (!t) return;
+    const left = t.end - Date.now();
+    qzTimerPaint(left);
+    if (left <= 0) { qzTimerStop(); qzExamFinishNow(t.key, true); }
+  }, 1000);
+}
 function qzExamFinish(key){
   const st = window.__quiz && window.__quiz[key];
   if (!st || st.examDone) return;
@@ -4238,7 +4285,15 @@ function qzExamFinish(key){
     ? 'لسه فيه ' + blank + ' سؤال من غير إجابة، وهيتحسبوا غلط. تسلّم الامتحان؟'
     : 'تسلّم الامتحان وتشوف النتيجة؟';
   if (!confirm(msg)) return;
+  qzExamFinishNow(key, false);
+}
+// إنهاء الامتحان فعليًا: بيتنادى من زرار التسليم أو من التايمر لما الوقت يخلص
+function qzExamFinishNow(key, timeUp){
+  const st = window.__quiz && window.__quiz[key];
+  if (!st || st.examDone) return;
   st.examDone = true;
+  st.examTimeUp = !!timeUp;
+  qzTimerStop();
   const qid = String(key).indexOf('stored-') === 0 ? String(key).slice(7) : '';
   const qz = qid ? (getData().quizzes || []).find(function(x){ return x.id === qid; }) : null;
   st.qs.forEach(function(q, i){
@@ -4268,6 +4323,7 @@ function qzExamResultsHtml(key){
     '</div>';
   const sum = '<div class="qz-card qz-c0 qz-exam-sum">' +
       '<div class="qz-q">درجتك: ' + s.correct + ' / ' + s.total + ' · ' + pct + '%</div>' +
+      (st.examTimeUp ? '<div class="qz-exam-lbl" style="margin-top:6px">الوقت خلص — الامتحان اتسلّم لوحده</div>' : '') +
       '<div style="font-size:13px;margin-top:6px">' + msg + '</div>' +
       '<div style="font-size:13px;margin-top:6px">صح: ' + s.correct + ' · غلط: ' + (s.answered - s.correct) + ' · من غير إجابة: ' + (s.total - s.answered) + '</div>' +
     '</div>';
@@ -4396,6 +4452,8 @@ function renderQuizInto(box, qs, key, prog){
   window.__quizHost = window.__quizHost || {};
   window.__quizHost[key] = box;
   box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
+  if (qzTimedKey(key)) { if (!window.__qzTimer || window.__qzTimer.key !== key) qzTimerStart(key); }
+  else qzTimerStop();
 }
 // تصحيح فوري: أول ما يختار، السؤال يتقفل ويبان الصح والغلط
 function quizPick(key, qi, oi){
@@ -4461,6 +4519,8 @@ function quizReset(key){
   st.locked = {};
   st.ans = {};
   st.examDone = false;
+  st.examTimeUp = false;
+  if (qzTimedKey(key)) qzTimerStart(key);
   const host = (window.__quizHost || {})[key];
   if (host && document.contains(host)) {
     host.innerHTML = quizHtml(st.qs, key);
@@ -5175,6 +5235,7 @@ function lectureQuizClose(){
   const w = lectureQuizEl();
   if (!w) return;
   w.classList.remove('open');
+  qzTimerStop();
   if (window.__lecQuizLocked) {
     document.body.style.overflow = window.__lecQuizPrevOverflow || '';
     window.__lecQuizLocked = 0;
