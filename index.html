@@ -8100,7 +8100,26 @@ function persistFor(remember){
   const p = (remember === false) ? browserSessionPersistence : browserLocalPersistence;
   return setPersistence(auth, p).catch(function(){});
 }
-// ===== التسجيل مفتوح للكل =====
+// ===== حد الحسابات =====
+// العدد الحقيقي = حسابات كانت موجودة قبل مجموعة signups (BASELINE) + مستندات signups
+const SIGNUP_BASELINE = 73;
+async function signupCapReached(){
+  try {
+    const lim = await fetch('https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/catalog/limit', { cache: 'no-store' }).then(function(r){ return r.json(); });
+    const cap = lim && lim.fields && lim.fields.cap ? Number(lim.fields.cap.integerValue) : 0;
+    if (!cap) return false;
+    const sg = await fetch('https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/signups?pageSize=300&mask.fieldPaths=uid', { cache: 'no-store' }).then(function(r){ return r.json(); });
+    const n = SIGNUP_BASELINE + ((sg && sg.documents) ? sg.documents.length : 0);
+    return n >= cap;
+  } catch (e) { return false; }
+}
+function siteFullErr(){
+  const e = new Error('site-full');
+  e.code = 'app/site-full';
+  e.userMsg = 'التسجيل مقفول — العدد اكتمل. لو عندك حساب، دوس دخول عادي.';
+  return e;
+}
+// ===== التسجيل مفتوح للكل =====��
 // مفيش حد أقصى للحسابات: أي حد يقدر يعمل حساب. (الليمت القديم 80 حساب اتشال.)
 function siteClosedErr(){
   const e = new Error('site-closed');
@@ -8126,11 +8145,12 @@ window.__auth = {
   // A wrong password on an existing account never creates or overwrites anything.
   signInOrCreate: (email, pass, remember) => persistFor(remember)
     .then(() => signInWithEmailAndPassword(auth, email, pass))
-    .catch(function(e){
+    .catch(async function(e){
       const c = (e && e.code) || '';
       const noAccount = (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials');
       if (!noAccount) throw e;
       if (siteClosed) throw siteClosedErr();
+      if (await signupCapReached()) throw siteFullErr();
       return createUserWithEmailAndPassword(auth, email, pass).catch(function(e2){
         const c2 = (e2 && e2.code) || '';
         if (c2 === 'auth/email-already-in-use') {
