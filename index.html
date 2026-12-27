@@ -7308,7 +7308,7 @@ const LOCAL_PDF = {
   'mxao5tobx8s3n': ['https://emadmahmoud1k.github.io/0001/files/L10.pdf'],
   'mxaobj9cw00v7': ['https://emadmahmoud1k.github.io/0001/files/L11.pdf']
 };
-function openFileViewer(url, name, type, isBlob, docUrl){
+function openFileViewer(url, name, type, isBlob, docUrl, autoAi){
   const p = fv();
   fvClear();
   if (isBlob) viewerUrl = url;
@@ -7326,6 +7326,12 @@ function openFileViewer(url, name, type, isBlob, docUrl){
   const kind = fileKind(name, type);
   fvHintHide();
   if (kind !== 'pdf') { fvDocUrl = ''; }
+  // مساعد السلايد بيفتح لوحده أول ما المحاضرة تتفتح
+  if (autoAi && kind === 'pdf' && !fvAiOn) {
+    fvAiOn = true;
+    const ab = document.getElementById('fvAiBtn');
+    if (ab) ab.style.background = 'rgba(232,194,87,.45)';
+  }
   fvLayout();
   if (kind === 'img') {
     p.img.style.display = 'block';
@@ -7731,12 +7737,12 @@ function openLectureFile(lectureId, fid){
   if (_locs) {
     const _pdfs = (l.files || []).filter(function(x){ return /pdf/i.test((x.type || '') + ' ' + (x.name || '')); });
     const _idx = _pdfs.findIndex(function(x){ return x.id === f.id; });
-    if (_idx >= 0 && _locs[_idx]) { openFileViewer(_locs[_idx], f.name || 'ملف', 'application/pdf', false, f.url || ''); return; }
+    if (_idx >= 0 && _locs[_idx]) { openFileViewer(_locs[_idx], f.name || 'ملف', 'application/pdf', false, f.url || '', true); return; }
   }
-  if (f.url) { openFileViewer(f.url, f.name || 'ملف', f.type || '', false); return; }
+  if (f.url) { openFileViewer(f.url, f.name || 'ملف', f.type || '', false, null, true); return; }
   dbGet('f:' + fid).then(blob => {
     if (!blob) { showToast('الملف ده قديم ومحفوظ على جهاز تاني، ارفعه تاني عشان يفتح على أي جهاز', true); return; }
-    openFileViewer(URL.createObjectURL(blob), f.name || 'ملف', f.type || '', true);
+    openFileViewer(URL.createObjectURL(blob), f.name || 'ملف', f.type || '', true, null, true);
   }).catch(() => showToast('مش عارف أفتح الملف'));
 }
 // تعديل بيانات المحاضرة من جواها
