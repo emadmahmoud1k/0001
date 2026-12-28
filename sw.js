@@ -19,6 +19,10 @@ try { firebase.messaging(); } catch (e) {}
    network is slow or gone. Content still comes from Firestore; this only covers the shell. */
 var SHELL_CACHE = 'studyhub-shell-v1';
 var SHELL_URL = '/0001/';
+/* The offline football game is its own page: cache it on first visit and serve it from
+   cache so it opens with no network at all. */
+var GAME_CACHE = 'studyhub-game-v1';
+var GAME_URL = '/0001/football.html';
 var OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>لا يوجد اتصال — Study Hub</title>' +
@@ -36,12 +40,13 @@ self.addEventListener('install', function () {
 });
 function e_install_cache() {
   try { caches.open(SHELL_CACHE).then(function (c) { return c.add(new Request(SHELL_URL, { cache: 'reload' })); }).catch(function () {}); } catch (e) {}
+  try { caches.open(GAME_CACHE).then(function (c) { return c.add(new Request(GAME_URL, { cache: 'reload' })); }).catch(function () {}); } catch (e) {}
 }
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     self.clients.claim().then(function () {
       return caches.keys().then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== SHELL_CACHE; }).map(function (k) { return caches.delete(k); }));
+        return Promise.all(keys.filter(function (k) { return k !== SHELL_CACHE && k !== GAME_CACHE; }).map(function (k) { return caches.delete(k); }));
       });
     })
   );
@@ -54,7 +59,21 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;   // never touch Firebase, Supabase, CDNs
-  var isShell = req.mode === 'navigate' || url.pathname === SHELL_URL || url.pathname === SHELL_URL + 'index.html';
+  if (url.pathname === GAME_URL) {
+    event.respondWith(
+      caches.open(GAME_CACHE).then(function (c) {
+        return c.match(GAME_URL).then(function (hit) {
+          if (hit) return hit;
+          return fetch(req).then(function (res) {
+            if (res && res.ok) { var cp = res.clone(); c.put(GAME_URL, cp).catch(function () {}); }
+            return res;
+          });
+        });
+      }).catch(function () { return fetch(req); })
+    );
+    return;
+  }
+  var isShell = url.pathname === SHELL_URL || url.pathname === SHELL_URL + 'index.html';
   if (!isShell) return;
   event.respondWith(
     fetch(req).then(function (res) {
