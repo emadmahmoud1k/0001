@@ -1274,18 +1274,6 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-1-3')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 1 إلى 3</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-4-6')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 4 إلى 6</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-7-11')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 7 إلى 11</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
         <button type="button" onclick="openStoredQuiz('qcmp-comm-1-4')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
           <span class="font-bold">شامل — محاضرات 1 إلى 4</span>
           <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
@@ -4252,7 +4240,7 @@ function qzExamPick(key, qi, oi){
 }
 // ===== تايمر الامتحانات الشاملة: 100 دقيقة من لحظة فتح الامتحان =====
 const QZ_EXAM_MINUTES = 100;
-const QZ_TIMED_IDS = ['qcmp-comm-1-3', 'qcmp-comm-4-6', 'qcmp-comm-7-11', 'qcmp-comm-1-4', 'qcmp-comm-5-7', 'qcmp-comm-8-11', 'qcmp-comm-all'];
+const QZ_TIMED_IDS = ['qcmp-comm-1-4', 'qcmp-comm-5-7', 'qcmp-comm-8-11', 'qcmp-comm-all'];
 function qzTimedKey(key){
   const k = String(key || '');
   if (k.indexOf('stored-') !== 0) return false;
