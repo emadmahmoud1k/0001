@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Study Hub — أشكال الواجهة (نفس المحتوى)</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:#111318;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .screen{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:104px;position:relative}
+  .switcher{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .switcher .bar{display:flex;gap:6px;align-items:center;background:rgba(20,22,28,.95);border:1px solid rgba(255,255,255,.12);
+    border-radius:999px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+  .switcher .lbl{font-size:11px;color:rgba(255,255,255,.45);padding:0 8px 0 4px}
+  .switcher button{width:38px;height:34px;border-radius:999px;font-weight:800;font-size:14px;color:rgba(255,255,255,.6)}
+  .switcher button.on{background:#E8C257;color:#1A1400}
+  .switcher .nm{font-size:11px;color:rgba(255,255,255,.7);padding:0 8px;min-width:74px;text-align:center}
+
+  /* ===================== V1: ورق فاتح ===================== */
+  .v1{background:#FAF7F0;color:#241F16}
+  .v1 .hd{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+  .v1 .logo{width:38px;height:38px;border-radius:12px;background:#241F16;color:#FAF7F0;display:grid;place-items:center;font-weight:900}
+  .v1 .hd h1{font-size:16px;margin:0;letter-spacing:-.01em}
+  .v1 .hd p{margin:2px 0 0;font-size:11px;color:#7A6F5C}
+  .v1 .chip{margin-inline-start:auto;font-size:11px;padding:7px 12px;border-radius:999px;background:#EDE6D6;border:1px solid #E0D5BE}
+  .v1 .hero{padding:8px 18px 4px}
+  .v1 .hero h2{font-family:Georgia,"Times New Roman",serif;font-size:31px;line-height:1.28;margin:6px 0 8px;letter-spacing:-.02em}
+  .v1 .hero p{margin:0;font-size:12.5px;color:#6C6252;line-height:1.9}
+  .v1 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 18px 4px}
+  .v1 .stat{background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 2px 0 #EFE8DA}
+  .v1 .stat b{display:block;font-size:22px;font-weight:800}
+  .v1 .stat span{font-size:10.5px;color:#7A6F5C}
+  .v1 .sec{padding:18px 18px 0}
+  .v1 .sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  .v1 .sec-h h3{font-size:14px;margin:0;letter-spacing:.01em}
+  .v1 .sec-h em{font-style:normal;font-size:10.5px;color:#8B8071;margin-inline-start:auto}
+  .v1 .exam{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EAE2D2;border-radius:12px;
+    padding:12px 13px;margin-bottom:8px;font-size:13px;font-weight:700;box-shadow:0 1px 0 #EFE8DA}
+  .v1 .exam i{font-style:normal;margin-inline-start:auto;font-size:10.5px;color:#9A7C1F;font-weight:800}
+  .v1 .card{background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 0 #EFE8DA}
+  .v1 .clock{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .v1 .btn{display:inline-block;padding:9px 16px;border-radius:10px;background:#241F16;color:#FAF7F0;font-size:12px;font-weight:800}
+  .v1 .row{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .v1 .tabs{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:#fff;
+    border-top:1px solid #EAE2D2;padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+  .v1 .tabs button{flex:1;font-size:10.5px;color:#8B8071}
+  .v1 .tabs button.on{color:#241F16;font-weight:800}
+  .v1 .note{margin:10px 18px 0;font-size:10.5px;color:#8B8071;line-height:1.9;border-right:2px solid #D9C88F;padding-right:8px}
+
+  /* ===================== V2: دارك زجاجي ===================== */
+  .v2{background:radial-gradient(120% 60% at 80% 0%,#1B2333 0%,#0D1017 55%,#090B10 100%);color:#EEF1F7}
+  .v2 .hd{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+  .v2 .logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#F3D97F,#E8C257);color:#1A1400;display:grid;place-items:center;font-weight:900}
+  .v2 .hd h1{font-size:15px;margin:0}
+  .v2 .hd p{margin:2px 0 0;font-size:11px;color:rgba(238,241,247,.45)}
+  .v2 .chip{margin-inline-start:auto;font-size:11px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+  .v2 .focus{margin:10px 14px 0;border-radius:22px;padding:16px;background:linear-gradient(150deg,rgba(232,194,87,.18),rgba(255,255,255,.04));
+    border:1px solid rgba(232,194,87,.32);backdrop-filter:blur(12px)}
+  .v2 .focus .k{font-size:10.5px;color:rgba(232,194,87,.9);letter-spacing:.06em}
+  .v2 .clock{font-size:42px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:4px 0}
+  .v2 .btn{display:inline-block;padding:10px 18px;border-radius:999px;background:#E8C257;color:#1A1400;font-size:12px;font-weight:900}
+  .v2 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 14px 0}
+  .v2 .stat{border-radius:16px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(10px)}
+  .v2 .stat b{display:block;font-size:20px}
+  .v2 .stat span{font-size:10px;color:rgba(238,241,247,.45)}
+  .v2 .sec{padding:16px 14px 0}
+  .v2 .sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  .v2 .sec-h h3{font-size:13.5px;margin:0}
+  .v2 .sec-h em{font-style:normal;font-size:10px;color:rgba(238,241,247,.4);margin-inline-start:auto}
+  .v2 .exam{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 13px;margin-bottom:8px;font-size:12.5px;font-weight:700;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+  .v2 .exam i{font-style:normal;margin-inline-start:auto;font-size:10px;color:#E8C257;font-weight:800}
+  .v2 .hero{margin:14px 14px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+  .v2 .hero h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+  .v2 .hero p{margin:0;font-size:11.5px;color:rgba(238,241,247,.5);line-height:1.9}
+  .v2 .card{border-radius:16px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);font-size:12.5px}
+  .v2 .row{display:flex;align-items:center;gap:10px}
+  .v2 .tabs{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;padding:9px 4px calc(9px + env(safe-area-inset-bottom));
+    background:rgba(13,16,23,.9);border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px)}
+  .v2 .tabs button{flex:1;font-size:10.5px;color:rgba(238,241,247,.45)}
+  .v2 .tabs button.on{color:#E8C257;font-weight:800}
+  .v2 .note{margin:12px 14px 0;font-size:10.5px;color:rgba(238,241,247,.4);line-height:1.9;border-right:2px solid rgba(232,194,87,.6);padding-right:8px}
+
+  /* ===================== V3: سويسري ===================== */
+  .v3{background:#FFFFFF;color:#0A0A0A}
+  .v3 .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:2px solid #0A0A0A}
+  .v3 .logo{width:30px;height:30px;background:#0A0A0A;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+  .v3 .hd h1{font-size:14px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .v3 .hd p{margin:1px 0 0;font-size:10px;color:#6B6B6B}
+  .v3 .chip{margin-inline-start:auto;font-size:10.5px;padding:5px 10px;border:1px solid #0A0A0A}
+  .v3 .stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid #0A0A0A}
+  .v3 .stat{padding:14px 12px;border-inline-start:1px solid #E4E4E4}
+  .v3 .stat:first-child{border-inline-start:0}
+  .v3 .stat b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .v3 .stat span{font-size:10px;color:#6B6B6B;letter-spacing:.02em}
+  .v3 .sec{padding:16px}
+  .v3 .sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;border-bottom:1px solid #E4E4E4;padding-bottom:8px}
+  .v3 .sec-h h3{font-size:11px;margin:0;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+  .v3 .sec-h em{font-style:normal;font-size:10px;color:#6B6B6B;margin-inline-start:auto}
+  .v3 .exam{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #E4E4E4;font-size:13px;font-weight:700}
+  .v3 .exam i{font-style:normal;margin-inline-start:auto;font-size:10.5px;color:#0A0A0A;font-weight:800;letter-spacing:.02em}
+  .v3 .hero{padding:16px;border-bottom:2px solid #0A0A0A}
+  .v3 .hero h2{font-size:27px;line-height:1.15;margin:0 0 8px;letter-spacing:-.035em;font-weight:900}
+  .v3 .hero p{margin:0;font-size:11.5px;color:#4A4A4A;line-height:1.85;max-width:38ch}
+  .v3 .card{padding:14px 0;border-bottom:1px solid #E4E4E4;font-size:12.5px}
+  .v3 .clock{font-size:38px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+  .v3 .btn{display:inline-block;padding:9px 16px;background:#0A0A0A;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.02em}
+  .v3 .row{display:flex;align-items:center;gap:10px}
+  .v3 .tabs{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:#fff;
+    border-top:2px solid #0A0A0A;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+  .v3 .tabs button{flex:1;font-size:10px;color:#6B6B6B;letter-spacing:.02em}
+  .v3 .tabs button.on{color:#0A0A0A;font-weight:900}
+  .v3 .note{margin:14px 16px 0;font-size:10px;color:#6B6B6B;line-height:1.9;border-right:2px solid #0A0A0A;padding-right:8px}
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<div class="switcher">
+  <div class="bar">
+    <span class="lbl">الشكل</span>
+    <button data-v="1" class="on">١</button>
+    <button data-v="2">٢</button>
+    <button data-v="3">٣</button>
+    <span class="nm" id="vName">ورق فاتح</span>
+  </div>
+</div>
+
+<script>
+const EXAMS = ['شامل — محاضرات 1 إلى 4','شامل — محاضرات 5 إلى 7','شامل — محاضرات 8 إلى 11','شامل — المحاضرات كلها (1 إلى 11)'];
+const TABS = ['الرئيسية','المحاضرات','الستيكي نوتس','الخطة','المساعد'];
+
+function examsV1(){ return EXAMS.map(e=>`<div class="exam"><span>📝</span><span>${e}</span><i>١٠٠ سؤال ←</i></div>`).join(''); }
+function examsV2(){ return EXAMS.map(e=>`<div class="exam"><span>📝</span><span>${e}</span><i>١٠٠ ←</i></div>`).join(''); }
+function examsV3(){ return EXAMS.map(e=>`<div class="exam"><span>${e}</span><i>١٠٠ سؤال</i></div>`).join(''); }
+function tabs(cls){ return `<div class="tabs">${TABS.map((t,i)=>`<button class="${i===0?'on':''}">${t}</button>`).join('')}</div>`; }
+
+/* ---------- V1: ورق فاتح — الترتيب: هيدر، هيرو، ستاتس، الشوامل، مؤقت، تذكير، إشعارات ---------- */
+function V1(){ return `
+<div class="screen v1">
+  <div class="hd"><div class="logo">S</div><div><h1>Study Hub</h1><p>مذاكرة أذكى · Emad Mahmoud</p></div><button class="chip">حسابي</button></div>
+  <div class="hero"><h2>ابدأ مذاكرتك<br>بأسلوب احترافي</h2>
+    <p>كل اللي محتاجه في مكان واحد — محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك.</p></div>
+  <div class="stats">
+    <div class="stat"><b>84</b><span>محاضرة</span></div>
+    <div class="stat"><b>53</b><span>مكتمل</span></div>
+    <div class="stat"><b>129</b><span>لنك حل</span></div>
+  </div>
+  <div class="sec"><div class="sec-h"><h3>الشوامل — Communication</h3><em>٤ امتحانات</em></div>${examsV1()}</div>
+  <div class="sec"><div class="sec-h"><h3>جلسة مذاكرة</h3><em>٢٥ دقيقة</em></div>
+    <div class="card"><div class="row"><div><div class="clock">25:00</div><div style="font-size:11px;color:#8B8071">جاهز</div></div>
+      <div style="margin-inline-start:auto"><span class="btn">ابدأ جلسة</span></div></div></div></div>
+  <div class="sec"><div class="sec-h"><h3>تذكير المراجعة اليومي</h3></div>
+    <div class="card"><div class="row"><span>🔔</span><span>المراجعة كل يوم ٧:٠٠ مساءً</span><span style="margin-inline-start:auto;font-size:11px;color:#8B8071">مفعّل</span></div></div>
+    <div class="card"><div class="row"><span>📲</span><span>إشعارات على التليفون</span><span style="margin-inline-start:auto;font-size:11px;color:#8B8071">مفعّل</span></div></div></div>
+  <p class="note">الشكل الأول — ورق فاتح: خلفية كريمي، عناوين سيرِف، كروت بيضاء بحدود رقيقة وظل خفيف. نفس عناصرك بنفس الترتيب.</p>
+  ${tabs()}
+</div>`; }
+
+/* ---------- V2: دارك زجاجي — الترتيب: هيدر، مؤقت فوق، ستاتس، الشوامل، هيرو صغير، تذكير ---------- */
+function V2(){ return `
+<div class="screen v2">
+  <div class="hd"><div class="logo">S</div><div><h1>Study Hub</h1><p>مذاكرة أذكى · Emad Mahmoud</p></div><button class="chip">حسابي</button></div>
+  <div class="focus"><div class="k">جلسة مذاكرة · ٢٥ دقيقة</div><div class="clock">25:00</div>
+    <div class="row"><span class="btn">ابدأ جلسة</span><span style="margin-inline-start:auto;font-size:11px;color:rgba(238,241,247,.5)">جاهز</span></div></div>
+  <div class="stats">
+    <div class="stat"><b>84</b><span>محاضرة</span></div>
+    <div class="stat"><b>53</b><span>مكتمل</span></div>
+    <div class="stat"><b>129</b><span>لنك حل</span></div>
+  </div>
+  <div class="sec"><div class="sec-h"><h3>الشوامل — Communication</h3><em>٤ امتحانات</em></div>${examsV2()}</div>
+  <div class="hero"><h2>ابدأ مذاكرتك بأسلوب احترافي</h2><p>كل اللي محتاجه في مكان واحد — محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك.</p></div>
+  <div class="sec"><div class="sec-h"><h3>التذكير والإشعارات</h3></div>
+    <div class="card"><div class="row"><span>🔔</span><span>تذكير المراجعة اليومي — ٧:٠٠ مساءً</span><span style="margin-inline-start:auto;font-size:11px;color:#E8C257">مفعّل</span></div></div>
+    <div class="card"><div class="row"><span>📲</span><span>إشعارات على التليفون</span><span style="margin-inline-start:auto;font-size:11px;color:#E8C257">مفعّل</span></div></div></div>
+  <p class="note">الشكل الثاني — دارك زجاجي: خلفية داكنة متدرجة، جلسة المذاكرة بقت أول حاجة فوق ككارت ذهبي، وباقي العناصر زي ما هي.</p>
+  ${tabs()}
+</div>`; }
+
+/* ---------- V3: سويسري — الترتيب: هيدر، ستاتس أرقام كبيرة، الشوامل صفوف، هيرو، مؤقت، تذكير ---------- */
+function V3(){ return `
+<div class="screen v3">
+  <div class="hd"><div class="logo">S</div><div><h1>STUDY HUB</h1><p>مذاكرة أذكى · Emad Mahmoud</p></div><button class="chip">حسابي</button></div>
+  <div class="stats">
+    <div class="stat"><b>84</b><span>محاضرة</span></div>
+    <div class="stat"><b>53</b><span>مكتمل</span></div>
+    <div class="stat"><b>129</b><span>لنك حل</span></div>
+  </div>
+  <div class="sec"><div class="sec-h"><h3>الشوامل — Communication</h3><em>٤ امتحانات</em></div>${examsV3()}</div>
+  <div class="hero"><h2>ابدأ مذاكرتك<br>بأسلوب احترافي</h2><p>كل اللي محتاجه في مكان واحد — محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك.</p></div>
+  <div class="sec"><div class="sec-h"><h3>جلسة مذاكرة</h3><em>٢٥ دقيقة</em></div>
+    <div class="row"><div class="clock">25:00</div><div style="margin-inline-start:auto"><span class="btn">ابدأ جلسة</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h3>التذكير والإشعارات</h3></div>
+    <div class="card"><div class="row"><span>تذكير المراجعة اليومي — ٧:٠٠ مساءً</span><span style="margin-inline-start:auto;font-size:11px;font-weight:800">مفعّل</span></div></div>
+    <div class="card"><div class="row"><span>إشعارات على التليفون</span><span style="margin-inline-start:auto;font-size:11px;font-weight:800">مفعّل</span></div></div></div>
+  <p class="note">الشكل الثالث — سويسري: أبيض وأسود، خطوط فاصلة رقيقة بدل الكروت، الأرقام كبيرة، والأماكن اتغيرت (الأرقام والشوامل فوق، العنوان تحتها).</p>
+  ${tabs()}
+</div>`; }
+
+const NAMES = {1:'ورق فاتح', 2:'دارك زجاجي', 3:'سويسري'};
+const RENDER = {1:V1, 2:V2, 3:V3};
+let cur = 1;
+function render(){
+  document.getElementById('stage').innerHTML = RENDER[cur]();
+  document.getElementById('vName').textContent = NAMES[cur];
+  document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('on', +b.dataset.v===cur));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.switcher button').forEach(b=>{ b.onclick = ()=>{ cur = +b.dataset.v; render(); }; });
+window.addEventListener('keydown', e=>{ if(['1','2','3'].includes(e.key)){ cur = +e.key; render(); } });
+render();
+</script>
+</body>
+</html>
