@@ -8175,18 +8175,35 @@ async function signupCapReached(){
   } catch (e) { return false; }
 }
 // بيسجّل حساب جديد في signups عشان صاحب الموقع يعرف بكل تسجيل جديد
-async function recordSignup(cred){
-  try {
-    const u = cred && cred.user;
-    if (!u || !u.uid) return;
-    const t = await u.getIdToken();
-    await fetch('https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/signups?documentId=' + encodeURIComponent(u.uid), {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { uid: { stringValue: u.uid }, t: { integerValue: String(Date.now()) } } })
-    });
-  } catch (e) {}
+// تسجيل حساب جديد مرة واحدة، أي كان المسار اللي عمله (إيميل أو مجهول بالاسم).
+// المستند مفتاحه uid، فالتكرار مش بيضيف حاجة. التاريخ = وقت إنشاء الحساب نفسه.
+const SIGNUP_FRESH_MS = 15 * 60 * 1000;
+async function recordNewAccount(u){
+  if (!u || !u.uid) return;
+  const created = (u.metadata && u.metadata.creationTime) ? Date.parse(u.metadata.creationTime) : NaN;
+  if (!created || (Date.now() - created) > SIGNUP_FRESH_MS) return;
+  const guard = 'su-rec-' + u.uid;
+  try { if (sessionStorage.getItem(guard)) return; } catch (e) {}
+  let tok = null;
+  try { tok = await u.getIdToken(); } catch (e) { console.warn('[signups] مش قادر أجيب التوكن', u.uid, e && e.code); return; }
+  const url = 'https://firestore.googleapis.com/v1/projects/emadmahmoud-s/databases/(default)/documents/signups?documentId=' + encodeURIComponent(u.uid);
+  const body = JSON.stringify({ fields: {
+    uid: { stringValue: u.uid },
+    t: { integerValue: String(created) },
+    via: { stringValue: u.isAnonymous ? 'anonymous' : 'email' }
+  } });
+  let lastErr = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: body });
+      if (r.status === 200 || r.status === 409) { try { sessionStorage.setItem(guard, '1'); } catch (e) {} return; }
+      lastErr = 'HTTP ' + r.status;
+    } catch (e) { lastErr = String(e); }
+    await new Promise(function(res){ setTimeout(res, 700); });
+  }
+  console.warn('[signups] تعذّر تسجيل الحساب الجديد — ' + u.uid + ' — ' + lastErr);
 }
+function recordSignup(cred){ const u = cred && cred.user; if (u) recordNewAccount(u); }
 function siteFullErr(){
   const e = new Error('site-full');
   e.code = 'app/site-full';
@@ -8878,7 +8895,7 @@ function onLogout(){
 if (auth) {
   let __authFirst = true;
   onAuthStateChanged(auth, function(user){
-    if (user) { __authFirst = false; onLogin(user); return; }
+    if (user) { __authFirst = false; recordNewAccount(user); onLogin(user); return; }
     const first = __authFirst;
     __authFirst = false;
     onLogout();
