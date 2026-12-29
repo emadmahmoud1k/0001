@@ -4783,11 +4783,30 @@ function parseSlideLines(lines, fallbackN){
   });
   return out;
 }
+function slideTextThin(lines){
+  const keep = (lines || []).map(function(x){ return String(x == null ? '' : x).trim(); })
+    .filter(function(x){ return x && !/^\d{1,3}$/.test(x); });
+  const txt = keep.join(' ').trim();
+  const words = txt.split(/\s+/).filter(Boolean).length;
+  const letters = (txt.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
+  return words < 8 || letters < 55;
+}
+function aiRowsThin(rows){
+  const w = (rows || []).join(' ').split(/\s+/).filter(Boolean).length;
+  return !rows || !rows.length || w < 20;
+}
+function slideHeadingText(lines){
+  const keep = (lines || []).map(function(x){ return String(x == null ? '' : x).trim(); })
+    .filter(function(x){ return x && !/^\d{1,3}$/.test(x); });
+  return keep.join(' | ').slice(0, 300);
+}
 function explainPromptFor(n, lines, lang){
-  const txt = (lines || []).join(' | ').slice(0, 3000);
-  const min = Math.max(5, Math.min(16, (lines || []).length + 3));
+  const thin = slideTextThin(lines);
+  const heading = slideHeadingText(lines);
+  const txt = thin ? '' : (lines || []).join(' | ').slice(0, 3000);
+  const min = thin ? 6 : Math.max(5, Math.min(16, (lines || []).length + 3));
   if (lang === 'en') {
-    const itemRule = txt ? ('The slide has this text, item by item: ' + txt + '\nYou must cover EVERY item above, one line each.\n') : 'This slide has little or no extractable text (usually a title or a figure). Explain the topic the title names in full detail from the lecture. Never claim to see a figure, image or table that is not in the text.\n';
+    const itemRule = txt ? ('The slide has this text, item by item: ' + txt + '\nYou must cover EVERY item above, one line each.\n') : ('This slide has almost no extractable text (usually a title and a figure). Its heading is: ' + (heading || '(none)') + '\nExplain the topic that heading names in full detail from the lecture: define it, the mechanism, why it matters, and what the figure is illustrating conceptually. Never claim to see a figure, image or table that is not in the text.\n');
     return 'You are a pathology tutor teaching a second-year student who knows nothing about the topic.\n' +
       'This is slide ' + n + ' of the lecture.\n' + itemRule + '\n' +
       'Explain EVERYTHING on the slide in full detail, item by item, one line per item, each line starting with "Slide ' + n + ': ".\n' +
@@ -4797,10 +4816,11 @@ function explainPromptFor(n, lines, lang){
       'Unpack every scientific term (English term in brackets plus its meaning).\n' +
       'Add clinical or nursing relevance where it fits. End with what gets asked in exams from this slide.\n' +
       'Never summarise, never give a general idea, no filler, never invent details. Write in natural English at student level. Write at least ' + min + ' lines.\n' +
+      (txt ? '' : 'This slide is only a heading or a figure, so you may use the lecture content itself to explain the topic the heading names, as long as you add nothing from outside the lecture.\n') +
       'Write only in English letters. Do not use Arabic script anywhere.';
   }
   return "أنت مدرّس مادة تمريض، تشرح لطالب في السنة الثانية لا يعرف شيئًا عن الموضوع. أسلوبك فصحى عربية مبسطة وواضحة، بنفس أسلوب شروح المحاضرات المخزّنة على الموقع: جمل قصيرة، مصطلحات عربية، بلا حشو.\n" +
-    (txt ? ("هذا نص السلايد رقم " + n + " بندًا بندًا:\n" + txt + "\nيجب أن تشرح كل بند من هذه البنود في سطر مستقل.\n\n") : ("نص هذا السلايد قليل أو غير موجود (غالبًا عنوان أو رسمة). اشرح الموضوع الذي يسميه عنوان السلايد بالتفصيل من محتوى المحاضرة. ممنوع أن تقول إنك ترى رسمة أو صورة أو جدولًا غير مكتوب في النص.\n\n")) +
+    (txt ? ("هذا نص السلايد رقم " + n + " بندًا بندًا:\n" + txt + "\nيجب أن تشرح كل بند من هذه البنود في سطر مستقل.\n\n") : ("نص هذا السلايد قليل جدًا (غالبًا عنوان ورسمة). عنوان السلايد: «" + (heading || "بدون عنوان") + "». اشرح الموضوع الذي يسميه هذا العنوان بالتفصيل من محتوى المحاضرة: التعريف، والميكانيزم، ولماذا يهم، وفكرة الرسمة باختصار دون ادعاء رؤية تفاصيل غير مكتوبة.\n\n")) +
     "المطلوب: اشرح محتوى السلايد بالتفصيل، بندًا بندًا. اكتب سطرًا مستقلًا لكل نقطة أو شرطة أو رقم أو صف جدول كما يظهر في السلايد وبالترتيب، ولا تدمج بندين في سطر واحد، وكل سطر يبدأ بـ «سلايد " + n + ": ».\n" +
     "قواعد صارمة:\n" +
     "١) اكتب بالفصحى المبسطة فقط، وممنوع تمامًا اللهجة المصرية. الكلمات الممنوعة ومنها: ده، دي، اللي، عشان، بتاع، بيحصل، بنبدأ، بنعمل، معناه، إزاي، كمان، بس، للرجالة، للستات، الرجالة، الستات. استخدم بدلًا منها: هذا، هذه، الذي، لأن، يحدث، نبدأ، نعمل، أي، أيضًا، فقط، للرجال، للنساء.\n" +
@@ -4809,11 +4829,17 @@ function explainPromptFor(n, lines, lang){
     "٤) كل سطر جملة عربية كاملة طويلة (١٢ كلمة على الأقل، ويفضل جملتان) تشرح: ما معنى البند، والسبب أو الميكانيزم وراءه، ولماذا يهم. ممنوع أن يكون السطر عنوانًا مقتضبًا أو نقاطًا ناقصة أو مجرد إعادة صياغة.\n" +
     "٥) استخدم نص السلايد كله: كل عنوان وكل بند وكل رقم وكل صف في أي جدول له سطر شرح خاص به.\n" +
     "٦) اربط بالكلينيكال أو التمريض لو مناسب، واجعل آخر سطر أهم ما يُسأل عنه في الامتحان من هذا السلايد.\n" +
-    "٧) ممنوع الترحيب أو المقدمة أو الخاتمة أو مخاطبة الطالب (مثل: أهلاً، يا بني، عزيزي الطالب، في هذا السلايد سنتعلم)؛ ابدأ مباشرة بشرح أول بند. ممنوع التلخيص أو الكلام العام أو تأليف تفاصيل ليست في السلايد. عدد الأسطر لا يقل عن " + min + " سطرًا." + (txt ? (" عدد بنود السلايد " + (lines || []).length + "، فاكتب عددًا مساويًا من النقاط، نقطة واحدة لكل بند، ولا تدمج بندين في نقطة.") : "");
+    "٧) ممنوع الترحيب أو المقدمة أو الخاتمة أو مخاطبة الطالب (مثل: أهلاً، يا بني، عزيزي الطالب، في هذا السلايد سنتعلم)؛ ابدأ مباشرة بشرح أول بند. ممنوع التلخيص أو الكلام العام أو تأليف تفاصيل ليست في السلايد. عدد الأسطر لا يقل عن " + min + " سطرًا." + (txt ? (" عدد بنود السلايد " + (lines || []).length + "، فاكتب عددًا مساويًا من النقاط، نقطة واحدة لكل بند، ولا تدمج بندين في نقطة.") : " ملاحظة: هذا السلايد رسمة أو عنوان فقط، فيجوز لك الاستعانة بمحتوى المحاضرة نفسه لشرح الموضوع الذي يسميه العنوان، بشرط ألا تضيف معلومة من خارج المحاضرة.");
 }
 function translatePromptFor(n, lines){
   const txt = (lines || []).join(' | ').slice(0, 1600);
   const cnt = (lines || []).length || 4;
+  if (slideTextThin(lines)) {
+    const heading = slideHeadingText(lines) || '(بدون نص)';
+    return "أنت مترجم علمي دقيق. هذا السلايد رقم " + n + " نصه قليل جدًا (عنوان أو رسمة)، والنص المتاح: «" + heading + "»\n\n" +
+      "المطلوب: ترجمة عربية أمينة للنص المتاح (العنوان) في سطر يبدأ بـ «سلايد " + n + ": »، ثم أربعة أسطر على الأقل تصف بالعربية ما تعرضه رسمة السلايد وفكرتها كما وردت في محتوى المحاضرة، وكل سطر يبدأ بـ «سلايد " + n + ": » أيضًا.\n" +
+      "قواعدك: ممنوع الاختصار، وممنوع تأليف تفاصيل ليست في المحاضرة، وممنوع أي كلمة إنجليزية أو حرف لاتيني داخل الترجمة (اكتب المصطلح بالعربية فقط)، وعربي واضح بلا عامية مصرية وبلا حشو.";
+  }
   return "أنت مترجم علمي دقيق. هذا نص السلايد رقم " + n + " بندًا بندًا (" + cnt + " عنصر):\n" + txt + "\n\n" +
     "المطلوب: ترجمة عربية كاملة أمينة لكل ما في السلايد: كل عنوان، وكل بند، وكل صف في أي جدول، وكل تعليق تحت أي صورة أو رسمة، وأي ملاحظة.\n" +
     "قواعدك:\n" +
@@ -7593,7 +7619,7 @@ function fvAiRowsFor(kind){
   const rec = getFullLecture(fvLectureId, kind, fvLang);
   if (rec) {
     const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === fvSlide; }).map(function(r){ return r.text; });
-    if (rows.length) { fvSlideCache[k] = rows; return rows; }
+    if (rows.length && !aiRowsThin(rows)) { fvSlideCache[k] = rows; return rows; }
   }
   return null;
 }
@@ -7758,6 +7784,14 @@ async function fvSlideAiOne(kind){
         const rows3 = buildRows(d3);
         if (rows3.length && !fvBadArabic(rows3)) rows = rows3;
       } catch (e3) {}
+    }
+    if (aiRowsThin(rows)) {
+      try {
+        const q6 = q + '\n\nتنبيه: الرد السابق مختصر جدًا ومرفوض. اكتب شرحًا كاملًا من محتوى المحاضرة في ستة أسطر على الأقل، كل سطر جملة عربية كاملة تشرح فكرة، وابدأ كل سطر بـ «سلايد ' + fvSlide + ': ».';
+        const d6 = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q6 });
+        const rows6 = buildRows(d6);
+        if (rows6.length && rows6.join(' ').length > rows.join(' ').length) rows = rows6;
+      } catch (e6) {}
     }
     fvSlideCache[fvLectureId + '|' + fvLang + '|' + kind + '|' + fvSlide] = rows;
     fvAiRender();
