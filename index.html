@@ -4516,7 +4516,7 @@ function renderQuizInto(box, qs, key, prog){
   }
   window.__quiz = window.__quiz || {};
   const prev = window.__quiz[key];
-  window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {} };
+  window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {}, ans: (prev && prev.ans) || {} };
   window.__quizHost = window.__quizHost || {};
   window.__quizHost[key] = box;
   box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
@@ -9615,7 +9615,14 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
       if(!cur || !uid) return;                 // never store without a known account
       var st = qstate(cur);
       if(!st) return;
-      localStorage.setItem(PREFIX + uid, JSON.stringify({ id: cur, picked: st.picked || {}, locked: st.locked || {}, at: Date.now() }));
+      if(st.examDone){ clear(); return; }      // امتحان اتسلّم خلاص: مفيش استئناف
+      localStorage.setItem(PREFIX + uid, JSON.stringify({
+        id: cur,
+        picked: st.picked || {},
+        locked: st.locked || {},
+        ans: st.ans || {},                     // إجابات الامتحان الشامل
+        at: Date.now()
+      }));
     }catch(e){}
   }
   function clear(){
@@ -9675,15 +9682,25 @@ setTimeout(shFixInline,1200);setTimeout(shFixInline,3200);
       clearInterval(t);
       var key = 'stored-' + s.id;
       window.__quiz = window.__quiz || {};
-      window.__quiz[key] = { qs: [], picked: s.picked || {}, locked: s.locked || {} };
+      window.__quiz[key] = { qs: [], picked: s.picked || {}, locked: s.locked || {}, ans: s.ans || {} };
       window.openStoredQuiz(s.id);
       cur = s.id;
       setTimeout(function(){
         var body = document.getElementById('lectureQuizBody');
         var st = qstate(s.id);
         if(body && st && st.qs && st.qs.length){
+          // رجّع إجابات الامتحان كمان (لو موجودة) قبل ما نحدد أول سؤال فاضي
+          if(s.ans && Object.keys(s.ans).length) st.ans = s.ans;
+          var isExam = false;
+          try { isExam = (typeof qzIsExam === 'function') && qzIsExam(key); } catch (e) {}
           var firstOpen = -1;
-          for(var i = 0; i < st.qs.length; i++){ if(!(st.locked || {})[i]){ firstOpen = i; break; } }
+          for(var i = 0; i < st.qs.length; i++){
+            var done = isExam ? ((st.ans || {})[i] !== undefined) : !!(st.locked || {})[i];
+            if(!done){ firstOpen = i; break; }
+          }
+          if(isExam && typeof qzGoTo === 'function' && firstOpen > 0){
+            qzGoTo(key, firstOpen);              // الامتحان يفتح على أول سؤال لسه فاضي
+          }
           var card = firstOpen >= 0 ? document.getElementById('q-' + key + '-' + firstOpen) : null;
           if(card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
           else if(body.scrollTo) body.scrollTo(0, 0);
