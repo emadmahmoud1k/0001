@@ -1,0 +1,558 @@
+{
+ "id": "qpharm-l1-50",
+ "lectureId": "lmxapu70n1",
+ "groupId": "gmxapu70n",
+ "title": "1 - Introduction to Pharmacology (Pharmacodynamics)",
+ "qs": [
+  {
+   "q": "Pharmacology is best defined as:",
+   "options": [
+    "The study of drug prices",
+    "The science of drugs",
+    "The study of body functions only",
+    "The study of disease causes"
+   ],
+   "answer": 1,
+   "why": "Pharmacology is the science of drugs: what they are, where they come from and how they act."
+  },
+  {
+   "q": "A drug is best defined as:",
+   "options": [
+    "A natural product or chemical substance given to diagnose or treat a disease",
+    "A machine used in diagnosis",
+    "A vitamin found in food",
+    "A protein produced by the body only"
+   ],
+   "answer": 0,
+   "why": "The lecture defines a drug as a natural product or chemical substance administered to human or animal to diagnose or treat a disease."
+  },
+  {
+   "q": "Pharmacodynamics is the study of:",
+   "options": [
+    "Drug manufacture",
+    "What the drug does to the body",
+    "Drug absorption and excretion",
+    "What the body does to the drug"
+   ],
+   "answer": 1,
+   "why": "Pharmacodynamics studies the effect of the drug on the body: mechanism of action and pharmacological effect."
+  },
+  {
+   "q": "Pharmacokinetics is the study of:",
+   "options": [
+    "What the body does to the drug",
+    "Drug-receptor binding only",
+    "The trade names of drugs",
+    "What the drug does to the body"
+   ],
+   "answer": 0,
+   "why": "Pharmacokinetics is the effect of the body on the drug, in contrast to pharmacodynamics."
+  },
+  {
+   "q": "Adrenaline causes vasoconstriction, and this raises the blood pressure. Vasoconstriction itself is the:",
+   "options": [
+    "Mechanism of action",
+    "Pharmacological effect",
+    "Toxic effect",
+    "Side effect"
+   ],
+   "answer": 0,
+   "why": "The lecture's example: vasoconstriction is the mechanism, the rise in blood pressure is the pharmacological effect."
+  },
+  {
+   "q": "Using the same example, the rise in blood pressure produced by adrenaline is the:",
+   "options": [
+    "Pharmacological effect",
+    "Mechanism of action",
+    "Therapeutic index",
+    "Chemical name"
+   ],
+   "answer": 0,
+   "why": "The pharmacological effect is the result that follows from the mechanism of action."
+  },
+  {
+   "q": "Morphine and digoxin are drugs obtained from:",
+   "options": [
+    "Plant sources",
+    "Animal sources",
+    "Microorganisms",
+    "Mineral sources"
+   ],
+   "answer": 0,
+   "why": "The lecture lists morphine and digoxin as plant-origin drugs."
+  },
+  {
+   "q": "Insulin and vaccines are examples of drugs obtained from:",
+   "options": [
+    "Animal sources",
+    "Mineral sources",
+    "Plant sources",
+    "Synthetic sources"
+   ],
+   "answer": 0,
+   "why": "Insulin and vaccines are listed as animal-origin drugs."
+  },
+  {
+   "q": "Penicillin and the other antibiotics are obtained from:",
+   "options": [
+    "Animal tissue",
+    "Minerals",
+    "Microorganisms",
+    "Plants"
+   ],
+   "answer": 2,
+   "why": "Penicillin and other antibiotics come from microorganisms."
+  },
+  {
+   "q": "Magnesium and iron used as drugs are obtained from:",
+   "options": [
+    "Genetic engineering",
+    "Animal sources",
+    "Plant sources",
+    "Mineral sources"
+   ],
+   "answer": 3,
+   "why": "The lecture lists magnesium and iron as mineral-origin drugs."
+  },
+  {
+   "q": "Aspirin is an example of a drug obtained by:",
+   "options": [
+    "Microbial fermentation",
+    "Chemical synthesis",
+    "Plant extraction",
+    "Animal extraction"
+   ],
+   "answer": 1,
+   "why": "Aspirin is the lecture's example of a synthetic drug."
+  },
+  {
+   "q": "Insulin can be produced by genetic engineering as well as extracted from animal pancreas. This shows that:",
+   "options": [
+    "Insulin is not a protein",
+    "Insulin has no generic name",
+    "One drug can be obtained from more than one source",
+    "Insulin is a mineral drug"
+   ],
+   "answer": 2,
+   "why": "The lecture lists insulin under both animal origin and genetic engineering."
+  },
+  {
+   "q": "Each drug has three names. Which one is the official name that is uniform all over the world?",
+   "options": [
+    "The trade name",
+    "The brand name",
+    "The chemical name",
+    "The generic name"
+   ],
+   "answer": 3,
+   "why": "The generic name is the official name and is the same everywhere."
+  },
+  {
+   "q": "The name given to a drug according to its chemical structure is the:",
+   "options": [
+    "Generic name",
+    "Trade name",
+    "Brand name",
+    "Chemical name"
+   ],
+   "answer": 3,
+   "why": "The chemical name describes the chemical structure of the drug."
+  },
+  {
+   "q": "The name registered by the manufacturer or pharmaceutical company is the:",
+   "options": [
+    "Chemical name",
+    "Generic name",
+    "Trade (brand) name",
+    "Official name"
+   ],
+   "answer": 2,
+   "why": "The trade or brand name is registered by the manufacturer."
+  },
+  {
+   "q": "For paracetamol, the name \"Panadol\" is the:",
+   "options": [
+    "Generic name",
+    "Official name",
+    "Trade name",
+    "Chemical name"
+   ],
+   "answer": 2,
+   "why": "Panadol is a brand name registered by a company; paracetamol is the generic name."
+  },
+  {
+   "q": "N-(4-hydroxyphenyl)acetamide is the ______ of paracetamol.",
+   "options": [
+    "Trade name",
+    "Chemical name",
+    "Brand name",
+    "Generic name"
+   ],
+   "answer": 1,
+   "why": "That long structure-based name is the chemical name."
+  },
+  {
+   "q": "The same drug may have several trade names because:",
+   "options": [
+    "Several companies can register their own brand of the same drug",
+    "Each trade name means a different chemical structure",
+    "Trade names change the generic name",
+    "The chemical name differs between countries"
+   ],
+   "answer": 0,
+   "why": "The lecture notes that one drug may carry several trade names from different manufacturers."
+  },
+  {
+   "q": "A receptor is best described as:",
+   "options": [
+    "A carbohydrate in the plasma that carries drugs",
+    "A protein molecule on the surface or inside the cell that binds a drug and starts a response",
+    "A drug metabolite formed in the liver",
+    "An enzyme that destroys drugs in the gut"
+   ],
+   "answer": 1,
+   "why": "A receptor is a protein on the cell surface or inside the cell that binds the drug and initiates a response."
+  },
+  {
+   "q": "Any drug that binds to a receptor is called a:",
+   "options": [
+    "Substrate",
+    "Metabolite",
+    "Ligand",
+    "Receptor"
+   ],
+   "answer": 2,
+   "why": "Any drug that binds to a receptor is called a ligand."
+  },
+  {
+   "q": "The lock and key theory is used to explain:",
+   "options": [
+    "Drug metabolism in the liver",
+    "Drug absorption from the gut",
+    "Drug excretion by the kidney",
+    "The drug-receptor interaction"
+   ],
+   "answer": 3,
+   "why": "The lecture uses the lock and key image for how a drug fits its receptor."
+  },
+  {
+   "q": "Drug affinity is the ability of a drug to:",
+   "options": [
+    "Be excreted unchanged",
+    "Produce a response after binding",
+    "Be absorbed after oral intake",
+    "Bind to a receptor and form a drug-receptor complex"
+   ],
+   "answer": 3,
+   "why": "Affinity is the binding ability; producing a response is efficacy."
+  },
+  {
+   "q": "Drug efficacy (intrinsic activity) is the ability of a drug to:",
+   "options": [
+    "Produce an action after binding to the receptor",
+    "Bind to the receptor at all",
+    "Reach the blood stream",
+    "Avoid liver metabolism"
+   ],
+   "answer": 0,
+   "why": "Efficacy, or intrinsic activity, is the ability to produce an action after binding."
+  },
+  {
+   "q": "A drug with high affinity but no intrinsic activity is a:",
+   "options": [
+    "Antagonist",
+    "Full agonist",
+    "Partial agonist",
+    "Ligand that cannot bind"
+   ],
+   "answer": 0,
+   "why": "An antagonist binds the receptor (affinity) but does not activate it (no intrinsic activity)."
+  },
+  {
+   "q": "A full agonist differs from a partial agonist in that the full agonist:",
+   "options": [
+    "Produces the maximal response after binding",
+    "Cannot bind to the receptor",
+    "Has no affinity for the receptor",
+    "Only blocks the receptor"
+   ],
+   "answer": 0,
+   "why": "A full agonist produces a maximal response; a partial agonist produces less than the maximum."
+  },
+  {
+   "q": "An agonist is a ligand that:",
+   "options": [
+    "Activates the receptor and produces a response",
+    "Blocks the receptor without producing a response",
+    "Destroys the receptor permanently",
+    "Prevents the drug from being absorbed"
+   ],
+   "answer": 0,
+   "why": "Agonists activate the receptor; antagonists block it."
+  },
+  {
+   "q": "Drug efficacy is measured by:",
+   "options": [
+    "ED50",
+    "Emax",
+    "TI",
+    "LD50"
+   ],
+   "answer": 1,
+   "why": "Emax is the maximal effect a drug can produce."
+  },
+  {
+   "q": "Emax is defined as:",
+   "options": [
+    "The dose that kills half of the patients",
+    "The dose that gives half of the maximal response",
+    "The maximum effect produced by a drug after binding to the receptor",
+    "The ratio between lethal and effective dose"
+   ],
+   "answer": 2,
+   "why": "Emax is the maximum effect produced after binding to the receptor."
+  },
+  {
+   "q": "ED50 is defined as:",
+   "options": [
+    "The dose that kills 50% of patients",
+    "The maximal effect of the drug",
+    "The dose that produces 50% of the maximal response",
+    "The dose that produces no effect"
+   ],
+   "answer": 2,
+   "why": "ED50 is the effective dose producing 50% of the maximal response."
+  },
+  {
+   "q": "LD50 is defined as:",
+   "options": [
+    "The dose that gives the maximal effect",
+    "The dose that causes death in 50% of patients",
+    "The maximum safe dose",
+    "The dose that produces 50% of the maximal response"
+   ],
+   "answer": 1,
+   "why": "LD50 is the lethal dose for 50% of patients."
+  },
+  {
+   "q": "Drug potency means the ability of the drug to:",
+   "options": [
+    "Be safer at high doses",
+    "Produce a response at a lower concentration",
+    "Stay longer in the body",
+    "Produce a bigger maximal effect"
+   ],
+   "answer": 1,
+   "why": "Potency is producing the response at a lower concentration; the lower the ED50 the more potent the drug."
+  },
+  {
+   "q": "The lower the ED50 of a drug:",
+   "options": [
+    "The more potent the drug",
+    "The lower its efficacy",
+    "The less safe the drug",
+    "The less potent the drug"
+   ],
+   "answer": 0,
+   "why": "A small ED50 means a small dose is enough, so the drug is more potent."
+  },
+  {
+   "q": "The ED50 of morphine is 10 mg and that of paracetamol is 1000 mg. Which statement is correct?",
+   "options": [
+    "Both are equally potent",
+    "Paracetamol is 100 times more potent than morphine",
+    "Morphine is 100 times more potent than paracetamol",
+    "Paracetamol is more efficacious than morphine"
+   ],
+   "answer": 2,
+   "why": "1000 / 10 = 100, so morphine is a hundred times more potent as an analgesic."
+  },
+  {
+   "q": "Therapeutic index (TI) is calculated as:",
+   "options": [
+    "Emax / ED50",
+    "LD50 x ED50",
+    "ED50 / LD50",
+    "LD50 / ED50"
+   ],
+   "answer": 3,
+   "why": "TI = lethal dose (LD50) divided by effective dose (ED50)."
+  },
+  {
+   "q": "The therapeutic index is an index of:",
+   "options": [
+    "Drug efficacy",
+    "Drug potency",
+    "Drug absorption",
+    "Drug safety"
+   ],
+   "answer": 3,
+   "why": "TI is an index of drug safety."
+  },
+  {
+   "q": "The higher the therapeutic index of a drug:",
+   "options": [
+    "The higher its efficacy",
+    "The higher its potency",
+    "The higher its safety",
+    "The lower its safety"
+   ],
+   "answer": 2,
+   "why": "A higher TI means a wider gap between the effective and the lethal dose, so the drug is safer."
+  },
+  {
+   "q": "A drug with a wide therapeutic index is:",
+   "options": [
+    "A very efficacious drug",
+    "A drug with no effect",
+    "A safe drug",
+    "A very potent drug"
+   ],
+   "answer": 2,
+   "why": "The lecture states that drugs with a wide therapeutic index are safe drugs."
+  },
+  {
+   "q": "Drug A has ED50 = 5 mg and LD50 = 50 mg. Its therapeutic index is:",
+   "options": [
+    "0.1",
+    "10",
+    "50",
+    "5"
+   ],
+   "answer": 1,
+   "why": "TI = LD50 / ED50 = 50 / 5 = 10."
+  },
+  {
+   "q": "Drug B has ED50 = 1 mg and LD50 = 2 mg. Its therapeutic index is:",
+   "options": [
+    "2",
+    "1",
+    "3",
+    "0.5"
+   ],
+   "answer": 0,
+   "why": "TI = LD50 / ED50 = 2 / 1 = 2."
+  },
+  {
+   "q": "Which drug is safer: drug A with TI = 10 or drug B with TI = 2?",
+   "options": [
+    "Both are equally safe",
+    "Drug A",
+    "Safety cannot be compared with TI",
+    "Drug B"
+   ],
+   "answer": 1,
+   "why": "The higher the therapeutic index, the safer the drug."
+  },
+  {
+   "q": "When one drug reduces or blocks the effect of another drug, this is called:",
+   "options": [
+    "Antagonism",
+    "Synergism",
+    "Potentiation",
+    "Additive effect"
+   ],
+   "answer": 0,
+   "why": "Antagonism is the reduction or blocking of one drug's effect by another drug."
+  },
+  {
+   "q": "Two drugs with opposite effects on the same biological system produce:",
+   "options": [
+    "Physiological antagonism",
+    "Chemical antagonism",
+    "Irreversible antagonism",
+    "Reversible antagonism"
+   ],
+   "answer": 0,
+   "why": "Physiological antagonism is two drugs acting oppositely on the same biological system."
+  },
+  {
+   "q": "Histamine causes bronchoconstriction while adrenaline causes bronchodilatation in bronchial smooth muscle. This is:",
+   "options": [
+    "Physiological antagonism",
+    "Irreversible antagonism",
+    "Chemical antagonism",
+    "Competitive antagonism at one receptor"
+   ],
+   "answer": 0,
+   "why": "The lecture gives adrenaline and histamine on bronchial smooth muscle as physiological antagonism."
+  },
+  {
+   "q": "Heparin carries a negative charge and protamine carries a positive charge, so protamine neutralises heparin. This is an example of antagonism by:",
+   "options": [
+    "Competition for the same receptor",
+    "Permanent receptor blockade",
+    "Two drugs acting on different systems",
+    "Opposite charges reacting together"
+   ],
+   "answer": 3,
+   "why": "Heparin overdose is treated by protamine because the opposite charges neutralise each other."
+  },
+  {
+   "q": "Antagonism that results from a chemical reaction between two drugs, forming an inactive compound, is:",
+   "options": [
+    "Chemical antagonism",
+    "Physical antagonism",
+    "Pharmacological antagonism",
+    "Physiological antagonism"
+   ],
+   "answer": 0,
+   "why": "Chemical antagonism is a chemical reaction that inactivates one of the drugs."
+  },
+  {
+   "q": "Acidic drugs such as garamycin and basic drugs such as carbenicillin given together are an example of:",
+   "options": [
+    "Chemical antagonism",
+    "Irreversible antagonism",
+    "Reversible antagonism",
+    "Physiological antagonism"
+   ],
+   "answer": 0,
+   "why": "The two react chemically, so this is chemical antagonism."
+  },
+  {
+   "q": "In reversible antagonism, the agonist and the antagonist:",
+   "options": [
+    "Destroy the receptor",
+    "Bind to different sites of the same receptor",
+    "Act on different organs",
+    "Compete for the same receptor"
+   ],
+   "answer": 3,
+   "why": "Reversible (competitive) antagonism means both compete for the same receptor."
+  },
+  {
+   "q": "In reversible antagonism, the effect of the antagonist can be overcome by:",
+   "options": [
+    "Increasing the concentration of the agonist",
+    "Giving a second antagonist",
+    "Decreasing the dose of the agonist",
+    "Waiting for new receptors to be made"
+   ],
+   "answer": 0,
+   "why": "Because the competition is reversible, more agonist can displace the antagonist."
+  },
+  {
+   "q": "In irreversible antagonism, the agonist and antagonist bind:",
+   "options": [
+    "Different receptors of different systems",
+    "The same receptor reversibly",
+    "The same site and can replace each other",
+    "Different sites of the same receptor, and the receptor stays blocked"
+   ],
+   "answer": 3,
+   "why": "In irreversible antagonism the binding sites differ and the block cannot be reversed by more agonist."
+  },
+  {
+   "q": "In irreversible antagonism the occupied receptors are permanently blocked, so:",
+   "options": [
+    "The therapeutic index increases",
+    "The body must synthesize new receptors",
+    "The agonist can always displace the antagonist",
+    "The drug becomes more potent"
+   ],
+   "answer": 1,
+   "why": "The lecture states that the occupied receptors are permanently blocked and the body must synthesize new receptors."
+  }
+ ]
+}
