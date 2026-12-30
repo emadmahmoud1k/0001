@@ -6751,7 +6751,16 @@ function lecLinksFor(l){
   const extra = (data.links || []).filter(function(k){
     return k.lectureId === l.id && !own.some(function(x){ return x.id === k.id || (x.url && x.url === k.url); });
   });
-  return own.concat(extra).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
+  /* ملفات الحل المرفوعة للمحاضرة (تبويب الحل) كانت مش بتظهر في كارت المحاضرة ولا في نافذتها،
+     فمحاضرة عندها حل مرفوع كانت بتبان من غير لينك حل. بنضيفها هنا كروابط حل. */
+  const sols = (data.solutions || []).filter(function(x){
+    return x.lectureId === l.id && x.url;
+  }).map(function(x){
+    return { id: 'sol-' + x.id, title: x.title || x.name || 'حل المحاضرة', url: x.url, fromSolution: 1 };
+  }).filter(function(x){
+    return !own.some(function(y){ return y.url && y.url === x.url; }) && !extra.some(function(y){ return y.url && y.url === x.url; });
+  });
+  return own.concat(extra, sols).filter(function(k){ return !k.quizId || quizReady(k.quizId); });
 }
 function openLectureNow(id){
   const data = getData();
@@ -6847,7 +6856,7 @@ function openLectureNow(id){
               ${k.quizId
                 ? `<button onclick="openStoredQuiz('${esc(k.quizId)}')" class="flex-1 text-right text-sm text-emerald-300 truncate">${esc(k.title || 'كويز')} — افتح</button>`
                 : `<a href="${esc(k.url)}" target="_blank" rel="noopener" class="flex-1 text-sm text-emerald-300 truncate">${esc(k.title || 'حل')} ↗</a>`}
-              <button onclick="deleteLink('${k.id}')" class="owner-only text-white/40 hover:text-red-400 text-sm px-2">✕</button>
+              ${k.fromSolution ? '' : `<button onclick="deleteLink('${k.id}')" class="owner-only text-white/40 hover:text-red-400 text-sm px-2">✕</button>`}
             </div>`).join('') : '<p class="text-xs text-white/40">مفيش لينكات لسه.</p>'}
         </div>
         <div class="owner-only grid md:grid-cols-2 gap-2">
