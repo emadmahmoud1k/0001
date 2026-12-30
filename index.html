@@ -7730,9 +7730,16 @@ async function fvSlideAiOne(kind){
     (tc.items || []).forEach(function(it){ cur += (it.str || ''); if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; } });
     if (cur.trim()) lines.push(cur.trim());
     const q = (kind === 'translate') ? translatePromptFor(fvSlide, lines) : explainPromptFor(fvSlide, lines, fvLang);
+    const thin = slideTextThin(lines);
     let d = null, lastErr = null;
     for (let t = 0; t < 3; t++) {
-      try { d = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: lines.join('\n').slice(0, 12000), question: q }); lastErr = null; break; }
+      try {
+        /* سلايد رسمة أو عنوان: النص المتاح قليل جدًا، فبنسيب الموديل يقرأ الصفحة من الملف نفسه
+           بدل ما يشتغل على عنوان من كلمتين ويرجع سطر واحد. */
+        const payload = { mode: 'ask', fileUrl: fvDocUrl, question: q };
+        if (!thin) payload.text = lines.join('\n').slice(0, 12000);
+        d = await aiFetch(payload); lastErr = null; break;
+      }
       catch (err) { lastErr = err; await new Promise(function(r){ setTimeout(r, /429/.test(err.message) ? 4000 : 2000); }); }
     }
     if (!d) throw (lastErr || new Error('empty_slide'));
@@ -7750,6 +7757,16 @@ async function fvSlideAiOne(kind){
     };
     let rows = buildRows(d);
     if (!rows.length) throw new Error('empty_slide');
+    /* سلايد الرسمة بيرجع من قراءة الملف بالإنجليزي: بنعيد كتابته بالعربي من نفس المحتوى. */
+    if (thin && kind === 'explain' && fvLang !== 'en' && fvBadArabic(rows)) {
+      try {
+        const qAr = 'أنت مدرّس مادة تمريض، تشرح لطالب في السنة الثانية. هذه حقائق السلايد رقم ' + fvSlide + ' من المحاضرة:\n' + rows.join('\n') + '\n\n' +
+          'المطلوب: اشرح كل حقيقة في سطر مستقل، بالفصحى المبسطة فقط، بلا أي كلمة إنجليزية وبلا أي جملة إنجليزية، وكل سطر جملة كاملة (١٢ كلمة على الأقل) تشرح المعنى والميكانيزم ولماذا يهم. ابدأ كل سطر بـ «سلايد ' + fvSlide + ': ». ممنوع الترحيب أو المقدمة. اكتب خمسة أسطر على الأقل.';
+        const dAr = await aiFetch({ mode: 'ask', fileUrl: fvDocUrl, text: rows.join('\n').slice(0, 12000), question: qAr });
+        const rowsAr = buildRows(dAr);
+        if (rowsAr.length && !fvBadArabic(rowsAr) && rowsAr.join(' ').length > 40) rows = rowsAr;
+      } catch (eAr) {}
+    }
     if (kind === 'translate' && fvLang !== 'en') {
       if (!rows.length || fvBadTranslate(rows) || fvBadArabic(rows)) {
         try {
