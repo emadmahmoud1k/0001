@@ -1,0 +1,448 @@
+{
+ "id": "qpharm-l2-40",
+ "lectureId": "lmxapu70n2",
+ "groupId": "gmxapu70n",
+ "title": "2 - Pharmacokinetics",
+ "qs": [
+  {
+   "q": "Pharmacokinetics is the study of:",
+   "options": [
+    "Drug-receptor interaction",
+    "What the body does to the drug",
+    "The mechanism of drug action",
+    "What the drug does to the body"
+   ],
+   "answer": 1,
+   "why": "Pharmacokinetics is what the body does to the drug, in contrast to pharmacodynamics."
+  },
+  {
+   "q": "The letters A.D.M.E in pharmacokinetics stand for:",
+   "options": [
+    "Absorption, Distribution, Metabolism, Excretion",
+    "Absorption, Distribution, Movement, Excretion",
+    "Administration, Distribution, Metabolism, Excretion",
+    "Absorption, Digestion, Metabolism, Elimination"
+   ],
+   "answer": 0,
+   "why": "The lecture lists the four pharmacokinetic processes as absorption, distribution, metabolism and excretion."
+  },
+  {
+   "q": "Absorption is defined as the transfer of a drug from:",
+   "options": [
+    "The kidney to the urine",
+    "Its site of administration to the systemic circulation",
+    "The liver to the bile",
+    "The blood to the tissues"
+   ],
+   "answer": 1,
+   "why": "Absorption is the transfer of drug from its site of administration to the systemic circulation."
+  },
+  {
+   "q": "Distribution is the transfer of a drug from:",
+   "options": [
+    "The systemic circulation to the body tissues",
+    "The liver to the bile",
+    "The tissues back to the gut",
+    "The gut to the blood"
+   ],
+   "answer": 0,
+   "why": "Distribution means transfer of drug from systemic circulation to body tissues."
+  },
+  {
+   "q": "Excretion is defined as:",
+   "options": [
+    "The passage out of systemically absorbed drug",
+    "The chemical alteration of the drug in the body",
+    "The binding of drug to plasma proteins",
+    "The movement of drug from gut to blood"
+   ],
+   "answer": 0,
+   "why": "The lecture defines excretion as the passage out of the systemically absorbed drug."
+  },
+  {
+   "q": "Which of the following is a drug-related factor affecting absorption?",
+   "options": [
+    "Degree of ionization",
+    "pH within the gut",
+    "Rate of blood flow",
+    "Route of administration"
+   ],
+   "answer": 0,
+   "why": "Ionization is a drug factor; gut pH and route are patient factors."
+  },
+  {
+   "q": "Which of the following is a patient-related factor affecting absorption?",
+   "options": [
+    "pH within the gut",
+    "Degree of ionization",
+    "Dosage form of the drug",
+    "Valency"
+   ],
+   "answer": 0,
+   "why": "Gut pH belongs to the patient factors; the other three belong to the drug."
+  },
+  {
+   "q": "Only which form of a drug crosses cell membranes?",
+   "options": [
+    "The non-ionized (uncharged) form",
+    "The protein-bound form",
+    "The ionized (charged) form",
+    "The conjugated metabolite"
+   ],
+   "answer": 0,
+   "why": "The slide states that only the non-ionized, uncharged form crosses membranes."
+  },
+  {
+   "q": "A drug with a high lipid/water partition coefficient will have:",
+   "options": [
+    "Absorption only after metabolism",
+    "No absorption at all",
+    "Better absorption",
+    "Poorer absorption"
+   ],
+   "answer": 2,
+   "why": "High lipid solubility means more passage through the lipid bilayer, so better absorption."
+  },
+  {
+   "q": "Ferrous iron (Fe++) is better absorbed than ferric iron (Fe+++). This is an example of the effect of:",
+   "options": [
+    "Plasma protein binding",
+    "Route of administration",
+    "Gut pH",
+    "Valency"
+   ],
+   "answer": 3,
+   "why": "The lecture lists valency as a drug factor affecting absorption, with Fe++ versus Fe+++ as the example."
+  },
+  {
+   "q": "Vitamin C increases the absorption of iron. This is stated in the lecture under:",
+   "options": [
+    "Route of administration",
+    "Valency of the drug",
+    "Degree of ionization",
+    "Dosage form"
+   ],
+   "answer": 1,
+   "why": "The note about vitamin C and iron appears with the valency point."
+  },
+  {
+   "q": "Which dosage form is absorbed faster?",
+   "options": [
+    "Coated tablets",
+    "Suspensions",
+    "Solutions",
+    "Tablets"
+   ],
+   "answer": 2,
+   "why": "The slide shows solutions being absorbed before suspensions or tablets."
+  },
+  {
+   "q": "Absorption of weak acidic drugs starts in the:",
+   "options": [
+    "Intestine",
+    "Kidney",
+    "Liver",
+    "Stomach"
+   ],
+   "answer": 3,
+   "why": "Weak acidic drugs are non-ionized in the acid medium of the stomach, so absorption starts there."
+  },
+  {
+   "q": "Absorption of weak basic drugs starts in the:",
+   "options": [
+    "Stomach",
+    "Lung",
+    "Skin",
+    "Intestine"
+   ],
+   "answer": 3,
+   "why": "Weak bases are non-ionized in the more alkaline intestine, so absorption starts there."
+  },
+  {
+   "q": "Which route gives the drug directly into the systemic circulation, bypassing absorption?",
+   "options": [
+    "Subcutaneous (S.C.)",
+    "Intramuscular (I.M.)",
+    "Intravenous (I.V.)",
+    "Oral"
+   ],
+   "answer": 2,
+   "why": "I.V. is listed first among the routes; it puts the drug straight into the blood."
+  },
+  {
+   "q": "I.M. and S.C. stand for:",
+   "options": [
+    "Intravenous and sublingual",
+    "Intramuscular and sublingual",
+    "Intramuscular and subcutaneous",
+    "Intestinal and subcutaneous"
+   ],
+   "answer": 2,
+   "why": "The lecture's abbreviations: IV = intravenous, IM = intramuscular, SC = subcutaneous."
+  },
+  {
+   "q": "Which of the following increases drug distribution?",
+   "options": [
+    "Increased molecular weight of the drug",
+    "Increased vascularity of the organ",
+    "Increased binding to plasma proteins",
+    "Increased ionization of the drug"
+   ],
+   "answer": 1,
+   "why": "Rate of blood flow (vascularity) is listed as a factor that increases distribution."
+  },
+  {
+   "q": "Lipid-soluble drugs distribute:",
+   "options": [
+    "Easily",
+    "Poorly",
+    "Only after metabolism",
+    "Only when ionized"
+   ],
+   "answer": 0,
+   "why": "The lecture states that lipid-soluble drugs distribute easily."
+  },
+  {
+   "q": "Non-ionized drugs distribute easily because they are:",
+   "options": [
+    "Water soluble",
+    "Lipid soluble",
+    "Protein bound",
+    "Highly charged"
+   ],
+   "answer": 1,
+   "why": "The slide explains that non-ionized drugs distribute easily because they are lipid soluble."
+  },
+  {
+   "q": "Small molecular weight drugs:",
+   "options": [
+    "Are always protein bound",
+    "Are excreted only in bile",
+    "Pass easily through membranes",
+    "Cannot cross membranes"
+   ],
+   "answer": 2,
+   "why": "Molecular size matters: small molecules pass easily."
+  },
+  {
+   "q": "The bound form of a drug in plasma is:",
+   "options": [
+    "Rapidly metabolized",
+    "The only active form",
+    "Freely diffusible",
+    "Inert and not active"
+   ],
+   "answer": 3,
+   "why": "The bound form is inert, non-diffusible, not metabolized and not excreted; the free form is active."
+  },
+  {
+   "q": "The plasma protein-bound fraction of a drug acts as:",
+   "options": [
+    "A metabolite",
+    "The active fraction",
+    "The excreted fraction",
+    "A reservoir for the drug"
+   ],
+   "answer": 3,
+   "why": "The bound form acts as a reservoir of drug in the vascular space."
+  },
+  {
+   "q": "The significance of binding to plasma proteins is to:",
+   "options": [
+    "Decrease drug toxicity",
+    "Increase drug toxicity",
+    "Increase renal excretion",
+    "Prevent absorption"
+   ],
+   "answer": 0,
+   "why": "The slide states that binding to plasma proteins decreases drug toxicity."
+  },
+  {
+   "q": "Drug metabolism is also called:",
+   "options": [
+    "Biotransformation",
+    "Absorption",
+    "Distribution",
+    "Excretion"
+   ],
+   "answer": 0,
+   "why": "Metabolism is also called biotransformation."
+  },
+  {
+   "q": "Metabolism is the chemical alteration of the drug that converts it into:",
+   "options": [
+    "Lipid-insoluble metabolites",
+    "More lipid-soluble compounds",
+    "An ionized parent drug",
+    "Protein-bound drug"
+   ],
+   "answer": 0,
+   "why": "Metabolism converts lipid-soluble compounds into lipid-insoluble metabolites so they are not reabsorbed and are excreted."
+  },
+  {
+   "q": "Biotransformation aims at making the drug:",
+   "options": [
+    "More lipid insoluble",
+    "More lipid soluble",
+    "More bound to plasma proteins",
+    "Less bound to plasma proteins"
+   ],
+   "answer": 0,
+   "why": "The aim is to make the drug more lipid insoluble so the kidney can excrete it."
+  },
+  {
+   "q": "The main organ responsible for drug metabolism is the:",
+   "options": [
+    "Kidney",
+    "Liver",
+    "Skin",
+    "Lung"
+   ],
+   "answer": 1,
+   "why": "The liver is the main site of metabolism; lung, kidney, skin, GIT and plasma cholinesterase also contribute."
+  },
+  {
+   "q": "Which of the following is a hepatic enzyme inducer?",
+   "options": [
+    "Estrogen",
+    "Aspirin",
+    "Tobacco smoke",
+    "Protamine"
+   ],
+   "answer": 2,
+   "why": "Androgen and tobacco smoke are the lecture's examples of hepatic enzyme inducers."
+  },
+  {
+   "q": "Hepatic enzyme inducers:",
+   "options": [
+    "Decrease metabolism of other drugs and increase their action",
+    "Bind drugs to plasma proteins",
+    "Increase metabolism of other drugs and decrease their action",
+    "Increase renal excretion directly"
+   ],
+   "answer": 2,
+   "why": "Inducers increase metabolism, so the action of the other drug decreases."
+  },
+  {
+   "q": "Estrogen is given as an example of a hepatic enzyme:",
+   "options": [
+    "Plasma protein",
+    "Inhibitor",
+    "Substrate of excretion",
+    "Inducer"
+   ],
+   "answer": 1,
+   "why": "Estrogen is the lecture's example of a hepatic enzyme inhibitor; inhibition raises drug levels and causes toxicity."
+  },
+  {
+   "q": "Which of the following is a route of drug excretion mentioned in the lecture?",
+   "options": [
+    "Cerebrospinal fluid",
+    "Milk",
+    "Lymph",
+    "Bile duct only"
+   ],
+   "answer": 1,
+   "why": "The lecture lists urine, exhaled air, sweat and milk."
+  },
+  {
+   "q": "The form of a drug that is better renally excreted is the:",
+   "options": [
+    "Ionized form",
+    "Lipid-soluble form",
+    "Protein-bound form",
+    "Non-ionized form"
+   ],
+   "answer": 0,
+   "why": "The slide states that the ionized form is better renally excreted."
+  },
+  {
+   "q": "Acidification of urine increases the excretion of:",
+   "options": [
+    "Protein-bound drugs",
+    "Acidic drugs",
+    "Basic drugs",
+    "Lipid-soluble drugs"
+   ],
+   "answer": 2,
+   "why": "In acidic urine weak bases become ionized, and the ionized form is excreted."
+  },
+  {
+   "q": "Alkalinization of urine (for example by sodium bicarbonate) increases the excretion of:",
+   "options": [
+    "Protein-bound drugs",
+    "Non-ionized drugs",
+    "Weak basic drugs such as amphetamine",
+    "Weak acidic drugs such as aspirin"
+   ],
+   "answer": 3,
+   "why": "In alkaline urine weak acids ionize and are excreted; aspirin is the lecture's example."
+  },
+  {
+   "q": "Weak bases in acidic urine:",
+   "options": [
+    "Stay non-ionized and cross membranes",
+    "Ionize less and are more absorbed",
+    "Bind more to plasma proteins",
+    "Ionize more and are less absorbed"
+   ],
+   "answer": 3,
+   "why": "The slide says weak bases ionize more and are less absorbed in acidic urine."
+  },
+  {
+   "q": "Weak acids in alkaline urine:",
+   "options": [
+    "Are metabolized faster",
+    "Stay non-ionized",
+    "Ionize more and are less reabsorbed",
+    "Ionize less and are more reabsorbed"
+   ],
+   "answer": 2,
+   "why": "The slide says weak acids ionize more and are less reabsorbed in alkaline urine."
+  },
+  {
+   "q": "Aspirin (a weak acid) in the acid medium of the stomach is mostly:",
+   "options": [
+    "Protein bound",
+    "Excreted in bile",
+    "Non-ionized",
+    "Ionized"
+   ],
+   "answer": 2,
+   "why": "In the acid stomach a weak acid stays non-ionized, which is why it can be absorbed there."
+  },
+  {
+   "q": "Amphetamine (a weak base) in the alkaline medium of the intestine is mostly:",
+   "options": [
+    "Metabolized by the lung",
+    "Non-ionized",
+    "Bound to plasma protein",
+    "Ionized"
+   ],
+   "answer": 1,
+   "why": "In the alkaline intestine a weak base stays non-ionized and is absorbed."
+  },
+  {
+   "q": "Besides the liver, which organs are listed as responsible for drug metabolism?",
+   "options": [
+    "Lung, kidney and skin, GIT and plasma cholinesterase",
+    "Only the kidney",
+    "Spleen and pancreas",
+    "Only the lung"
+   ],
+   "answer": 0,
+   "why": "The lecture lists liver as the main site, with lung, kidney and skin, GIT and plasma cholinesterase also involved."
+  },
+  {
+   "q": "The free form of a drug in plasma is:",
+   "options": [
+    "Not metabolized and not excreted",
+    "Active, diffusible, metabolized and excreted",
+    "The storage form of the drug",
+    "Inert and non-diffusible"
+   ],
+   "answer": 1,
+   "why": "The free form is active, diffusible, metabolized and excreted; the bound form is the inert reservoir."
+  }
+ ]
+}
