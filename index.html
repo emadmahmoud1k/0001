@@ -1264,35 +1264,6 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       </div>
     </div>
 
-    <!-- امتحان شامل — Communication -->
-    <div id="commComps" class="rounded-3xl p-5 mb-10" style="background:rgba(232,194,87,.10);border:1px solid rgba(232,194,87,.32)">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="text-3xl leading-none shrink-0">📝</div>
-        <div class="min-w-0">
-          <h3 class="text-xl font-bold">امتحان شامل — Communication</h3>
-          <p class="text-xs text-white/70 mt-1 leading-6">١٠٠ سؤال في كل امتحان، من سلايدات محاضرات التواصل نفسها، وفي الآخر درجة ومراجعة الغلط.</p>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-1-4')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 1 إلى 4</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-5-7')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 5 إلى 7</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-8-11')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 8 إلى 11</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-all')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — المحاضرات كلها (1 إلى 11)</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-      </div>
-    </div>
-
     <!-- VIDEO STRIP (prepared, not pushed) -->
     <div id="siteVideoStrip" style="margin:6px auto 38px;max-width:860px">
       <div onclick="openSiteVideo()" role="button" tabindex="0" aria-label="شوف الموقع في دقيقة" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSiteVideo()}" style="display:flex;align-items:center;gap:18px;cursor:pointer;border-radius:24px;padding:14px 18px;background:linear-gradient(100deg,rgba(232,194,87,.10),rgba(255,255,255,.03));border:1px solid rgba(232,194,87,.28)">
@@ -1498,35 +1469,6 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
         <button onclick="showSection('mistakes')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:rgba(212,167,44,.15);border:1px solid rgba(212,167,44,.35);color:#E8C257"><span>🧠</span><span>الغلطات</span><span id="mistPill" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0</span></button>
         <button onclick="openQuickAdd()" class="owner-only btn-primary px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><span>➕</span><span>إضافة محاضرة</span></button>
         <input type="text" id="searchLecture" oninput="renderLectures()" placeholder="🔍 ابحث..." class="px-4 py-2 rounded-xl text-sm w-48">
-      </div>
-    </div>
-
-    <!-- الشوامل جوه سياق Communication -->
-    <div id="commExamsStrip" class="hidden rounded-3xl p-4 mb-6" style="background:rgba(232,194,87,.10);border:1px solid rgba(232,194,87,.32)">
-      <div class="flex items-center gap-3 mb-1">
-        <div class="text-2xl leading-none shrink-0">📝</div>
-        <div class="min-w-0">
-          <h3 class="text-lg font-bold gradient-text">Communication — الشوامل</h3>
-          <p class="text-xs text-white/65 mt-1 leading-6">امتحانات شاملة على محاضرات التواصل، ١٠٠ سؤال لكل امتحان.</p>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px">
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-1-4')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 1 إلى 4</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-5-7')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 5 إلى 7</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-8-11')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 8 إلى 11</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-all')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — المحاضرات كلها (1 إلى 11)</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
       </div>
     </div>
 
@@ -1781,34 +1723,6 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
       </div>
     </div>
 
-    <!-- الشوامل: امتحانات Communication الشاملة -->
-    <div id="finalsExams" class="rounded-3xl p-4 md:p-6 mb-8" style="background:linear-gradient(135deg,rgba(232,194,87,.16),rgba(255,255,255,.03));border:1px solid rgba(232,194,87,.38)">
-      <div class="flex items-center gap-3 mb-1">
-        <div class="text-2xl leading-none shrink-0">📝</div>
-        <div class="min-w-0">
-          <h3 class="text-xl md:text-2xl font-bold gradient-text">الشوامل — امتحانات Communication</h3>
-          <p class="text-xs text-white/70 mt-1 leading-6">٤ امتحانات شاملة، ١٠٠ سؤال في كل واحد، بتايمر ١٠٠ دقيقة ودرجة ومراجعة في الآخر.</p>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px">
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-1-4')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 1 إلى 4</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-5-7')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 5 إلى 7</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-8-11')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — محاضرات 8 إلى 11</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-        <button type="button" onclick="openStoredQuiz('qcmp-comm-all')" class="flex items-center justify-between rounded-2xl px-4 py-3 card-hover" style="background:rgba(255,255,255,.05);border:1px solid rgba(232,194,87,.30);width:100%;text-align:right">
-          <span class="font-bold">شامل — المحاضرات كلها (1 إلى 11)</span>
-          <span class="text-sm text-[#E8C257] font-bold">١٠٠ سؤال ←</span>
-        </button>
-      </div>
-    </div>
     <div class="glass rounded-2xl mb-3 overflow-hidden">
       <button type="button" onclick="toggleFinalSubject()" class="w-full flex items-center gap-3 px-4 py-3 text-right">
         <span class="text-lg shrink-0">✅</span>
@@ -4060,16 +3974,6 @@ function renderLectures(){
       </button>`;
     }).join('')}`;
 
-  // الشوامل تظهر لما تكون بتتصفح Communication (أو الكل)
-  try {
-    var exStrip = document.getElementById('commExamsStrip');
-    if (exStrip) {
-      var commGroup = (data.groups || []).filter(function(g){ return g.name === 'Communication'; })[0];
-      var showEx = !currentGroupFilter || currentGroupFilter === 'all' || (commGroup && currentGroupFilter === commGroup.id);
-      exStrip.classList.toggle('hidden', !showEx);
-    }
-  } catch (e) {}
-
   let lectures = sortLectures(data.lectures);
   if (currentGroupFilter !== 'all') lectures = lectures.filter(l => l.groupId === currentGroupFilter);
   if (search) lectures = lectures.filter(l => (l.title || '').toLowerCase().includes(search) || (l.teacher || '').toLowerCase().includes(search));
@@ -4308,7 +4212,7 @@ function qzExamPick(key, qi, oi){
 }
 // ===== تايمر الامتحانات الشاملة: 100 دقيقة من لحظة فتح الامتحان =====
 const QZ_EXAM_MINUTES = 100;
-const QZ_TIMED_IDS = ['qcmp-comm-1-4', 'qcmp-comm-5-7', 'qcmp-comm-8-11', 'qcmp-comm-all'];
+const QZ_TIMED_IDS = [];
 function qzTimedKey(key){
   const k = String(key || '');
   if (k.indexOf('stored-') !== 0) return false;
