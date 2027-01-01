@@ -9258,7 +9258,7 @@ if (auth) {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js?v=2', { scope: './' }).catch(function(){});
       // لو العامل الجديد مسك الصفحة، نعمل reload مرة واحدة عشان الصفحة القديمة تتبدل
-      if (!window.__swReloaded) {
+      if (!window.__swReloaded && navigator.serviceWorker.controller) {
         navigator.serviceWorker.addEventListener('controllerchange', function(){
           if (window.__swReloaded) return;
           window.__swReloaded = 1;
