@@ -4386,7 +4386,10 @@ function qzExamPick(key, qi, oi){
   st.ans = st.ans || {};
   st.ans[qi] = (st.ans[qi] === oi) ? undefined : oi;
   const host = (window.__quizHost || {})[key];
-  if (host && document.contains(host)) host.innerHTML = quizHtml(st.qs, key);
+  if (host && document.contains(host)) {
+    if (qfIsFlow(key)) { qfRerenderCard(key, qi); qfSyncTop(key); }
+    else host.innerHTML = quizHtml(st.qs, key);
+  }
 }
 // ===== تايمر الامتحانات الشاملة: 100 دقيقة من لحظة فتح الامتحان =====
 const QZ_EXAM_MINUTES = 100;
@@ -4451,7 +4454,9 @@ function qzExamFinishNow(key, timeUp){
     if (a !== undefined && Number(a) !== Number(q.answer) && qz) mistAdd(qz, q, a);
   });
   const host = (window.__quizHost || {})[key];
-  if (host && document.contains(host)) host.innerHTML = qzExamResultsHtml(key);
+  if (host && document.contains(host)) {
+    if (qfIsFlow(key)) qfEnd(key); else host.innerHTML = qzExamResultsHtml(key);
+  }
 }
 function qzExamResultsHtml(key){
   const st = window.__quiz[key];
@@ -4639,7 +4644,7 @@ function qfTop(key, titleText, backFn){
       '<div class="qf-meta">' +
         '<span class="qf-count" id="qfn-' + key + '">' + (titleText || ('جاوبت ' + s.answered + ' من ' + s.total)) + '</span>' +
         '<span class="qf-chip" id="qfc-' + key + '">' + s.pct + '%</span>' +
-        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : (s.answered ? '<button class="qf-again" onclick="qfReset(\'' + key + '\')">إعادة</button>' : '')) +
+        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : (s.exam ? '<button class="qf-again" onclick="qzExamFinish(\'' + key + '\')">تسليم الامتحان</button>' : (s.answered ? '<button class="qf-again" onclick="qfReset(\'' + key + '\')">إعادة</button>' : ''))) +
       '</div>' +
     '</div>';
 }
@@ -4755,15 +4760,19 @@ function qfEnd(key){
   const pct = total ? Math.round(right * 100 / total) : 0;
   const R = 70, C = 2 * Math.PI * R;
   const dash = (C * pct / 100);
+  const examMode = qzIsExam(key);
+  const mineOf = function(i){ return examMode ? (st.ans || {})[i] : (st.picked || {})[i]; };
+  const hasOf = function(i){ return examMode ? ((st.ans || {})[i] !== undefined) : !!(st.locked || {})[i]; };
   const wrongs = [];
   st.qs.forEach(function(q, i){
-    if (st.locked && st.locked[i] && Number(st.picked[i]) !== Number(q.answer)) wrongs.push(i);
+    const bad = hasOf(i) ? (Number(mineOf(i)) !== Number(q.answer)) : examMode;
+    if (bad) wrongs.push(i);
   });
   const wl = wrongs.slice(0, 6).map(function(i){
     const q = st.qs[i];
     return '<div class="qf-wrong">' +
       '<div class="qf-wq">' + esc(q.q) + '</div>' +
-      '<div class="qf-wline">إجابتك: <span class="qf-wbad">' + esc((q.options || [])[st.picked[i]] || '') + '</span></div>' +
+      '<div class="qf-wline">إجابتك: <span class="qf-wbad">' + (hasOf(i) ? esc((q.options || [])[mineOf(i)] || '') : 'سيبتها فاضية') + '</span></div>' +
       '<div class="qf-wline">الصح: <span class="qf-wok">' + esc((q.options || [])[Number(q.answer)] || '') + '</span></div>' +
       (q.why ? '<div class="qf-wline">' + esc(q.why) + '</div>' : '') +
     '</div>';
