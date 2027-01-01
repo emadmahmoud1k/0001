@@ -34,10 +34,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans A
 .pv-credit{font-size:12px;color:var(--muted);line-height:1.9;margin:0 0 16px}
 .pv-credit b{color:var(--gold);font-weight:700}
 
-/* ===== البوكس (Inline، مش عايم) ===== */
+/* ===== البوكس: نسختين — كبيرة ومضغوطة ===== */
 .rt-box{max-width:430px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;
   box-shadow:0 18px 44px -26px rgba(11,11,15,.35);padding:15px 15px 13px;text-align:start}
-.rt-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.rt-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
 .rt-title{font-size:14px;font-weight:700;line-height:1.3}
 .rt-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
 .rt-x{background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;margin-inline-start:auto;padding:2px 5px;border-radius:8px}
@@ -45,24 +45,47 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans A
 .rt-stars{display:flex;gap:4px;direction:rtl;justify-content:flex-start;margin:6px 0 2px}
 .rt-star{background:none;border:0;padding:0 2px;cursor:pointer;line-height:0;color:var(--star-off);transition:transform .12s ease,color .12s ease}
 .rt-star svg{width:27px;height:27px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.rt-star.on svg{fill:currentColor;stroke:currentColor}
-.rt-star:hover{transform:scale(1.12)}
 .rt-star.on{color:var(--star)}
+.rt-star.on svg{fill:currentColor;stroke:currentColor}
+.rt-star:hover{transform:scale(1.1)}
 .rt-hint{font-size:11px;color:var(--muted);height:15px;line-height:15px;margin-bottom:6px}
+.rt-extra{display:block}
 .rt-input{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:12.5px;color:var(--ink);line-height:1.6}
 .rt-input::placeholder{color:var(--muted)}
 .rt-input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
-.rt-row{display:flex;align-items:center;gap:8px;margin-top:9px}
-.rt-send{flex:1;background:var(--accent);color:var(--accent-on);border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rt-send{width:100%;margin-top:9px;background:var(--accent);color:var(--accent-on);border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rt-send:disabled{opacity:.45;cursor:default}
 .rt-note{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
-.rt-done{text-align:center;padding:6px 2px 2px}
+.rt-done{display:none;text-align:center;padding:6px 2px 2px}
+.rt-box.done .rt-done{display:block}
 .rt-done .em{font-size:30px;line-height:1;display:inline-block;animation:pvpop .5s cubic-bezier(.2,1.4,.4,1) both;font-family:'Noto Color Emoji','Cairo',sans-serif}
 .rt-done .tt{font-size:14px;font-weight:700;margin-top:6px}
 .rt-done .ss{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.7}
 .rt-done .stars{font-size:20px;letter-spacing:1px;color:var(--star);direction:rtl;margin-top:6px;font-family:'Noto Color Emoji','Cairo',sans-serif}
 .rt-edit{background:none;border:0;color:var(--accent);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;margin-top:8px;text-decoration:underline}
 @keyframes pvpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* ===== النسخة المضغوطة: سطر واحد بس ===== */
+.rt-box.compact{max-width:420px;padding:7px 12px;border-radius:12px;box-shadow:0 2px 12px -8px rgba(11,11,15,.3)}
+.rt-box.compact .rt-top{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:nowrap}
+.rt-box.compact .rt-title{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.rt-box.compact .rt-stars{margin:0;gap:2px}
+.rt-box.compact .rt-star svg{width:21px;height:21px;stroke-width:1.6}
+.rt-box.compact .rt-sub,
+.rt-box.compact .rt-hint,
+.rt-box.compact .rt-note,
+.rt-box.compact .rt-extra{display:none}
+.rt-box.compact.picked .rt-extra{display:flex;gap:7px;align-items:center;margin-top:7px}
+.rt-box.compact.picked .rt-input{flex:1;min-width:0;padding:6px 9px;font-size:12px;border-radius:9px}
+.rt-box.compact.picked .rt-send{width:auto;margin:0;padding:7px 14px;font-size:12px;border-radius:9px;flex:0 0 auto}
+.rt-box.compact .rt-x{font-size:14px;padding:0 3px}
+.rt-box.compact.done .rt-top{display:none}
+.rt-box.compact.done .rt-done{display:flex;align-items:center;gap:8px;text-align:start;padding:0}
+.rt-box.compact.done .rt-done .em{display:none}
+.rt-box.compact.done .rt-done .tt{font-size:12px;margin:0;white-space:nowrap}
+.rt-box.compact.done .rt-done .stars{font-size:14px;margin:0;letter-spacing:0}
+.rt-box.compact.done .rt-done .ss{display:none}
+.rt-box.compact.done .rt-edit{margin:0 0 0 auto;font-size:11px;margin-inline-start:auto}
 
 /* ===== العدادات تحت (زي الهوم) ===== */
 .pv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
@@ -105,16 +128,9 @@ body.footmode .rt-box{margin-top:14px}
   <p class="pv-sub">محاضرات، ملخصات، ملفات وحل، جدول مذاكرة، وتتبع تقدمك</p>
   <p class="pv-credit">مالك ومؤسس الموقع: <b>Emad Mahmoud</b></p>
 
-  <div class="rt-box" id="rtBox">
-    <div class="rt-head">
-      <div>
-        <div class="rt-title">قيّم الموقع</div>
-        <div class="rt-sub">رأيك بيفرق — كلمة صغيرة تكفي.</div>
-      </div>
-      <button class="rt-x" id="rtX" aria-label="اقفل">×</button>
-    </div>
-
-    <div id="rtForm">
+  <div class="rt-box compact" id="rtBox">
+    <div class="rt-top">
+      <div class="rt-title">قيّم الموقع</div>
       <div class="rt-stars" id="rtStars">
         <button class="rt-star" data-v="1" aria-label="نجمة 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.95 6.2 6.55.9-4.8 4.55 1.2 6.55L12 17.65 6.1 20.8l1.2-6.55L2.5 9.7l6.55-.9z"/></svg></button>
         <button class="rt-star" data-v="2" aria-label="نجمة 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.95 6.2 6.55.9-4.8 4.55 1.2 6.55L12 17.65 6.1 20.8l1.2-6.55L2.5 9.7l6.55-.9z"/></svg></button>
@@ -122,13 +138,18 @@ body.footmode .rt-box{margin-top:14px}
         <button class="rt-star" data-v="4" aria-label="نجمة 4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.95 6.2 6.55.9-4.8 4.55 1.2 6.55L12 17.65 6.1 20.8l1.2-6.55L2.5 9.7l6.55-.9z"/></svg></button>
         <button class="rt-star" data-v="5" aria-label="نجمة 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.95 6.2 6.55.9-4.8 4.55 1.2 6.55L12 17.65 6.1 20.8l1.2-6.55L2.5 9.7l6.55-.9z"/></svg></button>
       </div>
-      <div class="rt-hint" id="rtHint"></div>
-      <input class="rt-input" id="rtText" maxlength="90" placeholder="اكتب حاجة قصيرة (اختياري)">
-      <div class="rt-row"><button class="rt-send" id="rtSend" disabled>ابعت</button></div>
-      <div class="rt-note">بيتسجل باسم حسابك — تقييم واحد لكل حساب.</div>
+      <button class="rt-x" id="rtX" aria-label="اقفل">×</button>
     </div>
+    <div class="rt-sub">رأيك بيفرق — كلمة صغيرة تكفي.</div>
+    <div class="rt-hint" id="rtHint"></div>
 
-    <div id="rtDone" class="rt-done" style="display:none">
+    <div class="rt-extra" id="rtExtra">
+      <input class="rt-input" id="rtText" maxlength="90" placeholder="كلمة قصيرة (اختياري)">
+      <button class="rt-send" id="rtSend" disabled>ابعت</button>
+    </div>
+    <div class="rt-note">بيتسجل باسم حسابك — تقييم واحد لكل حساب.</div>
+
+    <div id="rtDone" class="rt-done">
       <div class="em">🙏</div>
       <div class="tt">شكراً، رأيك وصل</div>
       <div class="stars" id="rtDoneStars"></div>
@@ -155,6 +176,7 @@ body.footmode .rt-box{margin-top:14px}
 <div id="pvbar">
   <span class="pvtag">معاينة</span>
   <button onclick="toggleTheme()" id="thBtn">دارك</button>
+  <button onclick="setMode(document.getElementById('rtBox').classList.contains('compact'))" id="boxBtn">شوفه كبير</button>
   <button onclick="togglePlace()" id="plBtn">شوفه في الفوتر</button>
   <button onclick="resetAll()">رجّع من الأول</button>
 </div>
@@ -176,11 +198,20 @@ function paint(v){
   $('rtSend').disabled = !v;
 }
 
-function pick(v){ stars = v; paint(v); }
+function pick(v){
+  stars = v; paint(v);
+  $('rtBox').classList.add('picked');
+  var t = $('rtText'); if (t && !t.value) { try { t.focus(); } catch(e) {} }
+}
+function setMode(big){
+  $('rtBox').classList.toggle('compact', !big);
+  $('rtBox').classList.toggle('big', big);
+  $('boxBtn').textContent = big ? 'شوفه مضغوط' : 'شوفه كبير';
+}
 
 function done(v, text){
-  $('rtForm').style.display = 'none';
-  $('rtDone').style.display = 'block';
+  $('rtBox').classList.add('done');
+  $('rtExtra').style.display = 'none';
   $('rtDoneStars').textContent = '★'.repeat(v) + '☆'.repeat(5 - v);
   $('rtDoneText').textContent = text ? ('«' + text + '»') : (LABEL[v] + ' — تمام، شكراً.');
 }
@@ -193,13 +224,15 @@ function send(){
 }
 
 function edit(){
-  $('rtDone').style.display = 'none';
-  $('rtForm').style.display = 'block';
+  $('rtBox').classList.remove('done');
+  $('rtExtra').style.display = '';
 }
 
 function resetAll(){
   try { localStorage.removeItem(KEY); } catch(e) {}
-  stars = 0; $('rtText').value = ''; paint(0); edit();
+  stars = 0; $('rtText').value = ''; paint(0);
+  $('rtBox').classList.remove('picked');
+  edit();
 }
 
 function toggleTheme(){
@@ -225,6 +258,7 @@ $('rtX').addEventListener('click', function(){ $('rtBox').style.display = 'none'
 (function boot(){
   paint(0);
   var p = new URLSearchParams(location.search);
+  if (p.get('box') === 'big') setMode(true);
   if (p.get('theme') === 'dark'){ document.documentElement.setAttribute('data-theme','dark'); $('thBtn').textContent = 'فاتح'; }
   if (p.get('place') === 'foot'){ document.body.classList.add('footmode'); $('plBtn').textContent = 'شوفه في الهيرو'; }
   var saved = null;
