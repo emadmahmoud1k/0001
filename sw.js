@@ -17,7 +17,7 @@ try { firebase.messaging(); } catch (e) {}
 /* ---- Offline shell ----
    The page itself is cached so an installed app never opens to a black splash when the
    network is slow or gone. Content still comes from Firestore; this only covers the shell. */
-var SHELL_CACHE = 'studyhub-shell-v1';
+var SHELL_CACHE = 'studyhub-shell-v2';   // v2: 2027-01-01 — بعد رجوع تصميم الكويز، لازم الكاش القديم يتمسح
 var SHELL_URL = '/0001/';
 var OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -57,7 +57,7 @@ self.addEventListener('fetch', function (event) {
   var isShell = req.mode === 'navigate' || url.pathname === SHELL_URL || url.pathname === SHELL_URL + 'index.html';
   if (!isShell) return;
   event.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: 'no-store' }).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
         caches.open(SHELL_CACHE).then(function (c) { c.put(SHELL_URL, copy); }).catch(function () {});

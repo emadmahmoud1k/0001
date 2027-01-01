@@ -9256,7 +9256,15 @@ if (auth) {
   // register the worker so the site is installable and can receive push
   try {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=2', { scope: './' }).catch(function(){});
+      // لو العامل الجديد مسك الصفحة، نعمل reload مرة واحدة عشان الصفحة القديمة تتبدل
+      if (!window.__swReloaded) {
+        navigator.serviceWorker.addEventListener('controllerchange', function(){
+          if (window.__swReloaded) return;
+          window.__swReloaded = 1;
+          try { location.reload(); } catch (e) {}
+        });
+      }
     }
   } catch (e) {}
 
