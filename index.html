@@ -7591,8 +7591,18 @@ function fvAiRowsFor(kind){
   if (!fvLectureId) return null;
   const rec = getFullLecture(fvLectureId, kind, fvLang);
   if (rec) {
-    const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === fvSlide; }).map(function(r){ return r.text; });
-    if (rows.length && !aiRowsThin(rows)) { fvSlideCache[k] = rows; return rows; }
+    const rows = (rec.slides || []).filter(function(r){ return Number(r.n) === fvSlide; })
+      .map(function(r){ return String((r && r.text) || '').trim(); }).filter(Boolean);
+    /* السلايدات القصيرة (عنوان + نقطتين) كانت بتترفض بسبب حد الـ20 كلمة، فالبانل كان بيبان
+       بالشرح من غير ترجمة رغم إن الترجمة محفوظة. بنقبل المحفوظ لو فيه عربي ومن غير جملة إنجليزية طويلة. */
+    if (rows.length) {
+      const joined = rows.join(' ');
+      const words = joined.split(/\s+/).filter(Boolean).length;
+      const arabic = /[\u0600-\u06FF]/.test(joined);
+      const badEnglish = /[A-Za-z]{4,}(?:\s+[A-Za-z]{2,}){3,}/.test(joined);
+      const ok = (fvLang === 'en') ? (words >= 3) : (arabic && !badEnglish && words >= 3);
+      if (ok) { fvSlideCache[k] = rows; return rows; }
+    }
   }
   return null;
 }
