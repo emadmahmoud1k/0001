@@ -393,10 +393,15 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qf-track{height:5px;border-radius:999px;background:#E4DCCB;overflow:hidden}
 .qf-fill{height:100%;width:0;background:#D9B24A;border-radius:999px;transition:width .3s ease}
 .qf-meta{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
-.qf-count{font-size:12.5px;font-weight:800;color:#6B6355;margin-inline-start:auto}
+.qf-count{font-size:12.5px;font-weight:800;color:#6B6355;margin-inline-end:auto}
 .qf-chip{font-size:12px;font-weight:800;color:#7A5B12;background:#FBF1D0;border:1px solid #E8D8A8;border-radius:999px;padding:3px 9px}
 .qf-again{font-size:12px;font-weight:800;color:#6B6355;background:#FFFFFF;border:1px solid #E3DACA;border-radius:999px;padding:4px 11px}
-.qf-card{background:#FFFFFF;border:1px solid #E7DFCF;border-radius:16px;padding:13px 13px 11px;margin-bottom:12px;box-shadow:0 2px 8px rgba(60,50,30,.05)}
+.qf-card{background:#FFFFFF;border:1px solid #E7DFCF;border-radius:16px;padding:13px 13px 11px;margin-bottom:12px;box-shadow:0 2px 8px rgba(60,50,30,.05);border-inline-end:4px solid #8B7BD8}
+.qf-c0{border-inline-end-color:#8B7BD8}
+.qf-c1{border-inline-end-color:#5AB8A8}
+.qf-c2{border-inline-end-color:#E0B54A}
+.qf-c3{border-inline-end-color:#7FB2E5}
+.qf-c4{border-inline-end-color:#D98BA8}
 .qf-q{font-size:14.5px;font-weight:800;color:#181410;line-height:1.75;margin-bottom:10px;text-align:center}
 .qf-q .qf-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:8px;background:#F1EBDD;color:#6B6355;font-size:11.5px;font-weight:800;margin-inline-start:6px;vertical-align:middle}
 .qf-opt{display:flex;align-items:center;gap:9px;width:100%;text-align:start;background:#FBF8F1;border:1px solid #E9E1D2;border-radius:13px;padding:11px 12px;margin-bottom:7px;font-size:13.6px;line-height:1.6;color:#241F19}
@@ -420,7 +425,7 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qf-why-bad{background:#FFF3F1;border-color:#F3D2CD;border-inline-start-color:#D1433A}
 .qf-why-lbl{display:block;font-size:12px;font-weight:800;margin-bottom:3px;color:#1F7A46}
 .qf-why-bad .qf-why-lbl{color:#B3261E}
-.qf-pill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);z-index:200;display:flex;align-items:center;gap:9px;background:#E7F8EC;border:1px solid #A9DFBE;color:#124D2A;font-size:13px;font-weight:800;padding:11px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.16);opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;max-width:88vw;text-align:center}
+.qf-pill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);z-index:200;display:flex;align-items:center;gap:9px;background:#F7FBF4;border:1px solid #CFE3C6;color:#26402A;font-size:13px;font-weight:800;padding:11px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.16);opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;max-width:88vw;text-align:center}
 .qf-pill.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .qf-pill-bad{background:#FDEDEB;border-color:#F0BFB8;color:#8E2019}
 .qf-pill i{width:20px;height:20px;border-radius:999px;background:#1F9D55;color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
@@ -451,6 +456,14 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qf-outline{background:#FFFFFF;color:#5B5344;border:1px solid #E3DACA}
 /* الوضع الغامق */
 html[data-theme="dark"] #lectureQuizWin.qz-flow .qw-body{background:#111528!important}
+html[data-theme="dark"] #lectureQuizWin.qz-flow .qw-head{background:#171C31!important;border-bottom:1px solid rgba(255,255,255,.10)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-flow .qw-head .qw-title,html[data-theme="dark"] #lectureQuizWin.qz-flow .qw-sub{color:#F4F4F5!important}
+html[data-theme="dark"] .qf-card{border-inline-end-color:#8B7BD8!important}
+html[data-theme="dark"] .qf-c0{border-inline-end-color:#8B7BD8!important}
+html[data-theme="dark"] .qf-c1{border-inline-end-color:#5AB8A8!important}
+html[data-theme="dark"] .qf-c2{border-inline-end-color:#E0B54A!important}
+html[data-theme="dark"] .qf-c3{border-inline-end-color:#7FB2E5!important}
+html[data-theme="dark"] .qf-c4{border-inline-end-color:#D98BA8!important}
 html[data-theme="dark"] .qf-top{background:#111528!important;border-bottom-color:rgba(255,255,255,.12)!important}
 html[data-theme="dark"] .qf-track{background:rgba(255,255,255,.12)!important}
 html[data-theme="dark"] .qf-fill{background:#E8C257!important}
@@ -4623,9 +4636,9 @@ function qfTop(key, titleText, backFn){
   return '<div class="qf-top">' +
       '<div class="qf-track"><div class="qf-fill" id="qff-' + key + '" style="width:' + s.pct + '%"></div></div>' +
       '<div class="qf-meta">' +
-        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : '') +
-        '<span class="qf-chip" id="qfc-' + key + '">' + s.pct + '%</span>' +
         '<span class="qf-count" id="qfn-' + key + '">' + (titleText || ('جاوبت ' + s.answered + ' من ' + s.total)) + '</span>' +
+        '<span class="qf-chip" id="qfc-' + key + '">' + s.pct + '%</span>' +
+        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : '') +
       '</div>' +
     '</div>';
 }
@@ -4661,7 +4674,7 @@ function qfCardHtml(key, i){
         else cls = 'qf-opt qf-opt-dim';
       }
       return '<button class="' + cls + '" onclick="qfPick(\'' + key + '\',' + i + ',' + k + ')">' +
-        '<span class="qf-lt">' + (letters[k] || (k + 1)) + '</span><span class="qf-ot">' + esc(o) + '</span></button>';
+        '<span class="qf-ot">' + esc(o) + '</span><span class="qf-lt">' + (letters[k] || (k + 1)) + '</span></button>';
     }).join('');
   }
   let why = '';
@@ -4673,7 +4686,7 @@ function qfCardHtml(key, i){
       '<span class="qf-why-lbl">' + head + '</span>' +
       (q.why ? esc(q.why) : '') + '</div>';
   }
-  return '<div class="qf-card" id="qfq-' + key + '-' + i + '">' +
+  return '<div class="qf-card qf-c' + (i % 5) + '" id="qfq-' + key + '-' + i + '">' +
       '<div class="qf-q">' + esc(q.q) + '<span class="qf-n">' + (i + 1) + '</span></div>' +
       body + why + '</div>';
 }
@@ -4754,8 +4767,8 @@ function qfEnd(key){
     '<div class="qf-end">' +
       '<div class="qf-donut">' +
         '<svg width="170" height="170" viewBox="0 0 170 170">' +
-          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#E7DFCF" stroke-width="14"></circle>' +
-          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#D9B24A" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '"></circle>' +
+          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#EDE4D3" stroke-width="14"></circle>' +
+          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#2FBF71" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '"></circle>' +
         '</svg>' +
         '<div class="qf-pct"><b>' + pct + '%</b><span>نتيجتك</span></div>' +
       '</div>' +
