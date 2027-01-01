@@ -4638,7 +4638,7 @@ function qfTop(key, titleText, backFn){
       '<div class="qf-meta">' +
         '<span class="qf-count" id="qfn-' + key + '">' + (titleText || ('جاوبت ' + s.answered + ' من ' + s.total)) + '</span>' +
         '<span class="qf-chip" id="qfc-' + key + '">' + s.pct + '%</span>' +
-        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : '') +
+        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : (s.answered ? '<button class="qf-again" onclick="qfReset(\'' + key + '\')">إعادة</button>' : '')) +
       '</div>' +
     '</div>';
 }
