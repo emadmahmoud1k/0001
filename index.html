@@ -413,6 +413,8 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 .qf-opt-bad{background:#FBD3D1;border-color:#E06A62;color:#6E1A14;font-weight:800}
 .qf-opt-bad .qf-lt{background:#D1433A;color:#fff}
 .qf-opt-dim{background:#F4F0E6;border-color:#E9E1D2;color:#9A927F}
+.qf-opt-sel{background:#FBF1D0;border-color:#D9B24A;color:#241F19;font-weight:800}
+.qf-opt-sel .qf-lt{background:#D9B24A;color:#17140F}
 .qf-tf-opt{justify-content:center;text-align:center}
 .qf-tf{display:flex;gap:8px}
 .qf-tf button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:12px 8px;font-size:14px;font-weight:800;border:1px solid #E9E1D2;background:#FBF8F1;color:#241F19}
@@ -481,6 +483,8 @@ html[data-theme="dark"] .qf-opt-ok .qf-lt{background:#10B981!important;color:#06
 html[data-theme="dark"] .qf-opt-bad{background:rgba(239,68,68,.28)!important;border-color:rgba(248,113,113,.70)!important;color:#FEE2E2!important}
 html[data-theme="dark"] .qf-opt-bad .qf-lt{background:#EF4444!important;color:#2A0806!important}
 html[data-theme="dark"] .qf-opt-dim{background:rgba(255,255,255,.03)!important;color:rgba(255,255,255,.40)!important}
+html[data-theme="dark"] .qf-opt-sel{background:rgba(232,194,87,.20)!important;border-color:rgba(232,194,87,.70)!important;color:#FDE9AE!important}
+html[data-theme="dark"] .qf-opt-sel .qf-lt{background:#E8C257!important;color:#17140F!important}
 html[data-theme="dark"] .qf-tf button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;color:#EDE7DB!important}
 html[data-theme="dark"] .qf-tf-ok{background:rgba(16,185,129,.28)!important;border-color:rgba(52,211,153,.70)!important;color:#D1FAE5!important}
 html[data-theme="dark"] .qf-tf-bad{background:rgba(239,68,68,.28)!important;border-color:rgba(248,113,113,.70)!important;color:#FEE2E2!important}
@@ -4677,7 +4681,7 @@ function qfCardHtml(key, i){
   } else {
     body = opts.map(function(o, k){
       let cls = 'qf-opt';
-      if (exam) { if (k === mine) cls = 'qf-opt qf-opt-ok'; }
+      if (exam) { if (k === mine) cls = 'qf-opt qf-opt-sel'; }
       else if (answered) {
         if (k === correct) cls = 'qf-opt qf-opt-ok';
         else if (k === mine) cls = 'qf-opt qf-opt-bad';
