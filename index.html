@@ -387,128 +387,6 @@ html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#C
 #lectureQuizWin.qz-light .qz-grade{background:#D4A72C;color:#17140F;padding:11px 12px}
 #lectureQuizWin.qz-light .qz-grade:active{background:#C0952A}
 #lectureQuizWin.qz-light .qz-final{color:#7A5B12}
-/* ===== الكويز: تصميم الكريم الجديد (نافذة + شاشة نهاية) ===== */
-#lectureQuizWin.qz-flow .qw-body{padding:0 12px 30px;background:#F6F2E8}
-.qf-top{position:sticky;top:0;z-index:6;background:#F6F2E8;padding:8px 0 10px;border-bottom:1px solid #E7DFCF;margin:0 -12px 12px;padding-inline:12px}
-.qf-track{height:5px;border-radius:999px;background:#E4DCCB;overflow:hidden}
-.qf-fill{height:100%;width:0;background:#D9B24A;border-radius:999px;transition:width .3s ease}
-.qf-meta{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
-.qf-count{font-size:12.5px;font-weight:800;color:#6B6355;margin-inline-end:auto}
-.qf-chip{font-size:12px;font-weight:800;color:#7A5B12;background:#FBF1D0;border:1px solid #E8D8A8;border-radius:999px;padding:3px 9px}
-.qf-again{font-size:12px;font-weight:800;color:#6B6355;background:#FFFFFF;border:1px solid #E3DACA;border-radius:999px;padding:4px 11px}
-.qf-card{background:#FFFFFF;border:1px solid #E7DFCF;border-radius:16px;padding:13px 13px 11px;margin-bottom:12px;box-shadow:0 2px 8px rgba(60,50,30,.05);border-inline-end:4px solid #8B7BD8}
-.qf-c0{border-inline-end-color:#8B7BD8}
-.qf-c1{border-inline-end-color:#5AB8A8}
-.qf-c2{border-inline-end-color:#E0B54A}
-.qf-c3{border-inline-end-color:#7FB2E5}
-.qf-c4{border-inline-end-color:#D98BA8}
-.qf-q{font-size:14.5px;font-weight:800;color:#181410;line-height:1.75;margin-bottom:10px;text-align:center}
-.qf-q .qf-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:8px;background:#F1EBDD;color:#6B6355;font-size:11.5px;font-weight:800;margin-inline-end:6px;vertical-align:middle}
-.qf-opt{display:flex;align-items:center;gap:9px;width:100%;text-align:start;background:#FBF8F1;border:1px solid #E9E1D2;border-radius:13px;padding:11px 12px;margin-bottom:7px;font-size:13.6px;line-height:1.6;color:#241F19}
-.qf-opt:active{background:#F3ECDC}
-.qf-lt{width:24px;height:24px;min-width:24px;border-radius:999px;background:#EFE8D8;color:#6B6355;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.qf-ot{flex:1 1 auto;min-width:0}
-.qf-opt-ok{background:#C9F2D6;border-color:#34B36A;color:#124D2A;font-weight:800}
-.qf-opt-ok .qf-lt{background:#1F9D55;color:#fff}
-.qf-opt-bad{background:#FBD3D1;border-color:#E06A62;color:#6E1A14;font-weight:800}
-.qf-opt-bad .qf-lt{background:#D1433A;color:#fff}
-.qf-opt-dim{background:#F4F0E6;border-color:#E9E1D2;color:#9A927F}
-.qf-opt-sel{background:#FBF1D0;border-color:#D9B24A;color:#241F19;font-weight:800}
-.qf-opt-sel .qf-lt{background:#D9B24A;color:#17140F}
-.qf-tf-opt{justify-content:center;text-align:center}
-.qf-tf{display:flex;gap:8px}
-.qf-tf button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:12px 8px;font-size:14px;font-weight:800;border:1px solid #E9E1D2;background:#FBF8F1;color:#241F19}
-.qf-tf .qf-badge{width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#EFE8D8;color:#6B6355}
-.qf-tf-ok{background:#C9F2D6!important;border-color:#34B36A!important;color:#124D2A!important}
-.qf-tf-ok .qf-badge{background:#1F9D55!important;color:#fff!important}
-.qf-tf-bad{background:#FBD3D1!important;border-color:#E06A62!important;color:#6E1A14!important}
-.qf-tf-bad .qf-badge{background:#D1433A!important;color:#fff!important}
-.qf-tf-dim{background:#F4F0E6!important;color:#9A927F!important}
-.qf-why{margin-top:9px;border-radius:13px;padding:10px 12px;background:#FDF6E3;border:1px solid #EFE0B8;border-inline-start:5px solid #D9B24A;font-size:13px;line-height:1.8;color:#3B3427}
-.qf-why-bad{background:#FFF3F1;border-color:#F3D2CD;border-inline-start-color:#D1433A}
-.qf-why-lbl{display:block;font-size:12px;font-weight:800;margin-bottom:3px;color:#1F7A46}
-.qf-why-bad .qf-why-lbl{color:#B3261E}
-.qf-pill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);z-index:200;display:flex;align-items:center;gap:9px;background:#F7FBF4;border:1px solid #CFE3C6;color:#26402A;font-size:13px;font-weight:800;padding:11px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.16);opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;max-width:88vw;text-align:center}
-.qf-pill.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.qf-pill-bad{background:#FDEDEB;border-color:#F0BFB8;color:#8E2019}
-.qf-pill i{width:20px;height:20px;border-radius:999px;background:#1F9D55;color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
-.qf-pill-bad i{background:#D1433A}
-/* شاشة النهاية */
-.qf-end{text-align:center;padding:6px 0 10px}
-.qf-donut{width:170px;height:170px;margin:6px auto 12px;position:relative}
-.qf-donut svg{transform:rotate(-90deg)}
-.qf-donut .qf-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.qf-donut .qf-pct b{font-size:34px;font-weight:900;color:#181410;line-height:1}
-.qf-donut .qf-pct span{font-size:12px;color:#6B6355;font-weight:700}
-.qf-end h3{margin:2px 0 10px;font-size:19px;font-weight:900;color:#181410}
-.qf-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.qf-stat{font-size:12.5px;font-weight:800;border-radius:999px;padding:6px 13px;border:1px solid #E3DACA;background:#FFFFFF;color:#5B5344}
-.qf-stat-ok{background:#E7F8EC;border-color:#A9DFBE;color:#166534}
-.qf-stat-bad{background:#FDEDEB;border-color:#F0BFB8;color:#B3261E}
-.qf-sec{text-align:start;font-size:13.5px;font-weight:800;color:#6B6355;margin:6px 0 9px}
-.qf-wrong{background:#FFFFFF;border:1px solid #E7DFCF;border-inline-start:5px solid #D1433A;border-radius:14px;padding:11px 12px;margin-bottom:9px;text-align:start}
-.qf-wrong .qf-wq{font-size:13.5px;font-weight:800;color:#181410;line-height:1.7;margin-bottom:6px}
-.qf-wline{font-size:12.5px;line-height:1.9;color:#3B3427}
-.qf-wline b{font-weight:800}
-.qf-wbad{color:#B3261E;font-weight:800}
-.qf-wok{color:#15803D;font-weight:800}
-.qf-more{font-size:12.5px;color:#6B6355;margin:4px 0 14px}
-.qf-btn{display:block;width:100%;border-radius:14px;padding:14px 12px;font-size:15px;font-weight:900;margin-bottom:9px}
-.qf-gold{background:#D9B24A;color:#17140F;border:0}
-.qf-gold:active{background:#C79F3C}
-.qf-outline{background:#FFFFFF;color:#5B5344;border:1px solid #E3DACA}
-/* الوضع الغامق */
-html[data-theme="dark"] #lectureQuizWin.qz-flow .qw-body{background:#111528!important}
-html[data-theme="dark"] #lectureQuizWin.qz-flow.qz-light .qw-head{background:#171C31!important;border-bottom:1px solid rgba(255,255,255,.10)!important}
-html[data-theme="dark"] #lectureQuizWin.qz-flow.qz-light #lectureQuizTitle,html[data-theme="dark"] #lectureQuizWin.qz-flow.qz-light #lectureQuizSub{color:#F4F4F5!important}
-html[data-theme="dark"] .qf-card{border-inline-end-color:#8B7BD8!important}
-html[data-theme="dark"] .qf-c0{border-inline-end-color:#8B7BD8!important}
-html[data-theme="dark"] .qf-c1{border-inline-end-color:#5AB8A8!important}
-html[data-theme="dark"] .qf-c2{border-inline-end-color:#E0B54A!important}
-html[data-theme="dark"] .qf-c3{border-inline-end-color:#7FB2E5!important}
-html[data-theme="dark"] .qf-c4{border-inline-end-color:#D98BA8!important}
-html[data-theme="dark"] .qf-top{background:#111528!important;border-bottom-color:rgba(255,255,255,.12)!important}
-html[data-theme="dark"] .qf-track{background:rgba(255,255,255,.12)!important}
-html[data-theme="dark"] .qf-fill{background:#E8C257!important}
-html[data-theme="dark"] .qf-count{color:rgba(255,255,255,.62)!important}
-html[data-theme="dark"] .qf-chip{background:rgba(232,194,87,.18)!important;border-color:rgba(232,194,87,.42)!important;color:#FDE9AE!important}
-html[data-theme="dark"] .qf-again{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.18)!important;color:#E5E7EB!important}
-html[data-theme="dark"] .qf-card{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.10)!important;border-inline-end:4px solid #8B7BD8!important;box-shadow:none!important}
-html[data-theme="dark"] .qf-q{color:#F4F4F5!important}
-html[data-theme="dark"] .qf-q .qf-n{background:rgba(255,255,255,.12)!important;color:#E5E7EB!important}
-html[data-theme="dark"] .qf-opt{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;color:#EDE7DB!important}
-html[data-theme="dark"] .qf-lt{background:rgba(255,255,255,.14)!important;color:#E5E7EB!important}
-html[data-theme="dark"] .qf-opt-ok{background:rgba(16,185,129,.28)!important;border-color:rgba(52,211,153,.70)!important;color:#D1FAE5!important}
-html[data-theme="dark"] .qf-opt-ok .qf-lt{background:#10B981!important;color:#062A1C!important}
-html[data-theme="dark"] .qf-opt-bad{background:rgba(239,68,68,.28)!important;border-color:rgba(248,113,113,.70)!important;color:#FEE2E2!important}
-html[data-theme="dark"] .qf-opt-bad .qf-lt{background:#EF4444!important;color:#2A0806!important}
-html[data-theme="dark"] .qf-opt-dim{background:rgba(255,255,255,.03)!important;color:rgba(255,255,255,.40)!important}
-html[data-theme="dark"] .qf-opt-sel{background:rgba(232,194,87,.20)!important;border-color:rgba(232,194,87,.70)!important;color:#FDE9AE!important}
-html[data-theme="dark"] .qf-opt-sel .qf-lt{background:#E8C257!important;color:#17140F!important}
-html[data-theme="dark"] .qf-tf button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;color:#EDE7DB!important}
-html[data-theme="dark"] .qf-tf-ok{background:rgba(16,185,129,.28)!important;border-color:rgba(52,211,153,.70)!important;color:#D1FAE5!important}
-html[data-theme="dark"] .qf-tf-bad{background:rgba(239,68,68,.28)!important;border-color:rgba(248,113,113,.70)!important;color:#FEE2E2!important}
-html[data-theme="dark"] .qf-why{background:rgba(232,194,87,.12)!important;border-color:rgba(232,194,87,.32)!important;color:#EDE7DB!important}
-html[data-theme="dark"] .qf-why-bad{background:rgba(239,68,68,.14)!important;border-color:rgba(248,113,113,.38)!important}
-html[data-theme="dark"] .qf-why-lbl{color:#6EE7B7!important}
-html[data-theme="dark"] .qf-why-bad .qf-why-lbl{color:#FCA5A5!important}
-html[data-theme="dark"] .qf-pill{background:rgba(16,185,129,.22)!important;border-color:rgba(52,211,153,.55)!important;color:#D1FAE5!important}
-html[data-theme="dark"] .qf-pill-bad{background:rgba(239,68,68,.20)!important;border-color:rgba(248,113,113,.50)!important;color:#FEE2E2!important}
-html[data-theme="dark"] .qf-donut .qf-pct b{color:#F4F4F5!important}
-html[data-theme="dark"] .qf-donut .qf-pct span{color:rgba(255,255,255,.62)!important}
-html[data-theme="dark"] .qf-end h3{color:#F4F4F5!important}
-html[data-theme="dark"] .qf-stat{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#E5E7EB!important}
-html[data-theme="dark"] .qf-stat-ok{background:rgba(16,185,129,.22)!important;border-color:rgba(52,211,153,.5)!important;color:#A7F3D0!important}
-html[data-theme="dark"] .qf-stat-bad{background:rgba(239,68,68,.20)!important;border-color:rgba(248,113,113,.5)!important;color:#FECACA!important}
-html[data-theme="dark"] .qf-sec{color:rgba(255,255,255,.62)!important}
-html[data-theme="dark"] .qf-wrong{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.10)!important;border-inline-start-color:#EF4444!important}
-html[data-theme="dark"] .qf-wrong .qf-wq{color:#F4F4F5!important}
-html[data-theme="dark"] .qf-wline{color:#D7D3C8!important}
-html[data-theme="dark"] .qf-wbad{color:#FCA5A5!important}
-html[data-theme="dark"] .qf-wok{color:#6EE7B7!important}
-html[data-theme="dark"] .qf-more{color:rgba(255,255,255,.62)!important}
-html[data-theme="dark"] .qf-gold{background:#D9B24A!important;color:#17140F!important}
-html[data-theme="dark"] .qf-outline{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#E5E7EB!important}
 /* ===== تايمر الامتحان الشامل (100 دقيقة) ===== */
 #qzTimer{display:none;align-items:center;gap:7px;margin-top:9px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#E8EAF2;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;width:max-content;max-width:100%;line-height:1}
 #qzTimer.on{display:inline-flex}
@@ -4390,10 +4268,7 @@ function qzExamPick(key, qi, oi){
   st.ans = st.ans || {};
   st.ans[qi] = (st.ans[qi] === oi) ? undefined : oi;
   const host = (window.__quizHost || {})[key];
-  if (host && document.contains(host)) {
-    if (qfIsFlow(key)) { qfRerenderCard(key, qi); qfSyncTop(key); }
-    else host.innerHTML = quizHtml(st.qs, key);
-  }
+  if (host && document.contains(host)) host.innerHTML = quizHtml(st.qs, key);
 }
 // ===== تايمر الامتحانات الشاملة: 100 دقيقة من لحظة فتح الامتحان =====
 const QZ_EXAM_MINUTES = 100;
@@ -4458,9 +4333,7 @@ function qzExamFinishNow(key, timeUp){
     if (a !== undefined && Number(a) !== Number(q.answer) && qz) mistAdd(qz, q, a);
   });
   const host = (window.__quizHost || {})[key];
-  if (host && document.contains(host)) {
-    if (qfIsFlow(key)) qfEnd(key); else host.innerHTML = qzExamResultsHtml(key);
-  }
+  if (host && document.contains(host)) host.innerHTML = qzExamResultsHtml(key);
 }
 function qzExamResultsHtml(key){
   const st = window.__quiz[key];
@@ -4599,226 +4472,6 @@ function quizHtml(qs, key){
       '<div id="final-' + key + '" class="qz-final"></div>' +
     '</div>';
 }
-/* ===== محرك عرض الكويز الجديد (شاشة واحدة بالسكرول + شاشة نهاية) ===== */
-function qfIsFlow(key){ return String(key || '').indexOf('stored-') === 0; }
-function qfHost(key){ return (window.__quizHost || {})[key] || null; }
-function qfTf(q){
-  const o = (q && q.options) || [];
-  if (o.length !== 2) return false;
-  const t = o.map(function(x){ return String(x).trim().toLowerCase(); });
-  const re = /^(صح|غلط|خطأ|صحيح|true|false|t|f|yes|no)$/;
-  return re.test(t[0]) && re.test(t[1]);
-}
-function qfPillText(ok){
-  const good = ['كده تمام — كمّل.','برافو، النقطة دي ثبتت.','ماشي صح، كمّل بنفس التركيز.','شاطر — كمّل كده.'];
-  const bad = ['غلطة صغيرة، مش مشكلة — بص على السبب وكمّل.','معلش، اقرا الشرح وكمّل — الغلطة دي بقت محفوظة في الغلطات.'];
-  const arr = ok ? good : bad;
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-function qfPill(ok){
-  let el = document.getElementById('qfPill');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'qfPill';
-    document.body.appendChild(el);
-  }
-  el.className = 'qf-pill' + (ok ? '' : ' qf-pill-bad');
-  el.innerHTML = '<i>' + (ok ? '✓' : '✕') + '</i><span>' + esc(qfPillText(ok)) + '</span>';
-  void el.offsetWidth;
-  el.classList.add('on');
-  clearTimeout(window.__qfPillT);
-  window.__qfPillT = setTimeout(function(){ el.classList.remove('on'); }, 2000);
-}
-function qfState(key){
-  const st = window.__quiz && window.__quiz[key];
-  const exam = qzIsExam(key);
-  const total = st ? (st.qs || []).length : 0;
-  let answered = 0;
-  if (st) {
-    for (let i = 0; i < total; i++) {
-      if (exam ? (st.ans && st.ans[i] !== undefined) : (st.locked && st.locked[i])) answered++;
-    }
-  }
-  return { st: st, exam: exam, total: total, answered: answered, pct: total ? Math.round(answered * 100 / total) : 0 };
-}
-function qfTop(key, titleText, backFn){
-  const s = qfState(key);
-  return '<div class="qf-top">' +
-      '<div class="qf-track"><div class="qf-fill" id="qff-' + key + '" style="width:' + s.pct + '%"></div></div>' +
-      '<div class="qf-meta">' +
-        '<span class="qf-count" id="qfn-' + key + '">' + (titleText || ('جاوبت ' + s.answered + ' من ' + s.total)) + '</span>' +
-        '<span class="qf-chip" id="qfc-' + key + '">' + s.pct + '%</span>' +
-        (backFn ? '<button class="qf-again" onclick="' + backFn + '">رجوع للنتيجة</button>' : (s.exam ? '<button class="qf-again" onclick="qzExamFinish(\'' + key + '\')">تسليم الامتحان</button>' : (s.answered ? '<button class="qf-again" onclick="qfReset(\'' + key + '\')">إعادة</button>' : ''))) +
-      '</div>' +
-    '</div>';
-}
-function qfCardHtml(key, i){
-  const st = (window.__quiz || {})[key];
-  if (!st) return '';
-  const q = st.qs[i];
-  if (!q) return '';
-  const exam = qzIsExam(key);
-  const correct = Number(q.answer);
-  const picked = st.picked || {};
-  const locked = st.locked || {};
-  const ansMap = st.ans || {};
-  const answered = exam ? (ansMap[i] !== undefined) : !!locked[i];
-  const mine = exam ? ansMap[i] : picked[i];
-  const letters = ['A','B','C','D','E','F'];
-  const opts = (q.options || []);
-  let body = '';
-  if (qfTf(q)) {
-    body = opts.map(function(o, k){
-      let cls = 'qf-opt qf-tf-opt';
-      if (exam) { if (k === mine) cls = 'qf-opt qf-tf-opt qf-opt-ok'; }
-      else if (answered) {
-        if (k === correct) cls = 'qf-opt qf-tf-opt qf-opt-ok';
-        else if (k === mine) cls = 'qf-opt qf-tf-opt qf-opt-bad';
-        else cls = 'qf-opt qf-tf-opt qf-opt-dim';
-      }
-      return '<button class="' + cls + '" onclick="qfPick(\'' + key + '\',' + i + ',' + k + ')"><span class="qf-ot">' + esc(o) + '</span></button>';
-    }).join('');
-  } else {
-    body = opts.map(function(o, k){
-      let cls = 'qf-opt';
-      if (exam) { if (k === mine) cls = 'qf-opt qf-opt-sel'; }
-      else if (answered) {
-        if (k === correct) cls = 'qf-opt qf-opt-ok';
-        else if (k === mine) cls = 'qf-opt qf-opt-bad';
-        else cls = 'qf-opt qf-opt-dim';
-      }
-      return '<button class="' + cls + '" onclick="qfPick(\'' + key + '\',' + i + ',' + k + ')">' +
-        '<span class="qf-ot">' + esc(o) + '</span><span class="qf-lt">' + (letters[k] || (k + 1)) + '</span></button>';
-    }).join('');
-  }
-  let why = '';
-  if (answered && !exam) {
-    const ok = Number(mine) === correct;
-    const rightTxt = esc(opts[correct] || '');
-    const head = ok ? 'إجابة صح ✓' : ('الإجابة الصح: ' + rightTxt);
-    why = '<div class="qf-why' + (ok ? '' : ' qf-why-bad') + '">' +
-      '<span class="qf-why-lbl">' + head + '</span>' +
-      (q.why ? esc(q.why) : '') + '</div>';
-  }
-  return '<div class="qf-card qf-c' + (i % 5) + '" id="qfq-' + key + '-' + i + '">' +
-      '<div class="qf-q"><span class="qf-n">' + (i + 1) + '</span>' + esc(q.q) + '</div>' +
-      body + why + '</div>';
-}
-function qfBodyHtml(key, list){
-  const st = (window.__quiz || {})[key];
-  if (!st) return '<div class="qf-card">مفيش أسئلة.</div>';
-  const idx = list || st.qs.map(function(_, i){ return i; });
-  return idx.map(function(i){ return qfCardHtml(key, i); }).join('');
-}
-function qfRender(key, opt){
-  opt = opt || {};
-  const host = qfHost(key);
-  if (!host) return;
-  const win = document.getElementById('lectureQuizWin');
-  if (win) win.classList.add('qz-flow');
-  const list = opt.list || null;
-  host.innerHTML = qfTop(key, opt.title || null, opt.back || null) + qfBodyHtml(key, list);
-  host.scrollTop = opt.keepScroll ? host.scrollTop : 0;
-}
-function qfRerenderCard(key, i){
-  const el = document.getElementById('qfq-' + key + '-' + i);
-  if (!el) return;
-  const html = qfCardHtml(key, i);
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  const nu = tmp.firstChild;
-  if (nu) el.parentNode.replaceChild(nu, el);
-}
-function qfSyncTop(key){
-  const s = qfState(key);
-  const f = document.getElementById('qff-' + key);
-  if (f) f.style.width = s.pct + '%';
-  const c = document.getElementById('qfc-' + key);
-  if (c) c.textContent = s.pct + '%';
-  const n = document.getElementById('qfn-' + key);
-  if (n) n.textContent = 'جاوبت ' + s.answered + ' من ' + s.total;
-}
-function qfPick(key, qi, oi){
-  const st = window.__quiz && window.__quiz[key];
-  if (!st) return;
-  const exam = qzIsExam(key);
-  if (!exam && st.locked && st.locked[qi]) return;
-  quizPick(key, qi, oi);
-  qfRerenderCard(key, qi);
-  qfSyncTop(key);
-  if (exam) return;
-  const correct = Number((st.qs[qi] || {}).answer);
-  qfPill(Number(oi) === correct);
-  const s = qfState(key);
-  if (s.answered >= s.total) setTimeout(function(){ qfEnd(key); }, 1700);
-}
-function qfEnd(key){
-  const host = qfHost(key);
-  const st = window.__quiz && window.__quiz[key];
-  if (!host || !st) return;
-  const s = quizScoreState(key);
-  const total = s.total;
-  const right = s.correct;
-  const wrong = Math.max(0, s.answered - right);
-  const skipped = Math.max(0, total - s.answered);
-  const pct = total ? Math.round(right * 100 / total) : 0;
-  const R = 70, C = 2 * Math.PI * R;
-  const dash = (C * pct / 100);
-  const examMode = qzIsExam(key);
-  const mineOf = function(i){ return examMode ? (st.ans || {})[i] : (st.picked || {})[i]; };
-  const hasOf = function(i){ return examMode ? ((st.ans || {})[i] !== undefined) : !!(st.locked || {})[i]; };
-  const wrongs = [];
-  st.qs.forEach(function(q, i){
-    const bad = hasOf(i) ? (Number(mineOf(i)) !== Number(q.answer)) : examMode;
-    if (bad) wrongs.push(i);
-  });
-  const wl = wrongs.slice(0, 6).map(function(i){
-    const q = st.qs[i];
-    return '<div class="qf-wrong">' +
-      '<div class="qf-wq">' + esc(q.q) + '</div>' +
-      '<div class="qf-wline">إجابتك: <span class="qf-wbad">' + (hasOf(i) ? esc((q.options || [])[mineOf(i)] || '') : 'سيبتها فاضية') + '</span></div>' +
-      '<div class="qf-wline">الصح: <span class="qf-wok">' + esc((q.options || [])[Number(q.answer)] || '') + '</span></div>' +
-      (q.why ? '<div class="qf-wline">' + esc(q.why) + '</div>' : '') +
-    '</div>';
-  }).join('');
-  host.innerHTML =
-    '<div class="qf-end">' +
-      '<div class="qf-donut">' +
-        '<svg width="170" height="170" viewBox="0 0 170 170">' +
-          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#EDE4D3" stroke-width="14"></circle>' +
-          '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="#2FBF71" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '"></circle>' +
-        '</svg>' +
-        '<div class="qf-pct"><b>' + pct + '%</b><span>نتيجتك</span></div>' +
-      '</div>' +
-      '<h3>خلصت الكويز</h3>' +
-      '<div class="qf-stats">' +
-        '<span class="qf-stat qf-stat-ok">' + right + ' صح</span>' +
-        '<span class="qf-stat qf-stat-bad">' + wrong + ' غلط</span>' +
-        '<span class="qf-stat">من ' + total + ' سؤال</span>' +
-        (skipped ? '<span class="qf-stat">' + skipped + ' سيبته فاضي</span>' : '') +
-      '</div>' +
-      (wrongs.length
-        ? '<div class="qf-sec">النقاط اللي غلطت فيها</div>' + wl +
-          (wrongs.length > 6 ? '<div class="qf-more">+ ' + (wrongs.length - 6) + ' أسئلة تانية محفوظة في «الغلطات»</div>' : '')
-        : '<div class="qf-sec">مفيش ولا غلطة — تمام 👌</div>') +
-      (wrongs.length ? '<button class="qf-btn qf-gold" onclick="qfReview(\'' + key + '\')">راجع الغلطات بس</button>' : '') +
-      '<button class="qf-btn qf-outline" onclick="qfReset(\'' + key + '\')">أعد الكويز</button>' +
-    '</div>';
-  host.scrollTop = 0;
-}
-function qfReview(key){
-  const st = window.__quiz && window.__quiz[key];
-  if (!st) return;
-  const wrongs = [];
-  st.qs.forEach(function(q, i){
-    if (st.locked && st.locked[i] && Number(st.picked[i]) !== Number(q.answer)) wrongs.push(i);
-  });
-  if (!wrongs.length) { qfEnd(key); return; }
-  qfRender(key, { list: wrongs, title: 'بتراجع ' + wrongs.length + ' غلطة', back: "qfEnd('" + key + "')" });
-}
-function qfReset(key){
-  if (window.__quiz && window.__quiz[key]) quizReset(key);
-}
 function renderQuizInto(box, qs, key, prog){
   if (!box) return;
   if (box.id === 'quizWinBody') {
@@ -4830,13 +4483,7 @@ function renderQuizInto(box, qs, key, prog){
   window.__quiz[key] = { qs: qs, picked: (prev && prev.picked) || {}, locked: (prev && prev.locked) || {}, ans: (prev && prev.ans) || {} };
   window.__quizHost = window.__quizHost || {};
   window.__quizHost[key] = box;
-  if (qfIsFlow(key)) {
-    const qfWin = document.getElementById('lectureQuizWin');
-    if (qfWin) qfWin.classList.add('qz-flow');
-    qfRender(key);
-  } else {
   box.innerHTML = (prog ? '<div class="text-white/60 mb-2">' + prog + '</div>' : '') + quizHtml(qs, key);
-  }
   if (qzTimedKey(key)) { if (!window.__qzTimer || window.__qzTimer.key !== key) qzTimerStart(key); }
   else qzTimerStop();
 }
@@ -4908,7 +4555,7 @@ function quizReset(key){
   if (qzTimedKey(key)) qzTimerStart(key);
   const host = (window.__quizHost || {})[key];
   if (host && document.contains(host)) {
-    if (qfIsFlow(key)) qfRender(key); else host.innerHTML = quizHtml(st.qs, key);
+    host.innerHTML = quizHtml(st.qs, key);
   }
   const fin = document.getElementById('final-' + key);
   if (fin) fin.innerHTML = '';
