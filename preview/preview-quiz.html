@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معاينة — كويز Health Education</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>  * { font-family: 'Cairo', sans-serif; }
+  /* SUMMARY PANEL RENDER */
+  .sum-body{background:#F8F5EE;border:1px solid rgba(23,20,15,.12);border-radius:18px;padding:14px 14px 6px;font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-size:.845rem;line-height:1.72;color:#2A2723;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .sum-body .sum-title{margin:0 0 10px;font-weight:700;font-size:.95rem;line-height:1.55;color:#17140F;max-width:62ch}
+  .sum-body p{margin:0 0 10px;max-width:62ch}
+  .sum-body h4{margin:15px 0 7px;font-weight:700;font-size:.9rem;line-height:1.5;color:#17140F;padding-inline-start:9px;border-inline-start:3px solid #4F46E5;max-width:62ch}
+  .sum-body ul,.sum-body ol{margin:0 0 10px;padding:0;list-style:none}
+  .sum-body li{position:relative;padding-inline-start:17px;margin:0 0 6px;max-width:62ch}
+  .sum-body ul>li:before{content:'\2022';position:absolute;inset-inline-start:2px;top:0;color:#6D28D9;font-weight:700}
+  .sum-body ol{counter-reset:soli}
+  .sum-body ol>li{counter-increment:soli}
+  .sum-body ol>li:before{content:counter(soli) '.';position:absolute;inset-inline-start:0;top:0;color:#6D28D9;font-weight:700}
+  .sum-body hr.sum-div{border:0;border-top:1px solid rgba(23,20,15,.16);margin:16px 0 12px}
+  .sum-body .sum-exam{background:#FDF4DF;border:1px solid rgba(180,83,9,.32);border-radius:14px;padding:11px 13px 3px;margin-top:4px}
+  .sum-body .sum-exam h4{border-inline-start-color:#B45309;margin-top:4px}
+  .sum-actions{background:#F8F5EE;border:1px solid rgba(23,20,15,.12);border-radius:16px;padding:8px;margin-top:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .sum-actions>button,.sum-actions .sum-seg button{background:rgba(23,20,15,.07)!important;color:#1F2937!important;border:1px solid rgba(23,20,15,.12)!important;font-weight:700}
+  .sum-actions>button:hover,.sum-actions .sum-seg button:hover{background:rgba(23,20,15,.13)!important}
+  .sum-actions .sum-seg{border-color:rgba(23,20,15,.16)!important;background:rgba(23,20,15,.04)}
+  .sum-actions .sum-seg button.off{color:rgba(31,41,55,.78)!important}
+  .sum-actions .sum-seg button.on{background:#1F2937!important;color:#F8F5EE!important;border-color:#1F2937!important}
+  .sum-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+  .sum-top .sum-seg{border-color:rgba(255,255,255,.20)!important;background:rgba(255,255,255,.06)}
+  .sum-top .sum-seg button{background:transparent!important;color:rgba(255,255,255,.75)!important;border:1px solid transparent!important;font-weight:700;padding:6px 12px}
+  .sum-top .sum-seg button.on{background:#F8F5EE!important;color:#17140F!important;border-color:#F8F5EE!important}
+  .sum-top .sum-seg button.off{color:rgba(255,255,255,.62)!important}
+
+
+
+  body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  /* Animated background */
+  /* Perf: the two fixed, blur(100px), infinitely animated orbs were repainting the
+     whole page every frame behind every card. Static gradient only, no blur layers. */
+  .bg-orbs::before, .bg-orbs::after {
+    content: none;
+    display: none;
+  }
+  .bg-orbs::before {
+    width: 500px; height: 500px;
+    background: #6366f1;
+    top: -100px; right: -100px;
+    animation: float1 15s ease-in-out infinite;
+  }
+  .bg-orbs::after {
+    width: 400px; height: 400px;
+    background: #ec4899;
+    bottom: -100px; left: -100px;
+    animation: float2 18s ease-in-out infinite;
+  }
+  @keyframes float1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(-100px,100px) scale(1.2); }
+  }
+  @keyframes float2 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(100px,-80px) scale(1.1); }
+  }
+  /* Perf: backdrop-filter removed (280 blurred cards made the desktop compositor stall). */
+  .glass {
+    background: rgba(23,32,56,0.74);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .glass-strong {
+    background: rgba(13,19,36,0.94);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .gradient-text {
+    background: linear-gradient(90deg, #a78bfa, #ec4899, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    transition: all 0.3s;
+    box-shadow: 0 10px 30px -10px rgba(99,102,241,0.5);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px -10px rgba(99,102,241,0.7);
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 10px 30px -10px rgba(239,68,68,0.5);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 10px 30px -10px rgba(16,185,129,0.5);
+  }
+  /* زر «فتح المحاضرة» جوه لوحة المحاضرة */
+  .lecture-open-btn{
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    width:100%;padding:15px 18px;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,#E8C14B,#D4A72C);color:#17140F;
+    box-shadow:0 10px 26px -10px rgba(212,167,44,.75);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .lecture-open-btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(212,167,44,.95)}
+  .lecture-open-btn:active{transform:translateY(0)}
+  .lecture-open-btn .lo-ico{font-size:1.3rem;line-height:1}
+  .lecture-open-btn .lo-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;min-width:0}
+  .lecture-open-btn .lo-main{font-weight:700;font-size:1.02rem;line-height:1.25}
+  .lecture-open-btn .lo-sub{font-size:.72rem;font-weight:600;color:rgba(23,20,15,.6);max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card-hover {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-hover:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(167,139,250,0.5);
+  }
+  .fade-in {
+    animation: fadeIn 0.6s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-in {
+    animation: slideIn 0.5s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 20px rgba(167,139,250,0.3); }
+    50% { box-shadow: 0 0 40px rgba(167,139,250,0.6); }
+  }
+  .tab-active {
+    background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.3));
+    border-color: rgba(167,139,250,0.6);
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.5s ease;
+  }
+  input, textarea, select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    transition: all 0.3s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #a78bfa;
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
+  }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4); }
+  .scrollbar::-webkit-scrollbar { width: 8px; }
+  .scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+  .scrollbar::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.4); border-radius: 10px; }
+  .scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(167,139,250,0.7); }
+  .modal-overlay {
+    background: rgba(0,0,0,0.82);
+  }
+  .book-icon { animation: bounce 2s infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .recording-dot {
+    animation: recPulse 1.5s infinite;
+  }
+  @keyframes recPulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .schedule-cell {
+    transition: all 0.3s;
+  }
+  .schedule-cell:hover {
+    background: rgba(167,139,250,0.2);
+    transform: scale(1.05);
+  }
+  .checkbox-custom {
+    appearance: none;
+    width: 24px; height: 24px;
+    border: 2px solid rgba(167,139,250,0.5);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .checkbox-custom:checked {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #10b981;
+  }
+  .checkbox-custom:checked::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 16px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-weight: bold;
+  }
+  .nav-item {
+    position: relative;
+    transition: all 0.3s;
+  }
+  .nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; right: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #a78bfa, #ec4899);
+    transition: width 0.3s;
+  }
+  .nav-item:hover::after, .nav-item.active::after { width: 100%; }
+  .floating { animation: floating 3s ease-in-out infinite; }
+  @keyframes floating {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+  }
+  audio {
+    width: 100%;
+    filter: invert(1) hue-rotate(180deg);
+    border-radius: 30px;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.05));
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+  .badge {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  /* ---- merged additions ---- */
+  .switch{position:relative;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.15);cursor:pointer;transition:.2s;flex:0 0 auto;display:inline-block}
+  .switch.on{background:#10b981}
+  .switch:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on:after{transform:translateX(-20px)}
+/* الوضع الفاتح: مفتاح التشغيل لازم يبان وهو مقفول */
+html[data-theme="light"] .switch{background:#CFC7B6!important;box-shadow:inset 0 0 0 1px #B3A992!important}
+html[data-theme="light"] .switch:after{background:#FFFFFF!important;box-shadow:0 1px 3px rgba(0,0,0,.28)!important}
+html[data-theme="light"] .switch.on{background:#0E9F6E!important;box-shadow:inset 0 0 0 1px #0B8A5F!important}
+/* الوضع الفاتح: نصوص كروت العدّاد على الخلفية الملوّنة تفضل فاتحة */
+html[data-theme="light"] #examCountdown .sh-on-accent [class*="text-white/50"]{color:rgba(255,255,255,.92)!important}
+html[data-theme="light"] #examCountdown .sh-on-accent [class*="text-white/70"]{color:rgba(255,255,255,.97)!important}
+html[data-theme="light"] #examCountdown > div:not(.sh-on-accent) [class*="text-white/50"]{color:#5B5344!important}
+html[data-theme="light"] #examCountdown > div:not(.sh-on-accent) [class*="text-white/70"]{color:#4A4437!important}
+html[data-theme="light"] #examCountdown > div:not(.sh-on-accent){border-color:#CFE3E0!important}
+  .timer-clock{font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .viewer-frame{width:100%;height:72vh;border:0;background:#fff;border-radius:14px}
+  .lec-done{border-color:rgba(16,185,129,.6)!important}
+  .mini-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1)}
+  input[type=color]{-webkit-appearance:none;appearance:none;padding:0!important;border:2px solid rgba(255,255,255,.25);border-radius:14px;height:48px;width:48px;min-width:48px;flex:0 0 auto;cursor:pointer;background:transparent}
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:none;border-radius:11px}
+  select option{background:#1e1b4b;color:#fff}
+  .flash{animation:flashRow 1.6s ease}
+  @keyframes flashRow{0%,100%{background:transparent}20%,60%{background:rgba(167,139,250,.25)}}
+  body:not(.is-owner) .owner-only { display: none !important; }
+  /* ---- cloud storage (Supabase) ---- */
+  .up-wrap{margin-top:.6rem}
+  .up-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  .up-fill{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#a78bfa);transition:width .2s ease}
+  .up-txt{font-size:12px;color:rgba(255,255,255,.7);margin-top:.4rem;line-height:1.5}
+  .up-err{color:#fca5a5}
+  .up-ok{color:#6ee7b7}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  /* ---- اتجاه النصوص في الحقول: كل قيمة تاخد اتجاهها بنفسها ---- */
+  input, textarea, select { unicode-bidi: plaintext; }
+  .pt { unicode-bidi: plaintext; }
+  /* ---- نافذة أسئلة المساعد ---- */
+  .qw-shell{position:fixed;inset:0;z-index:120;display:none;background:rgba(6,8,16,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .qw-shell.open{display:flex;align-items:stretch;justify-content:center}
+  .qw-shell .qw-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100vh;height:100dvh;background:#111528;overflow:hidden}
+  .qw-shell .qw-head{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.12);background:#141a30}
+  .qw-shell .qw-close{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+  .qw-shell .qw-close:active{background:rgba(255,255,255,.26)}
+  .qw-shell .qw-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:9px}
+  .qw-shell .qw-fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#a7f3d0);border-radius:999px;transition:width .35s ease}
+  .qw-shell .qw-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 44px}
+  .qw-shell .qw-body button{min-height:44px}
+  @media (min-width:768px){
+    .qw-shell.open{align-items:center;padding:24px}
+    .qw-shell .qw-panel{height:auto;max-height:calc(100vh - 48px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  }
+  /* نافذة كويز المحاضرة: نفس قوقعة نافذة المساعد.
+     من غير blur على الخلفية (الـblur على الشاشة كلها كان بيعمل لاج وتجميد على أجهزة ضعيفة)،
+     وعلى الديسكتوب الطول ثابت بدل auto + max-height عشان المتصفح ما يقعدش يقيس 13000px محتوى كل مرة */
+  #lectureQuizWin{z-index:140;background:rgba(6,8,16,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #lectureQuizWin .qw-panel{min-height:0}
+  #lectureQuizWin .qw-body{flex:1 1 0%;min-height:0}
+  @media (min-width:768px){
+    #lectureQuizWin .qw-panel{height:calc(100vh - 48px);max-height:calc(100vh - 48px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  }
+
+
+/* ===== كويز: الشكل القديم (غامق) هو الافتراضي، والشكل الفاتح بتاع الملخصات
+   بيتفعّل بكlasse .qz-light على نافذة الكويز لكويز واحد بس لحد ما يتوافق عليه ===== */
+.qz-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qz-score{font-size:14px;font-weight:700;color:#c7d2fe}
+.qz-again{font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.1);color:#e5e7eb;border:0}
+.qz-card{background:rgba(255,255,255,.05);border:0;border-radius:12px;padding:12px;margin-bottom:8px}
+.qz-q{font-weight:700;margin-bottom:8px;color:#EDE7DB}
+.qz-opt{display:block;width:100%;text-align:right;padding:8px 12px;border-radius:8px;margin-bottom:4px;font-size:14px;line-height:1.5;background:rgba(255,255,255,.05);border:0;color:#EDE7DB}
+.qz-opt:active{background:rgba(255,255,255,.1)}
+.qz-opt-ok{background:rgba(16,185,129,.3);color:#d1fae5}
+.qz-opt-bad{background:rgba(239,68,68,.3);color:#fee2e2}
+.qz-opt-off{background:rgba(255,255,255,.05);color:rgba(255,255,255,.4)}
+.qz-opt-sel{background:rgba(232,194,87,.25);border:1px solid rgba(232,194,87,.6);color:#FDE9AE;font-weight:700}
+.qz-opt:disabled{opacity:1;cursor:default}
+.qz-res{font-size:12px;margin-top:4px}
+.qz-res-ok{color:#6ee7b7}
+.qz-res-bad{color:#fca5a5}
+/* ===== حماية الكويزات ===== */
+#lectureQuizWin,#lectureQuizWin *{-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+#lectureQuizWin img{-webkit-user-drag:none!important;pointer-events:none!important}
+#lectureQuizWin .qz-wm{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.10;background-repeat:repeat}
+@media print{#lectureQuizWin{display:none!important}}
+.qz-why{font-size:12px;margin-top:4px;color:rgba(255,255,255,.6)}
+.qz-grade{width:100%;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,.25);color:#d1fae5;font-weight:700;font-size:14px;margin-top:8px;border:0}
+.qz-final{margin-top:8px;font-weight:700}
+
+/* --- الشكل الفاتح: كويز واحد بس لحد الموافقة --- */
+#lectureQuizWin.qz-light{--qz-ink:#181410;--qz-mute:#6B6355;--qz-line:#E3DACA;background:rgba(20,18,16,.55)}
+#lectureQuizWin.qz-light .qw-panel{background:#F6F2E8;color:var(--qz-ink)}
+#lectureQuizWin.qz-light .qw-head{background:#F0EBDE;border-bottom:1px solid var(--qz-line)}
+#lectureQuizWin.qz-light .qw-close{background:#FFFFFF;color:var(--qz-ink);border:1px solid var(--qz-line)}
+#lectureQuizWin.qz-light .qw-close:active{background:#EDE6D6}
+#lectureQuizWin.qz-light #lectureQuizTitle{color:var(--qz-ink)}
+#lectureQuizWin.qz-light #lectureQuizSub{color:var(--qz-mute)}
+#lectureQuizWin.qz-light .qz-score{color:#7A5B12}
+#lectureQuizWin.qz-light .qz-again{background:#FFFFFF;border:1px solid var(--qz-line);color:#5B5344}
+#lectureQuizWin.qz-light .qz-card{background:#FFFFFF;border:1px solid var(--qz-line);border-inline-start:5px solid #D7B9D9;border-radius:14px;padding:12px;margin-bottom:10px}
+#lectureQuizWin.qz-light .qz-c0{border-inline-start-color:#A9B7E4}
+#lectureQuizWin.qz-light .qz-c1{border-inline-start-color:#ABCDCE}
+#lectureQuizWin.qz-light .qz-c2{border-inline-start-color:#E5DAAC}
+#lectureQuizWin.qz-light .qz-c3{border-inline-start-color:#DEB4AC}
+#lectureQuizWin.qz-light .qz-c4{border-inline-start-color:#D7B9D9}
+#lectureQuizWin.qz-light .qz-q{color:var(--qz-ink);line-height:1.7}
+#lectureQuizWin.qz-light .qz-opt{background:#FBF8F1;border:1px solid #E9E1D2;color:#241F19;border-radius:11px;padding:10px 12px;margin-bottom:6px;line-height:1.6}
+#lectureQuizWin.qz-light .qz-opt:active{background:#F3ECDC}
+#lectureQuizWin.qz-light .qz-opt-ok{background:#BBF7D0;border-color:#22C55E;color:#14532D;font-weight:700}
+#lectureQuizWin.qz-light .qz-opt-bad{background:#FECACA;border-color:#EF4444;color:#7F1D1D;font-weight:700}
+#lectureQuizWin.qz-light .qz-opt-off{background:#F4F0E6;border-color:#E9E1D2;color:#6B6355}
+#lectureQuizWin.qz-light .qz-opt-sel{background:#FBF1D0;border-color:#D4A72C;color:#5B4308;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-sum{color:#181410}
+#lectureQuizWin.qz-light .qz-exam-wrong{background:#FFF7F5;border:1px solid #F0D3CB;border-radius:12px;padding:10px;margin-bottom:8px}
+#lectureQuizWin.qz-light .qz-exam-lbl{color:#6B6355;font-size:11px;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-bad{color:#B91C1C;font-weight:700}
+#lectureQuizWin.qz-light .qz-exam-ok{color:#15803D;font-weight:700}
+#lectureQuizWin.qz-light .qz-res-ok{color:#15803D}
+#lectureQuizWin.qz-light .qz-res-bad{color:#B91C1C}
+#lectureQuizWin.qz-light .qz-why{color:#6B6355;line-height:1.7}
+#lectureQuizWin.qz-light .qz-grade{background:#D4A72C;color:#17140F;padding:11px 12px}
+#lectureQuizWin.qz-light .qz-grade:active{background:#C0952A}
+#lectureQuizWin.qz-light .qz-final{color:#7A5B12}
+/* ===== تايمر الامتحان الشامل (100 دقيقة) ===== */
+#qzTimer{display:none;align-items:center;gap:7px;margin-top:9px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#E8EAF2;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;width:max-content;max-width:100%;line-height:1}
+#qzTimer.on{display:inline-flex}
+#qzTimer.warn{background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#FCA5A5}
+#lectureQuizWin.qz-light #qzTimer{background:#FFFFFF;border:1px solid var(--qz-line);color:#5B5344}
+#lectureQuizWin.qz-light #qzTimer.warn{background:#FDECEC;border-color:#E7B4B4;color:#B91C1C}
+html[data-theme="dark"] #lectureQuizWin #qzTimer{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.18)!important;color:#E8EAF2!important}
+html[data-theme="dark"] #lectureQuizWin #qzTimer.warn{background:rgba(239,68,68,.20)!important;border-color:rgba(248,113,113,.55)!important;color:#FCA5A5!important}
+/* ===== الوضع الغامق: نافذة الكويز لازم تبقى غامقة بالكامل ومقروءة ===== */
+html[data-theme="dark"] #lectureQuizWin .qw-panel{background:#111528!important}
+html[data-theme="dark"] #lectureQuizWin .qw-head{background:#141a30!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+html[data-theme="dark"] #lectureQuizWin .qw-close{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important}
+html[data-theme="dark"] #lectureQuizWin #lectureQuizTitle{color:#F4F4F5!important}
+html[data-theme="dark"] #lectureQuizWin #lectureQuizSub{color:rgba(255,255,255,.62)!important}
+html[data-theme="dark"] .qz-card{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:12px!important}
+html[data-theme="dark"] .qz-q{color:#EDE7DB!important}
+html[data-theme="dark"] .qz-opt{background:rgba(255,255,255,.06)!important;color:#EDE7DB!important;border:1px solid rgba(255,255,255,.12)!important}
+html[data-theme="dark"] .qz-opt:active{background:rgba(255,255,255,.16)!important}
+html[data-theme="dark"] .qz-opt-ok{background:rgba(16,185,129,.30)!important;border-color:rgba(52,211,153,.70)!important;color:#d1fae5!important}
+html[data-theme="dark"] .qz-opt-bad{background:rgba(239,68,68,.30)!important;border-color:rgba(248,113,113,.70)!important;color:#fee2e2!important}
+html[data-theme="dark"] .qz-opt-off{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.40)!important}
+html[data-theme="dark"] .qz-res-ok{color:#6ee7b7!important}
+html[data-theme="dark"] .qz-res-bad{color:#fca5a5!important}
+html[data-theme="dark"] .qz-why{color:rgba(255,255,255,.64)!important}
+html[data-theme="dark"] .qz-grade{background:rgba(16,185,129,.22)!important;color:#d1fae5!important;border:1px solid rgba(52,211,153,.45)!important}
+html[data-theme="dark"] .qz-final{color:#F4F4F5!important}
+html[data-theme="dark"] .qz-score{color:#c7d2fe!important}
+html[data-theme="dark"] .qz-again{background:rgba(255,255,255,.10)!important;color:#e5e7eb!important;border:0!important}
+
+
+/* ===== صفحة واحدة (A4) للملخص ===== */
+.sheet-box{margin:2px 0 4px}
+.sheet-open{display:flex;align-items:flex-start;justify-content:center;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F2E8;padding:4px}
+/* الصفحة كلها تبان مرة واحدة على الموبايل واللابتوب، والتكبير بضغطة على الصورة */
+.sheet-img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(90vh - 190px);margin:0 auto}
+@media (max-width:767px){ .sheet-img{max-height:calc(100vh - 260px)} }
+.sheet-hint{font-size:11px;color:rgba(255,255,255,.5);font-weight:700}
+.sheet-loading{display:flex;align-items:center;justify-content:center;gap:8px;min-height:240px;color:rgba(255,255,255,.6);font-size:13px;font-weight:700}
+.sheet-loading i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#E9B949;animation:slspin .8s linear infinite;display:inline-block}
+@keyframes slspin{to{transform:rotate(360deg)}}
+.sum-text-body{max-height:calc(90vh - 210px);overflow:auto;padding-inline-end:4px}
+.sheet-box.sheet-failed .sheet-open{position:relative;padding-bottom:26px}
+.sheet-box.sheet-failed .sheet-open:after{content:'لو الصورة ما ظهرتش اضغط لفتحها';position:absolute;inset-inline:0;bottom:0;padding:5px 8px;text-align:center;font-size:11px;font-weight:700;color:#7A3C05;background:#FFF1DC}
+.sheet-links{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.sheet-toggle,.sheet-dl{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
+.sheet-toggle{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;gap:6px}
+.sheet-toggle .ar{display:inline-block;transition:transform .18s;font-size:11px;line-height:1}
+.sheet-toggle.open .ar{transform:rotate(180deg)}
+.sheet-dl{background:rgba(16,185,129,.20);color:#A7F3D0}
+.sheet-full{margin-top:10px}
+.sheet-note{margin:0 0 10px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);font-size:11px;font-weight:700;text-align:center}
+/* ===== Study Hub theme: white by default, dark mode from the moon button ===== */
+:root{color-scheme:light;
+  --bg:#FAFAFA;--surface:#FFFFFF;--soft:#F4F4F6;--ink:#0B0B0F;--ink-2:#3F3F46;--muted:#71717A;
+  --line:#E8E8EC;--hdr:rgba(250,250,250,.9);
+  --accent:#0F766E;--accent-ink:#0B5F58;--accent-tint:#E6F2F0;--accent-on:#FFFFFF;--accent-line:rgba(15,118,110,.45);--danger:#B42318;--ok:#047857;--warn:#B45309}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#0B0B0F;--surface:#121216;--soft:#1A1A20;--ink:#F4F4F5;--ink-2:#C7C7CD;--muted:#8A8A93;
+  --line:#232329;--hdr:rgba(11,11,15,.86);
+  --accent:#2DD4BF;--accent-ink:#5EEAD4;--accent-tint:rgba(45,212,191,.12);--accent-on:#062521;--accent-line:rgba(45,212,191,.45);--danger:#FCA5A5;--ok:#34D399;--warn:#F59E0B}
+html{background:var(--bg)!important}
+body{background:var(--bg)!important;color:var(--ink)!important}
+.glass{background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
+.glass-strong{background:var(--hdr)!important;border-bottom:1px solid var(--line)!important;-webkit-backdrop-filter:saturate(180%) blur(12px)!important;backdrop-filter:saturate(180%) blur(12px)!important}
+.gradient-text{background:none!important;color:var(--accent)!important;-webkit-text-fill-color:var(--accent)!important}
+[class*="text-white/40"],[class*="text-white/45"],[class*="text-white/50"],[class*="text-white/55"]{color:var(--muted)!important}
+[class*="text-white/60"],[class*="text-white/70"],[class*="text-white/75"]{color:var(--ink-2)!important}
+[class*="text-white/80"]{color:var(--ink)!important}
+.text-white{color:var(--ink)!important}
+.btn-primary{background:var(--accent)!important;box-shadow:0 6px 18px -12px var(--accent)!important}
+.btn-primary,.btn-primary *{color:var(--accent-on)!important}
+.btn-primary:hover{background:var(--accent-ink)!important}
+html[data-theme="dark"] .btn-primary:hover{background:#5EEAD4!important}
+.nav-item{color:var(--muted)!important}
+.nav-item:hover{color:var(--ink)!important}
+.nav-item.active{color:var(--accent)!important}
+.nav-item::after{background:var(--accent)!important}
+input,textarea,select{background:var(--soft)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+input::placeholder,textarea::placeholder{color:var(--muted)!important}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-tint)!important;background:var(--surface)!important}
+.stat-card{background:var(--surface)!important;border:1px solid var(--line)!important}
+[class*="bg-indigo-500"],[class*="bg-indigo-600"],[class*="bg-amber-500"],[class*="bg-emerald-500"]{background:var(--accent-tint)!important}
+[class*="from-indigo-500"],[class*="from-amber-500"]{background-image:none!important;background:var(--accent)!important}
+[class*="text-indigo-100"],[class*="text-indigo-200"],[class*="text-indigo-300"],[class*="text-indigo-400"],[class*="text-purple-"],[class*="text-amber-100"],[class*="text-amber-200"],[class*="text-amber-300"],[class*="text-amber-400"],[class*="text-emerald-300"]{color:var(--accent-ink)!important}
+[class*="border-amber-4"],[class*="border-white/10"]{border-color:var(--line)!important}
+.brand-name{color:var(--accent)!important}
+.scrollbar::-webkit-scrollbar-thumb{background:var(--line)!important}
+.scrollbar::-webkit-scrollbar-thumb:hover{background:var(--muted)!important}
+.mini-chip{background:var(--soft)!important;color:var(--ink-2)!important}
+.up-bar{background:var(--line)!important}
+.up-txt{color:var(--ink-2)!important}
+.qz-card{background:var(--soft)!important}
+.qz-opt{background:var(--soft)!important;color:var(--ink)!important}
+.qz-opt:active{background:var(--line)!important}
+.qw-panel{background:var(--surface)!important}
+.sheet-toggle{background:var(--soft)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.sheet-note{background:var(--soft)!important;color:var(--ink-2)!important}
+.cards-panel{background:var(--surface)!important;border-color:var(--line)!important}
+.card-face{background:var(--soft)!important;border-color:var(--line)!important}
+.card-q{color:var(--ink)!important}
+.card-a{color:var(--ink-2)!important}
+.card-hint{color:var(--muted)!important}
+.card-type{background:var(--accent-tint)!important;border-color:transparent!important;color:var(--accent-ink)!important}
+.card-sec{color:var(--accent-ink)!important}
+.cards-btn{background:var(--soft)!important;color:var(--ink)!important}
+.cards-btn.primary{background:var(--accent-tint)!important;color:var(--accent-ink)!important}
+.plan-row{background:var(--surface)!important;border-color:var(--line)!important}
+.plan-row.today{background:var(--accent-tint)!important;border-color:var(--accent)!important}
+.plan-day{color:var(--ink)!important}
+.plan-date{color:var(--muted)!important}
+.plan-subject{color:var(--accent-ink)!important}
+.plan-topic{color:var(--ink-2)!important}
+.plan-hours{color:var(--muted)!important}
+.plan-sep{background:var(--accent-tint)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.plan-empty{color:var(--muted)!important}
+.site-ann-card{background:var(--accent-tint)!important;border-color:var(--accent)!important;border-inline-start-color:var(--accent)!important}
+.site-ann-text{color:var(--ink)!important}
+.site-ann-x{background:var(--surface)!important;border-color:var(--line)!important;color:var(--accent-ink)!important}
+#closedScreen{background:#000!important}
+.closed-card{background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 24px 60px rgba(0,0,0,.12)!important}
+.closed-title{color:var(--ink)!important}
+.closed-btn{background:var(--soft)!important;color:var(--ink)!important}
+.closed-btn:hover{background:var(--line)!important}
+.schedule-cell:hover{background:var(--accent-tint)!important}
+.checkbox-custom{border-color:var(--line)!important}
+#cardsWin{background:rgba(11,11,15,.55)!important}
+.lecture-open-btn:hover{box-shadow:0 16px 34px -12px var(--accent)!important}
+/* moon / dark-mode button with its hint label */
+.sh-theme-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  cursor:pointer;line-height:1;min-width:44px;font-family:inherit;transition:border-color .2s,color .2s}
+.sh-theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sh-theme-btn .sh-t-ico{font-size:15px;line-height:1}
+.sh-theme-btn .sh-t-lbl{font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:.9}
+html[data-theme="dark"] .sh-theme-btn{background:var(--soft)}
+
+/* keep the header from crowding on phones: brand text truncates, theme button stays compact */
+nav .max-w-7xl > div:first-child{min-width:0}
+nav .leading-tight{min-width:0;overflow:hidden}
+nav .leading-tight p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.brand-name{white-space:nowrap}
+.sh-theme-btn{padding:4px 6px;min-width:40px}
+.sh-theme-btn .sh-t-lbl{font-size:8.5px}
+
+/* semantic colours and leftover dark-theme text utilities on light surfaces */
+[class*="text-red-300"],[class*="text-red-400"],[class*="text-red-500"]{color:var(--danger)!important}
+[class*="text-emerald-100"],[class*="text-emerald-200"],[class*="text-emerald-300"],[class*="text-emerald-400"],[class*="text-green-300"],[class*="text-green-400"]{color:var(--ok)!important}
+[class*="text-amber-500"],[class*="text-orange-400"],[class*="text-yellow-400"]{color:var(--warn)!important}
+[class*="text-[#E8C257]"],[class*="text-[#D4A72C]"],[class*="text-[#e8c257]"]{color:var(--accent-ink)!important}
+[class*="text-[#F2E8D5]"],[class*="text-[#F5EEDD]"],[class*="text-[#EDE7DB]"]{color:var(--ink)!important}
+[class*="text-white/20"],[class*="text-white/25"],[class*="text-white/30"],[class*="text-white/35"]{color:var(--muted)!important}
+[class*="text-white/85"],[class*="text-white/90"],[class*="text-white/95"]{color:var(--ink)!important}
+.not-final{color:var(--danger)!important;background:rgba(180,35,24,.08)!important;border-color:rgba(180,35,24,.35)!important}
+html[data-theme="dark"] .not-final{background:rgba(244,63,94,.14)!important;border-color:rgba(244,63,94,.38)!important}
+.sh-on-accent,.sh-on-accent *{color:var(--accent-on)!important}
+
+
+/* tab strip: a bit larger, with an emoji that names each tab */
+nav [class*="md:hidden"] .nav-item{font-size:13px!important;padding:6px 12px!important}
+nav [class*="md:flex"] .nav-item{font-size:15px!important}
+.nav-item .sh-ico{display:inline-block;margin-inline-end:5px;font-size:1em;line-height:1;vertical-align:-1px}
+/* phone: four tabs must fit on one row without clipping */
+@media(max-width:700px){
+  nav [class*="md:hidden"]{display:flex!important;gap:4px!important;padding-inline:8px!important;overflow:visible!important}
+  nav [class*="md:hidden"] .nav-item{flex:1 1 0!important;min-width:0!important;text-align:center!important;justify-content:center!important;font-size:11px!important;padding:6px 4px!important;white-space:nowrap!important}
+  .nav-item .sh-ico{margin-inline-end:3px;font-size:12px;vertical-align:0}
+}
+@media(max-width:380px){
+  nav [class*="md:hidden"] .nav-item{font-size:10px!important;padding:6px 2px!important}
+  .nav-item .sh-ico{font-size:11px;margin-inline-end:2px}
+}
+/* very narrow phones: drop the theme button label so the brand name is not crowded */
+@media(max-width:400px){
+  .sh-theme-btn .sh-t-lbl{display:none!important}
+  .sh-theme-btn{padding-inline:8px!important;gap:0!important}
+  .sh-theme-arrow{margin-inline-end:0!important}
+}
+@media(max-width:400px){
+  .brand-name{font-size:15px!important;white-space:nowrap!important}
+}
+
+@media (max-width:520px){
+  nav .max-w-7xl > div:first-child{flex:1 1 auto;min-width:0;overflow:hidden}
+  nav .max-w-7xl > div:first-child .leading-tight{min-width:0;overflow:hidden}
+  .brand-name{font-size:17px!important;white-space:nowrap}
+  nav .leading-tight p{display:none!important}
+  nav .leading-tight p.sh-mob-name{display:block!important;font-size:10.5px;line-height:1.3;margin-top:1px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+  .sh-theme-btn .sh-t-lbl{font-size:8px}
+}
+
+[class*="text-white/5"]{color:var(--muted)!important}
+[class*="text-white/10"]{color:var(--muted)!important}
+[class*="text-white/15"]{color:var(--muted)!important}
+[class*="text-white/65"]{color:var(--ink-2)!important}
+[class*="bg-white/5"]{background:var(--soft)!important}
+[class*="bg-white/10"]{background:var(--soft)!important}
+[class*="bg-white/15"]{background:var(--soft)!important}
+[class*="hover:bg-white/20"]:hover{background:var(--line)!important}
+/* الكويز بألوان اللايت مود في الوضعين: ورق أبيض + صح أخضر واضح + غلط أحمر واضح */
+html[data-theme="dark"] #lectureQuizWin.qz-light{--qz-ink:#181410;--qz-mute:#6B6355;--qz-line:#E3DACA;background:rgba(20,18,16,.55)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qw-panel{background:#F6F2E8!important;color:var(--qz-ink)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qw-head{background:#F0EBDE!important;border-bottom:1px solid var(--qz-line)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qw-close{background:#FFFFFF!important;color:var(--qz-ink)!important;border:1px solid var(--qz-line)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light #lectureQuizTitle{color:var(--qz-ink)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light #lectureQuizSub{color:var(--qz-mute)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qw-bar{background:rgba(24,20,16,.12)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-card{background:#FFFFFF!important;border:1px solid var(--qz-line)!important;border-inline-start:5px solid #D7B9D9!important;border-radius:14px!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-q{color:var(--qz-ink)!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-opt{background:#FBF8F1!important;border:1px solid #E9E1D2!important;color:#241F19!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-opt-ok{background:#BBF7D0!important;border-color:#22C55E!important;color:#14532D!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-opt-bad{background:#FECACA!important;border-color:#EF4444!important;color:#7F1D1D!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-opt-off{background:#F4F0E6!important;border-color:#E9E1D2!important;color:#6B6355!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-res-ok{color:#15803D!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-res-bad{color:#B91C1C!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-why{color:#6B6355!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-grade{background:#D4A72C!important;color:#17140F!important;border:0!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-final{color:#7A5B12!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-score{color:#7A5B12!important}
+html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!important;border:1px solid var(--qz-line)!important;color:#5B5344!important}
+/* نافذة تدريب الغلطات ونافذة أسئلة المساعد: نفس ورق الكويز الأبيض وألوان صح/غلط في الوضعين */
+#quizModal.qz-light,#quizWin.qz-light{--qz-ink:#181410;--qz-mute:#6B6355;--qz-line:#E3DACA}
+#quizModal.qz-light .glass-strong{background:#F6F2E8!important;color:var(--qz-ink)!important}
+#quizModal.qz-light #quizModalTitle{color:#181410!important;-webkit-text-fill-color:#181410!important;background:none!important;background-image:none!important}
+#quizModal.qz-light .modal-overlay{background:rgba(20,18,16,.55)!important}
+#quizModal.qz-light .qz-card,#quizWin.qz-light .qz-card{background:#FFFFFF!important;border:1px solid var(--qz-line)!important;border-inline-start:5px solid #D7B9D9!important;border-radius:14px!important}
+#quizModal.qz-light .qz-q,#quizWin.qz-light .qz-q{color:var(--qz-ink)!important}
+#quizModal.qz-light .qz-opt,#quizWin.qz-light .qz-opt{background:#FBF8F1!important;border:1px solid #E9E1D2!important;color:#241F19!important}
+#quizModal.qz-light .qz-opt-ok,#quizWin.qz-light .qz-opt-ok{background:#BBF7D0!important;border-color:#22C55E!important;color:#14532D!important}
+#quizModal.qz-light .qz-opt-bad,#quizWin.qz-light .qz-opt-bad{background:#FECACA!important;border-color:#EF4444!important;color:#7F1D1D!important}
+#quizModal.qz-light .qz-opt-off,#quizWin.qz-light .qz-opt-off{background:#F4F0E6!important;border-color:#E9E1D2!important;color:#6B6355!important}
+#quizModal.qz-light .qz-res-ok,#quizWin.qz-light .qz-res-ok{color:#15803D!important}
+#quizModal.qz-light .qz-res-bad,#quizWin.qz-light .qz-res-bad{color:#B91C1C!important}
+#quizModal.qz-light .qz-why,#quizWin.qz-light .qz-why{color:#6B6355!important}
+#quizModal.qz-light .qz-grade,#quizWin.qz-light .qz-grade{background:#D4A72C!important;color:#17140F!important;border:0!important}
+#quizModal.qz-light .qz-final,#quizWin.qz-light .qz-final{color:#7A5B12!important}
+#quizModal.qz-light .qz-score,#quizWin.qz-light .qz-score{color:#7A5B12!important}
+#quizModal.qz-light .qz-again,#quizWin.qz-light .qz-again{background:#FFFFFF!important;border:1px solid var(--qz-line)!important;color:#5B5344!important}
+#quizModal.qz-light .qz-top,#quizWin.qz-light .qz-top{color:#6B6355!important}
+/* ===== شاشة الكويز: سؤال واحد في الشاشة ===== */
+.qz-head{padding:2px 2px 8px}
+.qz-prog{height:6px;border-radius:99px;background:rgba(24,20,16,.14);overflow:hidden}
+.qz-prog > i{display:block;height:100%;background:#8A6B12;border-radius:99px;transition:width .25s ease}
+.qz-meta{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:11.5px;color:#6B6355}
+#lectureQuizWin .qz-meta{color:#6B6355}
+.qz-lt{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+  background:rgba(24,20,16,.08);border:1px solid rgba(24,20,16,.14);font-size:12px;font-weight:800;flex:0 0 auto;color:#3B352B}
+.qz-opt{display:flex!important;align-items:center;gap:10px;text-align:start}
+.qz-ot{flex:1 1 auto;min-width:0}
+.qz-opt-ok .qz-lt{background:#15803D;border-color:#15803D;color:#fff}
+.qz-opt-bad .qz-lt{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.qz-nav{display:flex;gap:10px;margin-top:14px;padding-bottom:6px}
+.qz-navbtn{flex:1;border-radius:14px;padding:13px 12px;font-size:14px;font-weight:800;border:1px solid rgba(24,20,16,.16);background:#FBF8F1;color:#3B352B;cursor:pointer}
+.qz-navbtn.qz-next{flex:1.6;background:#181410;color:#F7F3E8;border-color:#181410}
+.qz-navbtn:disabled{opacity:.45}
+.qz-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (max-width:480px){
+  .qz-nav{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,242,232,0),#F6F2E8 30%);padding-top:8px}
+}</style>
+<style>
+/* ===== معاينة: حاجات زيادة فوق شكل الكويز الحالي ===== */
+
+/* لينك السلايد تحت السؤال بعد ما تجاوب */
+.qz-slidewrap{margin-top:8px;padding-top:7px;border-top:1px dashed #E3DACA}
+.qz-slide{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#6B6355;background:#F4F0E6;border:1px solid #E9E1D2;border-radius:9px;padding:4px 9px;text-decoration:none;line-height:1.2}
+.qz-slide:hover{background:#EDE6D6;color:#3B352B}
+.qz-slide-ico{font-size:11px;line-height:1}
+
+/* شاشة النهاية */
+#final{flex:1 1 100%;min-width:0}
+.qz-end{margin-top:14px;padding:16px 12px 12px;background:#FFFFFF;border:1px solid #E3DACA;border-radius:14px;text-align:center;animation:pvfade .3s ease both}
+.qz-endemoji{font-size:42px;line-height:1;margin-bottom:8px;display:inline-block;animation:pvpop .55s cubic-bezier(.2,1.4,.4,1) both,pvbob 2.6s ease-in-out .6s infinite}
+.qz-endline{font-size:17px;font-weight:800;margin-bottom:3px}
+.qz-endscore{font-size:13px;font-weight:700;color:#3B352B;margin-bottom:7px}
+.qz-endsub{font-size:12.5px;color:#6B6355;line-height:1.75;margin-bottom:11px}
+.qz-endbank{font-size:11.5px;font-weight:700;color:#15803D;margin-bottom:11px}
+.qz-endbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qz-endbtns .qz-grade{width:auto;margin-top:0;padding:11px 16px;flex:1 1 auto;font-size:13.5px}
+.qz-again-lg{background:#FFFFFF;border:1px solid #E3DACA;color:#5B5344;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13px;flex:0 1 auto}
+.qz-again-lg:active{background:#EDE6D6}
+@keyframes pvpop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes pvbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pvfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.qz-endemoji{animation:none}.qz-end{animation:none}}
+
+.hidden{display:none!important}
+.qz-endemoji,.qz-slide-ico,.qz-again,.qz-again-lg,#pvbar button,#pvbar .pvtag{font-family:'Noto Color Emoji','Cairo',sans-serif}
+#lectureQuizWin .qw-body{padding-bottom:96px}
+
+/* شريط المعاينة */
+#pvbar{position:fixed;bottom:10px;left:10px;z-index:400;display:flex;align-items:center;gap:6px;
+  background:#181410;color:#F7F3E8;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;line-height:1.4}
+#pvbar .pvtag{background:#D4A72C;color:#17140F;border-radius:999px;padding:2px 8px;white-space:nowrap}
+#pvbar button{background:rgba(255,255,255,.14);color:#F7F3E8;border:0;border-radius:999px;padding:5px 10px;font:inherit;font-size:11px;cursor:pointer;min-height:0}
+#pvbar button:hover{background:rgba(255,255,255,.26)}
+#pvbar .pvx{background:transparent;padding:2px 6px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="lectureQuizWin" class="qw-shell qz-light open" dir="rtl">
+  <div class="qw-panel">
+    <div class="qw-head">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div id="lectureQuizTitle" class="pt font-bold text-sm leading-snug truncate"></div>
+          <div id="lectureQuizSub" class="text-xs text-white/60 mt-0.5"></div>
+        </div>
+        <button type="button" class="qw-close" aria-label="اقفل">×</button>
+      </div>
+    </div>
+    <div id="lectureQuizBody" class="qw-body text-sm"></div>
+  </div>
+</div>
+
+<div id="pvbar">
+  <span class="pvtag">معاينة</span>
+  <button onclick="demoAnswer(5)">نتيجة عالية</button>
+  <button onclick="demoAnswer(30)">نسبة ضعيفة</button>
+  <button class="pvx" onclick="document.getElementById('pvbar').style.display='none'" aria-label="اقفل الشريط">×</button>
+</div>
+
+<script>
+var PDF = "https://ltederzjgdzesufljxgd.supabase.co/storage/v1/object/public/lectures/05wAhfIITsUqFYeHl3eBmWC98IC2/1798733877-health-education-L1-introduction.pdf";
+var TITLE = "المحاضرة الأولى والتانية - Introduction to Health Education";
+var QS = [{"q": "According to WHO, health is defined as a state of:", "options": ["Absence of disease only", "Complete physical, mental, and social well-being", "Physical fitness only", "Absence of disability"], "answer": 1, "why": "WHO defines health as a state of complete physical, mental and social well-being, not merely the absence of disease or infirmity.", "slide": 17}, {"q": "Health is considered a highly ______ concept.", "options": ["Objective", "Scientific", "Subjective", "Medical"], "answer": 2, "why": "The lecture states that health is a highly subjective concept: its meaning varies with individual and community expectations and context.", "slide": 15}, {"q": "Physical health refers to:", "options": ["Ability to express feelings", "Anatomical integrity and physiological functioning", "Ability to interact with others", "Sense of purpose in life"], "answer": 1, "why": "Physical health refers to the anatomical integrity and physiological functioning of the body.", "slide": 19}, {"q": "Mental health is the ability to:", "options": ["Learn and think clearly", "Maintain physical fitness", "Make friends only", "Avoid all diseases"], "answer": 0, "why": "Mental health is the ability to learn and think clearly, handle day-to-day events and function effectively in society.", "slide": 19}, {"q": "Social health refers to the ability to:", "options": ["Control emotions", "Maintain acceptable interactions with others", "Think clearly", "Maintain body functions"], "answer": 1, "why": "Social health is the ability to make and maintain acceptable interactions with other people.", "slide": 20}, {"q": "Emotional health is related to:", "options": ["Physical activities", "General emotional state and expressing feelings", "Social relationships only", "Spiritual beliefs only"], "answer": 1, "why": "Emotional health is about the person’s mood or general emotional state and the ability to recognise and express feelings adequately.", "slide": 20}, {"q": "Spiritual health relates to a person's sense of overall purpose in life.", "options": ["True", "False"], "answer": 0, "why": "Spiritual health relates to our sense of overall purpose in life.", "slide": 20}, {"q": "Disease is defined as:", "options": ["A subjective feeling of being unwell", "An abnormality of the body detectable by accepted investigations", "A temporary emotional condition", "A social problem"], "answer": 1, "why": "Disease is the existence of some pathology or abnormality of the body that can be detected by accepted investigation methods.", "slide": 21}, {"q": "Illness refers to:", "options": ["A laboratory result", "A pathological abnormality", "The subjective state of feeling unwell", "Physical disability only"], "answer": 2, "why": "Illness is the subjective state of a person who feels aware of not being well.", "slide": 21}, {"q": "Health education is a process that:", "options": ["Informs and motivates people to adopt healthy lifestyles", "Provides medication only", "Treats diseases surgically", "Prevents communication"], "answer": 0, "why": "Health education is the process that informs, motivates and helps people to adopt and maintain healthy practices and lifestyles.", "slide": 24}, {"q": "Health education helps individuals and communities improve their health by increasing:", "options": ["Income only", "Knowledge and influencing attitudes", "Hospital admissions", "Dependence on healthcare workers"], "answer": 1, "why": "Health education is a combination of learning experiences that improve health by increasing knowledge or influencing attitudes.", "slide": 24}, {"q": "Knowledge means:", "options": ["What a person can do", "What a person knows", "How a person behaves", "What a person feels"], "answer": 1, "why": "Knowledge is what a person knows: information, facts and understanding gained by sight, experience or report.", "slide": 25}, {"q": "Attitude is what a person knows, while knowledge is how a person thinks and behaves.", "options": ["True", "False"], "answer": 1, "why": "The reverse is true: attitude is how a person thinks and behaves, and knowledge is what a person knows.", "slide": 25}, {"q": "Skills refer to:", "options": ["What a person can do", "What a person knows", "What a person believes", "What a person feels"], "answer": 0, "why": "Skills are what a person can do: the ability to do something well, arising from talent, training or practice.", "slide": 25}, {"q": "Behavior change aims to promote:", "options": ["Negative health behaviors", "Positive health behaviors", "Dependence on medication", "Social isolation"], "answer": 1, "why": "Behaviour change works with individuals, families and communities to promote positive health behaviours.", "slide": 26}, {"q": "One of the main aims of health education is to:", "options": ["Increase disease complications", "Motivate people to adopt health-promoting behaviors", "Reduce patient participation", "Increase healthcare costs"], "answer": 1, "why": "A main aim of health education is motivating people to adopt health-promoting behaviours through knowledge and a positive attitude.", "slide": 27}, {"q": "Health education helps people make decisions about their health and acquire:", "options": ["Confidence and necessary skills", "Financial support only", "Medical equipment", "Hospital facilities"], "answer": 0, "why": "Health education helps people make decisions about their health and acquire the confidence and skills to put them into practice.", "slide": 27}, {"q": "One aim of health education is promoting:", "options": ["Improper use of healthcare services", "Proper use of available health services", "Unnecessary hospitalization", "Self-medication"], "answer": 1, "why": "One aim is to promote the proper use of the health services available to them.", "slide": 28}, {"q": "Health education can enhance the therapeutic relationship between:", "options": ["Patient and nurse", "Teacher and student only", "Employer and employee", "Family members only"], "answer": 0, "why": "Health education aims to enhance patient-nurse therapeutic relationships.", "slide": 28}, {"q": "Health education increases patient anxiety and reduces treatment adherence.", "options": ["True", "False"], "answer": 1, "why": "Health education reduces anxiety and improves adherence; it improves quality of life and reduces complications.", "slide": 29}, {"q": "Health education helps ensure:", "options": ["Discontinuity of care", "Continuity of care", "Increased complications", "Patient isolation"], "answer": 1, "why": "Health education helps ensure continuity of care.", "slide": 22}, {"q": "Health education promotes patient:", "options": ["Dependence", "Involvement in the plan of care", "Refusal of treatment", "Anxiety"], "answer": 1, "why": "Health education empowers patients to be involved in the plan of care.", "slide": 29}, {"q": "How many principles of health education are mentioned in the lecture?", "options": ["6", "8", "10", "12"], "answer": 3, "why": "The lecture lists 12 principles: credibility, interest, participation, motivation, comprehension, reinforcement, feedback, learning by doing, known to unknown, good human relations, setting an example, community leaders.", "slide": 31}, {"q": "The principle of credibility means that the health education message should be:", "options": ["Based on personal opinions", "Scientifically proven and trustworthy", "Difficult to understand", "Unrelated to culture"], "answer": 1, "why": "Credibility means the message is perceived as trustworthy: scientifically proven, based on facts and compatible with local culture and goals.", "slide": 32}, {"q": "The principle of interest means that people are more likely to listen when:", "options": ["The topic meets their interests", "The topic is difficult", "The educator speaks quickly", "The information is repeated without explanation"], "answer": 0, "why": "People are unlikely to listen to things that are not of interest to them; if the topic interests them they will listen.", "slide": 33}, {"q": "The health educator should identify the ______ of people.", "options": ["Financial problems", "Felt needs", "Educational certificates", "Family size"], "answer": 1, "why": "The health educator should identify the felt needs of the people.", "slide": 33}, {"q": "The principle of participation encourages people to take an active part in identifying their own health problems and in developing solutions and plans.", "options": ["True", "False"], "answer": 0, "why": "Participation means people work actively on their own health problems, solutions and plans.", "slide": 34}, {"q": "Motivation is defined as:", "options": ["Preventing people from learning", "Awakening the desire to learn", "Giving medication", "Avoiding participation"], "answer": 1, "why": "In every person there is a fundamental desire to learn; awakening this desire is called motivation.", "slide": 35}, {"q": "The principle of comprehension means that the educator should:", "options": ["Use complicated medical terminology", "Communicate in a language people easily understand", "Avoid explaining information", "Use foreign language only"], "answer": 1, "why": "Comprehension means the health educator should always communicate in the language people easily understand.", "slide": 35}, {"q": "The principle of reinforcement means:", "options": ["Giving information once", "Repeating messages in different ways", "Avoiding repetition", "Changing the topic frequently"], "answer": 1, "why": "Reinforcement: if the message is repeated in different ways, people are more likely to remember it.", "slide": 36}, {"q": "Feedback is important because it helps to:", "options": ["Identify necessary modifications to improve the program", "Stop the educational program", "Increase patient anxiety", "Prevent communication"], "answer": 0, "why": "Feedback shows whether modifications are needed to make the programme more effective.", "slide": 36}, {"q": "According to learning by doing:", "options": ["If I hear, I know", "If I see, I forget", "If I do, I know", "If I listen, I understand everything"], "answer": 2, "why": "Learning by doing: “If I hear, I forget. If I see, I remember. If I do, I know.”", "slide": 37}, {"q": "The principle of known to unknown means:", "options": ["Starting with difficult information", "Assessing existing knowledge before introducing new knowledge", "Ignoring previous knowledge", "Teaching advanced information first"], "answer": 1, "why": "Known to unknown: find out how much people already know, then give them the new knowledge.", "slide": 37}, {"q": "Good human relations mean the health educator keeps a distant, unfriendly manner with people.", "options": ["True", "False"], "answer": 1, "why": "Good human relations mean good personal qualities and friendly relations with people.", "slide": 38}, {"q": "The principle of setting an example means that the health educator should:", "options": ["Follow unhealthy behaviors", "Be a role model for others", "Avoid responsibility", "Ignore health instructions"], "answer": 1, "why": "Setting an example: the health educator should be an example to others to follow.", "slide": 38}, {"q": "Community leaders can help health educators by:", "options": ["Preventing health education", "Reaching and influencing community members", "Replacing all healthcare workers", "Stopping community participation"], "answer": 1, "why": "Community leaders can be used to reach the people of the community and influence them about the need for health education.", "slide": 39}, {"q": "Which of the following is a target of health education?", "options": ["Individuals", "Groups", "Communities", "All of the above"], "answer": 3, "why": "Targets of health education are individuals, groups and communities.", "slide": 40}, {"q": "Which of the following is an example of a group target?", "options": ["One patient", "Students in a class", "One healthy individual", "One family member"], "answer": 1, "why": "Groups are targets such as groups of students in a class or a youth club.", "slide": 40}, {"q": "Which of the following is a setting for health education?", "options": ["Schools", "Work sites", "Prisons", "All of the above"], "answer": 3, "why": "Settings listed are schools, work sites, prisons, community settings and health care organizations.", "slide": 41}, {"q": "Which of the following is NOT mentioned as a setting for health education?", "options": ["Health care organizations", "Community settings", "Work sites", "Shopping centers"], "answer": 3, "why": "Shopping centres are not listed among the settings of health education.", "slide": 5}, {"q": "Which of the following is included in the contents of health education?", "options": ["Nutrition", "Personal hygiene", "Safety rules", "All of the above"], "answer": 3, "why": "Contents include nutrition, health habits, personal hygiene, safety rules, basic knowledge of disease and preventive measures, proper use of health services.", "slide": 42}, {"q": "Education about basic knowledge of disease includes preventive measures.", "options": ["True", "False"], "answer": 0, "why": "Basic knowledge of disease covers preventive measures.", "slide": 42}, {"q": "Healthy lifestyle principles include:", "options": ["Smoking and inactivity", "Sleep and exercise", "Skipping meals", "Avoiding physical activity"], "answer": 1, "why": "Principles of a healthy lifestyle given in the lecture are sleep and exercise.", "slide": 43}, {"q": "Special health education may be provided for:", "options": ["Food handlers", "Mothers", "Occupational groups", "All of the above"], "answer": 3, "why": "Special education is given to groups such as food handlers, occupational groups, mothers and school health.", "slide": 43}, {"q": "One important role of a health educator is:", "options": ["Ignoring people's problems", "Talking to people and listening to their problems", "Providing medication only", "Avoiding communication"], "answer": 1, "why": "A role of the health educator is talking to people and listening to their problems.", "slide": 44}, {"q": "A health educator should help people understand:", "options": ["The reasons for their actions and health problems", "Only the names of diseases", "Hospital policies only", "Medical costs only"], "answer": 0, "why": "The health educator helps people see the reasons for their actions and health problems.", "slide": 44}, {"q": "Individual health education can be provided through:", "options": ["Face-to-face education", "Television broadcasting only", "Newspapers only", "Theater performances only"], "answer": 0, "why": "Individual method: face-to-face education through the spoken word.", "slide": 46}, {"q": "Demonstration and training are examples of group health education methods.", "options": ["True", "False"], "answer": 0, "why": "Group methods include lessons and lectures, demonstration and training.", "slide": 47}, {"q": "Which of the following is an example of mass media health education?", "options": ["Home visits", "Radio and television", "Individual interviews", "Bedside teaching"], "answer": 1, "why": "Mass media: broadcasting on radio and television, writing, and other means such as theatres.", "slide": 48}, {"q": "Community organizations can participate in health education by using:", "options": ["Community leaders", "Medical equipment only", "Hospitals only", "Individual patients only"], "answer": 0, "why": "Community organizations use formal and informal community leaders to communicate with the people.", "slide": 48}];
+var LETTERS = ['A','B','C','D','E','F'];
+var st = { mode:'main', qs:[], picked:{}, locked:{}, page:0 };
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function setSub(t){ var el=document.getElementById('lectureQuizSub'); if(el) el.textContent=t; }
+
+function score(){
+  var correct=0, answered=0;
+  st.qs.forEach(function(q,i){
+    if(st.locked[i]){ answered++; if(Number(st.picked[i])===Number(q.answer)) correct++; }
+  });
+  return { correct:correct, answered:answered, total:st.qs.length };
+}
+function scoreText(){
+  var s=score();
+  if(!s.total) return '';
+  if(!s.answered) return 'جاوبت 0 من '+s.total;
+  return 'نتيجتك: '+s.correct+' صح من '+s.answered+' (من '+s.total+')';
+}
+
+function slideHtml(q){
+  return '<div class="qz-slidewrap"><a class="qz-slide" href="'+PDF+'#page='+q.slide+'" target="_blank" rel="noopener">'+
+    '<span class="qz-slide-ico">🖼️</span> سلايد '+q.slide+'</a></div>';
+}
+
+function screenHtml(){
+  var total=st.qs.length, i=Math.min(st.page, Math.max(0,total-1)), q=st.qs[i];
+  if(!q) return '<div class="qz-final">مفيش أسئلة.</div>';
+  var answered=!!st.locked[i], mine=st.picked[i], correct=Number(q.answer);
+  var answeredCount=Object.keys(st.locked).length;
+  var pct=total?Math.round(answeredCount*100/total):0;
+  var opts=(q.options||[]).map(function(o,k){
+    var cls='qz-opt pt';
+    if(answered){
+      if(k===correct) cls='qz-opt qz-opt-ok pt';
+      else if(k===mine) cls='qz-opt qz-opt-bad pt';
+      else cls='qz-opt qz-opt-off pt';
+    }
+    return '<button id="o-'+i+'-'+k+'" onclick="pick('+i+','+k+')"'+(answered?' disabled':'')+' class="'+cls+'">'+
+      '<span class="qz-lt">'+(LETTERS[k]||(k+1))+'</span><span class="qz-ot">'+esc(o)+'</span></button>';
+  }).join('');
+  var res=answered?(mine===correct
+    ? '<div class="qz-res qz-res-ok">✓ صح</div>'
+    : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">'+esc((q.options||[])[correct]||'')+'</span></div>') : '';
+  var why=(answered&&q.why)?'<div class="qz-why">ليه؟ '+esc(q.why)+'</div>':'';
+  var slide=(answered&&q.slide)?slideHtml(q):'';
+  var last=(i===total-1);
+  return '<div class="qz-head">'+
+      '<div class="qz-prog"><i id="qzProg" style="width:'+pct+'%"></i></div>'+
+      '<div class="qz-meta"><span>سؤال '+(i+1)+' من '+total+'</span><span id="qzScore" class="qz-score">'+scoreText()+'</span></div>'+
+    '</div>'+
+    '<div class="qz-card qz-c'+(i%5)+'" id="q-'+i+'">'+
+      '<div class="qz-q pt">'+(i+1)+'. '+esc(q.q)+'</div>'+
+      opts+res+why+slide+
+    '</div>'+
+    '<div class="qz-nav">'+
+      '<button class="qz-navbtn qz-prev" onclick="go('+(i-1)+')"'+(i===0?' disabled':'')+'>السابق</button>'+
+      '<button class="qz-navbtn qz-next ready" id="nextBtn" onclick="'+(last?'finish()':'go('+(i+1)+')')+'">'+(last?'النتيجة':'التالي')+'</button>'+
+    '</div>'+
+    '<div class="qz-foot">'+
+      '<button id="againBtn" onclick="resetRound()" class="qz-again'+(answeredCount?'':' hidden')+'">🔄 أعد الحل</button>'+
+      '<div id="final" class="qz-final"></div>'+
+    '</div>';
+}
+
+function render(){
+  var body=document.getElementById('lectureQuizBody');
+  body.innerHTML=screenHtml();
+  body.scrollTop=0;
+}
+
+function go(i){
+  st.page=Math.max(0, Math.min(st.qs.length-1, i));
+  render();
+}
+
+function pick(i,k){
+  if(st.locked[i]) return;
+  var q=st.qs[i]; if(!q) return;
+  st.picked[i]=k; st.locked[i]=true;
+  var correct=Number(q.answer);
+  (q.options||[]).forEach(function(_,kk){
+    var el=document.getElementById('o-'+i+'-'+kk); if(!el) return;
+    el.disabled=true;
+    var cls='qz-opt pt';
+    if(kk===correct) cls='qz-opt qz-opt-ok pt';
+    else if(kk===k) cls='qz-opt qz-opt-bad pt';
+    else cls='qz-opt qz-opt-off pt';
+    el.className=cls;
+  });
+  var row=document.getElementById('q-'+i);
+  if(row){
+    var extra=(k===correct)
+      ? '<div class="qz-res qz-res-ok">✓ صح</div>'
+      : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">'+esc((q.options||[])[correct]||'')+'</span></div>';
+    if(q.why) extra+='<div class="qz-why">ليه؟ '+esc(q.why)+'</div>';
+    if(q.slide) extra+=slideHtml(q);
+    row.insertAdjacentHTML('beforeend', extra);
+  }
+  var sc=document.getElementById('qzScore'); if(sc) sc.textContent=scoreText();
+  var pr=document.getElementById('qzProg'); if(pr) pr.style.width=Math.round(Object.keys(st.locked).length*100/st.qs.length)+'%';
+  var ag=document.getElementById('againBtn'); if(ag) ag.classList.remove('hidden');
+}
+
+function wrongIdx(){
+  var out=[];
+  st.qs.forEach(function(q,i){ if(st.locked[i] && Number(st.picked[i])!==Number(q.answer)) out.push(i); });
+  return out;
+}
+
+function reaction(pct){
+  if(pct>=90) return { emoji:'🏆', title:'أسطورة', line:'كده انت جاهز للامتحان، مفيش حاجه ناقصة.', color:'#15803D' };
+  if(pct>=75) return { emoji:'🎉', title:'شغل عالي', line:'غلطات بسيطة خالص — راجعها وخلاص.', color:'#15803D' };
+  if(pct>=50) return { emoji:'💪', title:'محتاج مراجعة', line:'نص الطريق. راجع الغلطات وارجع حل تاني.', color:'#7A5B12' };
+  return { emoji:'📚', title:'لسه بدري', line:'المحاضرة محتاجة قراءة تانية قبل ما تحل تاني.', color:'#B91C1C' };
+}
+
+function finish(){
+  var s=score();
+  var pct=s.total?Math.round(s.correct*100/s.total):0;
+  var r=reaction(pct);
+  var wrong=wrongIdx();
+  var box=document.getElementById('final');
+  if(!box) return;
+  var reviewBtn = wrong.length
+    ? '<button class="qz-grade" onclick="startReview()">'+(st.mode==='review'?'راجع الغلطات التانية':'راجع غلطاتك')+' ('+wrong.length+')</button>'
+    : '';
+  var bank = wrong.length
+    ? '<div class="qz-endbank">✓ الغلطات اتسجلت في بنك الغلطات</div>'
+    : '<div class="qz-endbank">مفيش غلطات تتسجل ✓</div>';
+  var nav=document.querySelector('#lectureQuizBody .qz-nav'); if(nav) nav.style.display='none';
+  box.innerHTML='<div class="qz-end">'+
+      '<div class="qz-endemoji" aria-hidden="true">'+r.emoji+'</div>'+
+      '<div class="qz-endline" style="color:'+r.color+'">'+r.title+'</div>'+
+      '<div class="qz-endscore">'+s.correct+' من '+s.total+' — '+pct+'%</div>'+
+      '<div class="qz-endsub">'+r.line+'</div>'+
+      bank+
+      '<div class="qz-endbtns">'+reviewBtn+'<button class="qz-again-lg" onclick="resetAll()">🔄 أعد الكويز</button></div>'+
+    '</div>';
+  var bodyEl=document.getElementById('lectureQuizBody');
+  if(bodyEl) bodyEl.scrollTop=bodyEl.scrollHeight;
+}
+
+function startReview(){
+  var wrong=wrongIdx().map(function(i){ return st.qs[i]; });
+  if(!wrong.length) return;
+  st={ mode:'review', qs:wrong, picked:{}, locked:{}, page:0 };
+  setSub('مراجعة الغلطات — '+wrong.length+' سؤال');
+  render();
+}
+
+function resetRound(){
+  st.picked={}; st.locked={}; st.page=0; render();
+}
+
+function resetAll(){
+  st={ mode:'main', qs:QS, picked:{}, locked:{}, page:0 };
+  setSub('كويز الموقع — '+QS.length+' سؤال');
+  render();
+}
+
+/* أدوات المعاينة بس — مش جزء من الاقتراح */
+function demoAnswer(wrongCount){
+  st.picked={}; st.locked={};
+  st.qs.forEach(function(q,i){
+    var c=Number(q.answer), n=(q.options||[]).length||4;
+    st.picked[i]=(i<wrongCount)?((c+1)%n):c;
+    st.locked[i]=true;
+  });
+  st.page=st.qs.length-1;
+  render();
+  finish();
+}
+function demoAnswered(n){
+  st.picked={}; st.locked={};
+  for(var i=0;i<n;i++){
+    var q=st.qs[i], c=Number(q.answer), nn=(q.options||[]).length||4;
+    st.picked[i]=(i===n-1)?((c+1)%nn):c;
+    st.locked[i]=true;
+  }
+  st.page=n-1;
+  render();
+}
+
+function boot(){
+  document.getElementById('lectureQuizTitle').textContent=TITLE;
+  resetAll();
+  var p=new URLSearchParams(location.search);
+  var d=p.get('demo');
+  if(d==='high') demoAnswer(5);
+  else if(d==='low') demoAnswer(30);
+  else if(d==='answered') demoAnswered(parseInt(p.get('q')||'7',10));
+  else if(d==='review'){ demoAnswer(5); startReview(); }
+  else if(d==='endreview'){ demoAnswer(5); startReview(); demoAnswer(1); }
+  if(p.get('bar')==='0') document.getElementById('pvbar').style.display='none';
+}
+boot();
+</script>
+</body>
+</html>
