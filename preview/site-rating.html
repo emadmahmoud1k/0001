@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معاينة — قيّم الموقع</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+:root{--bg:#FAFAFA;--surface:#FFFFFF;--soft:#F4F4F6;--ink:#0B0B0F;--ink2:#3F3F46;--muted:#71717A;--line:#E8E8EC;--accent:#0F766E;--gold:#D4A72C;--gold-soft:#FBF1D0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ===== شكل الصفحة (خلفية بس، عشان نشوف البوكس في مكانه) ===== */
+.pv-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(250,250,250,.92);border-bottom:1px solid var(--line);position:sticky;top:0}
+.pv-hdr img{width:30px;height:30px;border-radius:9px}
+.pv-hdr .nm{font-weight:700;font-size:15px;color:var(--accent)}
+.pv-tabs{display:flex;gap:14px;margin-inline-start:auto;font-size:13px;color:var(--muted);font-weight:700}
+.pv-tabs span.on{color:var(--accent)}
+.pv-wrap{max-width:980px;margin:0 auto;padding:18px 16px 140px}
+.pv-hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.pv-hero h1{font-size:17px;margin:0 0 6px;font-family:'Noto Color Emoji','IBM Plex Sans Arabic','Cairo',sans-serif}
+.pv-hero p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.8}
+.pv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.pv-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pv-card b{display:block;font-size:13px;margin-bottom:6px}
+.pv-bar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:10px}
+.pv-bar i{display:block;height:7px;background:var(--accent);border-radius:99px}
+
+/* ===== البوكس ===== */
+.rt-box{position:fixed;inset-inline-start:16px;bottom:16px;z-index:50;width:326px;max-width:calc(100vw - 32px);
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px -18px rgba(11,11,15,.28);padding:14px 14px 12px}
+.rt-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.rt-title{font-size:14px;font-weight:700;line-height:1.3}
+.rt-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.rt-x{background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;margin-inline-start:auto;padding:2px 4px;border-radius:8px}
+.rt-x:hover{background:var(--soft);color:var(--ink)}
+.rt-stars{display:flex;gap:4px;direction:rtl;justify-content:flex-start;margin:6px 0 2px}
+.rt-star{background:none;border:0;padding:0 1px;cursor:pointer;font-size:27px;line-height:1;color:#D9D9DE;font-family:'Noto Color Emoji','Cairo',sans-serif;transition:transform .12s ease,color .12s ease}
+.rt-star:hover{transform:scale(1.12)}
+.rt-star.on{color:var(--gold)}
+.rt-hint{font-size:11px;color:var(--muted);height:15px;line-height:15px;margin-bottom:6px}
+.rt-input{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:12.5px;color:var(--ink);line-height:1.6}
+.rt-input::placeholder{color:var(--muted)}
+.rt-input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.rt-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+.rt-send{flex:1;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rt-send:disabled{opacity:.45;cursor:default}
+.rt-note{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.rt-done{text-align:center;padding:6px 2px 2px}
+.rt-done .em{font-size:30px;line-height:1;display:inline-block;animation:pvpop .5s cubic-bezier(.2,1.4,.4,1) both;font-family:'Noto Color Emoji','Cairo',sans-serif}
+.rt-done .tt{font-size:14px;font-weight:700;margin-top:6px}
+.rt-done .ss{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.7}
+.rt-done .stars{font-size:20px;letter-spacing:1px;color:var(--gold);direction:rtl;margin-top:6px;font-family:'Noto Color Emoji','Cairo',sans-serif}
+.rt-edit{background:none;border:0;color:var(--accent);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;margin-top:8px;text-decoration:underline}
+@keyframes pvpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (max-width:520px){
+  .rt-box{inset-inline:10px;width:auto;bottom:62px}
+  .pv-tabs{display:none}
+}
+
+/* شريط المعاينة */
+#pvbar{position:fixed;bottom:10px;inset-inline-end:10px;z-index:400;display:flex;align-items:center;gap:6px;
+  background:#181410;color:#F7F3E8;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;line-height:1.4}
+#pvbar .pvtag{background:#D4A72C;color:#17140F;border-radius:999px;padding:2px 8px;white-space:nowrap}
+#pvbar .pvnote{color:rgba(247,243,232,.72)}
+#pvbar button{background:rgba(255,255,255,.14);color:#F7F3E8;border:0;border-radius:999px;padding:5px 10px;font:inherit;font-size:11px;cursor:pointer}
+#pvbar button:hover{background:rgba(255,255,255,.26)}
+</style>
+</head>
+<body>
+
+<div class="pv-hdr">
+  <img src="https://emadmahmoud1k.github.io/0001/icon-192.png" alt="">
+  <span class="nm">Study Hub</span>
+  <div class="pv-tabs"><span class="on">الرئيسية</span><span>المحاضرات</span><span>الخطة</span><span>المساعد</span></div>
+</div>
+
+<div class="pv-wrap">
+  <div class="pv-hero">
+    <h1>أهلاً يا Emad 👋</h1>
+    <p>دي صفحة فاضية عشان تشوف البوكس وهو ظاهر فوق المحتوى زي ما هيبقى في الموقع.</p>
+  </div>
+  <div class="pv-row">
+    <div class="pv-card"><b>محاضرات خلصتها</b><span style="color:#71717A;font-size:12px">30 من 88</span><div class="pv-bar"><i style="width:34%"></i></div></div>
+    <div class="pv-card"><b>كويزات محلولة</b><span style="color:#71717A;font-size:12px">12 كويز</span><div class="pv-bar"><i style="width:52%"></i></div></div>
+    <div class="pv-card"><b>غلطات في بنك الغلطات</b><span style="color:#71717A;font-size:12px">46 سؤال</span><div class="pv-bar"><i style="width:20%"></i></div></div>
+  </div>
+</div>
+
+<!-- البوكس -->
+<div class="rt-box" id="rtBox">
+  <div class="rt-head">
+    <div>
+      <div class="rt-title">قيّم الموقع</div>
+      <div class="rt-sub">رأيك بيفرق — كلمة صغيرة تكفي.</div>
+    </div>
+    <button class="rt-x" id="rtX" aria-label="اقفل">×</button>
+  </div>
+
+  <div id="rtForm">
+    <div class="rt-stars" id="rtStars">
+      <button class="rt-star" data-v="1" aria-label="نجمة 1">★</button>
+      <button class="rt-star" data-v="2" aria-label="نجمة 2">★</button>
+      <button class="rt-star" data-v="3" aria-label="نجمة 3">★</button>
+      <button class="rt-star" data-v="4" aria-label="نجمة 4">★</button>
+      <button class="rt-star" data-v="5" aria-label="نجمة 5">★</button>
+    </div>
+    <div class="rt-hint" id="rtHint"></div>
+    <input class="rt-input" id="rtText" maxlength="90" placeholder="اكتب حاجة قصيرة (اختياري)">
+    <div class="rt-row">
+      <button class="rt-send" id="rtSend" disabled>ابعت</button>
+    </div>
+    <div class="rt-note">بيتسجل باسم حسابك — تقييم واحد لكل حساب.</div>
+  </div>
+
+  <div id="rtDone" class="rt-done" style="display:none">
+    <div class="em">🙏</div>
+    <div class="tt">شكراً، رأيك وصل</div>
+    <div class="stars" id="rtDoneStars"></div>
+    <div class="ss" id="rtDoneText"></div>
+    <button class="rt-edit" id="rtEdit">عدّل تقييمك</button>
+  </div>
+</div>
+
+<div id="pvbar">
+  <span class="pvtag">معاينة</span>
+  <span class="pvnote">تجربة — مفيش حاجه بتتحفظ</span>
+  <button onclick="resetAll()">رجّع من الأول</button>
+</div>
+
+<script>
+var KEY = 'pv_site_rating';
+var LABEL = ['', 'وحش', 'مش ولا بد', 'عادي', 'حلو', 'جامد'];
+var stars = 0;
+
+function $(id){ return document.getElementById(id); }
+
+function paint(v){
+  var btns = document.querySelectorAll('.rt-star');
+  for (var i = 0; i < btns.length; i++){
+    var on = Number(btns[i].getAttribute('data-v')) <= v;
+    btns[i].classList.toggle('on', on);
+    btns[i].textContent = on ? '★' : '☆';
+  }
+  $('rtHint').textContent = v ? LABEL[v] : '';
+  $('rtSend').disabled = !v;
+}
+
+function pick(v){
+  stars = v;
+  paint(v);
+}
+
+function done(v, text){
+  $('rtForm').style.display = 'none';
+  $('rtDone').style.display = 'block';
+  $('rtDoneStars').textContent = '★'.repeat(v) + '☆'.repeat(5 - v);
+  $('rtDoneText').textContent = text ? ('«' + text + '»') : (LABEL[v] + ' — تمام، شكراً.');
+}
+
+function send(){
+  if (!stars) return;
+  var t = ($('rtText').value || '').trim().slice(0, 90);
+  try { localStorage.setItem(KEY, JSON.stringify({ stars: stars, text: t, at: Date.now() })); } catch(e) {}
+  done(stars, t);
+}
+
+function edit(){
+  $('rtDone').style.display = 'none';
+  $('rtForm').style.display = 'block';
+}
+
+function resetAll(){
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  stars = 0;
+  $('rtText').value = '';
+  paint(0);
+  edit();
+}
+
+document.querySelectorAll('.rt-star').forEach(function(b){
+  b.addEventListener('click', function(){ pick(Number(b.getAttribute('data-v'))); });
+  b.addEventListener('mouseenter', function(){ paint(Number(b.getAttribute('data-v'))); });
+});
+$('rtStars').addEventListener('mouseleave', function(){ paint(stars); });
+$('rtSend').addEventListener('click', send);
+$('rtEdit').addEventListener('click', edit);
+$('rtX').addEventListener('click', function(){ $('rtBox').style.display = 'none'; });
+
+(function boot(){
+  paint(0);
+  var p = new URLSearchParams(location.search);
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
+  if (p.get('demo') === 'stars') { pick(4); }
+  else if (p.get('demo') === 'typed') { pick(4); $('rtText').value = 'الموقع ساعدني ألحق المنهج قبل الفاينل.'; }
+  else if (p.get('demo') === 'done') { done(4, 'الموقع ساعدني ألحق المنهج قبل الفاينل.'); }
+  else if (saved && saved.stars) { stars = saved.stars; paint(saved.stars); done(saved.stars, saved.text); }
+  if (p.get('bar') === '0') $('pvbar').style.display = 'none';
+})();
+</script>
+</body>
+</html>
