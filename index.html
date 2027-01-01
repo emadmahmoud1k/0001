@@ -3482,13 +3482,18 @@ window.loadRatings = loadRatings;
   if (ed) ed.addEventListener('click', function(){ rtStars = 0; rtPaint(0); box.classList.remove('picked'); rtEdit(); });
   var x = document.getElementById('rtX');
   if (x) x.addEventListener('click', function(){ box.hidden = true; });
-  if (typeof auth !== 'undefined' && auth) {
-    onAuthStateChanged(auth, function(u){
-      rtUid = u ? u.uid : null;
-      rtName = u ? (u.displayName || u.email || '') : '';
-      if (u) rtLoad(); else box.hidden = true;
-    });
-  }
+  var rtTries = 0;
+  var rtIv = setInterval(function(){
+    rtTries++;
+    if (typeof onAuthStateChanged === 'function' && typeof auth !== 'undefined' && auth) {
+      clearInterval(rtIv);
+      onAuthStateChanged(auth, function(u){
+        rtUid = u ? u.uid : null;
+        rtName = u ? (u.displayName || u.email || '') : '';
+        if (u) rtLoad(); else box.hidden = true;
+      });
+    } else if (rtTries > 80) { clearInterval(rtIv); }
+  }, 250);
 })();
 
 function showAdminTab(tab){
@@ -8576,6 +8581,11 @@ try {
   auth = getAuth(app);
   db = getFirestore(app);
 } catch (e) { st('تعذر تشغيل الحسابات، الموقع شغال على الجهاز بس.', 'err'); }
+
+// expose for the classic-script rating widget
+try { window.db = db; window.auth = auth; window.getDoc = getDoc; window.setDoc = setDoc; window.doc = doc;
+      window.collection = collection; window.getDocs = getDocs; window.serverTimestamp = serverTimestamp;
+      window.onAuthStateChanged = onAuthStateChanged; } catch (e) {}
 
 let syncCatAt = 0;
 let lastShardAt = 0;
