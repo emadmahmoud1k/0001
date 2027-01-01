@@ -659,6 +659,11 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 .qz-endemoji,.qz-slide-ico,.qz-again,.qz-again-lg,#pvbar button,#pvbar .pvtag{font-family:'Noto Color Emoji','Cairo',sans-serif}
 #lectureQuizWin .qw-body{padding-bottom:96px}
 
+
+/* جمل تحفيزية: سطر صغير بعد كل إجابة، وسطر في الآخر */
+.qz-msg{font-size:11.5px;color:#8B8375;margin-top:5px;line-height:1.6}
+.qz-endsub{font-size:12.5px;color:#6B6355;line-height:1.75;margin-bottom:4px}
+
 /* شريط المعاينة */
 #pvbar{position:fixed;bottom:10px;left:10px;z-index:400;display:flex;align-items:center;gap:6px;
   background:#181410;color:#F7F3E8;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;
@@ -723,6 +728,44 @@ function slideHtml(q){
     '<span class="qz-slide-ico">🖼️</span> سلايد '+q.slide+'</a></div>';
 }
 
+
+/* ===== جمل تحفيزية: قصيرة، بالمصري، وبتتغير كل سؤال ===== */
+var MSG_OK = [
+  'صح. كمل كده.',
+  'مظبوط، السؤال الجاي.',
+  'دي بالظبط.',
+  'عاش، ثابت كده.',
+  'حلو، متكسرش.',
+  'كده صح، كمّل.',
+  'جبتها، يلا اللي بعده.',
+  'تمام، انت ماشي صح.'
+];
+var MSG_BAD = [
+  'غلط، بس شوف ليه.',
+  'لأ، بص على الشرح تحت.',
+  'مش دي، اقرا الصح.',
+  'غلط عادي، كمّل.',
+  'خد بالك من اللي جاي.',
+  'مش مشكلة، افهمها وامشي.',
+  'لأ، بس متقفش هنا.',
+  'غلط، وده اللي هتفهمه دلوقتي.'
+];
+var BAND_LINES = {
+  high: ['كده انت جاهز للامتحان.', 'مستواك ثابت، كمّل كده.', 'شغل نضيف، مفيش كلام.'],
+  good: ['قريب أوي، شوية مراجعة وخلاص.', 'كويس، بس لسه فيه غلط يتظبط.', 'شغل حلو، راجع الغلط وخلاص.'],
+  mid:  ['نص الطريق، راجع الغلطات.', 'محتاج لفة تانية على المحاضرة.', 'لسه محتاج تركيز في حاجات.'],
+  low:  ['لسه بدري، اقرا المحاضرة تاني.', 'متزعلش، دي محتاجة قراية مش أكتر.', 'ابدأ من الأول، هتلاقيها بسيطة.']
+};
+var __lastLine = {};
+function pickLine(pool, key){
+  if (!pool || !pool.length) return '';
+  if (pool.length === 1) return pool[0];
+  var i = Math.floor(Math.random() * pool.length);
+  if (__lastLine[key] === i) i = (i + 1) % pool.length;
+  __lastLine[key] = i;
+  return pool[i];
+}
+
 function screenHtml(){
   var total=st.qs.length, i=Math.min(st.page, Math.max(0,total-1)), q=st.qs[i];
   if(!q) return '<div class="qz-final">مفيش أسئلة.</div>';
@@ -744,6 +787,7 @@ function screenHtml(){
     : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">'+esc((q.options||[])[correct]||'')+'</span></div>') : '';
   var why=(answered&&q.why)?'<div class="qz-why">ليه؟ '+esc(q.why)+'</div>':'';
   var slide=(answered&&q.slide)?slideHtml(q):'';
+  var msg=answered?'<div class="qz-msg">'+(mine===correct?pickLine(MSG_OK,'ok'):pickLine(MSG_BAD,'bad'))+'</div>':'';
   var last=(i===total-1);
   return '<div class="qz-head">'+
       '<div class="qz-prog"><i id="qzProg" style="width:'+pct+'%"></i></div>'+
@@ -751,7 +795,7 @@ function screenHtml(){
     '</div>'+
     '<div class="qz-card qz-c'+(i%5)+'" id="q-'+i+'">'+
       '<div class="qz-q pt">'+(i+1)+'. '+esc(q.q)+'</div>'+
-      opts+res+why+slide+
+      opts+res+why+msg+slide+
     '</div>'+
     '<div class="qz-nav">'+
       '<button class="qz-navbtn qz-prev" onclick="go('+(i-1)+')"'+(i===0?' disabled':'')+'>السابق</button>'+
@@ -794,6 +838,7 @@ function pick(i,k){
       ? '<div class="qz-res qz-res-ok">✓ صح</div>'
       : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">'+esc((q.options||[])[correct]||'')+'</span></div>';
     if(q.why) extra+='<div class="qz-why">ليه؟ '+esc(q.why)+'</div>';
+    extra+='<div class="qz-msg">'+(k===correct?pickLine(MSG_OK,'ok'):pickLine(MSG_BAD,'bad'))+'</div>';
     if(q.slide) extra+=slideHtml(q);
     row.insertAdjacentHTML('beforeend', extra);
   }
@@ -802,6 +847,7 @@ function pick(i,k){
   var ag=document.getElementById('againBtn'); if(ag) ag.classList.remove('hidden');
 }
 
+
 function wrongIdx(){
   var out=[];
   st.qs.forEach(function(q,i){ if(st.locked[i] && Number(st.picked[i])!==Number(q.answer)) out.push(i); });
@@ -809,10 +855,10 @@ function wrongIdx(){
 }
 
 function reaction(pct){
-  if(pct>=90) return { emoji:'🏆', title:'أسطورة', line:'كده انت جاهز للامتحان، مفيش حاجه ناقصة.', color:'#15803D' };
-  if(pct>=75) return { emoji:'🎉', title:'شغل عالي', line:'غلطات بسيطة خالص — راجعها وخلاص.', color:'#15803D' };
-  if(pct>=50) return { emoji:'💪', title:'محتاج مراجعة', line:'نص الطريق. راجع الغلطات وارجع حل تاني.', color:'#7A5B12' };
-  return { emoji:'📚', title:'لسه بدري', line:'المحاضرة محتاجة قراءة تانية قبل ما تحل تاني.', color:'#B91C1C' };
+  if(pct>=90) return { emoji:'🏆', title:'أسطورة', line:pickLine(BAND_LINES.high,'hi'), color:'#15803D' };
+  if(pct>=75) return { emoji:'🎉', title:'شغل عالي', line:pickLine(BAND_LINES.good,'gd'), color:'#15803D' };
+  if(pct>=50) return { emoji:'💪', title:'محتاج مراجعة', line:pickLine(BAND_LINES.mid,'md'), color:'#7A5B12' };
+  return { emoji:'📚', title:'لسه بدري', line:pickLine(BAND_LINES.low,'lw'), color:'#B91C1C' };
 }
 
 function finish(){
