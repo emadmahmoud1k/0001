@@ -1143,6 +1143,24 @@ html[data-theme="dark"] #lectureQuizWin.qz-light .qz-again{background:#FFFFFF!im
 .qz-navbtn{flex:1;border-radius:14px;padding:13px 12px;font-size:14px;font-weight:800;border:1px solid rgba(24,20,16,.16);background:#FBF8F1;color:#3B352B;cursor:pointer}
 .qz-navbtn.qz-next{flex:1.6;background:#181410;color:#F7F3E8;border-color:#181410}
 .qz-navbtn:disabled{opacity:.45}
+/* ===== جمل تحفيزية + لينك السلايد + شاشة النهاية ===== */
+.qz-msg{font-size:11.5px;color:#8B8375;margin-top:5px;line-height:1.6}
+.qz-slidewrap{margin-top:8px;padding-top:7px;border-top:1px dashed #E3DACA}
+.qz-slide{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#6B6355;background:#F4F0E6;border:1px solid #E9E1D2;border-radius:9px;padding:4px 9px;text-decoration:none;line-height:1.2}
+.qz-slide:hover{background:#EDE6D6;color:#3B352B}
+.qz-end{margin-top:14px;padding:16px 12px 12px;background:#FFFFFF;border:1px solid #E3DACA;border-radius:14px;text-align:center}
+.qz-endemoji{font-size:42px;line-height:1;margin-bottom:8px;display:inline-block;animation:qzpop .55s cubic-bezier(.2,1.4,.4,1) both,qzbob 2.6s ease-in-out .6s infinite}
+.qz-endline{font-size:17px;font-weight:800;margin-bottom:3px}
+.qz-endscore{font-size:13px;font-weight:700;color:#3B352B;margin-bottom:7px}
+.qz-endsub{font-size:12.5px;color:#6B6355;line-height:1.75;margin-bottom:11px}
+.qz-endbank{font-size:11.5px;font-weight:700;color:#15803D;margin-bottom:11px}
+.qz-endbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qz-endbtns .qz-grade{width:auto;margin-top:0;padding:11px 16px;flex:1 1 auto;font-size:13.5px}
+.qz-again-lg{background:#FFFFFF;border:1px solid #E3DACA;color:#5B5344;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13px;flex:0 1 auto}
+.qz-again-lg:active{background:#EDE6D6}
+@keyframes qzpop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes qzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){.qz-endemoji{animation:none}}
 .qz-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (max-width:480px){
   .qz-nav{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,242,232,0),#F6F2E8 30%);padding-top:8px}
@@ -4417,6 +4435,98 @@ function qzGoTo(key, i){
 }
 function qzNext(key){ qzGoTo(key, qzPageOf(key) + 1); }
 function qzPrev(key){ qzGoTo(key, qzPageOf(key) - 1); }
+
+// ===== خريطة السلايدات (ملف ثابت في الريبو) + جمل تحفيزية + جولة الغلطات =====
+var QZ_MSG_OK = ['صح. كمل كده.','مظبوط، السؤال الجاي.','دي بالظبط.','عاش، ثابت كده.','حلو، متكسرش.','كده صح، كمّل.','جبتها، يلا اللي بعده.','تمام، انت ماشي صح.'];
+var QZ_MSG_BAD = ['غلط، بس شوف ليه.','لأ، بص على الشرح تحت.','مش دي، اقرا الصح.','غلط عادي، كمّل.','خد بالك من اللي جاي.','مش مشكلة، افهمها وامشي.','لأ، بس متقفش هنا.','غلط، وده اللي هتفهمه دلوقتي.'];
+var QZ_BAND = {
+  high: ['كده انت جاهز للامتحان.','مستواك ثابت، كمّل كده.','شغل نضيف، مفيش كلام.'],
+  good: ['قريب أوي، شوية مراجعة وخلاص.','كويس، بس لسه فيه غلط يتظبط.','شغل حلو، راجع الغلط وخلاص.'],
+  mid:  ['نص الطريق، راجع الغلطات.','محتاج لفة تانية على المحاضرة.','لسه محتاج تركيز في حاجات.'],
+  low:  ['لسه بدري، اقرا المحاضرة تاني.','متزعلش، دي محتاجة قراية مش أكتر.','ابدأ من الأول، هتلاقيها بسيطة.']
+};
+var __qzLastLine = {};
+function qzPickLine(pool, k){
+  if (!pool || !pool.length) return '';
+  if (pool.length === 1) return pool[0];
+  var i = Math.floor(Math.random() * pool.length);
+  if (__qzLastLine[k] === i) i = (i + 1) % pool.length;
+  __qzLastLine[k] = i;
+  return pool[i];
+}
+function qzHash6(str){
+  var h = 0, s = String(str || '');
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffffffff;
+  h ^= (h >>> 13);
+  var chars = '0123456789abcdefghijklmnopqrstuvwxyz', out = '';
+  for (var k = 0; k < 6; k++){ out = chars[h % 36] + out; h = Math.floor(h / 36); }
+  return out;
+}
+function qzQuizIdOf(key){
+  var k = String(key || '');
+  return k.indexOf('stored-') === 0 ? k.slice(7) : '';
+}
+function qzSlideNum(q, key){
+  var qid = qzQuizIdOf(key);
+  var m = qid && window.__slideMap ? window.__slideMap[qid] : null;
+  if (!m || !q || !q.q) return 0;
+  return m[qzHash6(q.q)] || 0;
+}
+function qzSlideUrl(key){
+  var qid = qzQuizIdOf(key);
+  if (!qid) return '';
+  var d = getData();
+  var quiz = (d.quizzes || []).find(function(x){ return x.id === qid; });
+  var lid = quiz && quiz.lectureId;
+  var lec = lid ? (d.lectures || []).find(function(x){ return x.id === lid; }) : null;
+  var f = lec && (lec.files || [])[0];
+  return (f && f.url) ? f.url : '';
+}
+function qzSlideHtml(q, key){
+  var n = qzSlideNum(q, key), url = qzSlideUrl(key);
+  if (!n || !url) return '';
+  return '<div class="qz-slidewrap"><a class="qz-slide" href="' + esc(url) + '#page=' + n + '" target="_blank" rel="noopener">🖼️ سلايد ' + n + '</a></div>';
+}
+function qzMsgHtml(ok){
+  return '<div class="qz-msg">' + esc(ok ? qzPickLine(QZ_MSG_OK, 'ok') : qzPickLine(QZ_MSG_BAD, 'bad')) + '</div>';
+}
+function qzWrongCount(key){
+  var st = window.__quiz && window.__quiz[key];
+  if (!st) return 0;
+  var n = 0;
+  st.qs.forEach(function(q, i){ if (st.locked && st.locked[i] && Number(st.picked[i]) !== Number(q.answer)) n++; });
+  return n;
+}
+function qzReaction(pct){
+  if (pct >= 90) return { emoji: '🏆', title: 'أسطورة', line: qzPickLine(QZ_BAND.high, 'hi'), color: '#15803D' };
+  if (pct >= 75) return { emoji: '🎉', title: 'شغل عالي', line: qzPickLine(QZ_BAND.good, 'gd'), color: '#15803D' };
+  if (pct >= 50) return { emoji: '💪', title: 'محتاج مراجعة', line: qzPickLine(QZ_BAND.mid, 'md'), color: '#7A5B12' };
+  return { emoji: '📚', title: 'لسه بدري', line: qzPickLine(QZ_BAND.low, 'lw'), color: '#B91C1C' };
+}
+function qzStartReview(key){
+  var st = window.__quiz && window.__quiz[key];
+  if (!st) return;
+  var wrong = [];
+  st.qs.forEach(function(q, i){ if (st.locked && st.locked[i] && Number(st.picked[i]) !== Number(q.answer)) wrong.push(q); });
+  if (!wrong.length) return;
+  st.qs = wrong; st.picked = {}; st.locked = {}; st.review = true;
+  window.__quizPage = window.__quizPage || {};
+  window.__quizPage[key] = 0;
+  var host = (window.__quizHost || {})[key];
+  if (host && document.contains(host)) host.innerHTML = quizHtml(st.qs, key);
+  var fin = document.getElementById('final-' + key);
+  if (fin) fin.innerHTML = '';
+  try { showToast('جولة الغلطات — ' + wrong.length + ' سؤال'); } catch (e) {}
+}
+// خريطة السلايدات: ملف ثابت، مش بنكسر الكويز لو مش موجود
+(function loadSlideMap(){
+  try {
+    fetch('quiz-slides.json', { cache: 'force-cache' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j) window.__slideMap = j; })
+      .catch(function(){});
+  } catch (e) {}
+})();
 function quizHtml(qs, key){
   const st = (window.__quiz && window.__quiz[key]) || { picked: {}, locked: {} };
   const locked = st.locked || {};
@@ -4452,6 +4562,8 @@ function quizHtml(qs, key){
         : '<div class="qz-res qz-res-bad">✗ غلط — الصح: ' + esc((q.options || [])[correct] || '') + '</div>')
     : '';
   const why = (answered && !exam && q.why) ? '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>' : '';
+  const msg = (answered && !exam) ? qzMsgHtml(mine === correct) : '';
+  const slideLink = (answered && !exam) ? qzSlideHtml(q, key) : '';
   const last = (i === total - 1);
   const examDoneNow = !!st.examDone;
   return '<div class="qz-head">' +
@@ -4460,7 +4572,7 @@ function quizHtml(qs, key){
     '</div>' +
     '<div class="qz-card qz-c' + (i % 5) + '" id="q-' + key + '-' + i + '">' +
       '<div class="qz-q pt">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
-      opts + res + why +
+      opts + res + why + msg + slideLink +
     '</div>' +
     '<div class="qz-nav">' +
       '<button class="qz-navbtn qz-prev" onclick="qzPrev(\'' + key + '\')"' + (i === 0 ? ' disabled' : '') + '>السابق</button>' +
@@ -4527,6 +4639,8 @@ function quizPick(key, qi, oi){
       ? '<div class="qz-res qz-res-ok">✓ صح</div>'
       : '<div class="qz-res qz-res-bad">✗ غلط — الصح: <span class="pt">' + esc((q.options || [])[correct] || '') + '</span></div>';
     if (q.why) extra += '<div class="qz-why">ليه؟ ' + esc(q.why) + '</div>';
+    extra += qzMsgHtml(oi === correct);
+    extra += qzSlideHtml(q, key);
     row.insertAdjacentHTML('beforeend', extra);
   }
   const out = document.getElementById('score-' + key);
@@ -4567,8 +4681,23 @@ function quizGrade(key){
   if (qzIsExam(key)) { qzExamFinish(key); return; }
   const s = quizScoreState(key);
   const out = document.getElementById('final-' + key);
-  if (out) out.innerHTML = 'درجتك النهائية: ' + s.correct + ' من ' + s.total +
-    (s.answered < s.total ? ' <span class="text-white/50 text-xs">(جاوبت ' + s.answered + ')</span>' : '');
+  if (!out) return;
+  const pct = s.total ? Math.round(s.correct * 100 / s.total) : 0;
+  const r = qzReaction(pct);
+  const wrong = qzWrongCount(key);
+  const nav = out.closest ? out.closest('.qw-body') : null;
+  const navRow = nav ? nav.querySelector('.qz-nav') : null;
+  if (navRow) navRow.style.display = 'none';
+  out.innerHTML = '<div class="qz-end">' +
+      '<div class="qz-endemoji" aria-hidden="true">' + r.emoji + '</div>' +
+      '<div class="qz-endline" style="color:' + r.color + '">' + r.title + '</div>' +
+      '<div class="qz-endscore">' + s.correct + ' من ' + s.total + ' — ' + pct + '%</div>' +
+      '<div class="qz-endsub">' + esc(r.line) + '</div>' +
+      (wrong ? '<div class="qz-endbank">✓ الغلطات اتسجلت في بنك الغلطات</div>' : '<div class="qz-endbank">مفيش غلطات تتسجل ✓</div>') +
+      '<div class="qz-endbtns">' +
+        (wrong ? '<button class="qz-grade" onclick="qzStartReview(\'' + key + '\')">راجع غلطاتك (' + wrong + ')</button>' : '') +
+        '<button class="qz-again-lg" onclick="quizReset(\'' + key + '\')">🔄 أعد الكويز</button>' +
+      '</div></div>';
 }
 // بيجيب الأسئلة على دفعات، بيحفظها في بنك المحاضرة، وبيزوّد على البنك بدل ما يعيده
 // ===== نافذة الأسئلة: بتفتح على الشاشة على طول، وبتوري الأسئلة وهي بتتولّد =====
