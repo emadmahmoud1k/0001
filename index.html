@@ -7600,7 +7600,7 @@ function fvAiRowsFor(kind){
       const words = joined.split(/\s+/).filter(Boolean).length;
       const arabic = /[\u0600-\u06FF]/.test(joined);
       const badEnglish = /[A-Za-z]{4,}(?:\s+[A-Za-z]{2,}){3,}/.test(joined);
-      const ok = (fvLang === 'en') ? (words >= 3) : (arabic && !badEnglish && words >= 3);
+      const ok = (fvLang === 'en') ? (words >= 1) : (arabic && !badEnglish && words >= 1);
       if (ok) { fvSlideCache[k] = rows; return rows; }
     }
   }
