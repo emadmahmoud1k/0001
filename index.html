@@ -4649,8 +4649,7 @@ function qfCardHtml(key, i){
       let cls = '';
       if (exam) { if (k === mine) cls = 'qf-tf-ok'; }
       else if (answered) { if (k === correct) cls = 'qf-tf-ok'; else if (k === mine) cls = 'qf-tf-bad'; else cls = 'qf-tf-dim'; }
-      const bd = (k === 0) ? '✓' : '✗';
-      return '<button class="' + cls + '" onclick="qfPick(\'' + key + '\',' + i + ',' + k + ')"><span class="qf-badge">' + bd + '</span><span>' + esc(o) + '</span></button>';
+      return '<button class="' + cls + '" onclick="qfPick(\'' + key + '\',' + i + ',' + k + ')"><span>' + esc(o) + '</span></button>';
     }).join('') + '</div>';
   } else {
     body = opts.map(function(o, k){
