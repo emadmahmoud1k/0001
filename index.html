@@ -4717,7 +4717,7 @@ function qzStartReview(key){
 // خريطة السلايدات: ملف ثابت، مش بنكسر الكويز لو مش موجود
 (function loadSlideMap(){
   try {
-    fetch('quiz-slides.json', { cache: 'force-cache' })
+    fetch('quiz-slides.json', { cache: 'no-cache' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ if (j) window.__slideMap = j; })
       .catch(function(){});
