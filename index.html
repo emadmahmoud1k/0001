@@ -4652,8 +4652,8 @@ function qzPickLine(pool, k){
 }
 function qzHash6(str){
   var h = 0, s = String(str || '');
-  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffffffff;
-  h ^= (h >>> 13);
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
   var chars = '0123456789abcdefghijklmnopqrstuvwxyz', out = '';
   for (var k = 0; k < 6; k++){ out = chars[h % 36] + out; h = Math.floor(h / 36); }
   return out;
