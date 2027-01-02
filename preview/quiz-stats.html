@@ -743,10 +743,12 @@ function renderStats(){
   box.innerHTML = chips.map(function(c){ return '<span class="st'+(c.empty?' empty':'')+'"><b>'+c.v+'</b>'+c.t+'</span>'; }).join('');
 }
 function toggleTheme(){
-  var w=document.getElementById('lectureQuizWin');
-  w.classList.toggle('qz-light');
+  var root=document.documentElement;
+  var dark = root.getAttribute('data-theme') !== 'dark';
+  root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.body.style.background = dark ? '#141210' : '#F8F5EE';
   var b=document.getElementById('themeBtn');
-  if(b) b.textContent = w.classList.contains('qz-light') ? '🌙 دارك' : '☀️ لايت';
+  if(b) b.textContent = dark ? '☀️ لايت' : '🌙 دارك';
 }
 
 var st = { mode:'main', qs:[], picked:{}, locked:{}, page:0 };
