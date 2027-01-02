@@ -1,0 +1,19 @@
+name: cleanup-probe
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-probe.yml'
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove temporary probe files
+        run: |
+          git config user.name 'emadmahmoud1k'
+          git config user.email 'emadmahmoud1k@gmail.com'
+          git rm -q --ignore-unmatch zz-test-upload.txt probe600k.txt probe300k.txt .github/workflows/remove-he-shomal.yml .github/workflows/cleanup-probe.yml
+          git commit -m 'chore: remove temporary probe files'
+          git push origin HEAD:main
